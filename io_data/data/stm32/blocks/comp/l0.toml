@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, constants and
+# descriptions are ours.
+#
+# Comparators of STM32L0, not in L010. They are at offset 0x18 from SYSCFG. Interrupts are
+# in EXTI, lines 21 and 22.
+#
+# By RM0367 Rev 8, RM0376 and RM0377, not measured.
+
+description = "Comparators"
+features = []
+ref = "RM0367 16.5, RM0377 14.5"
+
+[[original]]
+header = ["stm32l0*"]
+
+[original.name]
+"COMP1_CSR.*" = "COMP1*"
+"COMP2_CSR.*" = "COMP2*"
+
+[variants]
+# only in imported chips
+l0 = []
+
+[COMP1_CSR]
+description = "COMP1"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+INNSEL = { bits = { lsb = 4, width = 2 }, description = "Inverting input", values = { VREF = 0, PA0 = 1, PA4 = { value = 2, description = "Also channel 1 of DAC" }, PA5 = { value = 3, description = "Also channel 2 of DAC" } } }
+WM = { bits = { lsb = 8 }, description = "Window mode, non-inverting input is the one of COMP2, without it PA1" }
+LPTIMIN1 = { bits = { lsb = 12 }, description = "Output is connected to input 1 of LPTIM1" }
+POLARITY = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+VALUE = { bits = { lsb = 30 }, access = "read-only", description = "Output, after polarity" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP2_CSR]
+description = "COMP2"
+address_offset = 0x04
+EN = { bits = { lsb = 0 }, description = "Enable" }
+SPEED = { bits = { lsb = 3 }, description = "Speed and consumption", values = { SLOW = 0, FAST = 1 } }
+LPTIMIN2 = { bits = { lsb = 12 }, description = "Output is connected to input 2 of LPTIM1, not together with LPTIMIN1" }
+LPTIMIN1 = { bits = { lsb = 13 }, description = "Output is connected to input 1 of LPTIM1, not together with LPTIMIN2" }
+POLARITY = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+VALUE = { bits = { lsb = 30 }, access = "read-only", description = "Output, after polarity" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }
+
+[COMP2_CSR.INNSEL]
+description = "Inverting input, VREFINT and its parts need SYSCFG.CFGR3.EN_VREFINT"
+bits = { lsb = 4, width = 3 }
+
+[COMP2_CSR.INNSEL.values]
+VREF = 0
+PA2 = 1
+PA4 = { value = 2, description = "Also channel 1 of DAC" }
+PA5 = { value = 3, description = "Also channel 2 of DAC" }
+QUARTER_VREF = 4
+HALF_VREF = 5
+THREE_QUARTERS_VREF = 6
+PB3 = 7
+
+[COMP2_CSR.INPSEL]
+description = "Non-inverting input"
+bits = { lsb = 8, width = 3 }
+
+[COMP2_CSR.INPSEL.values]
+PA3 = 0
+PB4 = 1
+PB5 = 2
+PB6 = 3
+PB7 = 4
+PA7 = { value = 5, description = "Only MCUs of Cat.1 (L011 and L021)" }

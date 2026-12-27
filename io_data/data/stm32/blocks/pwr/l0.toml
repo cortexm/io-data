@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and reset values fixed, constants and
+# descriptions are ours.
+#
+# PWR of STM32L0: as pwr_l1, but memories can stay off after wake up (DS_EE_KOFF).
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, features also by headers, not measured.
+
+include = ["pwr_l1"]
+# pvd: voltage detector, L010 doesn't have it (RM0451)
+# lpds: only MCUs of Cat.1 (L010x4, L011 and L021), by the manual, the header of L010x4
+#     doesn't have it
+# wkup2, wkup3: by headers. MCUs of Cat.1 don't have WKUP2, Cat.3 (L05x, L06x) and
+#     L010x8 and L010xB don't have WKUP3
+features = ["pvd", "lpds", "wkup2", "wkup3"]
+ref = "RM0367 6.4"
+original = [{ svd = ["STM32L0*"], missing = ["CSR.PVDO"], reset_value = { CSR = 0 } }]
+
+[variants]
+# only in imported chips
+l07x = ["pvd", "wkup2", "wkup3"]
+l05x = ["pvd", "wkup2"]
+l01x = ["pvd", "lpds", "wkup3"]
+l010x4 = ["lpds", "wkup3"]
+l010x6 = ["wkup2", "wkup3"]
+l010xb = ["wkup2"]
+
+[CR]
+PVDE = { feature = "pvd" }
+PLS = { feature = "pvd" }
+DS_EE_KOFF = { bits = { lsb = 13 }, description = "Flash and EEPROM stay off after wake up from Stop mode, only with FLASH.ACR.RUN_PD" }
+LPDS = { bits = { lsb = 16 }, feature = "lpds", description = "Regulator in low-power mode only during Stop mode, LPSDSR must be 0" }
+
+[CSR]
+PVDO = { feature = "pvd" }
+EWUP2 = { feature = "wkup2" }
+EWUP3 = { feature = "wkup3" }

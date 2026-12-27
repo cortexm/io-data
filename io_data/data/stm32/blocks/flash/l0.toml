@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and reset values fixed, constants and
+# descriptions are ours.
+#
+# Flash and data EEPROM of STM32L0. Each lock is opened by two keys, a wrong key or a
+# third write causes a hard fault and the lock stays closed until reset.
+#
+# PECR.NZDISABLE is at bit 23 in all manuals and SVD files, but at bit 22 in headers, and
+# HAL doesn't use it.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, features also by headers, not measured.
+
+description = "Embedded flash memory and data EEPROM"
+# bank2: two banks, only Cat.5 (L07x and L08x)
+# nzdisable: all MCUs except of Cat.3 (L05x and L06x)
+# nboot0: option byte instead of the pin BOOT0, only Cat.1 (L010x4, L011 and L021)
+features = ["bank2", "nzdisable", "nboot0"]
+ref = "RM0367 3.7, RM0377 3.7"
+
+[[original]]
+svd = ["STM32L0*"]
+access = { "SR.EOP" = "read-only" }
+reset_value = { SR = 4 }
+name = { "PECR.PARALLBANK" = "PARALLELBANK", "WRPROT?.WRPROT?" = "WRPROT" }
+
+[variants]
+# only in imported chips
+l07x = ["bank2", "nzdisable"]
+l05x = []
+l03x = ["nzdisable"]
+l01x = ["nzdisable", "nboot0"]
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+LATENCY = { bits = { lsb = 0 }, description = "Number of wait states, 0 or 1" }
+PRFTEN = { bits = { lsb = 1 }, description = "Prefetch, cleared by DISAB_BUF" }
+SLEEP_PD = { bits = { lsb = 3 }, description = "Flash is off in Sleep mode" }
+RUN_PD = { bits = { lsb = 4 }, description = "Flash is off also in run mode, code must be in RAM, unlocked by PDKEYR" }
+DISAB_BUF = { bits = { lsb = 5 }, description = "Buffers of read data are off" }
+PRE_READ = { bits = { lsb = 6 }, description = "Next data are read in advance, cleared by DISAB_BUF" }
+
+[PECR]
+description = "Program and erase control, unlocked by PEKEYR"
+address_offset = 0x04
+reset_value = 0x00000007
+PELOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lock of PECR and data EEPROM" }
+PRGLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Lock of program memory" }
+OPTLOCK = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Lock of option bytes" }
+PROG = { bits = { lsb = 3 }, description = "Select program memory" }
+DATA = { bits = { lsb = 4 }, description = "Select data EEPROM" }
+FIX = { bits = { lsb = 8 }, description = "Always erase before writing to data EEPROM and option bytes, so the time is constant" }
+ERASE = { bits = { lsb = 9 }, description = "Erase a page" }
+FPRG = { bits = { lsb = 10 }, description = "Program a half page" }
+PARALLBANK = { bits = { lsb = 15 }, feature = "bank2", description = "Program half pages in both banks at once" }
+EOPIE = { bits = { lsb = 16 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 17 }, description = "Interrupt by errors" }
+OBL_LAUNCH = { bits = { lsb = 18 }, description = "Load option bytes, MCU is reset" }
+NZDISABLE = { bits = { lsb = 23 }, feature = "nzdisable", description = "Don't check that the programmed memory is erased" }
+
+[PDKEYR]
+description = "Unlock ACR.RUN_PD, by 0x04152637 and 0xFAFBFCFD"
+address_offset = 0x08
+access = "write-only"
+PDKEYR = { bits = { lsb = 0, width = 32 } }
+
+[PEKEYR]
+description = "Unlock PECR.PELOCK, by 0x89ABCDEF and 0x02030405"
+address_offset = 0x0C
+access = "write-only"
+PEKEYR = { bits = { lsb = 0, width = 32 } }
+
+[PRGKEYR]
+description = "Unlock PECR.PRGLOCK, by 0x8C9DAEBF and 0x13141516"
+address_offset = 0x10
+access = "write-only"
+PRGKEYR = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock PECR.OPTLOCK, by 0xFBEAD9C8 and 0x24252627"
+address_offset = 0x14
+access = "write-only"
+OPTKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SR]
+description = "Status, errors are cleared by writing 1"
+address_offset = 0x18
+reset_value = 0x0000000C
+BSY = { bits = { lsb = 0 }, access = "read-only", description = "Operation is running" }
+EOP = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation finished" }
+ENDHV = { bits = { lsb = 2 }, access = "read-only", description = "High voltage is off" }
+READY = { bits = { lsb = 3 }, access = "read-only", description = "Flash is ready after low-power mode" }
+WRPERR = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Protected from writing" }
+PGAERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Data are not in one half page" }
+SIZERR = { bits = { lsb = 10 }, write_action = "oneToClear", description = "Wrong size of data" }
+OPTVERR = { bits = { lsb = 11 }, write_action = "oneToClear", description = "Option byte doesn't agree with its complement" }
+RDERR = { bits = { lsb = 13 }, write_action = "oneToClear", description = "Protected from reading (PCROP)" }
+NOTZEROERR = { bits = { lsb = 16 }, write_action = "oneToClear", description = "Programmed memory isn't erased" }
+FWWERR = { bits = { lsb = 17 }, write_action = "oneToClear", description = "Operation was stopped by fetching of code" }
+
+# loaded from option bytes, this value is for a new MCU
+[OPTR]
+description = "Loaded option bytes"
+address_offset = 0x1C
+access = "read-only"
+reset_value = 0x807000AA
+reset_mask = 0x0F00FE00
+RDPROT = { bits = { lsb = 0, width = 8 }, description = "Read protection, any other value is level 1", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
+WPRMOD = { bits = { lsb = 8 }, description = "Meaning of WRPROTx", values = { WRITE = { value = 0, description = "1 protects from writing" }, PCROP = { value = 1, description = "0 protects from writing and reading" } } }
+WDG_SW = { bits = { lsb = 20 }, description = "Who starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 21 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 22 }, description = "No reset when Standby mode is entered" }
+BFB2 = { bits = { lsb = 23 }, feature = "bank2", description = "What boots", values = { PINS = { value = 0, description = "By BOOT pins" }, BANK2 = { value = 1, description = "Bank 2, then bank 1, by the bootloader" } } }
+NBOOT_SEL = { bits = { lsb = 29 }, feature = "nboot0", description = "Source of BOOT0", values = { PIN = 0, OPTION = { value = 1, description = "NBOOT0" } } }
+NBOOT0 = { bits = { lsb = 30 }, feature = "nboot0", description = "Complement of BOOT0" }
+NBOOT1 = { bits = { lsb = 31 }, description = "What boots when BOOT0 is 1", values = { SRAM = 0, SYSTEM = 1 } }
+
+[OPTR.BOR_LEV]
+description = "Level of brownout reset, 0 to 7 is off"
+bits = { lsb = 16, width = 4 }
+values = { OFF = 0, LEVEL1 = 8, LEVEL2 = 9, LEVEL3 = 10, LEVEL4 = 11, LEVEL5 = 12 }
+
+[WRPROT1]
+description = "Protection of sectors 0 to 31 (4 KB), loaded from option bytes"
+address_offset = 0x20
+access = "read-only"
+reset_mask = 0x00000000
+WRPROT1 = { bits = { lsb = 0, width = 32 } }
+
+[WRPROT2]
+description = "Protection of sectors 32 to 47 (4 KB), loaded from option bytes"
+address_offset = 0x80
+access = "read-only"
+reset_mask = 0xFFFF0000
+feature = "bank2"
+WRPROT2 = { bits = { lsb = 0, width = 16 } }

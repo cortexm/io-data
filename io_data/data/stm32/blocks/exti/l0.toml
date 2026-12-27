@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and reset values fixed, descriptions
+# are ours.
+#
+# EXTI of STM32L0: as exti_f0 with other lines (RM0367 13.4). Configurable ones:
+#   0 to 15 pins, 16 PVD, 17 RTC alarm, 19 RTC tamper, timestamp and CSS of LSE, 20 RTC wake
+#   up timer, 21 COMP1, 22 COMP2
+# Internal ones have only masks, their interrupt is enabled after reset:
+#   18 USB, 23 I2C1, 24 I2C3, 25 USART1, 26 USART2, 28 LPUART1, 29 LPTIM1
+# Smaller MCUs don't have all these peripherals, masks of internal lines are not divided to
+# features. L010 has neither PVD nor comparators.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, not measured.
+
+include = ["exti_f0"]
+features = ["pvd", "comp"]
+ref = "RM0367 13.5"
+
+[[original]]
+svd = ["STM32L0*"]
+
+[original.name]
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[variants]
+# only in imported chips
+l0 = ["pvd", "comp"]
+l010 = []
+
+[IMR]
+reset_value = 0x3F840000
+IM = { bits = { count = 30, skip = [27] } }
+
+[EMR]
+EM = { bits = { count = 30, skip = [27] } }
+
+[RTSR]
+RT = { bits = { count = 21, skip = [16, 18] } }
+RT16 = { bits = { lsb = 16 }, feature = "pvd" }
+RT21 = { bits = { lsb = 21 }, feature = "comp" }
+RT22 = { bits = { lsb = 22 }, feature = "comp" }
+
+[FTSR]
+FT = { bits = { count = 21, skip = [16, 18] } }
+FT16 = { bits = { lsb = 16 }, feature = "pvd" }
+FT21 = { bits = { lsb = 21 }, feature = "comp" }
+FT22 = { bits = { lsb = 22 }, feature = "comp" }
+
+[SWIER]
+SWI = { bits = { count = 21, skip = [16, 18] } }
+SWI16 = { bits = { lsb = 16 }, feature = "pvd" }
+SWI21 = { bits = { lsb = 21 }, feature = "comp" }
+SWI22 = { bits = { lsb = 22 }, feature = "comp" }
+
+[PR]
+PIF = { bits = { count = 21, skip = [16, 18] } }
+PIF16 = { bits = { lsb = 16 }, feature = "pvd" }
+PIF21 = { bits = { lsb = 21 }, feature = "comp" }
+PIF22 = { bits = { lsb = 22 }, feature = "comp" }

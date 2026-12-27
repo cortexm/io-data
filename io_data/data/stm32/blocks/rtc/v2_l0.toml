@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and reset values fixed, constants and
+# descriptions are ours.
+#
+# RTC of STM32L0: the same as rtc_v2, but without the internal timestamp, and with
+# 5 backup registers. Inputs of tampers differ by RM0377 table 94, RM0451 table 79 and
+# headers. Tables of RM0367 and RM0376 have no RTC_TAMP1 at all, the rest of their text has.
+#   tamp1: not in MCUs of Cat.1 (L010x4, L011 and L021)
+#   tamp3: not in MCUs of Cat.3 (L05x, L06x and L010x8)
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, not measured.
+
+include = ["rtc_v2"]
+features = ["tamp1", "tamp3"]
+ref = "RM0367 27.7"
+
+[[original]]
+svd = ["STM32L0*"]
+missing = ["ISR.RECALPF", "ISR.TAMP3F", "TAMPCR.TAMP3*"]
+width = { "PRER.PREDIV_S" = 16 }
+reset_value = { DR = 0, ISR = 0, PRER = 0, WUTR = 0 }
+name = { "TAMPCR.TAMP2TRG" = "TAMP2_TRG" }
+
+[[original]]
+header = ["stm32l0*"]
+
+[original.name]
+"OR.RTC_ALARM_TYPE" = "ALARMOUTTYPE"
+"OR.RTC_OUT_RMP" = "OUT_RMP"
+
+[variants]
+# only in imported chips
+l07x = ["tamp1", "tamp3"]
+l05x = ["tamp1"]
+l01x = ["tamp3"]
+
+[CR]
+ITSE = false
+
+[ISR]
+ITSF = false
+TAMPxF = false
+TAMP1F = { bits = { lsb = 13 }, feature = "tamp1", write_action = "zeroToClear", description = "Tamper 1" }
+TAMP2F = { bits = { lsb = 14 }, write_action = "zeroToClear", description = "Tamper 2" }
+TAMP3F = { bits = { lsb = 15 }, feature = "tamp3", write_action = "zeroToClear", description = "Tamper 3" }
+
+[TAMPCR]
+TAMPxE = false
+TAMPxTRG = false
+TAMPxIE = false
+TAMPxNOERASE = false
+TAMPxMF = false
+TAMP1E = { bits = { lsb = 0 }, feature = "tamp1", description = "Enable" }
+TAMP1TRG = { bits = { lsb = 1 }, feature = "tamp1", description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP2E = { bits = { lsb = 3 }, description = "Enable" }
+TAMP2TRG = { bits = { lsb = 4 }, description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP3E = { bits = { lsb = 5 }, feature = "tamp3", description = "Enable" }
+TAMP3TRG = { bits = { lsb = 6 }, feature = "tamp3", description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP1IE = { bits = { lsb = 16 }, feature = "tamp1", description = "Interrupt" }
+TAMP1NOERASE = { bits = { lsb = 17 }, feature = "tamp1", description = "Backup registers are not erased" }
+TAMP1MF = { bits = { lsb = 18 }, feature = "tamp1", description = "Flag is masked, event is only a trigger" }
+TAMP2IE = { bits = { lsb = 19 }, description = "Interrupt" }
+TAMP2NOERASE = { bits = { lsb = 20 }, description = "Backup registers are not erased" }
+TAMP2MF = { bits = { lsb = 21 }, description = "Flag is masked, event is only a trigger" }
+TAMP3IE = { bits = { lsb = 22 }, feature = "tamp3", description = "Interrupt" }
+TAMP3NOERASE = { bits = { lsb = 23 }, feature = "tamp3", description = "Backup registers are not erased" }
+TAMP3MF = { bits = { lsb = 24 }, feature = "tamp3", description = "Flag is masked, event is only a trigger" }
+
+[BKPxR]
+count = 5

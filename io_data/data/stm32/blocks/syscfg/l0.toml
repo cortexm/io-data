@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, constants and
+# descriptions are ours.
+#
+# SYSCFG of STM32L0. COMP is in the same 1 KB, at offset 0x18.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, features also by headers, not measured.
+
+description = "System configuration"
+# fmp: fast mode plus of I2C1 and of its pins, i2c2_fmp and i2c3_fmp of the other ones,
+#     L010 has none of them
+# comp2: buffers of VREFINT for COMP2 and temperature sensor, not in L010
+# hsi48: buffer of VREFINT for HSI48
+# lcd: capacitors of LCD, MCUs of Cat.3 have only bits 2:0 in their headers
+# bank2: swapping of banks, only Cat.5
+features = ["fmp", "i2c2_fmp", "i2c3_fmp", "comp2", "hsi48", "lcd", "bank2"]
+ref = "RM0367 10.2"
+
+[[original]]
+header = ["stm32l0*"]
+
+[original.name]
+"CFGR2.LCD_CAPA" = "CAPA"
+"CFGR3.VREFINT_RDYF" = "VREFINT_RDYF"
+
+[variants]
+# only in imported chips
+l010 = []
+l01x_l03x = ["fmp", "comp2"]
+l051 = ["fmp", "i2c2_fmp", "comp2"]
+l052 = ["fmp", "i2c2_fmp", "comp2", "hsi48"]
+l053 = ["fmp", "i2c2_fmp", "comp2", "hsi48", "lcd"]
+l071 = ["fmp", "i2c2_fmp", "i2c3_fmp", "comp2", "bank2"]
+l072 = ["fmp", "i2c2_fmp", "i2c3_fmp", "comp2", "hsi48", "bank2"]
+l073 = ["fmp", "i2c2_fmp", "i2c3_fmp", "comp2", "hsi48", "lcd", "bank2"]
+
+[CFGR1]
+description = "Memory at address 0, not reset by RCC"
+address_offset = 0x00
+# both are selected by pin BOOT0 and option NBOOT1
+reset_mask = 0xFFFFFCFC
+MEM_MODE = { bits = { lsb = 0, width = 2 }, description = "What is mapped at address 0", values = { FLASH = 0, SYSTEM = 1, SRAM = 3 } }
+UFB = { bits = { lsb = 3 }, feature = "bank2", description = "Bank of flash at 0x08000000 and of EEPROM at 0x08080000", values = { BANK1 = 0, BANK2 = 1 } }
+BOOT_MODE = { bits = { lsb = 8, width = 2 }, access = "read-only", description = "What was booted", values = { FLASH = 0, SYSTEM = 1, SRAM = 3 } }
+
+[CFGR2]
+description = "Configuration of peripherals"
+address_offset = 0x04
+reset_value = 0x00000001
+FWDIS = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "Firewall is disabled, it can be enabled again only by reset" }
+LCD_CAPA = { bits = { lsb = 1, width = 5 }, feature = "lcd", description = "Capacitors of VLCD rails, from bit 0: rail 2 on PB2, 1 on PB12, 3 on PB0, 1 on PE11, 3 on PE12" }
+I2C_PB6_FMP = { bits = { lsb = 8 }, feature = "fmp", description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 9 }, feature = "fmp", description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 10 }, feature = "fmp", description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 11 }, feature = "fmp", description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 12 }, feature = "fmp", description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 13 }, feature = "i2c2_fmp", description = "Fast mode plus of pins of I2C2" }
+I2C3_FMP = { bits = { lsb = 14 }, feature = "i2c3_fmp", description = "Fast mode plus of pins of I2C3" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PH = { value = 5, description = "Only lines 0 and 1" } } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PH = { value = 5, description = "Only lines 9 and 10" } } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4 } }
+
+[CFGR3]
+description = "Internal voltage reference"
+address_offset = 0x20
+EN_VREFINT = { bits = { lsb = 0 }, description = "VREFINT stays on in low-power modes, and scaler of COMP2, not together with PWR.CR.ULP in Sleep and Stop mode" }
+SEL_VREF_OUT = { bits = { lsb = 4, width = 2 }, description = "Pins with VREFINT, only with ENBUF_VREFINT_ADC", values = { NONE = 0, PB0 = 1, PB1 = 2, PB0_PB1 = 3 } }
+ENBUF_VREFINT_ADC = { bits = { lsb = 8 }, description = "Buffer of VREFINT for ADC" }
+ENBUF_SENSOR_ADC = { bits = { lsb = 9 }, feature = "comp2", description = "Buffer of VREFINT for temperature sensor" }
+ENBUF_VREFINT_COMP2 = { bits = { lsb = 12 }, feature = "comp2", description = "Buffer of VREFINT for COMP2" }
+ENREF_HSI48 = { bits = { lsb = 13 }, feature = "hsi48", description = "Buffer of VREFINT for HSI48" }
+VREFINT_RDYF = { bits = { lsb = 30 }, access = "read-only", description = "VREFINT is ready" }
+REF_LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Register is read-only until reset" }

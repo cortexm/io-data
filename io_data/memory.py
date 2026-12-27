@@ -260,6 +260,9 @@ def parse_memories(table, peripherals, incomplete, where):
             size = item.get('size')
             if isinstance(size, dict):
                 size = size[code]
+                # the MCU with this code doesn't have it
+                if type(size) is int and size == 0:
+                    continue
             memories[name] = _memory(
                 name, item, _bytes(size, f"{where}.{name}"),
                 f"{where}.{name}")

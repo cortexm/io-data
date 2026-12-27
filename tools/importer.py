@@ -96,6 +96,13 @@ _F74X = ('45', '46', '50', '56')
 _F76X = ('65', '67', '68', '69', '77', '78', '79')
 _F72X = ('22', '23', '30', '32', '33')
 _F7 = (*_F74X, *_F76X, *_F72X)
+# L0 by categories in its manuals: RM0367, RM0376, RM0377 and RM0451
+_L0_CAT1 = ('10x4', '11', '21')
+_L0_CAT2 = ('10x6', '31', '41')
+_L0_CAT3 = ('10x8', '51', '52', '53', '62', '63')
+_L0_CAT5 = ('10xB', '71', '72', '73', '81', '82', '83')
+_L0 = (*_L0_CAT1, *_L0_CAT2, *_L0_CAT3, *_L0_CAT5)
+_L010 = ('10x4', '10x6', '10x8', '10xB')
 # cores of series (or lines) without a described MCU: chip of another series with the
 # same core and what differs from it, number of interrupts and priority bits are from the
 # header
@@ -121,6 +128,12 @@ _CORES = {
             'reset_value': {'MVFR0': 0x10110021, 'MVFR1': 0x11000011}},
         'MPU': False, 'CTI': False})
        for line in _F7},
+    # 4000 by RM0367 12.2, bits SKEW and NOREF are as in F0. MPU is by the header, it says
+    # also that the core is r0p0
+    'l0': ('STM32F072', {
+        'block': 'cm0plus', 'features': ['mpu'],
+        'SCB': {'reset_value': {'CPUID': 0x410CC600}},
+        'SYSTICK': {'reset_value': {'CALIB': 0x40000FA0}}}),
 }
 # codes of FLASH size, ordered by the size, 0 is without FLASH
 _FLASH_CODES = '03468BZCDEYFGHIKJ'
@@ -145,7 +158,11 @@ _MISSING_DEVICES = {'f7': {'STM32F768AI': 'STM32F769'}}
 _HEADER_NAMES = {
     'f7': {
         'ADC': 'ADC123_COMMON', 'ADC123_COMMON': 'ADC123_COMMON',
-        'USB_HS_PHYC': 'USBPHYC'}}
+        'USB_HS_PHYC': 'USBPHYC'},
+    # ADC and COMP in the manuals, there is only one of them
+    'l0': {
+        'ADC1': 'ADC', 'ADC1_COMMON': 'ADC_COMMON', 'COMP1': 'COMP', 'DAC': 'DAC',
+        'DAC1': 'DAC'}}
 # peripherals of the core with an interrupt of the vendor
 _CORE_PERIPHERALS = {'FPU'}
 _XMLNS = '{http://dummy.com}'
@@ -182,6 +199,9 @@ _L4PLUS = ('P5', 'Q5', 'R5', 'R7', 'R9', 'S5', 'S7', 'S9')
 _TIM_F7 = (
     'ch1', 'ch2', 'ch34', 'updown', 'slave', 'etr', 'trgo', 'dma', 'dma_ch2')
 _BREAK_F7 = ('ch56', 'break', 'bkf', 'break2', 'sbif')
+# features of TIM2 and TIM3, and of TIM21 and TIM22 of L0
+_TIM_L0 = _TIM_F7
+_TIM21_L0 = ('ch1', 'ch2', 'updown', 'slave', 'etr', 'trgo')
 # what sources have wrong: {(chip, peripheral): block}
 _BLOCKS_BY_MANUAL = {
     # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
@@ -502,6 +522,92 @@ _BLOCKS_WITHOUT_REFERENCE = {
                  (_F72X, 'dma_v1_f413', _BREAK_F7, ('tcbgt',), ()))))
        for chip in chips
        for name, (block, features) in names.items()},
+    # RM0367, RM0376, RM0377 and RM0451. What instances have is by their tables of
+    # implementation, what lines have and manuals don't say is by headers (pins of tamper and
+    # wake up, clock security, fast mode plus).
+    **{(f'STM32L0{chip}', name): (block, features)
+       for chips, names in (
+           (_L0, {
+               'ADC': ('adc_l0', ()), 'CRC': ('crc_v2', ()), 'DBGMCU': ('dbgmcu_l0', ()),
+               **{f'GPIO{port}': ('gpio_v2', ('brr', 'lckr', 'afr'))
+                  for port in 'ABCDEH'},
+               'I2C1': ('i2c_v2', ('wakeup', 'smbus')), 'IWDG': ('iwdg_v2', ()),
+               'LPTIM1': ('lptim_v1', ('encoder',)), 'LPUART1': ('lpuart_v2', ()),
+               'SPI1': ('spi_v1', ()), 'TIM2': ('tim_v1_l0_tim2', _TIM_L0),
+               'TIM21': ('tim_v1_2ch_l0_tim21', _TIM21_L0),
+               'TIM22': ('tim_v1_2ch_l0_tim22', _TIM21_L0), 'WWDG': ('wwdg_v1', ())}),
+           (_L010, {
+               'ADC_COMMON': ('adc_common_l0', ()), 'EXTI': ('exti_l0', ()),
+               'SYSCFG': ('syscfg_l0', ())}),
+           (tuple(chip for chip in _L0 if chip not in _L010), {
+               'ADC_COMMON': ('adc_common_l0', ('temp',)), 'COMP': ('comp_l0', ()),
+               'EXTI': ('exti_l0', ('pvd', 'comp'))}),
+           (('53', '63', '73', '83'), {
+               'ADC_COMMON': ('adc_common_l0', ('temp', 'lcd')), 'LCD': ('lcd_v1', ())}),
+           # RM0451 10.3 and RM0377 10.3, Cat.1 has only 5 channels
+           (_L0_CAT1, {
+               'DMA1': ('bdma_v1_5ch', ('cselr',)), 'FLASH': ('flash_l0', (
+                   'nzdisable', 'nboot0')),
+               'RCC': ('rcc_l0', ('hsiout',)), 'RTC': ('rtc_v2_l0', ('tamp3',))}),
+           ((*_L0_CAT2, *_L0_CAT3, *_L0_CAT5), {
+               'DMA1': ('bdma_v1', ('cselr',)),
+               'USART1': ('usart_v2', ('uart', 'sync', 'smartcard')),
+               'USART2': ('usart_v2', ('uart', 'sync', 'smartcard'))}),
+           (_L0_CAT2, {
+               'FLASH': ('flash_l0', ('nzdisable',)),
+               'RTC': ('rtc_v2_l0', ('tamp1', 'tamp3'))}),
+           (_L0_CAT3, {
+               'FLASH': ('flash_l0', ()), 'RTC': ('rtc_v2_l0', ('tamp1',))}),
+           (_L0_CAT5, {
+               'FLASH': ('flash_l0', ('bank2', 'nzdisable')),
+               'RTC': ('rtc_v2_l0', ('tamp1', 'tamp3'))}),
+           (('10xB',), {'FLASH': ('flash_l0', ('nzdisable',))}),
+           (('10x4', '10x6'), {'USART2': ('usart_v2_l0_basic', ('flow',))}),
+           (('11', '21'), {
+               'PWR': ('pwr_l0', ('pvd', 'lpds', 'wkup3')),
+               'USART2': ('usart_v2_l0_cat1', ('uart', 'smartcard'))}),
+           (('10x4',), {'PWR': ('pwr_l0', ('lpds', 'wkup3'))}),
+           (('10x6',), {'PWR': ('pwr_l0', ('wkup2', 'wkup3'))}),
+           (('10x8', '10xB'), {'PWR': ('pwr_l0', ('wkup2',))}),
+           (('10x6', '10x8', '10xB'), {'RCC': ('rcc_l0', ('css', 'hsiout'))}),
+           (('11', '21', '31', '41'), {'SYSCFG': ('syscfg_l0', ('fmp', 'comp2'))}),
+           (('31', '41', '71', '81'), {
+               'PWR': ('pwr_l0', ('pvd', 'wkup2', 'wkup3')),
+               'RCC': ('rcc_l0', ('css', 'hsiout', 'fwrst'))}),
+           (('51', '52', '53', '62', '63', *_L0_CAT5), {
+               'FIREWALL': ('firewall_l0', ()), 'I2C2': ('i2c_v2', ()),
+               'SPI2': ('spi_v1', ('i2s',)), 'TIM6': ('tim_v1_basic', ('trgo', 'dma'))}),
+           (('51', '52', '53', '62', '63'), {'PWR': ('pwr_l0', ('pvd', 'wkup2'))}),
+           (('51',), {
+               'RCC': ('rcc_l0', ('css', 'fwrst')),
+               'SYSCFG': ('syscfg_l0', ('fmp', 'i2c2_fmp', 'comp2'))}),
+           (('52', '53', '62', '63', '72', '73', '82', '83'), {
+               'CRS': ('crs_f0', ()), 'RNG': ('rng_v1', ()), 'TSC': ('tsc_v1', ()),
+               'USB': ('usb_v1', ('lpm', 'bcd'))}),
+           (('52', '53', '62', '63'), {
+               'DAC': ('dac_v1_1ch', ()), 'RCC': ('rcc_l0', ('css', 'hsi48', 'fwrst'))}),
+           (('52', '62'), {
+               'SYSCFG': ('syscfg_l0', ('fmp', 'i2c2_fmp', 'comp2', 'hsi48'))}),
+           (('53', '63'), {
+               'SYSCFG': ('syscfg_l0', ('fmp', 'i2c2_fmp', 'comp2', 'hsi48', 'lcd'))}),
+           (('71', '72', '73', '81', '82', '83'), {
+               'I2C3': ('i2c_v2', ('wakeup', 'smbus')),
+               'TIM3': ('tim_v1_l0_tim3', _TIM_L0), 'TIM7': ('tim_v1_basic', (
+                   'trgo', 'dma')),
+               'USART4': ('usart_v2_l0_basic', ('sync', 'flow')),
+               'USART5': ('usart_v2_l0_basic', ('sync',))}),
+           (('71', '81'), {'SYSCFG': ('syscfg_l0', (
+               'fmp', 'i2c2_fmp', 'i2c3_fmp', 'comp2', 'bank2'))}),
+           (('72', '73', '82', '83'), {
+               'DAC': ('dac_v1', ()), 'PWR': ('pwr_l0', ('pvd', 'wkup2', 'wkup3')),
+               'RCC': ('rcc_l0', ('css', 'hsi48', 'hsi48_div6', 'hsiout', 'fwrst'))}),
+           (('72', '82'), {'SYSCFG': ('syscfg_l0', (
+               'fmp', 'i2c2_fmp', 'i2c3_fmp', 'comp2', 'hsi48', 'bank2'))}),
+           (('73', '83'), {'SYSCFG': ('syscfg_l0', (
+               'fmp', 'i2c2_fmp', 'i2c3_fmp', 'comp2', 'hsi48', 'lcd', 'bank2'))}),
+           (('21', '41', '62', '63', '81', '82', '83'), {'AES': ('aes_l1', ())}))
+       for chip in chips
+       for name, (block, features) in names.items()},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -605,6 +711,19 @@ _RESET_VALUES_BY_MANUAL = {
     # RM0410 44.6.1 and RM0431 34.6.1, the block has the one of F74x
     (f'STM32F7{chip}', 'DBGMCU'): {'IDCODE': value}
     for chips, value in ((_F76X, 0x451), (_F72X, 0x452)) for chip in chips
+} | {
+    # RM0367 9.4, all pins are analog, except of the debugger
+    (f'STM32L0{chip}', f'GPIO{port}'): values
+    for chip in _L0
+    for port, values in (
+        ('A', {'MODER': 0xEBFFFCFF, 'OSPEEDR': 0x0C000000, 'PUPDR': 0x24000000}),
+        *((port, {'MODER': 0xFFFFFFFF}) for port in 'BCDEH'))
+} | {
+    # RM0367 33.4.1 and RM0377 27.4.1, the block has the one of Cat.5
+    (f'STM32L0{chip}', 'DBGMCU'): {'IDCODE': value}
+    for chips, value in (
+        (_L0_CAT1, 0x457), (_L0_CAT2, 0x425), (_L0_CAT3, 0x417))
+    for chip in chips
 }
 # constants which depend on the chip and the reference has them different:
 # {(chip, peripheral): {field: constants}}
@@ -672,6 +791,24 @@ _VALUES_BY_MANUAL = {
         'TIM3_TRGO': 4, 'TIM4_TRGO': 5, 'TIM10_CC1': 6, 'TIM6_TRGO': 7,
         'TIM7_TRGO': 8, 'EXTI11': 24, 'EXTI15': 25, 'LPTIM1_OUT': 26}}
     for chip in _F76X
+} | {
+    # RM0367 15.5.4 and RM0376 15.5.4, only L07x and L08x have TIM3 and TIM7
+    (f'STM32L0{chip}', 'DAC'): {'CR.TSEL': {
+        'TIM6_TRGO': 0, **({'TIM3_TRGO': 1, 'TIM3_CC3': 2} if has_tim3 else {}),
+        'TIM21_TRGO': 3, 'TIM2_TRGO': 4, **({'TIM7_TRGO': 5} if has_tim3 else {}),
+        'EXTI9': 6, 'SOFTWARE': 7}}
+    for chips, has_tim3 in (
+        (('52', '53', '62', '63'), False), (('72', '73', '82', '83'), True))
+    for chip in chips
+} | {
+    # RM0367 24.4.2, RM0377 19.4.2 and RM0451 16.4.2, L010 has no comparators, and pins of
+    # tampers are as in RTC
+    (f'STM32L0{chip}', 'LPTIM1'): {'CFGR.TRIGSEL': {
+        'GPIO': 0, 'RTC_ALARMA': 1, 'RTC_ALARMB': 2,
+        **({} if chip in _L0_CAT1 else {'RTC_TAMP1': 3}), 'RTC_TAMP2': 4,
+        **({} if chip in _L0_CAT3 else {'RTC_TAMP3': 5}),
+        **({} if chip in _L010 else {'COMP1_OUT': 6, 'COMP2_OUT': 7})}}
+    for chip in _L0
 }
 # Limits of clocks which are the same as in a described chip: {chip: (chip, ref)}
 _CLOCKS_BY_MANUAL = {

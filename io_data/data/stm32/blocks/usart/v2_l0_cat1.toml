@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L0x1 and from CMSIS headers of STM32L0 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# USART2 of STM32L011 and L021: usart_v2 with smartcard and IrDA, but without wake up from
+# Stop mode, synchronous mode, LIN, receiver timeout and auto baud rate. It is only by the
+# table of features in RM0377 (24.4), the header has all bits. CLKEN is there, because
+# smartcard needs its clock.
+#
+# By RM0377 Rev 10, not measured.
+
+include = ["usart_v2"]
+features = ["uart", "sync", "smartcard"]
+ref = "RM0377 24.8"
+
+[variants]
+# only in imported chips
+l01x = ["uart", "smartcard"]
+
+[CR1]
+UESM = false
+RTOIE = false
+
+[CR2]
+CLKEN = { feature = "smartcard" }
+LBDL = false
+LBDIE = false
+LINEN = false
+ABREN = false
+ABRMOD = false
+RTOEN = false
+
+[CR3]
+WUS = false
+WUFIE = false
+UCESM = false
+
+[RQR]
+ABRRQ = false
+
+[ISR]
+LBDF = false
+RTOF = false
+ABRE = false
+ABRF = false
+WUF = false
+
+[ICR]
+LBDCF = false
+RTOCF = false
+WUCF = false

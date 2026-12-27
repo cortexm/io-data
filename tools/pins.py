@@ -84,6 +84,9 @@ _NAMES = {
     'JTRST': ('NJTRST',),
     'TRACECK': ('TRACECLK',),
     'V_REF_OUT': ('VREF_OUT',),
+    # SYSCFG selects one of the pins (L0)
+    'VREF_OUT_PB0': ('VREF_OUT',),
+    'VREF_OUT_PB1': ('VREF_OUT',),
     'PVD_IN': ('PWR_PVD_IN',),
     # one pin, RTC selects what is there
     'RTC_OUT_ALARM': ('RTC_OUT',),
@@ -108,12 +111,16 @@ _NAMES_BY_MANUAL = {
     # only one bank of NAND (RM0351 16.7, RM0390 11.7)
     'l47x': {'FMC_NCE3': 'FMC_NCE', 'FMC_INT3': 'FMC_INT'},
     'f446': {'FMC_NCE3': 'FMC_NCE', 'FMC_INT3': 'FMC_INT'}}
+# the same at one pin: {(table, pin, name): name in the manual}
+_PIN_NAMES_BY_MANUAL = {
+    # LCD_CAPA in RM0367 10.2.2
+    ('l071', 'PB12', 'LCD_VLCD2'): 'LCD_VLCD1'}
 
 # functions without any number, although CubeMX has 0 or 14 (L1) for some of them
 _ANALOG = re.compile(
     r'(SD)?ADC\d*_\w+|COMP\d_IN[PM]\w*|DAC\d?_OUT\d|OPAMP\d_V\w+'
     r'|RCC_(OSC\w+|CK_IN|LSCO)|PWR_(WKUP\d?|PVD_IN)|RTC_(TAMP\d|TS|AF\d)'
-    r'|VREF_OUT|\w+_VBUS')
+    r'|VREF_OUT|\w+_VBUS|LCD_VLCD\d')
 # functions which have a number only in some silicons, or only at some pins
 _SOMETIMES_ANALOG = re.compile(r'USB_D[PM]|SWPMI1_IO|RTC_OUT\d?')
 _ANALOG_IN_SERIES = {
@@ -257,6 +264,8 @@ def functions(mcu, peripherals):
                 if _SKIPPED.fullmatch(signal):
                     continue
                 for name in _names(signal, table, peripherals):
+                    name = _PIN_NAMES_BY_MANUAL.get(
+                        (table, match[0], name), name)
                     name += comparators.get((match[0], signal), '')
                     number = _number(
                         name, numbers.get((match[0], signal)), mcu.series)

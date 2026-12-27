@@ -11,10 +11,10 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 113 MCUs of F0, F2, F3, F4,
-F7, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
+limits of clocks, by manuals and datasheets (not measured). Other 132 MCUs of F0, F2, F3, F4,
+F7, L0, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
 not reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and
-of clocks only the limit of the core (H7 all limits). All 123 chips have pins and their alternate
+of clocks only the limit of the core (H7 all limits). All 142 chips have pins and their alternate
 functions, by `STM32_open_pin_data`, a half of the tables is compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -397,7 +397,8 @@ dma = []
 
 - `size` is a number of bytes, `"64K"` or `"1M"`. When it depends on the code of FLASH
   size in the name of the device (STM32F303V**C**), it is a table with all codes. Each
-  table of sizes in a chip must have the same codes.
+  table of sizes in a chip must have the same codes. 0 there means that the MCU with this
+  code doesn't have the memory (`EEPROM1` of STM32L073x8).
 - `access`: letters of `rwx`. FLASH, EEPROM and OTP are without `w`, they are written by
   their peripheral.
 - `dma`: required list of all masters (DMA, ETH, USB, LTDC, ...) which can access it.
@@ -901,6 +902,31 @@ doubtful:
 Blocks of F4 were corrected by it: QUADSPI has `DMAEN` and no `FRCM` (`quadspi_v1_f4`), DMA2D is
 older than the one of H743 (`dma2d_h7_f4`) and CAN3 of F413 and F423 has only 14 filters.
 
+L0 (19 MCUs) is complete, by RM0367 (L0x3), RM0376 (L0x2), RM0377 (L0x1) and RM0451 (L010).
+The manuals divide it to categories, which are also the silicons: Cat.1 (L010x4, L011, L021,
+DEV_ID 0x457), Cat.2 (L010x6, L031, L041, 0x425), Cat.3 (L010x8, L05x, L06x, 0x417) and Cat.5
+(L010xB, L07x, L08x, 0x447). Block and features of each peripheral are given by the manual, as
+in F7. New blocks have suffix `_l0`. L073, L052, L031 and L010x6 were compared with their
+manuals, all of them with headers and SVD. Core is `cm0plus`, only L05x to L08x have MPU by
+headers. SVD has many errors: no DBGMCU in L0x1, shifted interrupts and no LCD bits of RCC in
+L0x3, peripherals and bits of the biggest MCU in all of them. What is doubtful:
+
+- `FLASH.PECR.NZDISABLE` is at bit 23 in manuals and SVD, at bit 22 in headers of Cat.5.
+- `DBGMCU.APB1_FZ.DBG_I2C3_STOP` is at bit 30 in manuals, at bit 23 in headers. Bit 22 for I2C2
+  is only in headers, our data don't have it.
+- `FLASH.OPTR.NBOOT_SEL` and `NBOOT0` of Cat.1 are not in headers, `PWR.CR.LPDS` of L010x4 only
+  in RM0451.
+- What USART2 of Cat.1 and Cat.2 and USART4 and USART5 have is only by tables of implementation
+  in manuals, headers have one type for all.
+- RM0451 has TIM22 in RCC and interrupts of all L010, but only L010xB has it by headers and
+  `STM32_open_pin_data`, so our data too. `DMA1` of L010x4 has 5 channels by the manual, 7 in
+  its header.
+- `SYSCFG.CFGR2.LCD_CAPA` has 5 bits in RM0367 and 3 bits in headers of L053 and L063.
+- `CPUID` is by headers (r0p0), manuals of ST don't have it.
+- MCUs of Cat.5 with 64 KB of FLASH have only bank 2 of EEPROM (3 KB), so `EEPROM1` has size 0
+  there. `STM32_open_pin_data` has 6 KB for one of them.
+- `PB12` of Cat.5 has `LCD_VLCD2` in CubeMX, by RM0367 10.2.2 it is `LCD_VLCD1`.
+
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
 
@@ -948,8 +974,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
   doesn't say it.
 
 Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
-of each table says with which ones. 15 of 36 tables have no datasheet here (F042, F303x8, F373,
-small F4, F42x, F446, L100xC, and L4 except of L47x and L4+). Peripheral and number of each function
+of each table says with which ones. 19 of 40 tables have no datasheet here (F042, F303x8, F373,
+small F4, F42x, F446, L0, L100xC, and L4 except of L47x and L4+). Peripheral and number of each function
 were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
 
 - CubeMX has `EVENTOUT` at PC13 to PC15 and PI8 of F405 to F417, DS8626 doesn't, our data

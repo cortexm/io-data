@@ -1,0 +1,189 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32L0x1, CMSIS header stm32l071xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32L010xB is here, both have the same DEV_ID.
+
+include = ["STM32L010xB"]
+devices = ["STM32L071x8", "STM32L071xB", "STM32L071xZ"]
+imported = true
+incomplete = false
+svd = "STM32L0x1"
+
+[core]
+features = ["mpu"]
+
+[memory]
+ref = "RM0367 2.1.3, 2.3, 3.3.1 (tables 6, 8 and 10), 3.7, 32.3, RM0376 3.3.1, RM0377 3.3.1"
+EEPROM = false
+
+[memory.FLASH]
+size = { 8 = "64K", B = "128K", Z = "192K" }
+banks = { count = 2 }
+sectors = [{ count = 768, size = 128 }]
+
+[memory.EEPROM1]
+description = "Data EEPROM, bank 1"
+base = 0x08080000
+size = { 8 = 0, B = "3K", Z = "3K" }
+access = "rx"
+dma = ["DMA1"]
+program = [1, 2, 4]
+erased = 0
+
+[memory.EEPROM2]
+description = "Data EEPROM, bank 2"
+base = 0x08080C00
+size = "3K"
+access = "rx"
+dma = ["DMA1"]
+program = [1, 2, 4]
+erased = 0
+
+[factory]
+TS_CAL1 = { address = 0x1FF8007A, size = 2, temperature = 30, vdda = 3000, ref = "stm32l0xx_ll_adc.h" }
+TS_CAL2 = { address = 0x1FF8007E, size = 2, temperature = 130, vdda = 3000, ref = "stm32l0xx_ll_adc.h" }
+
+# by the manual, not compared with a described chip
+[TIM3]
+block = "tim_v1_l0_tim3"
+base = 0x40000400
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+irq = { TIM3 = 16 }
+
+# by the manual, not compared with a described chip
+[TIM6]
+block = "tim_v1_basic"
+base = 0x40001000
+features = ["trgo", "dma"]
+irq = { TIM6 = 17 }
+
+# by the manual, not compared with a described chip
+[TIM7]
+block = "tim_v1_basic"
+base = 0x40001400
+features = ["trgo", "dma"]
+irq = { TIM7 = 18 }
+
+# by the manual, not compared with a described chip
+[SPI2]
+block = "spi_v1"
+base = 0x40003800
+features = ["i2s"]
+irq = { SPI2 = 26 }
+
+# by the manual, not compared with a described chip
+[USART4]
+block = "usart_v2_l0_basic"
+base = 0x40004C00
+features = ["sync", "flow"]
+irq = { USART4_5 = 14 }
+
+# by the manual, not compared with a described chip
+[USART5]
+block = "usart_v2_l0_basic"
+base = 0x40005000
+features = ["sync"]
+irq = { USART4_5 = 14 }
+
+# by the manual, not compared with a described chip
+[I2C2]
+block = "i2c_v2"
+base = 0x40005800
+irq = { I2C2 = 24 }
+
+# by the manual, not compared with a described chip
+[PWR]
+features = ["pvd", "wkup2", "wkup3"]
+irq = { PVD = 1 }
+
+# by the manual, not compared with a described chip
+[I2C3]
+block = "i2c_v2"
+base = 0x40007800
+features = ["wakeup", "smbus"]
+irq = { I2C3 = 21 }
+
+# by the manual, not compared with a described chip
+[LPTIM1.values]
+"CFGR.TRIGSEL" = { COMP1_OUT = 6, COMP2_OUT = 7 }
+
+# by the manual, not compared with a described chip
+[SYSCFG]
+features = ["fmp", "i2c2_fmp", "i2c3_fmp", "comp2", "bank2"]
+
+# by the manual, not compared with a described chip
+[COMP]
+block = "comp_l0"
+base = 0x40010018
+irq = { ADC_COMP = 12 }
+
+# by the manual, not compared with a described chip
+[EXTI]
+features = ["pvd", "comp"]
+
+# by the manual, not compared with a described chip
+[FIREWALL]
+block = "firewall_l0"
+base = 0x40011C00
+
+# by the manual, not compared with a described chip
+[ADC]
+irq = { ADC_COMP = 12, ADC = false }
+
+# by the manual, not compared with a described chip
+[ADC_COMMON]
+features = ["temp"]
+
+# by the manual, not compared with a described chip
+[USART1]
+block = "usart_v2"
+base = 0x40013800
+features = ["uart", "sync", "smartcard"]
+irq = { USART1 = 27 }
+
+# by the manual, not compared with a described chip
+[DMA1.requests]
+SPI2_RX = { 4 = 2, 6 = 2 }
+SPI2_TX = { 5 = 2, 7 = 2 }
+USART1_RX = { 3 = 3, 5 = 3 }
+USART1_TX = { 2 = 3, 4 = 3 }
+I2C2_RX = { 5 = 7 }
+I2C2_TX = { 4 = 7 }
+I2C3_RX = { 3 = 14, 5 = 14 }
+I2C3_TX = { 2 = 14, 4 = 14 }
+TIM3_CH1 = { 5 = 10 }
+TIM3_CH3 = { 2 = 10 }
+TIM3_CH4 = { 3 = 10 }
+TIM3_UP = { 3 = 10 }
+TIM3_TRIG = { 6 = 10 }
+TIM6_UP = { 2 = 9 }
+TIM7_UP = { 4 = 15 }
+USART4_RX = { 2 = 12, 6 = 12 }
+USART4_TX = { 3 = 12, 7 = 12 }
+USART5_RX = { 2 = 13, 6 = 13 }
+USART5_TX = { 3 = 13, 7 = 13 }
+
+# by the manual, not compared with a described chip
+[RCC]
+features = ["css", "hsiout", "fwrst"]
+
+# by the manual, not compared with a described chip
+[FLASH]
+features = ["bank2", "nzdisable"]
+
+# by the manual, not compared with a described chip
+[GPIOE]
+block = "gpio_v2"
+base = 0x50001000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+[pins]
+missing = []

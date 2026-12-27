@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# Basic USART of STM32L0, without wake up from Stop mode, smartcard, IrDA, LIN, receiver
+# timeout and auto baud rate, by tables of features in the manuals (headers have all USART
+# the same). Full ones are usart_v2. Features:
+#   sync: synchronous mode, only USART4 and USART5
+#   flow: RTS and CTS, not in USART5
+# USART2 of L010x4 and L010x6 has only flow.
+#
+# By RM0367 Rev 8 (table 148), RM0376, RM0377 and RM0451, not measured.
+
+include = ["usart_v2"]
+description = "Universal synchronous and asynchronous receiver and transmitter, basic"
+features = ["uart", "sync", "smartcard", "flow"]
+ref = "RM0367 29.8, RM0451 21.8"
+
+[variants]
+# only in imported chips
+l07x = ["sync", "flow"]
+l010 = ["flow"]
+
+[CR1]
+UESM = false
+OVER8 = { feature = [] }
+
+[CR3]
+RTSE = { feature = "flow" }
+CTSE = { feature = "flow" }
+CTSIE = { feature = "flow" }
+ONEBIT = { feature = [] }
+WUS = false
+WUFIE = false
+UCESM = false
+
+[ISR]
+CTSIF = { feature = "flow" }
+CTS = { feature = "flow" }
+WUF = false
+
+[ICR]
+CTSCF = { feature = "flow" }
+WUCF = false

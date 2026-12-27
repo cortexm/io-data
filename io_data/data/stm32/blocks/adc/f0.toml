@@ -67,12 +67,11 @@ AWD1IE = { bits = { lsb = 7 }, description = "Interrupt by AWD1" }
 [CR]
 description = "Control. Bits are set by software and cleared by hardware"
 address_offset = 0x08
-write_action = "oneToSet"
-ADEN = { bits = { lsb = 0 }, description = "Enable" }
-ADDIS = { bits = { lsb = 1 }, description = "Disable" }
-ADSTART = { bits = { lsb = 2 }, description = "Start conversions" }
-ADSTP = { bits = { lsb = 4 }, description = "Stop conversions" }
-ADCAL = { bits = { lsb = 31 }, description = "Start calibration, only when ADC is disabled" }
+ADEN = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Enable" }
+ADDIS = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Disable" }
+ADSTART = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Start conversions" }
+ADSTP = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Stop conversions" }
+ADCAL = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Start calibration, only when ADC is disabled" }
 
 [CFGR1]
 description = "Configuration 1, written only when ADSTART is 0"

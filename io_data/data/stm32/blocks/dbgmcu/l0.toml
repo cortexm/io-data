@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, constants and
+# descriptions are ours.
+#
+# DBGMCU of STM32L0, without trace. It is on APB2, so it needs its clock (RCC), and
+# registers are reset only by power on.
+#
+# What sources have different: I2C3 is at bit 30 in manuals and at bit 23 in headers, I2C2
+# (bit 22) is only in headers and SVD, it has no SMBus.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, not measured.
+
+description = "Debug support"
+features = []
+ref = "RM0367 33.4.1, 33.9"
+
+[[original]]
+svd = ["STM32L0*"]
+extra = ["APB1_FZ.DBG_I2C2_STOP"]
+name = { "APB1_FZ.DBG_LPTIM1_STOP" = "DBG_LPTIMER_STOP" }
+
+[variants]
+# only in imported chips
+l0 = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000447
+reset_mask = 0x00000FFF
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x457 in Cat.1, 0x425 in Cat.2, 0x417 in Cat.3, 0x447 in Cat.5" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration, with PWR.CR.ULP also FWU must be set"
+address_offset = 0x04
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+
+[APB1_FZ]
+description = "Peripherals of APB1 stopped when the core is halted"
+address_offset = 0x08
+role = "freeze"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_TIM3_STOP = { bits = { lsb = 1 }, peripheral = "TIM3" }
+DBG_TIM6_STOP = { bits = { lsb = 4 }, peripheral = "TIM6" }
+DBG_TIM7_STOP = { bits = { lsb = 5 }, peripheral = "TIM7" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, peripheral = "RTC" }
+DBG_WWDG_STOP = { bits = { lsb = 11 }, peripheral = "WWDG" }
+DBG_IWDG_STOP = { bits = { lsb = 12 }, peripheral = "IWDG" }
+DBG_I2C1_STOP = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Only SMBus timeout" }
+DBG_I2C3_STOP = { bits = { lsb = 30 }, peripheral = "I2C3", description = "Only SMBus timeout" }
+DBG_LPTIM1_STOP = { bits = { lsb = 31 }, peripheral = "LPTIM1" }
+
+[APB2_FZ]
+description = "Peripherals of APB2 stopped when the core is halted"
+address_offset = 0x0C
+role = "freeze"
+DBG_TIM21_STOP = { bits = { lsb = 2 }, peripheral = "TIM21" }
+DBG_TIM22_STOP = { bits = { lsb = 5 }, peripheral = "TIM22" }

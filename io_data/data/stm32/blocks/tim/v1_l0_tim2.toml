@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# TIM2 of STM32L0: the same as tim_v1, with sources of inputs. TIM3 has tim_v1_l0_tim3.
+# L010 has no comparators and only L0x2 and L0x3 have HSI48.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, not measured.
+
+include = ["tim_v1"]
+ref = "RM0367 21.4"
+
+[variants]
+# only in imported chips
+l0 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+ETR_RMP = { bits = { lsb = 0, width = 3 }, description = "Source of external trigger, 1 and 2 are the same as GPIO", values = { GPIO = 0, HSI16 = { value = 3, description = "Only with RCC.CR.HSIOUTEN, not in MCUs of Cat.3" }, HSI48 = { value = 4, description = "It must be divided by ETPS" }, LSE = 5, COMP2_OUT = 6, COMP1_OUT = 7 } }
+TI4_RMP = { bits = { lsb = 3, width = 2 }, description = "Source of TI4, 3 is the same as GPIO", values = { GPIO = 0, COMP2_OUT = 1, COMP1_OUT = 2 } }

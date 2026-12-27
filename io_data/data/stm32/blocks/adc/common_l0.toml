@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# Clock and internal channels of ADC of STM32L0, it is at offset 0x308 from ADC.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, features also by headers, not measured.
+#
+# Features:
+#   temp: temperature sensor, not in L010
+#   lcd: channel 16, only in MCUs with LCD
+
+description = "Common registers of ADC"
+features = ["temp", "lcd"]
+ref = "RM0367 14.12.11"
+original = [{ svd = ["STM32L0*"], missing = ["CCR.VLCDEN"] }]
+
+[variants]
+# only in imported chips
+l010 = []
+l0x1_l0x2 = ["temp"]
+l0x3 = ["temp", "lcd"]
+
+[CCR]
+description = "Clock and internal channels, written only when ADSTART is 0"
+address_offset = 0x00
+VREFEN = { bits = { lsb = 22 }, description = "Internal reference voltage" }
+TSEN = { bits = { lsb = 23 }, feature = "temp", description = "Temperature sensor" }
+VLCDEN = { bits = { lsb = 24 }, feature = "lcd", description = "Voltage of LCD" }
+LFMEN = { bits = { lsb = 25 }, description = "Low frequency mode, required below 3.5 MHz" }
+
+[CCR.PRESC]
+description = "Divider of asynchronous clock, written only when ADC is disabled"
+bits = { lsb = 18, width = 4 }
+
+[CCR.PRESC.values]
+DIV1 = 0
+DIV2 = 1
+DIV4 = 2
+DIV6 = 3
+DIV8 = 4
+DIV10 = 5
+DIV12 = 6
+DIV16 = 7
+DIV32 = 8
+DIV64 = 9
+DIV128 = 10
+DIV256 = 11

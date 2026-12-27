@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L0x3 and from CMSIS headers of STM32L0 of STMicroelectronics
+# (Apache-2.0), changed: names fixed, constants and descriptions are ours.
+#
+# TIM3 of STM32L0 (only Cat.5): the same as tim_v1, with sources of inputs. The manual has
+# all bits of TIx as TI_RMP, their numbers are by headers. L071 and L081 have neither USB
+# nor HSI48.
+#
+# By RM0367 Rev 8, RM0376 and RM0377, not measured.
+
+include = ["tim_v1"]
+ref = "RM0367 21.4"
+
+[variants]
+# only in imported chips
+l0 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+
+[OR]
+description = "Options, sources of inputs and functions of pins"
+address_offset = 0x50
+ETR_RMP = { bits = { lsb = 0, width = 2 }, description = "Source of external trigger, 1 and 3 are the same as GPIO", values = { GPIO = 0, HSI48_DIV6 = { value = 2, description = "Only with RCC.CRRCR.HSI48DIV6EN" } } }
+TI1_RMP = { bits = { lsb = 2 }, description = "Source of TI1", values = { USB_SOF = 0, GPIO = 1 } }
+TI2_RMP = { bits = { lsb = 3 }, description = "Timer connected to PB5", values = { TIM22_CH2 = 0, TIM3_CH2 = 1 } }
+TI4_RMP = { bits = { lsb = 4 }, description = "Function of PC9", values = { USB_NOE = 0, TIM3_CH4 = 1 } }

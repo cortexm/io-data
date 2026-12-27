@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L0x1 and STM32L0x3 and from CMSIS headers of STM32L0 of
+# STMicroelectronics (Apache-2.0), changed: names and reset values fixed, constants and
+# descriptions are ours.
+#
+# ADC of STM32L0: as adc_f0, with a voltage regulator, oversampling and a calibration
+# factor which can be written. CCR is in adc_common_l0.
+#
+# By RM0367 Rev 8, RM0376, RM0377 and RM0451, not measured.
+
+include = ["adc_f0"]
+features = []
+ref = "RM0367 14.12"
+
+[[original]]
+svd = ["STM32L0*"]
+
+[original.name]
+"ISR.AWD1" = "AWD"
+"IER.AWD1IE" = "AWDIE"
+"CFGR1.AWD1*" = "AWD*"
+"CFGR1.WAIT" = "AUTDLY"
+"SMPR.SMP" = "SMPR"
+
+[[original]]
+header = ["stm32l0*"]
+
+[original.name]
+"ISR.AWD1" = "AWD"
+"IER.AWD1IE" = "AWDIE"
+"CFGR1.AWD1*" = "AWD*"
+
+[variants]
+# only in imported chips
+l0 = []
+
+[ISR]
+EOCAL = { bits = { lsb = 11 }, description = "End of calibration" }
+
+[IER]
+EOCALIE = { bits = { lsb = 11 }, description = "Interrupt by EOCAL" }
+
+[CR]
+ADVREGEN = { bits = { lsb = 28 }, description = "Voltage regulator, turned on also by ADEN and ADCAL, off only by software" }
+
+# TRG4 is TIM21 in MCUs without TIM22 (L010x4, L011 and L021)
+[CFGR1.EXTSEL]
+description = "External trigger, TIM22_TRGO is TIM21_TRGO in MCUs of Cat.1"
+
+[CFGR1.EXTSEL.values]
+TIM1_TRGO = false
+TIM1_CC4 = false
+TIM15_TRGO = false
+TIM6_TRGO = 0
+TIM21_CC2 = 1
+TIM2_TRGO = 2
+TIM2_CC4 = 3
+TIM22_TRGO = 4
+TIM2_CC3 = 5
+TIM3_TRGO = 6
+EXTI11 = 7
+
+[CFGR2]
+original = []
+OVSE = { bits = { lsb = 0 }, description = "Oversampling" }
+OVSR = { bits = { lsb = 2, width = 3 }, description = "Number of samples", values = { SAMPLES2 = 0, SAMPLES4 = 1, SAMPLES8 = 2, SAMPLES16 = 3, SAMPLES32 = 4, SAMPLES64 = 5, SAMPLES128 = 6, SAMPLES256 = 7 } }
+OVSS = { bits = { lsb = 5, width = 4 }, description = "Shift of the sum to the right, 0 to 8" }
+TOVS = { bits = { lsb = 9 }, description = "Each sample needs a trigger" }
+
+[CFGR2.CKMODE]
+values = { ADCCLK = { value = 0, description = "Asynchronous, HSI16, divided by CCR.PRESC" }, PCLK = { value = 3, description = "Only with duty cycle of 50 %" } }
+
+[SMPR.SMP.values]
+CYCLES_1_5 = 0
+CYCLES_3_5 = 1
+CYCLES_7_5 = 2
+CYCLES_12_5 = 3
+CYCLES_19_5 = 4
+CYCLES_39_5 = 5
+CYCLES_79_5 = 6
+CYCLES_160_5 = 7
+CYCLES_13_5 = false
+CYCLES_28_5 = false
+CYCLES_41_5 = false
+CYCLES_55_5 = false
+CYCLES_71_5 = false
+CYCLES_239_5 = false
+
+[CHSELR]
+description = "Converted channels, 16 is VLCD, 17 VREFINT and 18 temperature sensor"
+CHSEL = { bits = { count = 19 } }
+CHSEL18 = false
+
+[CALFACT]
+description = "Calibration factor, written only when ADC is enabled and doesn't convert"
+address_offset = 0xB4
+CALFACT = { bits = { lsb = 0, width = 7 } }

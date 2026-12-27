@@ -189,6 +189,13 @@ class TestMemory(_TestChip):
         self._error(
             'not a code', CHIP + MEMORY.replace('{ 8 = "4K"', '{ big = "4K"'))
 
+    def test_missing_with_code(self):
+        """MCU with size 0 doesn't have the memory"""
+        chip = self._chip(CHIP + MEMORY.replace('{ 8 = "4K"', '{ 8 = 0'))
+        self.assertNotIn('SRAM1', chip.memories('8'))
+        self.assertEqual(chip.memories('B')['SRAM1'].size, 0x2000)
+        self._memory_error('wrong size', 'aliases = []\n[memory.Y]\nsize = 0')
+
     def test_no_codes(self):
         """Code isn't needed when the chip has only one size"""
         memory = self._memory('')
@@ -208,7 +215,7 @@ class TestMemory(_TestChip):
             with self.subTest(text):
                 self._memory_error(message, text)
         for old, new, message in (
-                ('"4K"', '"4k"', 'wrong size'), ('"4K"', '0', 'wrong size'),
+                ('"4K"', '"4k"', 'wrong size'), ('"4K"', 'false', 'wrong size'),
                 ('"rwx"', '"wr"', 'wrong access'), ('"rwx"', '""', 'access'),
                 ('"DMA2"]', '"DMA3"]', 'unknown peripheral DMA3'),
                 ('dma = []', '', "'dma' is missing")):
@@ -506,7 +513,10 @@ class TestData(unittest.TestCase):
                         sum(size for _, size in flash.sectors), flash.size)
                     self.assertTrue(flash.program)
                 self.assertIn('FLASH_SIZE', chip.factory)
-                self.assertTrue(chip.dma_routes('USART1_TX'))
+                # small L0 have only USART2
+                self.assertTrue(
+                    chip.dma_routes('USART1_TX')
+                    or chip.dma_routes('USART2_TX'))
                 self.assertEqual(
                     {route.dma for route in chip.routes},
                     {name for name in chip.peripherals

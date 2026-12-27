@@ -407,6 +407,187 @@ factory = { UID = { ref = "RM0390 34.1" }, FLASH_SIZE = { ref = "RM0390 34.2" } 
 size = { C = "256K", E = "512K" }
 sectors = [{ count = 4, size = "16K" }, { count = 1, size = "64K" }, { count = 3, size = "128K" }]
 
+# L0. Sizes of smaller MCUs are by STM32_open_pin_data. L010 doesn't have the temperature
+# sensor.
+
+# Cat.1
+[[memories]]
+chips = ["STM32L010x4"]
+base = "STM32L152xE"
+ref = "RM0451 2.1.3, 2.3, 3.3.1 (table 6), 3.7"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = 128, banks = false, program = [1, 2, 4] }
+SRAM = { size = "2K" }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = "16K"
+banks = false
+sectors = [{ count = 128, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = false
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32L011", "STM32L021"]
+base = "STM32L152xE"
+ref = "RM0377 2.1.3, 2.3, 3.3.1 (table 5), 3.7"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = 512, banks = false, program = [1, 2, 4] }
+SRAM = { size = "2K" }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 3 = "8K", 4 = "16K" }
+banks = false
+sectors = [{ count = 128, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E, temperature = 130 }
+
+# Cat.2 and Cat.3
+[[memories]]
+chips = ["STM32L010x6", "STM32L010x8"]
+base = "STM32L152xE"
+ref = "RM0451 2.1.3, 2.3, 3.3.1 (tables 7 and 8), 3.7"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = 256, banks = false, program = [1, 2, 4] }
+SRAM = { size = "8K" }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K" }
+banks = false
+sectors = [{ count = 512, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = false
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32L031", "STM32L041"]
+base = "STM32L152xE"
+ref = "RM0377 2.1.3, 2.3, 3.3.1 (table 6), 3.7"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = "1K", banks = false, program = [1, 2, 4] }
+SRAM = { size = "8K" }
+SYSTEM = { size = "4K", banks = false }
+
+[memories.FLASH]
+size = { 4 = "16K", 6 = "32K" }
+banks = false
+sectors = [{ count = 256, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E, temperature = 130 }
+
+[[memories]]
+chips = ["STM32L05*", "STM32L06*"]
+base = "STM32L152xE"
+ref = "RM0367 2.1.3, 2.3, 3.3.1 (table 5), 3.7, 32.3, RM0376 3.3.1, RM0377 3.3.1"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = "2K", banks = false, program = [1, 2, 4] }
+SRAM = { size = "8K" }
+SYSTEM = { size = "4K", banks = false }
+USBRAM = { size = "1K", spread = false, ref = "RM0367 2.2.2, 32.3" }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K" }
+banks = false
+sectors = [{ count = 512, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E, temperature = 130 }
+
+# Cat.5, L010xB has only one bank
+[[memories]]
+chips = ["STM32L010xB"]
+base = "STM32L152xE"
+ref = "RM0451 2.1.3, 2.3, 3.3.1 (table 9), 3.7"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = { size = 512, banks = false, program = [1, 2, 4] }
+SRAM = { size = "20K" }
+SYSTEM = { banks = false }
+
+[memories.FLASH]
+size = "128K"
+banks = false
+sectors = [{ count = 1024, size = 128 }]
+program = [4, 64]
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = false
+TS_CAL2 = false
+
+# Both banks of FLASH are next to each other. MCUs with 64 KB have only bank 1 of FLASH and
+# only bank 2 of EEPROM.
+[[memories]]
+chips = ["STM32L07*", "STM32L08*"]
+base = "STM32L152xE"
+ref = "RM0367 2.1.3, 2.3, 3.3.1 (tables 6, 8 and 10), 3.7, 32.3, RM0376 3.3.1, RM0377 3.3.1"
+calibration = "stm32l0xx_ll_adc.h"
+EEPROM = false
+SRAM = { size = "20K" }
+SYSTEM = { banks = false }
+USBRAM = { size = "1K", spread = false, ref = "RM0367 2.2.2, 32.3" }
+
+[memories.FLASH]
+size = { 8 = "64K", B = "128K", Z = "192K" }
+sectors = [{ count = 768, size = 128 }]
+program = [4, 64]
+
+[memories.EEPROM1]
+description = "Data EEPROM, bank 1"
+base = 0x08080000
+size = { 8 = 0, B = "3K", Z = "3K" }
+access = "rx"
+dma = ["DMA1"]
+program = [1, 2, 4]
+erased = 0
+
+[memories.EEPROM2]
+description = "Data EEPROM, bank 2"
+base = 0x08080C00
+size = "3K"
+access = "rx"
+dma = ["DMA1"]
+program = [1, 2, 4]
+erased = 0
+
+[memories.factory]
+UID = { address = [0x1FF80050, 0x1FF80054, 0x1FF80064] }
+FLASH_SIZE = { address = 0x1FF8007C }
+VREFINT_CAL = { address = 0x1FF80078 }
+TS_CAL1 = { address = 0x1FF8007A }
+TS_CAL2 = { address = 0x1FF8007E, temperature = 130 }
+
 # L1. RM0038 has sizes only for the biggest MCU of each category, smaller ones are by
 # datasheets. L100 doesn't have the calibration of the temperature sensor.
 
