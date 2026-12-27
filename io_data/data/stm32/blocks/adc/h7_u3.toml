@@ -57,6 +57,8 @@ u3 = []
 
 [ISR]
 JQOVF = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+# it is rc_w1 here (RM0487 23.7.1), read-only in H743 and U5
+LDORDY = { access = "read-write" }
 
 [IER]
 JQOVFIE = { bits = { lsb = 10 }, description = "Interrupt by JQOVF" }
