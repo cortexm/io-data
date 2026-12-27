@@ -186,8 +186,43 @@ typedef struct
             #endif''')
         self.assertNotIn('HASH', _header.Header(text).instances)
         defines = _header.device_defines('stm32l4p5xx')
-        self.assertEqual(defines, {'STM32L4P5xx': 1})
+        self.assertEqual(defines['STM32L4P5xx'], 1)
         self.assertIn('HASH', _header.Header(text, defines).instances)
+
+    def test_secure(self):
+        """TEST1_NS is TEST1, TEST1_S its address for the secure state"""
+        text = self._replaced(
+            HEADER, '#define TEST1          ((TEST_TypeDef *) TEST1_BASE)', '''
+            #define TEST1_NS ((TEST_TypeDef *) TEST1_BASE)
+            #if defined (__ARM_FEATURE_CMSE) && (__ARM_FEATURE_CMSE == 3U)
+            #define TEST1_S  ((TEST_TypeDef *) 0x50001000UL)
+            #define TEST2_S  ((TEST_TypeDef *) 0x50002000UL)
+            #define TEST1    TEST1_S
+            #endif''')
+        header = _header.Header(text)
+        self.assertEqual(header.instances['TEST1'][1], 0x40001000)
+        self.assertEqual((header.secure, header.secure_offset), ({}, 0))
+        self.assertEqual(self._compare(header=text), [])
+        header = _header.Header(text, _header.device_defines('test'))
+        self.assertEqual(header.secure_offset, 0x10000000)
+        self.assertEqual(
+            header.secure, {'TEST1': 0x50001000, 'TEST2': 0x50002000})
+        # it doesn't have the other one in the header
+        self.assertEqual(header.instances['TEST2'][1], 0x40002000)
+        self.assertFalse(any(
+            address >= 0x50000000 for address in header.registers))
+        text = text.replace('#if defined (__ARM_FEATURE_CMSE) && ', '#if 1 //')
+        self.assertIn(
+            ('extra', 'TEST1.secure', '0x50001000, ours none'),
+            self._compare(header=text))
+
+    def test_copy_of_arm(self):
+        """SCB_NS is another instance, when SCB exists"""
+        text = self._replaced(
+            HEADER, '#endif',
+            '#define TEST1_NS ((TEST_TypeDef *) 0x40021000UL)\n#endif')
+        self.assertEqual(
+            _header.Header(text).instances['TEST1_NS'][1], 0x40021000)
 
     def test_library(self):
         """Functions in ROM have tables of pointers, they are not registers"""

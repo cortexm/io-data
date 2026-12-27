@@ -181,16 +181,19 @@ def parts(name, lsb, mask):
 def device_defines(name):
     """Macro which selects the MCU, projects give it to the compiler
 
-    Types of HASH in stm32l4p5xx.h are only for `#if STM32L4P5xx`.
+    Types of HASH in stm32l4p5xx.h are only for `#if STM32L4P5xx`. The other macro
+    is for code of the secure state, most headers have secure addresses only with it.
     """
-    return {name.upper().replace('X', 'x'): 1}
+    return {name.upper().replace('X', 'x'): 1, '__ARM_FEATURE_CMSE': 3}
 
 
 class Header:
     """Peripherals, registers and macros of one header
 
     Attributes:
-        instances: dict {name: (type name, address)}
+        instances: dict {name: (type name, address)}, SPI1_NS is SPI1
+        secure: dict {name: address for the secure state of TrustZone}, SPI1_S
+        secure_offset: their common offset, 0 without TrustZone
         registers: dict {address: list of Place}
         macros: dict {prefix of field macros: (lsb, mask)}, SPI_CFG1_DSIZE
         interrupts: dict {number: name}
@@ -211,14 +214,29 @@ class Header:
             int(number): name for name, number in _IRQ.findall(code)
             if int(number) >= 0}
         self.instances = {}
+        self.secure = {}
         self.registers = {}
+        found = {}
         for name, value in self._defines.items():
             match = _INSTANCE.match(value)
             if match and match[1] in self._types:
-                address = self._preprocessor.value(match[2])
-                self.instances[name] = match[1], address
-                self._add(name, match[1], address)
-                self._add_parts(name, match[1], address)
+                found[name] = match[1], self._preprocessor.value(match[2])
+        self.secure_offset = self._secure_offset(found)
+        for name, (type_name, address) in found.items():
+            base = name.removesuffix('_S')
+            if base != name and self.secure_offset:
+                self.secure[base] = address
+                if f'{base}_NS' in found:
+                    continue
+                # GTZC_TZIC_S of U3 has only this address, SVD has both
+                name, address = base, address - self.secure_offset
+            base = name.removesuffix('_NS')
+            # SCB_NS of ARM is a copy of SCB at another address
+            if base not in found:
+                name = base
+            self.instances[name] = type_name, address
+            self._add(name, type_name, address)
+            self._add_parts(name, type_name, address)
         self.macros = {}
         for name, value in self._defines.items():
             field = name.removesuffix('_Pos')
@@ -233,6 +251,19 @@ class Header:
                     # ERRBNK_IEBR0_VALID_Msk as "1UL << )"), so nobody can use
                     # it. The field is then reported as missing.
                     continue
+
+    @staticmethod
+    def _secure_offset(found):
+        """Offset of addresses for the secure state, 0 without TrustZone
+
+        It is the most common one, stm32h5f5xx.h has another one at ETH_MAC and
+        USB_OTG_HS.
+        """
+        offsets = collections.Counter(
+            address - found[f'{name[:-2]}_NS'][1]
+            for name, (_, address) in found.items()
+            if name.endswith('_S') and f'{name[:-2]}_NS' in found)
+        return offsets.most_common(1)[0][0] if offsets else 0
 
     def _members(self, body):
         """List of tuples (access, type, name, count)"""
@@ -556,6 +587,25 @@ def _member_name(name):
     return re.sub(r'[\[\]]', '', name).upper()
 
 
+def _compare_secure(chip, header):
+    """Addresses for the secure state, headers without TrustZone have none"""
+    for peripheral in chip.peripherals.values():
+        found = {
+            header.secure.get(name)
+            for name, (_, address) in header.instances.items()
+            if address == peripheral.base}
+        if not found or peripheral.secure_base in found:
+            continue
+        ours, theirs = (
+            'none' if address is None else f'{address:#x}'
+            for address in (peripheral.secure_base, min(
+                found, key=lambda item: item or 0)))
+        yield Difference(
+            'missing' if theirs == 'none' else 'extra', peripheral.name,
+            f'{peripheral.name}.secure', f"{theirs}, ours {ours}",
+            {peripheral.name: [f'{peripheral.name}.secure']})
+
+
 def _compare_registers(chip, header):
     ours = set()
     for peripheral in chip.peripherals.values():
@@ -653,7 +703,8 @@ def compare(chip, header):
     What an incomplete chip doesn't have at all is left out.
     """
     differences = [
-        *_compare_registers(chip, header), *_compare_fields(chip, header),
+        *_compare_registers(chip, header), *_compare_secure(chip, header),
+        *_compare_fields(chip, header),
         *_compare_interrupts(chip, header)]
     if not chip.incomplete:
         return differences

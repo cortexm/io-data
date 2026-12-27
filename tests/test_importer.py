@@ -64,6 +64,13 @@ class TestToml(unittest.TestCase):
         self.assertEqual(importer._toml(0x4000ABCD, True), '0x4000ABCD')
         self.assertEqual(
             importer._toml({'CR': 0x83}, True), '{ CR = 0x00000083 }')
+        self.assertEqual(
+            importer._toml({'size': 5, 'secure': 0x30000000}),
+            '{ size = 5, secure = 0x30000000 }')
+        text = importer._table_text(
+            [], {'secure_offset': 0x10000000, 'P1': {'secure': False}}, {})
+        self.assertIn('secure_offset = 0x10000000\n', text)
+        self.assertIn('secure = false\n', text)
 
 
 class TestInclude(unittest.TestCase):

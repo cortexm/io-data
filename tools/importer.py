@@ -48,6 +48,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 from concurrent import futures
 
+from io_data import export as _export
 from io_data import reader as _reader
 from io_data import svd as _svd
 from tools import compare as _compare
@@ -167,7 +168,7 @@ _CORES = {
 _FLASH_CODES = '03468BZCDEYFGHIKJ'
 # attributes of chip tables which are written as hexadecimal numbers
 _ADDRESSES = ('base', 'address', 'aliases')
-_HEXADECIMAL = (*_ADDRESSES, 'reset_value')
+_HEXADECIMAL = (*_ADDRESSES, 'reset_value', 'secure', 'secure_offset')
 # a part of a peripheral with an own instance in the header
 _PART = re.compile(
     r'(\w+?)_(Channel|Stream|Bank|Block|RequestGen|Filter|Layer|Monitor|Tim[A-F]'
@@ -1733,7 +1734,10 @@ class Mcu:
             return registers, interrupts
         document = _svd.load(
             _svd_dir(self.series) / f'{name}.svd')
-        for base, irq, items in _compare.peripherals(document).values():
+        for key, (base, irq, items) in _compare.peripherals(document).items():
+            if key.startswith(_export.SECURE):
+                # the same registers at the address for the secure state
+                continue
             for name, number in irq.items():
                 interrupts[number].add(name.upper())
             for offset, places in items.items():
@@ -2598,7 +2602,7 @@ def _toml(value, is_hexadecimal=False):
     if isinstance(value, dict):
         items = ', '.join(
             f'{_key(key)} ='
-            f' {_toml(item, is_hexadecimal or key in _ADDRESSES)}'
+            f" {_toml(item, is_hexadecimal or key in (*_ADDRESSES, 'secure'))}"
             for key, item in value.items())
         return f'{{ {items} }}'
     return f"[{', '.join(_toml(item, is_hexadecimal) for item in value)}]"
@@ -2643,8 +2647,8 @@ def _table_text(comment, table, notes):
     """Chip table in TOML, notes are {peripheral: its comments}"""
     lines = [f'# {line}'.rstrip() for line in comment] + ['']
     lines += [
-        f'{key} = {_toml(value)}' for key, value in table.items()
-        if not isinstance(value, dict)]
+        f'{key} = {_toml(value, key in _HEXADECIMAL)}'
+        for key, value in table.items() if not isinstance(value, dict)]
     for name, item in table.items():
         if isinstance(item, dict):
             lines += _table_lines(name, item, notes.get(name, ()))
@@ -2958,12 +2962,19 @@ def chip_table(mcu, proposals, references):
         # limits of buses and wait states are only in manuals
         result['clocks'] = {
             'ref': 'STM32_open_pin_data', 'max': {'SYSCLK': mcu.frequency}}
+    offset = mcu.header.secure_offset
+    if offset:
+        result['secure_offset'] = offset
     done = {}
     for item in usable:
-        result[item.instance.name] = _peripheral_table(
+        table = _peripheral_table(
             mcu.name, item,
             item.reference and data.chip_table(item.reference.chip.name),
             names, remaps, done)
+        if offset and not mcu.header.secure.keys() & set(
+                item.instance.header_names):
+            table['secure'] = False
+        result[item.instance.name] = table
     # block and features are enough to say which functions of pins exist
     pins = _pins.chip_pins(mcu, {
         item.instance.name: item for item in usable})
