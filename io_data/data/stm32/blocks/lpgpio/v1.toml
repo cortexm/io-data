@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: arrays, constants and descriptions are ours.
+#
+# LPGPIO1 of all STM32U5: 16 pins which LPDMA1 can control also in Stop modes 0 to 2. Registers are
+# at the same addresses as in gpio_v2, but only some of them exist and MODER has one bit for a pin.
+# A pin is given to it by an alternate function in GPIO. Bits of a pin which is secure in GPIO read
+# as 0 and ignore writes of non-secure access.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Low-power general purpose I/O"
+features = []
+ref = "RM0456 14.4"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "LPGPIO_"
+
+# numbers of the upper half of BSRR are 16 to 31 there
+[[original]]
+svd = ["STM32U5[78]5"]
+missing = ["IDR.ID*"]
+extra = ["IDR.IDY"]
+access = { "BRR.BR*" = "read-only" }
+name = { "ODR.OD*" = "ODY*", "BSRR.BS*" = "BSY*", "BSRR.BR*" = "BRY?*", "BRR.BR*" = "BRY*" }
+
+# headers have both MOD with one bit and MODE with two bits as in GPIO
+[[original]]
+header = ["stm32u5*"]
+name = { "MODER.MODE*" = "MOD*" }
+extra = ["MODER.MODE*"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[MODER]
+description = "Mode of pins"
+address_offset = 0x00
+MODE = { bits = { lsb = 0, count = 16 }, description = "Mode of pin x", values = { INPUT = 0, OUTPUT = 1 } }
+
+[IDR]
+description = "Input of pins"
+address_offset = 0x10
+access = "read-only"
+ID = { bits = { lsb = 0, count = 16 }, description = "Input of pin x" }
+
+[ODR]
+description = "Output of pins"
+address_offset = 0x14
+OD = { bits = { lsb = 0, count = 16 }, description = "Output of pin x" }
+
+[BSRR]
+description = "Set and reset of outputs"
+address_offset = 0x18
+access = "write-only"
+BS = { bits = { lsb = 0, count = 16 }, description = "Set output of pin x, it has priority over reset" }
+BR = { bits = { lsb = 16, count = 16 }, description = "Reset output of pin x" }
+
+[BRR]
+description = "Reset of outputs"
+address_offset = 0x28
+access = "write-only"
+BR = { bits = { lsb = 0, count = 16 }, description = "Reset output of pin x" }

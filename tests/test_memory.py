@@ -545,7 +545,8 @@ class TestData(unittest.TestCase):
                     {route.dma for route in chip.routes},
                     {name for name in chip.peripherals
                      if name in (
-                         'DMA1', 'DMA2', 'BDMA', 'BDMA1', 'BDMA2', 'MDMA')})
+                         'DMA1', 'DMA2', 'BDMA', 'BDMA1', 'BDMA2', 'MDMA', 'GPDMA1',
+                         'GPDMA2', 'LPDMA1')})
 
     def test_known_routes(self):
         """Some of the requests, checked by hand in the manuals"""
@@ -560,6 +561,9 @@ class TestData(unittest.TestCase):
                 ('STM32L552', 'DFSDM1_FLT3', [
                     *(('DMA1', channel, 89) for channel in range(1, 9)),
                     *(('DMA2', channel, 89) for channel in range(1, 9))]),
+                # RM0456 table 137
+                ('STM32U575', 'USART1_TX', [
+                    ('GPDMA1', channel, 25) for channel in range(16)]),
                 # RM0455 17.3.1, the DMA behind DMAMUX2 has another name than in H743
                 ('STM32H7A3xx', 'LPUART1_TX', [
                     ('BDMA2', channel, 10) for channel in range(8)])):

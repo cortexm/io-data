@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see adc_g0.
+#
+# ADC4 of STM32U5, 12 bits, it works also in Stop modes: adc_g0 with 24 channels, 0 to 23, with
+# own register of power modes and with another position of RES and SCANDIR. Its clock is
+# selected only in RCC. CCR is 0x308 after it, headers have the base of ADC4_COMMON at 0x300, as
+# in STM32WB15 (adc_common_wb15).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["adc_g0"]
+ref = "RM0456 34.7"
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["CHSELR.SQ_ALL"]
+name = { "OR.CHN21SEL" = "CHN0SEL" }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[ISR]
+LDORDY = { bits = { lsb = 12 }, description = "Voltage regulator is ready" }
+CCRDY = false
+
+[IER]
+LDORDYIE = { bits = { lsb = 12 }, description = "Interrupt by LDORDY" }
+CCRDYIE = false
+
+[CR]
+ADVREGEN = { description = "Voltage regulator, changed only when ADC is disabled" }
+
+[CFGR1]
+RES = { bits = { lsb = 2 } }
+SCANDIR = { bits = { lsb = 4 } }
+AUTOFF = false
+CHSELRMOD = { description = "Meaning of CHSELR" }
+
+# RM0456 table 329
+[CFGR1.EXTSEL.values]
+TIM3_TRGO = false
+TIM4_TRGO = false
+EXTI11 = false
+TIM15_TRGO = 3
+TIM6_TRGO = 4
+LPTIM1_CH1 = 5
+LPTIM3_CH2 = 6
+EXTI15 = 7
+
+[CFGR2]
+CKMODE = false
+LFTRIG = { description = "Low frequency of triggers, 0 is reserved by the manual" }
+
+[SMPR]
+SMPSEL = { bits = { count = 24 } }
+
+[CHSELR]
+description = "Converted channels, 0 is VREFINT, 12 core voltage, 13 temperature sensor, 14 VBAT and 21 DAC1"
+CHSEL = { bits = { count = 24 } }
+
+[CHSELR_SEQ]
+original = [{ ref = "RM0456 34.7.10", name = "CHSELR" }]
+
+[PWRR]
+description = "Power modes, written only when ADC is disabled"
+address_offset = 0x44
+AUTOFF = { bits = { lsb = 0 }, description = "ADC is powered off between conversions" }
+DPD = { bits = { lsb = 1 }, description = "Deep power down when ADC isn't used, also turns off the regulator with AUTOFF" }
+VREFPROT = { bits = { lsb = 2 }, description = "Protection of VREF+ when more ADC work at once, with a divided clock" }
+VREFSECSMP = { bits = { lsb = 3 }, description = "The second protection of VREF+, for a clock which isn't divided" }
+
+[AWD2CR]
+AWD2CH = { bits = { width = 24 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 24 } }
+
+[CALFACT]
+description = "Calibration factor, written only when ADC is enabled and doesn't convert"
+address_offset = 0xC4
+
+[OR]
+description = "Options"
+address_offset = 0xD0
+CHN21SEL = { bits = { lsb = 0 }, description = "What is connected to channel 21", values = { DAC1_OUT1 = 0, DAC1_OUT2 = 1 } }

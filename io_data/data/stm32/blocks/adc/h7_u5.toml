@@ -1,0 +1,191 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see adc_h7.
+#
+# ADC1 and ADC2 of STM32U5: adc_h7 with 14 bits, without the queue of injected channels, with
+# other thresholds of watchdogs, another access to calibration factors, gain compensation and
+# control of sampling as in adc_g4. ADC4 is another one (adc_g0_u5).
+#
+# CALFACT.CAPTURE_COEF and LATCH_COEF don't work in revision X of U575 and U585 (RM0456
+# table 301).
+#
+# STM32U3 has a similar one with 12 bits, with the queue and without calibration of linearity.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["adc_h7"]
+ref = "RM0456 33.6"
+CFGR = false
+
+[[original]]
+ref = "RM0456 33.6"
+name = { "CFGR2.OSVR" = "OSR", "OFRx.OFFSETPOS" = "POSOFF" }
+
+# one type for all ADC
+[[original]]
+header = ["stm32u5*"]
+extra = ["ISR.JQOVF", "ISR.EOCAL", "IER.JQOVFIE", "IER.EOCALIE", "IER.LDORDYIE", "CFGR2.LFTRIG"]
+
+[original.name]
+"CFGR2.OSVR" = "OVSR"
+"LTR?.LTR?" = "LT"
+"HTR?.HTR?" = "HT"
+"HTR1.AWDFILT1" = "AWDFILT"
+"OFR1.OFFSET*" = "OFFSET1*"
+"OFR2.OFFSET*" = "OFFSET2*"
+"OFR3.OFFSET*" = "OFFSET3*"
+"OFR4.OFFSET*" = "OFFSET4*"
+
+[variants]
+# only in imported chips
+u5 = []
+
+[ISR]
+JQOVF = false
+LDORDY = { original = [] }
+
+[IER]
+JQOVFIE = false
+
+[CR]
+original = []
+BOOST = false
+ADCALDIF = false
+LINCALRDYW = false
+CALINDEX = { bits = { lsb = 24, width = 4 }, description = "Factor in CALFACT2: 0 is offset, 1 to 7 linearity, 8 internal offset (written with 7)" }
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x0C
+# bit 31 is reserved
+reset_value = 0x80000000
+DMNGT = { bits = { lsb = 0, width = 2 }, description = "Where regular data go", values = { DR_ONLY = 0, DMA_ONE_SHOT = 1, MDF = 2, DMA_CIRCULAR = 3 } }
+RES = { bits = { lsb = 2, width = 2 }, description = "Resolution", values = { BITS14 = 0, BITS12 = 1, BITS10 = 2, BITS8 = 3 } }
+EXTSEL = { bits = { lsb = 5, width = 5 }, description = "Trigger of regular conversions" }
+EXTEN = { bits = { lsb = 10, width = 2 }, description = "Edge of trigger", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+OVRMOD = { bits = { lsb = 12 }, description = "Data at overrun", values = { PRESERVE = 0, OVERWRITE = 1 } }
+CONT = { bits = { lsb = 13 }, description = "Continuous conversions" }
+AUTDLY = { bits = { lsb = 14 }, description = "Next conversion waits until data are read" }
+DISCEN = { bits = { lsb = 16 }, description = "Discontinuous mode of regular channels" }
+DISCNUM = { bits = { lsb = 17, width = 3 }, description = "Number of channels in discontinuous mode - 1" }
+JDISCEN = { bits = { lsb = 20 }, description = "Discontinuous mode of injected channels" }
+AWD1SGL = { bits = { lsb = 22 }, description = "Channels guarded by watchdog 1", values = { ALL = 0, SINGLE = 1 } }
+AWD1EN = { bits = { lsb = 23 }, description = "Watchdog 1 guards regular channels" }
+JAWD1EN = { bits = { lsb = 24 }, description = "Watchdog 1 guards injected channels" }
+JAUTO = { bits = { lsb = 25 }, description = "Injected conversions after regular ones" }
+AWD1CH = { bits = { lsb = 26, width = 5 }, description = "Channel guarded by watchdog 1" }
+
+[CFGR2]
+OVSS = { description = "Right shift of oversampled data, 0 to 10" }
+RSHIFT = false
+OSVR = { original = [] }
+BULB = { bits = { lsb = 13 }, description = "Sampling starts at the end of the previous conversion, not with SMPTRIG" }
+SWTRIG = { bits = { lsb = 14 }, description = "Software trigger for SMPTRIG, 1 starts sampling, 0 conversion" }
+SMPTRIG = { bits = { lsb = 15 }, description = "Rising edge of trigger starts sampling and falling one conversion, not with BULB" }
+
+[SMPR1.SMP]
+original = []
+
+[SMPR1.SMP.values]
+CYCLES_1_5 = false
+CYCLES_2_5 = false
+CYCLES_8_5 = false
+CYCLES_16_5 = false
+CYCLES_32_5 = false
+CYCLES_64_5 = false
+CYCLES_387_5 = false
+CYCLES_810_5 = false
+CYCLES_5 = 0
+CYCLES_6 = 1
+CYCLES_12 = 2
+CYCLES_20 = 3
+CYCLES_36 = 4
+CYCLES_68 = 5
+CYCLES_391 = 6
+CYCLES_814 = 7
+
+[SMPR2.SMP.values]
+CYCLES_1_5 = false
+CYCLES_2_5 = false
+CYCLES_8_5 = false
+CYCLES_16_5 = false
+CYCLES_32_5 = false
+CYCLES_64_5 = false
+CYCLES_387_5 = false
+CYCLES_810_5 = false
+CYCLES_5 = 0
+CYCLES_6 = 1
+CYCLES_12 = 2
+CYCLES_20 = 3
+CYCLES_36 = 4
+CYCLES_68 = 5
+CYCLES_391 = 6
+CYCLES_814 = 7
+
+[LTR1]
+address_offset = 0xA8
+original = []
+LTR1 = { bits = { width = 25 } }
+
+[HTR1]
+address_offset = 0xAC
+reset_value = 0x01FFFFFF
+original = []
+HTR1 = { bits = { width = 25 }, original = [] }
+AWDFILT1 = { bits = { lsb = 29, width = 3 }, description = "Number of consecutive detections which set the flag - 1" }
+
+[LTR2]
+LTR2 = { bits = { width = 25 } }
+
+[HTR2]
+reset_value = 0x01FFFFFF
+original = []
+HTR2 = { bits = { width = 25 } }
+
+[LTR3]
+LTR3 = { bits = { width = 25 } }
+
+[HTR3]
+reset_value = 0x01FFFFFF
+original = []
+HTR3 = { bits = { width = 25 } }
+
+[DR]
+RDATA = { original = [] }
+
+[OFRx]
+OFFSET = { bits = { width = 24 }, description = "Value subtracted from data, or added with OFFSETPOS", original = [] }
+OFFSETPOS = { bits = { lsb = 24 }, description = "Sign of offset", values = { NEGATIVE = 0, POSITIVE = 1 } }
+USAT = { bits = { lsb = 25 }, description = "Unsigned saturation" }
+SSAT = { bits = { lsb = 26 }, description = "Signed saturation" }
+OFFSET_CH = { bits = { lsb = 27 }, original = [] }
+SSATE = false
+
+[GCOMP]
+description = "Gain compensation"
+address_offset = 0x70
+GCOMPCOEFF = { bits = { lsb = 0, width = 14 }, description = "Gain multiplied by 4096" }
+GCOMP = { bits = { lsb = 31 }, description = "Gain compensation of all channels" }
+
+[JDRx.JDATA]
+original = []
+
+[AWD3CR]
+original = []
+AWD3CH = { original = [] }
+
+[CALFACT]
+description = "Access to calibration factors of the analog part"
+CALFACT_S = false
+CALFACT_D = false
+I_APB_ADDR = { bits = { lsb = 0, width = 8 }, access = "read-only", description = "Address of the delayed write" }
+I_APB_DATA = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "Data of the delayed write" }
+VALIDITY = { bits = { lsb = 16 }, access = "read-only", description = "Delayed write is finished" }
+LATCH_COEF = { bits = { lsb = 24 }, description = "Rising edge writes CALFACT2 to the factor selected by CR.CALINDEX" }
+CAPTURE_COEF = { bits = { lsb = 25 }, description = "Factor selected by CR.CALINDEX is read to CALFACT2" }
+
+[CALFACT2]
+description = "Calibration factor"
+LINCALFACT = false
+CALFACT = { bits = { lsb = 0, width = 32 }, description = "Factor selected by CR.CALINDEX" }

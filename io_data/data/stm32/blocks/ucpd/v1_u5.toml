@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see ucpd_v1.
+#
+# UCPD of STM32U5: ucpd_v1 without DBATTEN, with an analog filter of the receiver and with trims
+# of resistors. STM32H5 has the same registers (RM0481).
+#
+# Trims have to be copied by software from flash (RM0456 table 775) to CFGR3, only revision X
+# does it by hardware and CFGR3 is reserved there (table 774).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["ucpd_v1"]
+ref = "RM0456 74.8"
+original = []
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CFGR2]
+RXAFILTEN = { bits = { lsb = 8 }, description = "Analog filter of receiver" }
+
+[CFGR3]
+description = "Trims of resistors, by hardware until the first write"
+address_offset = 0x08
+TRIM_CC1_RD = { bits = { lsb = 0, width = 4 }, description = "Pull-down of CC1" }
+TRIM_CC1_RP = { bits = { lsb = 9, width = 4 }, description = "Current source of CC1" }
+TRIM_CC2_RD = { bits = { lsb = 16, width = 4 }, description = "Pull-down of CC2" }
+TRIM_CC2_RP = { bits = { lsb = 25, width = 4 }, description = "Current source of CC2" }
+
+[CR]
+DBATTEN = false

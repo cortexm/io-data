@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v3.
+#
+# LPUART of STM32U5 and STM32U3 (RM0487 52.7 has the same registers): usart_v3_u5 without all
+# its features, only BRR is longer: baud rate is 256 * clock / BRR. STM32H5 has lpuart_v3
+# (RM0481 57.7).
+#
+# Sources of triggers (AUTOCR.TRIGSEL) belong to the chip, they are other ones than of USART.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["usart_v3_u5"]
+description = "Low power UART"
+ref = "RM0456 67.7"
+
+[variants]
+# only in imported chips
+u5 = []
+
+[BRR.BRR]
+description = "256 * clock / baud rate, minimum is 0x300"
+bits = { width = 20 }

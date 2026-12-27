@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: see ramcfg_v1.
+#
+# RAMCFG of STM32U575 and U585: ramcfg_v1 without memories 6 and 7 (SRAM5 and SRAM6).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["ramcfg_v1"]
+
+[variants]
+# only in imported chips
+u575 = []
+
+[MxCR]
+count = 5
+
+[MxISR]
+count = 5
+
+[MxERKEYR]
+count = 5

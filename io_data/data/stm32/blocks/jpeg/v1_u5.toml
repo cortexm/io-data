@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see jpeg_v1.
+#
+# JPEG of STM32U5Fx and U5Gx: jpeg_v1 with requests to GPDMA.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["jpeg_v1"]
+ref = "RM0456 46.5"
+original = [{ header = ["stm32u5*"], name = { "CONFR1.COLSPACE" = "COLORSPACE" } }]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+IDMAEN = { bits = { lsb = 11 }, description = "DMA requests of input FIFO" }
+ODMAEN = { bits = { lsb = 12 }, description = "DMA requests of output FIFO" }

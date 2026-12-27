@@ -1,0 +1,227 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U5A9 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: channels as arrays, missing fields, constants and descriptions are ours.
+#
+# GPDMA with linked lists, 16 channels as in STM32U5. Channels 0 to 11 have FIFO of 8 bytes,
+# channels 12 to 15 have 32 bytes and 2D addressing: registers TR3 and BR2 are only there, fields
+# of BR1 and LLR for it are only in descriptions. In other series:
+# - H5 has 8 channels, 2D ones are 6 and 7, and CxTR2.PFREQ
+# - U3 has 12 channels and CxTR2.PFREQ
+# Such blocks include this one, with another `count` and `first`. LPDMA is lpdma_v1.
+#
+# Numbers of requests and triggers (REQSEL, TRIGSEL) belong to the chip. All channels can have
+# each of them.
+#
+# Most registers of a channel can be written only when it is off (CxCR.EN is 0).
+#
+# By RM0456 Rev 7, not measured.
+
+description = "DMA with linked lists"
+features = []
+channels = "CxCR"
+request = "CxTR2.REQSEL"
+ref = "RM0456 17.8"
+
+# TRIGSEL has 6 bits also in the register map of the manual, but triggers of U59x and newer ones
+# need 7 (table 139)
+[[original]]
+svd = ["STM32U5*"]
+prefix = "GPDMA_"
+missing = [
+    "RCFGLOCKR", "C*SR.TOF", "C*FCR.TOF", "C*CR.TOIE", "C?BR1.BRC", "C1[01]BR1.BRC", "C?BR1.*DEC",
+    "C1[01]BR1.*DEC", "C?LLR.UB2", "C1[01]LLR.UB2", "C?LLR.UT3", "C1[01]LLR.UT3"]
+width = { "C*TR2.TRIGSEL" = 6 }
+access = { "C*CR.RESET" = "read-write", MISR = "read-write", SMISR = "read-write", "C*SR" = "read-write", "C*FCR" = "read-write" }
+
+[[original]]
+svd = ["STM32U599", "STM32U5A[59]"]
+missing = ["C[4-9]TR1", "C1[0-5]TR1"]
+
+[[original]]
+header = ["stm32u5*"]
+bits = { "C*TR2.TRIGSEL" = { width = 6 } }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[SECCFGR]
+description = "Channels only for secure access, written only by secure privileged access"
+address_offset = 0x00
+SEC = { bits = { lsb = 0, count = 16 } }
+
+[PRIVCFGR]
+description = "Channels only for privileged access"
+address_offset = 0x04
+PRIV = { bits = { lsb = 0, count = 16 } }
+
+[RCFGLOCKR]
+description = "Lock of SECCFGR and PRIVCFGR until reset, not writable without TrustZone"
+address_offset = 0x08
+write_action = "oneToSet"
+LOCK = { bits = { lsb = 0, count = 16 } }
+
+[MISR]
+description = "Interrupts of non-secure channels"
+address_offset = 0x0C
+access = "read-only"
+MIS = { bits = { lsb = 0, count = 16 } }
+
+[SMISR]
+description = "Interrupts of secure channels"
+address_offset = 0x10
+access = "read-only"
+MIS = { bits = { lsb = 0, count = 16 } }
+
+[CxLBAR]
+description = "Base address of linked list"
+address_offset = 0x50
+count = 16
+step = 0x80
+LBA = { bits = { lsb = 16, width = 16 }, description = "Higher half of addresses of all items in the list" }
+
+[CxFCR]
+description = "Clear flags of SR, by writing 1"
+address_offset = 0x5C
+count = 16
+step = 0x80
+access = "write-only"
+TCF = { bits = { lsb = 8 } }
+HTF = { bits = { lsb = 9 } }
+DTEF = { bits = { lsb = 10 } }
+ULEF = { bits = { lsb = 11 } }
+USEF = { bits = { lsb = 12 } }
+SUSPF = { bits = { lsb = 13 } }
+TOF = { bits = { lsb = 14 } }
+
+[CxSR]
+description = "Status"
+address_offset = 0x60
+count = 16
+step = 0x80
+reset_value = 0x00000001
+access = "read-only"
+IDLEF = { bits = { lsb = 0 }, description = "Channel is idle: off or suspended" }
+TCF = { bits = { lsb = 8 }, description = "Transfer complete, by CxTR2.TCEM" }
+HTF = { bits = { lsb = 9 }, description = "Half of transfer, by CxTR2.TCEM" }
+DTEF = { bits = { lsb = 10 }, description = "Bus error of data transfer" }
+ULEF = { bits = { lsb = 11 }, description = "Bus error of reading the linked list" }
+USEF = { bits = { lsb = 12 }, description = "Wrong setting" }
+SUSPF = { bits = { lsb = 13 }, description = "Channel is suspended" }
+TOF = { bits = { lsb = 14 }, description = "Overrun of trigger" }
+FIFOL = { bits = { lsb = 16, width = 8 }, description = "Data in FIFO, in units of CxTR1.DDW_LOG2" }
+
+[CxCR]
+description = "Control"
+address_offset = 0x64
+count = 16
+step = 0x80
+# type of EN in the manual is rw, by the text writing 0 is ignored
+EN = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Enable, cleared after the transfer, by an error or by RESET" }
+RESET = { bits = { lsb = 1 }, access = "write-only", description = "Reset of channel, only when it is off or suspended" }
+SUSP = { bits = { lsb = 2 }, description = "Suspend" }
+TCIE = { bits = { lsb = 8 }, description = "Interrupt by TCF" }
+HTIE = { bits = { lsb = 9 }, description = "Interrupt by HTF" }
+DTEIE = { bits = { lsb = 10 }, description = "Interrupt by DTEF" }
+ULEIE = { bits = { lsb = 11 }, description = "Interrupt by ULEF" }
+USEIE = { bits = { lsb = 12 }, description = "Interrupt by USEF" }
+SUSPIE = { bits = { lsb = 13 }, description = "Interrupt by SUSPF" }
+TOIE = { bits = { lsb = 14 }, description = "Interrupt by TOF" }
+LSM = { bits = { lsb = 16 }, description = "Only one item of the linked list, then the channel is off" }
+LAP = { bits = { lsb = 17 }, description = "Port of bus for the linked list", values = { PORT0 = 0, PORT1 = 1 } }
+PRIO = { bits = { lsb = 22, width = 2 }, description = "Priority", values = { LOW_LOW_WEIGHT = 0, LOW_MID_WEIGHT = 1, LOW_HIGH_WEIGHT = 2, HIGH = 3 } }
+
+[CxTR1]
+description = "Data of transfer"
+address_offset = 0x90
+count = 16
+step = 0x80
+SDW_LOG2 = { bits = { lsb = 0, width = 2 }, description = "Width of source data", values = { BYTE = 0, HALF_WORD = 1, WORD = 2 } }
+SINC = { bits = { lsb = 3 }, description = "Increment source address" }
+SBL_1 = { bits = { lsb = 4, width = 6 }, description = "Length of source burst - 1, in data of SDW_LOG2" }
+# wider destination and narrower one
+PAM = { bits = { lsb = 11, width = 2 }, description = "Padding and alignment when widths of source and destination differ", values = { ZERO = { value = 0, description = "Filled by zeros, or only the lower part" }, SIGN = { value = 1, description = "Extended sign, or only the higher part" }, PACK = { value = 2, description = "Data are packed or unpacked" } } }
+SBX = { bits = { lsb = 13 }, description = "Swap both middle bytes of source word" }
+SAP = { bits = { lsb = 14 }, description = "Port of bus for source", values = { PORT0 = 0, PORT1 = 1 } }
+SSEC = { bits = { lsb = 15 }, description = "Secure access to source, only for a secure channel" }
+DDW_LOG2 = { bits = { lsb = 16, width = 2 }, description = "Width of destination data", values = { BYTE = 0, HALF_WORD = 1, WORD = 2 } }
+DINC = { bits = { lsb = 19 }, description = "Increment destination address" }
+DBL_1 = { bits = { lsb = 20, width = 6 }, description = "Length of destination burst - 1, in data of DDW_LOG2" }
+DBX = { bits = { lsb = 26 }, description = "Swap bytes in each half-word of destination" }
+DHX = { bits = { lsb = 27 }, description = "Swap half-words in each word of destination" }
+DAP = { bits = { lsb = 30 }, description = "Port of bus for destination", values = { PORT0 = 0, PORT1 = 1 } }
+DSEC = { bits = { lsb = 31 }, description = "Secure access to destination, only for a secure channel" }
+
+[CxTR2]
+description = "Request, trigger and events of transfer"
+address_offset = 0x94
+count = 16
+step = 0x80
+REQSEL = { bits = { lsb = 0, width = 7 }, description = "Number of request, only without SWREQ" }
+SWREQ = { bits = { lsb = 9 }, description = "Transfer from memory to memory, without request" }
+DREQ = { bits = { lsb = 10 }, description = "Which side makes the request", values = { SOURCE = 0, DESTINATION = 1 } }
+BREQ = { bits = { lsb = 11 }, description = "Request is for", values = { BURST = 0, BLOCK = 1 } }
+TRIGM = { bits = { lsb = 14, width = 2 }, description = "What waits for the trigger", values = { BLOCK = 0, REPEATED_BLOCK = { value = 1, description = "Only channels with 2D addressing, others as BLOCK" }, LINK = 2, BURST = 3 } }
+TRIGSEL = { bits = { lsb = 16, width = 7 }, description = "Number of trigger" }
+TRIGPOL = { bits = { lsb = 24, width = 2 }, description = "Edge of trigger", values = { NONE = 0, RISING = 1, FALLING = 2 } }
+TCEM = { bits = { lsb = 30, width = 2 }, description = "Events of TCF and HTF are for", values = { BLOCK = 0, REPEATED_BLOCK = { value = 1, description = "Only channels with 2D addressing, others as BLOCK" }, ITEM = { value = 2, description = "Each item of the linked list, with loading of the next one" }, CHANNEL = { value = 3, description = "The last item of the linked list" } } }
+
+[CxBR1]
+description = "Size of block"
+address_offset = 0x98
+count = 16
+step = 0x80
+BNDT = { bits = { lsb = 0, width = 16 }, description = "Number of source bytes, decremented by the transfer" }
+BRC = { bits = { lsb = 16, width = 11 }, description = "Number of block repetitions, only channels with 2D addressing" }
+SDEC = { bits = { lsb = 28 }, description = "Subtract CxTR3.SAO, only channels with 2D addressing" }
+DDEC = { bits = { lsb = 29 }, description = "Subtract CxTR3.DAO, only channels with 2D addressing" }
+BRSDEC = { bits = { lsb = 30 }, description = "Subtract CxBR2.BRSAO, only channels with 2D addressing" }
+BRDDEC = { bits = { lsb = 31 }, description = "Subtract CxBR2.BRDAO, only channels with 2D addressing" }
+
+[CxSAR]
+description = "Source address, changed by the transfer"
+address_offset = 0x9C
+count = 16
+step = 0x80
+SA = { bits = { lsb = 0, width = 32 } }
+
+[CxDAR]
+description = "Destination address, changed by the transfer"
+address_offset = 0xA0
+count = 16
+step = 0x80
+DA = { bits = { lsb = 0, width = 32 } }
+
+[CxTR3]
+description = "Offsets of addresses after each burst"
+address_offset = 0x6A4
+count = 4
+step = 0x80
+first = 12
+SAO = { bits = { lsb = 0, width = 13 }, description = "Offset of source address" }
+DAO = { bits = { lsb = 16, width = 13 }, description = "Offset of destination address" }
+
+[CxBR2]
+description = "Offsets of addresses after each block"
+address_offset = 0x6A8
+count = 4
+step = 0x80
+first = 12
+BRSAO = { bits = { lsb = 0, width = 16 }, description = "Offset of source address" }
+BRDAO = { bits = { lsb = 16, width = 16 }, description = "Offset of destination address" }
+
+[CxLLR]
+description = "Next item of the linked list, and which registers are read from it. 0 is the last item"
+address_offset = 0xCC
+count = 16
+step = 0x80
+LA = { bits = { lsb = 2, width = 14 }, description = "Address of the next item, bits 15 to 2" }
+ULL = { bits = { lsb = 16 }, description = "Read CxLLR" }
+UB2 = { bits = { lsb = 25 }, description = "Read CxBR2, only channels with 2D addressing" }
+UT3 = { bits = { lsb = 26 }, description = "Read CxTR3, only channels with 2D addressing" }
+UDA = { bits = { lsb = 27 }, description = "Read CxDAR" }
+USA = { bits = { lsb = 28 }, description = "Read CxSAR" }
+UB1 = { bits = { lsb = 29 }, description = "Read CxBR1" }
+UT2 = { bits = { lsb = 30 }, description = "Read CxTR2" }
+UT1 = { bits = { lsb = 31 }, description = "Read CxTR1" }

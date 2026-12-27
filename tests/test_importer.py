@@ -728,7 +728,8 @@ class TestRequests(unittest.TestCase):
                 requests = base.get(dma, {}).get('requests', {})
                 for name, item in group[dma].items():
                     with self.subTest(chips=group['chips'], name=name):
-                        self.assertNotEqual(requests.get(name, False), item)
+                        # number 0 is equal to False
+                        self.assertNotEqual(repr(requests.get(name, False)), repr(item))
 
     def test_used(self):
         """Each request is in some chip of its group"""

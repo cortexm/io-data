@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see usb_v2.
+#
+# USB of STM32U535 and U545: usb_v2 with a flag for disconnection of a device. STM32H5 and
+# STM32U3 have the same registers (RM0481, RM0487). The packet memory has 2 KB.
+#
+# usb_v2_c0 has this flag too, but not the detection of data contact.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["usb_v2"]
+ref = "RM0456 71.6"
+
+# L1XACT is only in headers, the same as in STM32G0
+[[original]]
+header = ["stm32u5*"]
+extra = ["CNTR.L1XACT"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CNTR]
+DDISCM = { bits = { lsb = 17 }, description = "Interrupt by ISTR.DDISC" }
+
+[ISTR]
+DDISC = { bits = { lsb = 17 }, write_action = "zeroToClear", description = "Device was disconnected, only host" }

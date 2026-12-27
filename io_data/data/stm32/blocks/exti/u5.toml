@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: arrays, constants and descriptions are ours, lines are divided by MCUs.
+#
+# EXTI of all STM32U5, the same generation as exti_l5, but there are only 26 lines and all of them
+# have edges and flags. Peripherals which wake up the MCU by themselves (I2C, USART, LPTIM, ...)
+# have no line here, so there are no registers for lines above 31.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 COMP1, 18 COMP2 (not U535 and U545), 19 to 22 monitors of
+# VDDUSB, VDDIO2, VDDA and VDDA, 23 unlocked PLL of MSI, 24 LSECSS and 25 early interrupt of IWDG
+# (not U575 and U585). In U575 and U585 line 23 is also LSECSS, and their revision X doesn't
+# have it.
+#
+# Bits of a secure line read as 0 and ignore writes of non-secure access, the same is valid for a
+# privileged line.
+#
+# By RM0456 Rev 7 (lines by table 189), not measured.
+
+description = "Extended interrupts and events"
+# comp2: line 18, not U535 and U545
+# iwdg: lines 24 and 25, not U575 and U585
+features = ["comp2", "iwdg"]
+ref = "RM0456 23.6"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "EXTI_"
+
+[[original]]
+header = ["stm32u5*"]
+bits = { "EXTICR?.EXTI*" = { width = 4 } }
+
+[variants]
+# only in imported chips
+u535 = ["iwdg"]
+u575 = ["comp2"]
+u59x = ["comp2", "iwdg"]
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Rising edge of line x" }
+RT18 = { bits = { lsb = 18 }, feature = "comp2", description = "Rising edge of line 18" }
+RTx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Rising edge of line x" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Falling edge of line x" }
+FT18 = { bits = { lsb = 18 }, feature = "comp2", description = "Falling edge of line 18" }
+FTx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Falling edge of line x" }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Event of line x" }
+SWI18 = { bits = { lsb = 18 }, feature = "comp2", description = "Event of line 18" }
+SWIx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Event of line x" }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Rising edge of line x" }
+RPIF18 = { bits = { lsb = 18 }, feature = "comp2", description = "Rising edge of line 18" }
+RPIFx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Rising edge of line x" }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Falling edge of line x" }
+FPIF18 = { bits = { lsb = 18 }, feature = "comp2", description = "Falling edge of line 18" }
+FPIFx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Falling edge of line x" }
+
+# written only by secure access, locked by LOCKR
+[SECCFGR1]
+description = "Lines only for secure access"
+address_offset = 0x14
+SEC = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Line x is secure" }
+SEC18 = { bits = { lsb = 18 }, feature = "comp2", description = "Line 18 is secure" }
+SECx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Line x is secure" }
+
+# written only by privileged access, locked by LOCKR
+[PRIVCFGR1]
+description = "Lines only for privileged access"
+address_offset = 0x18
+PRIV = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Line x is privileged" }
+PRIV18 = { bits = { lsb = 18 }, feature = "comp2", description = "Line 18 is privileged" }
+PRIVx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Line x is privileged" }
+
+# ports F and I are not in U535 and U545, port J only in U59x, U5Ax, U5Fx and U5Gx
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8, PJ = 9 } }
+
+[LOCKR]
+description = "Lock of SECCFGR1 and PRIVCFGR1, only by secure access"
+address_offset = 0x70
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Locked until reset" }
+
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+IM = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Interrupt of line x" }
+IM18 = { bits = { lsb = 18 }, feature = "comp2", description = "Interrupt of line 18" }
+IMx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Interrupt of line x" }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 24, skip = [18] }, description = "Event of line x" }
+EM18 = { bits = { lsb = 18 }, feature = "comp2", description = "Event of line 18" }
+EMx = { bits = { lsb = 24, count = 2, first = 24 }, feature = "iwdg", description = "Event of line x" }

@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# Timers of STM32U5: tim_v3_g4 with blanking of the index (ECR.IBLK), selection of the source
+# of a DMA burst (DCR.DBSS) and other sources of break. STM32H5 and STM32U3 have the same
+# registers (RM0481 43.6, 44.5, 47.7 and 47.8, RM0487 37.6, 38.5, 41.7 and 41.8). It can't
+# include tim_v3_g4, there would be too many levels, so the changes of tim_v2 are here again.
+#
+# This block is the 16 bit general purpose timer, STM32U5 has none, only STM32H5 (TIM3 and
+# TIM4). Other kinds include it:
+#   tim_v3_32b_u5         TIM2 to TIM5 of STM32U5
+#   tim_v3_advanced_u5    TIM1, TIM8
+#   tim_v3_basic_g4       TIM6, TIM7, without any difference from STM32G4
+#   tim_v3_2ch_break_u5   TIM15
+#   tim_v3_1ch_break_u5   TIM16, TIM17
+#
+# Features are the ones of tim_v2: ch1, ch2, ch34, ch56, updown, slave, etr, trgo, dma,
+# dma_ch2, break, break2, sbif. Others are:
+#   occs: selection of OCREF_CLR (AF2.OCRSEL), and with etr also SMCR.OCCS
+#   comp1, comp2: comparators which the MCU has. U535 and U545 have only COMP1
+#   mdf: break by MDF1, TIM1 and TIM8 of STM32U5
+#   cmp3, cmp4: another peripheral at these inputs of break (tim_brk_cmp3 and 4), PLAY of H543
+#     and H553 (RM0481 tables 458 and 459), HSP of U3B5 and U3C5 (RM0487 tables 386 and 441)
+#   adsync: only STM32U3
+#
+# Values of fields in two parts, when the higher part isn't 0, are in tim_v3_g4.
+#
+# With dithering (CR1.DITHEN) the lowest 4 bits of ARR and CCRx are the fractional part, so
+# they have 20 bits. Without it the highest 4 bits are 0.
+#
+# By RM0456 Rev 7, RM0481 Rev 6 and RM0487 Rev 3, not measured.
+
+include = ["tim_v2"]
+ref = "RM0456 54.6, 55.5, 56.7, 56.8, 57.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp1", "comp2", "mdf", "cmp3", "cmp4", "adsync"]
+OR1 = false
+OR2 = false
+OR3 = false
+
+# the manual has all inputs of break in all timers
+[[original]]
+ref = "RM0456 54.6.27, 54.6.28, 56.7.19, 56.8.17"
+extra = ["AF1.BKCMP[3-8]E", "AF1.BKCMP[34]P", "AF2.BK2CMP[3-8]E", "AF2.BK2CMP[34]P"]
+
+# break by MDF1 is at bit 8 there
+[[original]]
+header = ["stm32u5*", "stm32u3*", "stm32h5*"]
+missing = ["AF1.BKCMP7E", "AF2.BK2CMP7E"]
+extra = ["AF1.BKDF1BK0E", "AF2.BK2DF1BK1E"]
+
+[variants]
+# only in imported chips, TIM3 and TIM4 of H562, H563 and H573 (RM0481 table 473)
+h563 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+# only in imported chips, TIM3 and TIM4 of all STM32H5: OCCS must be 1 for ETRF
+h5 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+# only in imported chips, TIM3 of H543 and H553 (RM0481 table 482)
+h543 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "comp2"]
+
+[CR1]
+DITHEN = { bits = { lsb = 12 }, description = "Dithering, can be changed only when the counter is disabled" }
+
+[CR2]
+OIS4N = { bits = { lsb = 15 }, feature = ["ch34", "break"], description = "Idle level of OC4N" }
+MMS_3 = { bits = { lsb = 25 }, feature = "updown", description = "Bit 3 of MMS" }
+ADSYNC = { bits = { lsb = 28 }, feature = ["adsync", "trgo"], description = "Timer is synchronized with the clock of ADC, can be changed only when the counter is disabled" }
+
+[SMCR]
+OCCS = { feature = ["occs", "etr"] }
+TS_4_3 = { feature = [] }
+SMSPE = { bits = { lsb = 24 }, description = "SMS is buffered" }
+SMSPS = { bits = { lsb = 25 }, feature = "updown", description = "When buffered SMS is loaded", values = { UPDATE = 0, INDEX = 1 } }
+
+[DIER]
+IDXIE = { bits = { lsb = 20 }, feature = "updown", description = "Interrupt by IDXF" }
+DIRIE = { bits = { lsb = 21 }, feature = "updown", description = "Interrupt by DIRF" }
+IERRIE = { bits = { lsb = 22 }, feature = "updown", description = "Interrupt by IERRF" }
+TERRIE = { bits = { lsb = 23 }, feature = "updown", description = "Interrupt by TERRF" }
+
+[SR]
+IDXF = { bits = { lsb = 20 }, feature = "updown", description = "Index of the encoder" }
+DIRF = { bits = { lsb = 21 }, feature = "updown", description = "Change of direction of the encoder" }
+IERRF = { bits = { lsb = 22 }, feature = "updown", description = "Error of the index" }
+TERRF = { bits = { lsb = 23 }, feature = "updown", description = "Error of a transition of the encoder" }
+
+# timers without ETR have only OCREF_CLR
+[CCMR1_OUTPUT]
+OC1CE = { feature = "ch1", description = "Clear output by OCREF_CLR or ETRF" }
+OC2CE = { feature = "ch2", description = "Clear output by OCREF_CLR or ETRF" }
+
+[CCMR2_OUTPUT]
+OC3CE = { description = "Clear output by OCREF_CLR or ETRF" }
+OC4CE = { description = "Clear output by OCREF_CLR or ETRF" }
+
+[CCER]
+CC4NE = { bits = { lsb = 14 }, feature = ["ch34", "break"], description = "Enable complementary output" }
+CC4NP = { description = "Complementary output is active low" }
+
+[ARR.ARR]
+bits = { width = 20 }
+
+[CCR1.CCR1]
+bits = { width = 20 }
+
+[CCR2.CCR2]
+bits = { width = 20 }
+
+[CCR3.CCR3]
+bits = { width = 20 }
+
+[CCR4.CCR4]
+bits = { width = 20 }
+
+[BDTR]
+BKF = { feature = [] }
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BK2DSRM = { bits = { lsb = 27 }, feature = "break2", description = "Release the output of break 2 in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+BK2BID = { bits = { lsb = 29 }, feature = "break2", description = "Pin of break 2 is also an open drain output" }
+
+[CCR5]
+address_offset = 0x48
+
+[CCR5.CCR5]
+bits = { width = 20 }
+
+[CCR6]
+address_offset = 0x4C
+
+[CCR6.CCR6]
+bits = { width = 20 }
+
+[CCMR3]
+address_offset = 0x50
+OC5CE = { description = "Clear output by OCREF_CLR or ETRF" }
+OC6CE = { description = "Clear output by OCREF_CLR or ETRF" }
+
+[DTR2]
+description = "Dead time of falling edge"
+address_offset = 0x54
+feature = "break"
+DTGF = { bits = { lsb = 0, width = 8 }, description = "Dead time of falling edge, coded as BDTR.DTG" }
+DTAE = { bits = { lsb = 16 }, description = "Falling edge uses DTGF, otherwise BDTR.DTG" }
+DTPE = { bits = { lsb = 17 }, description = "Dead time is buffered until update event" }
+
+[ECR]
+description = "Index of encoder and pulse on compare"
+address_offset = 0x58
+feature = "updown"
+IE = { bits = { lsb = 0 }, description = "Index resets the counter" }
+IDIR = { bits = { lsb = 1, width = 2 }, description = "Direction in which index works, can be changed only when IE is 0", values = { BOTH = 0, UP = 1, DOWN = 2 } }
+IBLK = { bits = { lsb = 3, width = 2 }, description = "Input which disables index when it is active, by its CCxP", values = { NONE = 0, TI3 = 1, TI4 = 2 } }
+FIDX = { bits = { lsb = 5 }, description = "Only the first index resets the counter" }
+IPOS = { bits = { lsb = 6, width = 2 }, description = "Levels of inputs A (bit 1) and B (bit 0) at which index resets the counter, in modes with a clock only bit 0 is used" }
+PW = { bits = { lsb = 16, width = 8 }, description = "Width of the pulse on compare" }
+PWPRSC = { bits = { lsb = 24, width = 3 }, description = "Unit of PW is 2^PWPRSC clocks" }
+
+[TISEL]
+address_offset = 0x5C
+feature = "ch1"
+
+# BKCMP7E is the input 7 in the manual (RM0456 tables 371 and 541), headers and drivers have
+# this break at bit 8. To be measured.
+[AF1]
+feature = "ch1"
+BKDFBKE = false
+BKCMP1E = { feature = ["break", "comp1"] }
+BKCMP2E = { feature = ["break", "comp2"] }
+BKCMP3E = { bits = { lsb = 3 }, feature = ["break", "cmp3"], description = "Break by input 3" }
+BKCMP4E = { bits = { lsb = 4 }, feature = ["break", "cmp4"], description = "Break by input 4" }
+BKCMP7E = { bits = { lsb = 7 }, feature = ["break", "mdf"], description = "Break by MDF1" }
+BKCMP1P = { feature = ["break", "comp1"] }
+BKCMP2P = { feature = ["break", "comp2"] }
+BKCMP3P = { bits = { lsb = 12 }, feature = ["break", "cmp3"], description = "Invert input 3" }
+BKCMP4P = { bits = { lsb = 13 }, feature = ["break", "cmp4"], description = "Invert input 4" }
+
+# reset value is 1 (BK2INE) in the block with break 2
+[AF2]
+description = "Sources of break 2 and of OCREF_CLR"
+feature = "ch1"
+reset_value = 0x00000000
+BK2DFBKE = false
+BK2INE = { feature = "break2" }
+BK2CMP1E = { feature = ["break2", "comp1"] }
+BK2CMP2E = { feature = ["break2", "comp2"] }
+BK2CMP3E = { bits = { lsb = 3 }, feature = ["break2", "cmp3"], description = "Break 2 by input 3" }
+BK2CMP4E = { bits = { lsb = 4 }, feature = ["break2", "cmp4"], description = "Break 2 by input 4" }
+BK2CMP7E = { bits = { lsb = 7 }, feature = ["break2", "mdf"], description = "Break 2 by MDF1" }
+BK2INP = { feature = "break2" }
+BK2CMP1P = { feature = ["break2", "comp1"] }
+BK2CMP2P = { feature = ["break2", "comp2"] }
+BK2CMP3P = { bits = { lsb = 12 }, feature = ["break2", "cmp3"], description = "Invert input 3" }
+BK2CMP4P = { bits = { lsb = 13 }, feature = ["break2", "cmp4"], description = "Invert input 4" }
+
+# the same in all timers (RM0456 tables 544, 566 and 583), so it isn't in chips
+[AF2.OCRSEL]
+description = "Source of OCREF_CLR"
+bits = { lsb = 16, width = 3 }
+feature = "occs"
+values = { COMP1_OUT = 0, COMP2_OUT = { value = 1, feature = "comp2" } }
+
+[DCR]
+address_offset = 0x3DC
+
+[DCR.DBSS]
+description = "What starts a DMA burst"
+bits = { lsb = 16, width = 4 }
+
+[DCR.DBSS.values]
+UPDATE = 1
+CC1 = 2
+CC2 = { value = 3, feature = "dma_ch2" }
+CC3 = { value = 4, feature = "ch34" }
+CC4 = { value = 5, feature = "ch34" }
+COM = { value = 6, feature = ["break", "slave"] }
+TRIGGER = { value = 7, feature = "slave" }
+
+[DMAR]
+address_offset = 0x3E0
+
+[DMAR.DMAB]
+bits = { width = 32 }

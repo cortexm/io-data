@@ -1,0 +1,376 @@
+# Memories and values of the vendor of STM32U5, see memories.toml for the format.
+#
+# Addresses `secure` are for the secure state of TrustZone. All SRAM except of SRAM4 are also in
+# the code region, 0x0A000000 is non-secure and 0x0E000000 secure. FLASH always has two banks, the
+# second one is right after the first one (option bit DUALBANK of smaller sizes, as after
+# delivery). Each of them has 256, 128 or 32 pages, a smaller size has only the first ones.
+#
+# ECC of SRAM2, SRAM3 and BKPSRAM is off after delivery. With it, the last 64 KB of SRAM3 can't be
+# used. The secure bootloader (RSS) isn't here.
+#
+# Masters are by the text of 2.1.5 to 2.1.13, DMA2D has no text, it is only in figure 1.
+
+[[memories]]
+chips = ["STM32U535", "STM32U545"]
+base = "STM32L476"
+ref = "RM0456 2.1, 2.3 (figure 3, tables 6 and 7), 6.3.1 (table 45), 7.3.1 (table 51)"
+calibration = "DS14217 and DS14216 tables 16 and 17"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { B = "128K", C = "256K", E = "512K" }
+sectors = [{ count = 32, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM2]
+description = "Optional ECC, it can be kept in Standby mode"
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM4]
+description = "In the SmartRun domain, for LPDMA1 in Stop modes"
+base = 0x28000000
+secure = 0x38000000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "LPDMA1"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF90000
+size = "32K"
+banks = false
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+program = [16]
+dma = ["GPDMA1", "SDMMC1"]
+
+# table 6 has it on APB2, no text says whether a DMA can access it
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0456 2.3.2 (table 6)"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0456 2.3.2 (table 6), 70.3.6"
+
+# VREFINT_CAL is at an odd address in all datasheets and in the LL driver
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0456 76.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0456 76.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742, temperature = 130 }
+
+[[memories]]
+chips = ["STM32U575", "STM32U585"]
+base = "STM32L476"
+ref = "RM0456 2.1, 2.3 (figure 4, tables 6 and 7), 6.3.1 (table 45), 7.3.1 (table 52)"
+calibration = "DS13737 and DS13086 tables 16 and 17"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { G = "1M", I = "2M" }
+sectors = [{ count = 128, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.SRAM2]
+description = "Optional ECC, it can be kept in Standby mode"
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.SRAM3]
+description = "Optional ECC of the first 256 KB"
+base = 0x20040000
+secure = 0x30040000
+aliases = [0x0A040000, 0x0E040000]
+size = "512K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.SRAM4]
+description = "In the SmartRun domain, for LPDMA1 in Stop modes"
+base = 0x28000000
+secure = 0x38000000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "LPDMA1"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF90000
+size = "32K"
+banks = false
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+program = [16]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0456 2.3.2 (table 6), 70.3.6"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0456 76.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0456 76.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742, temperature = 130 }
+
+# U595 and U5A5 don't have LTDC, GPU2D and GFXMMU, they are left out there
+[[memories]]
+chips = ["STM32U595", "STM32U599", "STM32U5A5", "STM32U5A9"]
+base = "STM32L476"
+ref = "RM0456 2.1, 2.3 (figure 5, tables 6 and 7), 6.3.1 (table 45), 7.3.1 (table 53)"
+calibration = "DS13633 and DS13543 tables 16 and 17"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { I = "2M", J = "4M" }
+sectors = [{ count = 256, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "768K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM2]
+description = "Optional ECC, it can be kept in Standby mode"
+base = 0x200C0000
+secure = 0x300C0000
+aliases = [0x0A0C0000, 0x0E0C0000]
+size = "64K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM3]
+description = "Optional ECC of the first 256 KB"
+base = 0x200D0000
+secure = 0x300D0000
+aliases = [0x0A0D0000, 0x0E0D0000]
+size = "832K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM4]
+description = "In the SmartRun domain, for LPDMA1 in Stop modes"
+base = 0x28000000
+secure = 0x38000000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "LPDMA1"]
+
+[memories.SRAM5]
+base = 0x201A0000
+secure = 0x301A0000
+aliases = [0x0A1A0000, 0x0E1A0000]
+size = "832K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF90000
+size = "32K"
+banks = false
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+program = [16]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0456 2.3.2 (table 6), 70.3.6"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0456 76.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0456 76.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742, temperature = 130 }
+
+# the same and SRAM6, U5F7 and U5F9 don't have FDCAN1
+[[memories]]
+chips = ["STM32U5F7", "STM32U5F9", "STM32U5G7", "STM32U5G9"]
+base = "STM32L476"
+ref = "RM0456 2.1, 2.3 (figure 6, tables 6 and 7), 6.3.1 (table 45), 7.3.1 (table 53)"
+calibration = "DS14395 and DS14102 tables 16 and 17"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { I = "2M", J = "4M" }
+sectors = [{ count = 256, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "768K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM2]
+description = "Optional ECC, it can be kept in Standby mode"
+base = 0x200C0000
+secure = 0x300C0000
+aliases = [0x0A0C0000, 0x0E0C0000]
+size = "64K"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM3]
+description = "Optional ECC of the first 256 KB"
+base = 0x200D0000
+secure = 0x300D0000
+aliases = [0x0A0D0000, 0x0E0D0000]
+size = "832K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM4]
+description = "In the SmartRun domain, for LPDMA1 in Stop modes"
+base = 0x28000000
+secure = 0x38000000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "LPDMA1"]
+
+[memories.SRAM5]
+base = 0x201A0000
+secure = 0x301A0000
+aliases = [0x0A1A0000, 0x0E1A0000]
+size = "832K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.SRAM6]
+base = 0x20270000
+secure = 0x30270000
+aliases = [0x0A270000, 0x0E270000]
+size = "512K"
+access = "rwx"
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF90000
+size = "32K"
+banks = false
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+program = [16]
+dma = ["GPDMA1", "DMA2D", "SDMMC1", "SDMMC2", "OTG_HS", "LTDC", "GPU2D", "GFXMMU"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0456 2.3.2 (table 6), 70.3.6"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0456 76.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0456 76.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742, temperature = 130 }

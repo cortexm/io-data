@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: descriptions are ours, bits are linked to peripherals.
+#
+# GTZC2_TZSC of all STM32U5: which peripherals of the SmartRun domain can be accessed only by secure
+# or privileged software. The others are in GTZC1_TZSC (tzsc_u5).
+#
+# Security is written only by secure software and it works only with TZEN. PRIVCFGR1 is written by
+# privileged software. Everybody can read both of them. Access only by words.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Security of peripherals of the SmartRun domain"
+features = []
+ref = "RM0456 5.9"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "TZSC_"
+name = { "*.ADC4*" = "ADC2*" }
+
+# only the peripheral, without SEC and PRIV
+[[original]]
+header = ["stm32u5*"]
+extra = ["MPCWM*"]
+name = { "SECCFGR?.*SEC" = "*", "PRIVCFGR?.*PRIV" = "*" }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+LCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "SECCFGR1 and PRIVCFGR1 are locked until reset" }
+
+[SECCFGR1]
+description = "Peripherals only for secure access"
+address_offset = 0x010
+SPI3SEC = { bits = { lsb = 0 }, peripheral = "SPI3" }
+LPUART1SEC = { bits = { lsb = 1 }, peripheral = "LPUART1" }
+I2C3SEC = { bits = { lsb = 2 }, peripheral = "I2C3" }
+LPTIM1SEC = { bits = { lsb = 3 }, peripheral = "LPTIM1" }
+LPTIM3SEC = { bits = { lsb = 4 }, peripheral = "LPTIM3" }
+LPTIM4SEC = { bits = { lsb = 5 }, peripheral = "LPTIM4" }
+OPAMPSEC = { bits = { lsb = 6 }, peripheral = "OPAMP" }
+COMPSEC = { bits = { lsb = 7 }, peripheral = "COMP" }
+ADC4SEC = { bits = { lsb = 8 }, peripheral = "ADC4" }
+VREFBUFSEC = { bits = { lsb = 9 }, peripheral = "VREFBUF" }
+DAC1SEC = { bits = { lsb = 11 }, peripheral = "DAC1" }
+ADF1SEC = { bits = { lsb = 12 }, peripheral = "ADF1" }
+
+[PRIVCFGR1]
+description = "Peripherals only for privileged access"
+address_offset = 0x020
+SPI3PRIV = { bits = { lsb = 0 }, peripheral = "SPI3" }
+LPUART1PRIV = { bits = { lsb = 1 }, peripheral = "LPUART1" }
+I2C3PRIV = { bits = { lsb = 2 }, peripheral = "I2C3" }
+LPTIM1PRIV = { bits = { lsb = 3 }, peripheral = "LPTIM1" }
+LPTIM3PRIV = { bits = { lsb = 4 }, peripheral = "LPTIM3" }
+LPTIM4PRIV = { bits = { lsb = 5 }, peripheral = "LPTIM4" }
+OPAMPPRIV = { bits = { lsb = 6 }, peripheral = "OPAMP" }
+COMPPRIV = { bits = { lsb = 7 }, peripheral = "COMP" }
+ADC4PRIV = { bits = { lsb = 8 }, peripheral = "ADC4" }
+VREFBUFPRIV = { bits = { lsb = 9 }, peripheral = "VREFBUF" }
+DAC1PRIV = { bits = { lsb = 11 }, peripheral = "DAC1" }
+ADF1PRIV = { bits = { lsb = 12 }, peripheral = "ADF1" }

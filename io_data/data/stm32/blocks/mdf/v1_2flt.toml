@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: see mdf_v1.
+#
+# MDF1 of STM32U535 and U545: mdf_v1 with only 2 filters (RM0456 table 367).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["mdf_v1"]
+ref = "RM0456 39.3, 39.8"
+
+[variants]
+# only in imported chips
+u535 = []
+
+[SITFxCR]
+count = 2
+
+[BSMXxCR]
+count = 2
+
+[DFLTxCR]
+count = 2
+
+[DFLTxCICR]
+count = 2
+
+[DFLTxRSFR]
+count = 2
+
+[DFLTxINTR]
+count = 2
+
+[OLDxCR]
+count = 2
+
+[OLDxTHLR]
+count = 2
+
+[OLDxTHHR]
+count = 2
+
+[DLYxCR]
+count = 2
+
+[SCDxCR]
+count = 2
+
+[DFLTxIER]
+count = 2
+
+[DFLTxISR]
+count = 2
+
+[OECxCR]
+count = 2
+
+[SNPSxDR]
+count = 2
+
+[DFLTxDR]
+count = 2

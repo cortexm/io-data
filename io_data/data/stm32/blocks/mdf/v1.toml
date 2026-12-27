@@ -1,0 +1,250 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: registers
+# of filters are arrays, access, constants and descriptions are ours.
+#
+# Multi-function digital filter, a newer generation of DFSDM, with 6 filters (STM32U575, U585
+# and all bigger ones). mdf_v1_2flt has only 2 of them, adf_v1 is the audio one.
+#
+# Each filter has the same set of registers in 0x80 bytes: serial interface (SITF), selection
+# of a bitstream (BSMX), filter (DFLT), out-of-limit detector (OLD), delay (DLY), short circuit
+# detector (SCD) and offset compensation (OEC). Headers have each filter as another peripheral
+# (MDF1_Filter0) and registers without its number.
+#
+# Most fields can be written only when the ACTIVE flag of their part is 0. THHF and THLF are
+# cleared together with OLDF.
+#
+# TRGSRC depends on the chip: 0 is TRGO, 1 is OLD of the same filter (TRGO in CKGCR), others are
+# external triggers.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Multi-function digital filter"
+features = []
+ref = "RM0456 39.8"
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["OR"]
+name = { "CKGCR.CKGDEN" = "CKDEN", "CKGCR.CKGACTIVE" = "CCKACTIVE", "BSMX?CR.BSMXACTIVE" = "BSMXACTIVATE" }
+
+[variants]
+# only in imported chips
+u575 = []
+
+[GCR]
+description = "Global control"
+address_offset = 0x00
+TRGO = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start all filters with ACQMOD SYNC_* and trigger TRGO, cleared by hardware" }
+ILVNB = { bits = { lsb = 4, width = 4 }, description = "Interleaved transfer of filters 0 to n, 0 is off" }
+
+[CKGCR]
+description = "Clock generator"
+address_offset = 0x04
+CKGDEN = { bits = { lsb = 0 }, description = "Enable the dividers" }
+CCK0EN = { bits = { lsb = 1 }, description = "Clock at the pin CCK0" }
+CCK1EN = { bits = { lsb = 2 }, description = "Clock at the pin CCK1" }
+CKGMOD = { bits = { lsb = 4 }, description = "Start of the dividers", values = { IMMEDIATE = 0, TRIGGER = 1 } }
+CCK0DIR = { bits = { lsb = 5 }, description = "Direction of the pin CCK0", values = { INPUT = 0, OUTPUT = 1 } }
+CCK1DIR = { bits = { lsb = 6 }, description = "Direction of the pin CCK1", values = { INPUT = 0, OUTPUT = 1 } }
+TRGSENS = { bits = { lsb = 8 }, description = "Edge of the trigger, TRGO has always the falling one", values = { RISING = 0, FALLING = 1 } }
+TRGSRC = { bits = { lsb = 12, width = 4 }, description = "Trigger for CKGMOD" }
+CCKDIV = { bits = { lsb = 16, width = 4 }, description = "Divider of clock for pins CCKx - 1, after PROCDIV" }
+PROCDIV = { bits = { lsb = 24, width = 7 }, description = "Divider of kernel clock for serial interfaces - 1" }
+CKGACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Generator is active" }
+
+[SITFxCR]
+description = "Serial interface"
+address_offset = 0x80
+count = 6
+step = 0x80
+reset_value = 0x00001F00
+SITFEN = { bits = { lsb = 0 }, description = "Enable" }
+SCKSRC = { bits = { lsb = 1, width = 2 }, description = "Clock", values = { CCK0 = 0, CCK1 = 1, CKI = { value = 2, description = "Pin CKIx, not with LF_MASTER" } } }
+STH = { bits = { lsb = 8, width = 5 }, description = "Threshold of Manchester symbols, or timeout of missing clock in SPI mode, at least 4" }
+SITFACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Interface is active" }
+
+[SITFxCR.SITFMOD]
+bits = { lsb = 4, width = 2 }
+description = "Mode"
+
+[SITFxCR.SITFMOD.values]
+LF_MASTER = { value = 0, description = "SPI with clock directly from the generator" }
+SPI = { value = 1, description = "SPI" }
+MANCHESTER_FALLING = { value = 2, description = "Manchester, 1 is a falling edge" }
+MANCHESTER_RISING = { value = 3, description = "Manchester, 1 is a rising edge" }
+
+[BSMXxCR]
+description = "Selection of the bitstream for DFLT and SCD"
+address_offset = 0x84
+count = 6
+step = 0x80
+BSSEL = { bits = { lsb = 0, width = 5 }, description = "2 * n is rising edge of interface n, 2 * n + 1 is the falling one" }
+BSMXACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Bitstream is used" }
+
+[DFLTxCR]
+description = "Control of filter"
+address_offset = 0x88
+count = 6
+step = 0x80
+DFLTEN = { bits = { lsb = 0 }, access = "write-only", description = "Enable, acquisition starts at once or by the trigger" }
+DMAEN = { bits = { lsb = 1 }, description = "DMA requests" }
+FTH = { bits = { lsb = 2 }, description = "Threshold of RX FIFO", values = { NOT_EMPTY = 0, HALF_FULL = 1 } }
+TRGSENS = { bits = { lsb = 8 }, description = "Edge of the trigger, only of the external ones", values = { RISING = 0, FALLING = 1 } }
+TRGSRC = { bits = { lsb = 12, width = 4 }, description = "Trigger" }
+SNPSFMT = { bits = { lsb = 16 }, description = "Format of SNPSxDR.EXTSDR", values = { DATA = 0, INTEGRATOR = 1 } }
+NBDIS = { bits = { lsb = 20, width = 8 }, description = "Number of samples which are discarded after start" }
+DFLTRUN = { bits = { lsb = 30 }, access = "read-only", description = "Filter is running" }
+DFLTACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Filter is running or waits for a trigger" }
+
+[DFLTxCR.ACQMOD]
+bits = { lsb = 4, width = 3 }
+description = "Mode of acquisition"
+
+[DFLTxCR.ACQMOD.values]
+ASYNC_CONTINUOUS = 0
+ASYNC_SINGLE = 1
+SYNC_CONTINUOUS = { value = 2, description = "Continuous, started by the trigger" }
+SYNC_SINGLE = { value = 3, description = "One sample for each trigger" }
+WINDOW = { value = 4, description = "Continuous between both edges of the trigger" }
+SNAPSHOT = { value = 5, description = "Continuous, the trigger stores a snapshot" }
+
+[DFLTxCICR]
+description = "CIC filter"
+address_offset = 0x8C
+count = 6
+step = 0x80
+DATSRC = { bits = { lsb = 0, width = 2 }, description = "Input of filter", values = { BSMX = 0, ADCITF1 = 2, ADCITF2 = 3 } }
+MCICD = { bits = { lsb = 8, width = 9 }, description = "Decimation - 1, at least 1" }
+SCALE = { bits = { lsb = 20, width = 6 }, description = "Gain: n * 3 dB for 0 to 24, (n - 48) * 3 dB for 32 to 47, about 0.5 dB more for odd ones" }
+
+[DFLTxCICR.CICMOD]
+bits = { lsb = 4, width = 3 }
+description = "Type of filter, OLD has its own one only with types to SINC3"
+values = { FAST_SINC = 0, SINC1 = 1, SINC2 = 2, SINC3 = 3, SINC4 = 4, SINC5 = 5 }
+
+[DFLTxRSFR]
+description = "Reshape and high-pass filter"
+address_offset = 0x90
+count = 6
+step = 0x80
+RSFLTBYP = { bits = { lsb = 0 }, description = "Bypass the reshape filter" }
+RSFLTD = { bits = { lsb = 4 }, description = "Decimation of the reshape filter", values = { DIV4 = 0, DIV1 = 1 } }
+HPFBYP = { bits = { lsb = 7 }, description = "Bypass the high-pass filter" }
+
+[DFLTxRSFR.HPFC]
+bits = { lsb = 8, width = 2 }
+description = "Cut-off of the high-pass filter in millionths of the sampling frequency"
+values = { PPM625 = 0, PPM1250 = 1, PPM2500 = 2, PPM9500 = 3 }
+
+[DFLTxINTR]
+description = "Integrator"
+address_offset = 0x94
+count = 6
+step = 0x80
+INTDIV = { bits = { lsb = 0, width = 2 }, description = "Divider of the output", values = { DIV128 = 0, DIV32 = 1, DIV4 = 2, DIV1 = 3 } }
+INTVAL = { bits = { lsb = 4, width = 7 }, description = "Number of integrated samples - 1" }
+
+[OLDxCR]
+description = "Out-of-limit detector"
+address_offset = 0x98
+count = 6
+step = 0x80
+OLDEN = { bits = { lsb = 0 }, description = "Enable" }
+THINB = { bits = { lsb = 1 }, description = "When it is an event", values = { OUTSIDE = 0, INSIDE = 1 } }
+BKOLD = { bits = { lsb = 4, width = 4 }, description = "Break outputs, one bit for each" }
+ACICN = { bits = { lsb = 12, width = 2 }, description = "Type of its CIC filter", values = { FAST_SINC = 0, SINC1 = 1, SINC2 = 2, SINC3 = 3 } }
+ACICD = { bits = { lsb = 17, width = 5 }, description = "Decimation of its CIC filter - 1" }
+OLDACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Detector is active" }
+
+[OLDxTHLR]
+description = "Low threshold of OLD"
+address_offset = 0x9C
+count = 6
+step = 0x80
+OLDTHL = { bits = { lsb = 0, width = 26 }, description = "Signed value" }
+
+[OLDxTHHR]
+description = "High threshold of OLD"
+address_offset = 0xA0
+count = 6
+step = 0x80
+OLDTHH = { bits = { lsb = 0, width = 26 }, description = "Signed value" }
+
+[DLYxCR]
+description = "Delay of bitstream"
+address_offset = 0xA4
+count = 6
+step = 0x80
+SKPDLY = { bits = { lsb = 0, width = 7 }, description = "Number of samples to skip, at once after writing" }
+SKPBF = { bits = { lsb = 31 }, access = "read-only", description = "Skipping isn't finished, SKPDLY can't be written" }
+
+[SCDxCR]
+description = "Short circuit detector"
+address_offset = 0xA8
+count = 6
+step = 0x80
+SCDEN = { bits = { lsb = 0 }, description = "Enable" }
+BKSCD = { bits = { lsb = 4, width = 4 }, description = "Break outputs, one bit for each" }
+SCDT = { bits = { lsb = 12, width = 8 }, description = "Number of the same bits which is a short circuit - 1, at least 1" }
+SCDACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Detector is active" }
+
+[DFLTxIER]
+description = "Enabled interrupts of filter"
+address_offset = 0xAC
+count = 6
+step = 0x80
+FTHIE = { bits = { lsb = 0 }, description = "Interrupt by FTHF" }
+DOVRIE = { bits = { lsb = 1 }, description = "Interrupt by DOVRF" }
+SSDRIE = { bits = { lsb = 2 }, description = "Interrupt by SSDRF" }
+OLDIE = { bits = { lsb = 4 }, description = "Interrupt by OLDF" }
+SSOVRIE = { bits = { lsb = 7 }, description = "Interrupt by SSOVRF" }
+SCDIE = { bits = { lsb = 8 }, description = "Interrupt by SCDF" }
+SATIE = { bits = { lsb = 9 }, description = "Interrupt by SATF" }
+CKABIE = { bits = { lsb = 10 }, description = "Interrupt by CKABF" }
+RFOVRIE = { bits = { lsb = 11 }, description = "Interrupt by RFOVRF" }
+
+[DFLTxISR]
+description = "Status of filter"
+address_offset = 0xB0
+count = 6
+step = 0x80
+write_action = "oneToClear"
+FTHF = { bits = { lsb = 0 }, access = "read-only", description = "RX FIFO reached threshold" }
+DOVRF = { bits = { lsb = 1 }, description = "Overflow of RX FIFO" }
+SSDRF = { bits = { lsb = 2 }, description = "Snapshot is ready" }
+RXNEF = { bits = { lsb = 3 }, access = "read-only", description = "RX FIFO isn't empty" }
+OLDF = { bits = { lsb = 4 }, description = "Event of OLD" }
+THLF = { bits = { lsb = 5 }, access = "read-only", description = "Signal was under OLDTHL at the last event" }
+THHF = { bits = { lsb = 6 }, access = "read-only", description = "Signal was over OLDTHH at the last event" }
+SSOVRF = { bits = { lsb = 7 }, description = "Overrun of snapshot" }
+SCDF = { bits = { lsb = 8 }, description = "Short circuit" }
+SATF = { bits = { lsb = 9 }, description = "Saturation" }
+CKABF = { bits = { lsb = 10 }, description = "Clock is missing" }
+RFOVRF = { bits = { lsb = 11 }, description = "Overrun of the reshape filter" }
+
+[OECxCR]
+description = "Compensation of offset"
+address_offset = 0xB4
+count = 6
+step = 0x80
+OFFSET = { bits = { lsb = 0, width = 26 }, description = "Value subtracted from the signal before SCALE" }
+
+[SNPSxDR]
+description = "Snapshot"
+address_offset = 0xEC
+count = 6
+step = 0x80
+access = "read-only"
+MCICDC = { bits = { lsb = 0, width = 9 }, description = "Counter of CIC decimation at the trigger" }
+EXTSDR = { bits = { lsb = 9, width = 7 }, description = "Bits 7 to 1 of data, or counter of the integrator, by SNPSFMT" }
+SDR = { bits = { lsb = 16, width = 16 }, description = "Higher 16 bits of data" }
+
+[DFLTxDR]
+description = "Data of filter, reading takes them from RX FIFO"
+address_offset = 0xF0
+count = 6
+step = 0x80
+access = "read-only"
+read_action = "modify"
+DR = { bits = { lsb = 8, width = 24 }, description = "Signed value" }

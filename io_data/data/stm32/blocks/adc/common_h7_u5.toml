@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see adc_common_h7.
+#
+# Common registers of ADC1 and ADC2 of STM32U5: adc_common_h7 with longer delays, the clock is
+# selected only in RCC. MCUs without ADC2 have only the prescaler and internal channels (feature
+# `dual`: STM32U59x, U5Ax, U5Fx and U5Gx, RM0456 table 301).
+#
+# DELAY is for 14 and 12 bits, 10 bits have at most 15 clocks and 8 bits 13 clocks (table 320).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["adc_common_h7"]
+features = ["dual"]
+ref = "RM0456 33.7"
+
+[[original]]
+ref = "RM0456 33.7.2"
+name = { "CCR.TSEN" = "VSENSESEL" }
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["CSR.JQOVF_*", "CCR.LFMEN", "CCR.VDDCOREN"]
+name = { "CCR.TSEN" = "VSENSEEN" }
+
+[variants]
+# only in imported chips, u575 is also for U535, U545 and U585
+u575 = []
+u59x = ["dual"]
+
+[CSR]
+feature = "dual"
+JQOVF_MST = false
+JQOVF_SLV = false
+LDORDY_MST = { bits = { lsb = 12 }, description = "Voltage regulator is ready" }
+LDORDY_SLV = { bits = { lsb = 28 }, description = "Voltage regulator is ready" }
+
+[CCR]
+CKMODE = false
+DUAL = { feature = "dual" }
+DAMDF = { feature = "dual" }
+TSEN = { original = [] }
+
+[CCR.DELAY]
+feature = "dual"
+description = "Delay between sampling of master and slave in interleaved mode"
+
+[CCR.DELAY.values]
+CYCLES_1_5 = false
+CYCLES_2_5 = false
+CYCLES_3_5 = false
+CYCLES_4_5 = false
+CYCLES_5_5 = false
+CYCLES_6_5 = false
+CYCLES_7_5 = false
+CYCLES_8_5 = false
+CYCLES_1 = 0
+CYCLES_2 = 1
+CYCLES_3 = 2
+CYCLES_4 = 3
+CYCLES_5 = 4
+CYCLES_6 = 5
+CYCLES_7 = 6
+CYCLES_8 = 7
+CYCLES_9 = 8
+CYCLES_10 = 9
+CYCLES_11 = 10
+CYCLES_12 = 11
+CYCLES_13 = 12
+CYCLES_14 = 13
+CYCLES_15 = 14
+CYCLES_16 = 15
+
+[CDR]
+feature = "dual"
+
+[CDR2]
+feature = "dual"

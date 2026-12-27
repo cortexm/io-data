@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see i2c_v2.
+#
+# I2C of STM32U5: i2c_v2 with flags cleared by hardware for transfers by DMA only, and with
+# control of fast mode plus. Features are the ones of i2c_v2 and:
+#   autocr: autonomous mode, transfers are started by a trigger (STM32U5, STM32U3). STM32H5
+#     has the same registers without it (RM0481 53.9)
+#
+# Sources of triggers (AUTOCR.TRIGSEL) belong to the chip.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["i2c_v2"]
+features = ["wakeup", "smbus", "autocr"]
+ref = "RM0456 65.9"
+
+[[original]]
+header = ["stm32u5*", "stm32u3*", "stm32h5*"]
+extra = ["OAR2.OA2MASK0*"]
+
+[variants]
+# only in imported chips
+u5 = ["wakeup", "smbus", "autocr"]
+# only in imported chips
+h5 = ["wakeup", "smbus"]
+
+[CR1]
+FMP = { bits = { lsb = 24 }, description = "Fast mode plus, pins with 20 mA" }
+ADDRACLR = { bits = { lsb = 30 }, description = "ISR.ADDR is cleared by hardware, only for one own address" }
+STOPFACLR = { bits = { lsb = 31 }, description = "ISR.STOPF is cleared by hardware, for NOSTRETCH in target mode" }
+
+[AUTOCR]
+description = "Autonomous mode"
+address_offset = 0x2C
+feature = "autocr"
+TCDMAEN = { bits = { lsb = 6 }, description = "DMA request by ISR.TC" }
+TCRDMAEN = { bits = { lsb = 7 }, description = "DMA request by ISR.TCR" }
+TRIGSEL = { bits = { lsb = 16, width = 4 }, description = "Source of trigger, can be changed only when PE is 0" }
+TRIGPOL = { bits = { lsb = 20 }, description = "Edge of trigger, can be changed only when PE is 0", values = { RISING = 0, FALLING = 1 } }
+TRIGEN = { bits = { lsb = 21 }, description = "Transfer in CR2 is started by trigger" }

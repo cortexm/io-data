@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM16 and TIM17 of STM32U5: tim_v3_u5 with one channel, its complementary output and break.
+# Features are in tim_v3_u5. STM32H5 has another OR1 (RM0481 47.8.19).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["tim_v3_u5"]
+description = "Timer, one channel with complementary output"
+ref = "RM0456 56.8"
+
+[variants]
+# only in imported chips
+# U535, U545
+u535 = ["ch1", "dma", "break", "occs", "comp1"]
+# other U5
+u575 = ["ch1", "dma", "break", "occs", "comp1", "comp2"]
+# only in imported chips, U3B5 and U3C5, inputs 3 and 4 of break are HSP1 (RM0487 table 441)
+u3b5 = ["ch1", "dma", "break", "occs", "comp1", "comp2", "cmp3", "cmp4"]
+
+[CCMR1_OUTPUT]
+OC1CE = { description = "Clear output by OCREF_CLR" }
+
+[AF1]
+reset_value = 0x00000001
+
+# STM32G4 has the bit at 0
+[OR1]
+description = "Options"
+address_offset = 0x68
+HSE32EN = { bits = { lsb = 1 }, description = "Enable HSE divided by 32, source of TI1" }

@@ -76,6 +76,8 @@ KINDS = (
 
 _COMMENT = re.compile(r'/\*.*?\*/', re.S)
 _STRUCT = re.compile(r'typedef\s+struct\s*\{([^{}]*)\}\s*(\w+)\s*;')
+# one type with two names, OCTOSPI_TypeDef is XSPI_TypeDef
+_OTHER_NAME = re.compile(r'typedef\s+(\w+)\s+(\w+)\s*;')
 _MEMBER = re.compile(
     r'(?:(__IO|__I|__O|__IOM|__IM|__OM)\s+)?(?:const\s+)?(\w+)\s+(\w+)\s*'
     r'(?:\[([^\]]+)\])?')
@@ -214,6 +216,9 @@ class Header:
             match[2]: self._members(match[1])
             for match in _STRUCT.finditer(code)
             if not _LIBRARY.match(match[2])}
+        self._types |= {
+            name: self._types[old] for old, name in _OTHER_NAME.findall(code)
+            if old in self._types}
         self.interrupts = {
             int(number): name for name, number in _IRQ.findall(code)
             if int(number) >= 0}

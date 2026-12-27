@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U5G9 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: registers of memories as arrays, constants and descriptions are ours.
+#
+# RAMCFG of STM32U5Fx and U5Gx with all 7 memories: 1 to 4 are SRAM1 to SRAM4, 5 is the backup
+# SRAM, 6 is SRAM5 and 7 is SRAM6. Smaller MCUs have ramcfg_v1_u59x (6 of them), ramcfg_v1_u575
+# (5) and ramcfg_v1_u535 (without SRAM3).
+#
+# Only SRAM2, SRAM3 and the backup SRAM have ECC, so only they have registers for it, and ALE,
+# ECCE, DED and SEDC. In SRAM3 only the first 256 KB have ECC, its last 64 KB hold it. ECC is
+# turned on by option bytes.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Configuration of internal RAM"
+features = []
+ref = "RM0456 6.6"
+
+[[original]]
+svd = ["STM32U5*"]
+access = { "M?ECCKEYR" = "read-write", "M?ERKEYR" = "read-write" }
+
+[variants]
+# only in imported chips
+u5f9 = []
+
+# ECCE after reset is given by option bytes
+[MxCR]
+description = "Control of memory"
+address_offset = 0x00
+count = 7
+first = 1
+step = 0x40
+reset_mask = 0xFFFFFFFE
+ECCE = { bits = { lsb = 0 }, description = "ECC, only in 2, 3 and 5. Turned off only after ECCKEYR" }
+ALE = { bits = { lsb = 4 }, description = "Address of error is stored in SEAR and DEAR, only in 2, 3 and 5" }
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+WSC = { bits = { lsb = 16, width = 3 }, description = "Wait states, 1 is needed only above 16 MHz in range 4" }
+
+[MxIER]
+description = "Interrupt enable, only for memories with ECC"
+address_offset = 0x44
+count = 4
+first = 2
+skip = [4]
+step = 0x40
+SEIE = { bits = { lsb = 0 }, description = "Interrupt by SEDC" }
+DEIE = { bits = { lsb = 1 }, description = "Interrupt by DED" }
+ECCNMI = { bits = { lsb = 3 }, write_action = "oneToSet", description = "NMI by DED instead of the interrupt, cleared only by reset of RAMCFG" }
+
+[MxISR]
+description = "Status of memory"
+address_offset = 0x08
+count = 7
+first = 1
+step = 0x40
+access = "read-only"
+SEDC = { bits = { lsb = 0 }, description = "One error was corrected by ECC, only in 2, 3 and 5" }
+DED = { bits = { lsb = 1 }, description = "Two errors were found by ECC, only in 2, 3 and 5" }
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[MxSEAR]
+description = "Address of one error"
+address_offset = 0x4C
+count = 4
+first = 2
+skip = [4]
+step = 0x40
+access = "read-only"
+ESEA = { bits = { lsb = 0, width = 32 } }
+
+[MxDEAR]
+description = "Address of two errors"
+address_offset = 0x50
+count = 4
+first = 2
+skip = [4]
+step = 0x40
+access = "read-only"
+EDEA = { bits = { lsb = 0, width = 32 } }
+
+# type of access in the manual is only rw
+[MxICR]
+description = "Clear flags of ISR, reads the same flags"
+address_offset = 0x54
+count = 4
+first = 2
+skip = [4]
+step = 0x40
+write_action = "oneToClear"
+CSEDC = { bits = { lsb = 0 } }
+CDED = { bits = { lsb = 1 } }
+
+[M2WPR1]
+description = "Write protection of SRAM2, pages of 1 KB, cleared only by reset of RAMCFG"
+address_offset = 0x58
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32 } }
+
+[M2WPR2]
+description = "Write protection of SRAM2, pages 32 to 63"
+address_offset = 0x5C
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 32 } }
+
+[MxECCKEYR]
+description = "Unlock clearing of CR.ECCE by 0xAE and 0x75"
+address_offset = 0x64
+count = 4
+first = 2
+skip = [4]
+step = 0x40
+access = "write-only"
+ECCKEY = { bits = { lsb = 0, width = 8 } }
+
+[MxERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x28
+count = 7
+first = 1
+step = 0x40
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }

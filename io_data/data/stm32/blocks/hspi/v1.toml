@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4S9 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see octospi_v1.
+#
+# HSPI1 of STM32U59x, U5Ax, U5Fx and U5Gx: octospi_v1 with 16 lines of data, FIFO of 64 bytes and
+# delay lines which are calibrated by hardware. It has neither the regulation with another
+# instance (MAXTRAN), nor DLYBYP, DHQC and SIOO.
+#
+# Headers have one type (XSPI) for OCTOSPI and HSPI.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["octospi_v1"]
+description = "Hexadeca-SPI memory interface"
+features = []
+ref = "RM0456 30.7"
+original = []
+
+[variants]
+# only in imported chips
+u59x = []
+
+[CR]
+FSEL = false
+FTHRES = { bits = { width = 6 } }
+
+[CR.MSEL]
+bits = { lsb = 30, width = 2 }
+description = "Which lines are used without DMM. With 8 lines, or 4 lines and DMM, only bit 1 matters"
+values = { IO0_3 = 0, IO4_7 = 1, IO8_11 = 2, IO12_15 = 3 }
+
+[DCR1]
+DLYBYP = false
+
+[DCR1.MTYP.values]
+AP_MEMORY = { value = 6, description = "With 16 lines bits of address from 10 are moved by one" }
+
+[DCR2]
+PRESCALER = { description = "Divider of clock - 1, writing starts a calibration before the next transfer" }
+
+[DCR3]
+MAXTRAN = false
+
+[DCR4]
+feature = []
+
+[SR]
+FLEVEL = { bits = { width = 7 } }
+
+[CCR]
+SIOO = false
+
+[CCR.DMODE.values]
+HEXADECA = 5
+
+[TCR]
+DHQC = false
+
+[WPCCR.DMODE.values]
+HEXADECA = 5
+
+[WPTCR]
+DHQC = false
+
+[WCCR.DMODE.values]
+HEXADECA = 5
+
+[CALFCR]
+description = "Result of calibration, delay of one clock cycle"
+address_offset = 0x210
+access = "read-only"
+FINE = { bits = { lsb = 0, width = 7 }, description = "Fine delay" }
+COARSE = { bits = { lsb = 16, width = 5 }, description = "Coarse delay" }
+CALMAX = { bits = { lsb = 31 }, description = "Clock is too slow, the longest delay is used" }
+
+[CALMR]
+description = "Delay of feedback clock for reading without DQS, only by software"
+address_offset = 0x218
+FINE = { bits = { lsb = 0, width = 7 }, description = "Fine delay" }
+COARSE = { bits = { lsb = 16, width = 5 }, description = "Coarse delay" }
+
+[CALSOR]
+description = "Delay of output data in DTR, by calibration or by software"
+address_offset = 0x220
+FINE = { bits = { lsb = 0, width = 7 }, description = "Fine delay" }
+COARSE = { bits = { lsb = 16, width = 5 }, description = "Coarse delay" }
+
+[CALSIR]
+description = "Delay of DQS input, by calibration or by software"
+address_offset = 0x228
+FINE = { bits = { lsb = 0, width = 7 }, description = "Fine delay" }
+COARSE = { bits = { lsb = 16, width = 5 }, description = "Coarse delay" }

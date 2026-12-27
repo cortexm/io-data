@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from CMSIS headers (Apache-2.0) and from the HAL driver of STM32U5 (BSD-3-Clause) of
+# STMicroelectronics, changed: descriptions are ours.
+#
+# GPU2D (NeoChrom) of STM32U599, U5A9, U5Fx and U5Gx. ST describes no registers of it: RM0456 has
+# only its instance, masters, clocks and interrupts, headers have only its address. These four are
+# known only from the HAL driver (stm32u5xx_hal_gpu2d.h), their bits are not.
+
+description = "Graphic processor, only registers used by the driver of ST"
+features = []
+
+[variants]
+# only in imported chips
+u5 = []
+
+[BREAKPOINT]
+description = "Breakpoint of a command list"
+address_offset = 0x080
+unverified = true
+
+[ITCTRL]
+description = "Interrupt control"
+address_offset = 0x0F8
+unverified = true
+
+[CLID]
+description = "Number of the last finished command list"
+address_offset = 0x148
+unverified = true
+
+[SYS_INTERRUPT]
+description = "System interrupt"
+address_offset = 0xFF8
+unverified = true

@@ -76,6 +76,10 @@ _COMPARED = {
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
     'l4p': 'DS12902 and DS12903', 'l4rx': 'DS12023 and DS12024',
     'l55x': 'DS12736 and DS12737',
+    # USB_DM and USB_DP of U535 and U545 have AF10 only in the tables of alternate functions,
+    # in the ones of pins they are additional functions
+    'u53x': 'DS14216 and DS14217', 'u5x': 'DS13086 and DS13737',
+    'u59x': 'DS13543 and DS13633', 'u5fg': 'DS14102 and DS14395',
     # DS13252 (WB5M) and DS14096 (WB1M) have no numbers
     'wb15': 'DS13258 and DS13259', 'wb35': 'DS11929 and DS13047',
     # TSC_G3_IO1 at PA15 is only in the table of pins of DS11929
@@ -118,6 +122,8 @@ _NAMES = {
     'VREF_OUT_PB0': ('VREF_OUT',),
     'VREF_OUT_PB1': ('VREF_OUT',),
     'PVD_IN': ('PWR_PVD_IN',),
+    # U5, clock of SAI, MDF and ADF, it is a signal of RCC (RM0456 table 112)
+    'AUDIOCLK': ('RCC_AUDIOCLK',),
     # WL, the supply of TCXO is turned on by RCC, others are for debugging of the radio
     'VDDTCXO': ('RCC_VDDTCXO',),
     **{f'{owner}-{name}': (f'{owner}_{name}',) for owner, names in (
@@ -169,7 +175,7 @@ _ANALOG = re.compile(
     r'|TAMP_OUT\d|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d')
 # functions which have a number only in some silicons, or only at some pins
 _SOMETIMES_ANALOG = re.compile(
-    r'USB_D[PM]|USB1_OTG_HS_D[PM]|SWPMI1_IO|RTC_OUT\d?')
+    r'USB_D[PM]|(USB1_)?OTG_[FH]S_D[PM]|SWPMI1_IO|RTC_OUT\d?')
 _ANALOG_IN_SERIES = {
     # touch sensing is only by analog switches of RI
     'l1': re.compile(r'TS_G\d+_IO\d|RTC_(REFIN|OUT)'),
@@ -196,6 +202,11 @@ _CEC_F100 = {
 _BREAK_TWICE = {
     ('PA6', 'TIM1_BKIN'): (1, 12), ('PA11', 'TIM1_BKIN2'): (2, 12),
     ('PB12', 'TIM1_BKIN'): (1, 3)}
+# tables of alternate functions in all datasheets of U5, CubeMX doesn't have any of them
+_LPGPIO_PINS = {
+    (pin, f'LPGPIO1_P{number}'): 11 for number, pin in enumerate((
+        'PA1', 'PA3', 'PA6', 'PB1', 'PB10', 'PC2', 'PD13', 'PD2', 'PC10', 'PB0', 'PC12',
+        'PB3', 'PB4', 'PE0', 'PE2', 'PE3'))}
 # numbers which CubeMX doesn't have, a tuple when the pin has the function at more of them
 _FUNCTIONS_BY_MANUAL = {
     'f100x8': _CEC_F100, 'f100xc': _CEC_F100,
@@ -246,7 +257,14 @@ _FUNCTIONS_BY_MANUAL = {
     # DS12737 and DS12736 tables 22 and 23
     'l55x': {
         ('PB5', 'UART5_CTS'): 8, ('PB7', 'UART4_CTS'): 8,
-        ('PC2', 'TSC_G3_IO1'): 9, ('PC3', 'TSC_G1_IO4'): 9, **_BREAK_INPUTS}}
+        ('PC2', 'TSC_G3_IO1'): 9, ('PC3', 'TSC_G1_IO4'): 9, **_BREAK_INPUTS},
+    # DS14217 tables 26 and 28, DS14216 tables 27 and 29
+    'u53x': {
+        ('PG15', 'DCMI_D13'): 10, ('PG15', 'PSSI_D13'): 10, **_LPGPIO_PINS},
+    # DS13737 tables 26 and 28, DS13086 tables 27 and 29: pins of USB are additional functions
+    'u5x': {
+        ('PA11', 'OTG_FS_DM'): None, ('PA12', 'OTG_FS_DP'): None, **_LPGPIO_PINS},
+    'u59x': _LPGPIO_PINS, 'u5fg': _LPGPIO_PINS}
 # the same, but only in MCUs with two cores. State of Cortex-M4 of H745, DS12923 table 10
 _FUNCTIONS_OF_TWO_CORES = {
     'h747': {('PC4', 'PWR_C2DSLEEP'): 0, ('PC5', 'PWR_C2SLEEP'): 0}}

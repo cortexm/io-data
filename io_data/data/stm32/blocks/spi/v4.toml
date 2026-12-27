@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see spi_v3.
+#
+# The fourth generation: spi_v3 without the reload of TSIZE (TSER) and without the selection
+# when underrun is detected, UDRCFG has only one bit. New are the pin RDY and the bypass of the
+# prescaler. Features:
+#   autocr: autonomous mode, transfers are started by a trigger (STM32U5, STM32U3)
+#   i2s: STM32H5 (RM0481 58.11.14)
+#   drds: delay of sampling, only in newer STM32H5, not in H503, H523, H533, H562, H563 and
+#     H573 (RM0481 58.11.3 and notes of table 645)
+#
+# Instances with a limited set of features (SPI3 of STM32U5) are in spi_v4_limited.
+#
+# Sources of triggers (AUTOCR.TRIGSEL) belong to the chip.
+#
+# By RM0456 Rev 7, RM0481 Rev 6 and RM0487 Rev 3, not measured.
+
+include = ["spi_v3"]
+features = ["i2s", "autocr", "drds"]
+ref = "RM0456 68.8"
+
+# only in STM32U5, SVD of U575 and U585 has the right name
+[[original]]
+svd = ["STM32U5[349AFG]*"]
+name = { "CFG2.RDIOM" = "RDIMM" }
+
+[[original]]
+header = ["stm32u5*"]
+name = { "CFG2.RDIOM" = "RDIMM" }
+
+[variants]
+# only in imported chips
+u5 = ["autocr"]
+# only in imported chips, SPI1 to SPI3 of H503, H523, H533, H562, H563 and H573
+h563 = ["i2s"]
+# only in imported chips, SPI1 to SPI3 of H543 and H553
+h543 = ["i2s", "drds"]
+
+[CR2]
+TSER = false
+
+[CFG1]
+UDRDET = false
+DRDS = { bits = { lsb = 24 }, feature = "drds", description = "Sampling of MISO is delayed" }
+BPASS = { bits = { lsb = 31 }, description = "Kernel clock without the prescaler MBR" }
+
+[CFG1.UDRCFG]
+bits = { width = 1 }
+values = { LAST_TRANSMITTED = false }
+
+[CFG2]
+RDIOM = { bits = { lsb = 13 }, description = "Source of RDY", values = { INTERNAL = { value = 0, description = "Always active" }, PIN = 1 } }
+RDIOP = { bits = { lsb = 14 }, description = "Level of RDY when the slave is ready", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+
+[IER]
+TSERFIE = false
+
+[SR]
+TSERF = false
+
+[IFCR]
+TSERFC = false
+
+[AUTOCR]
+description = "Autonomous mode"
+address_offset = 0x1C
+feature = "autocr"
+TRIGSEL = { bits = { lsb = 16, width = 4 }, description = "Source of trigger, can be changed only when SPE is 0" }
+TRIGPOL = { bits = { lsb = 20 }, description = "Edge of trigger, can be changed only when SPE is 0", values = { RISING = 0, FALLING = 1 } }
+TRIGEN = { bits = { lsb = 21 }, description = "CSTART is set by trigger" }

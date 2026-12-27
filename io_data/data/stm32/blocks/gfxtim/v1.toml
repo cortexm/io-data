@@ -1,0 +1,312 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: arrays,
+# access, constants and descriptions are ours.
+#
+# Graphic timer of STM32U5Fx and U5Gx: counters of lines and frames of a display, events from
+# their combinations, and a watchdog.
+#
+# Sources of synchronization are in RM0456 table 619: only HSYNC and VSYNC number 0 are
+# connected (from LTDC), the internal tearing effect and the reload of watchdog are not.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Graphic timer"
+features = []
+ref = "RM0456 59.5"
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["VERR", "IPIDR", "SIDR"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+description = "Configuration"
+address_offset = 0x00
+TEPOL = { bits = { lsb = 4 }, description = "Active edge of tearing effect", values = { RISING = 0, FALLING = 1 } }
+SYNCS = { bits = { lsb = 8, width = 2 }, description = "Number of the source of HSYNC and VSYNC" }
+FCCOE = { bits = { lsb = 16 }, description = "Output of frame clock" }
+LCCOE = { bits = { lsb = 17 }, description = "Output of line clock" }
+
+[CR.TES]
+bits = { lsb = 0, width = 2 }
+description = "Source of tearing effect"
+values = { PIN = 0, INTERNAL = 1, HSYNC = 2, VSYNC = 3 }
+
+[CGCR]
+description = "Clock generator"
+address_offset = 0x04
+LCCCS = { bits = { lsb = 4 }, description = "Clock of line-clock counter", values = { OFF = 0, HCLK = 1 } }
+LCCFR = { bits = { lsb = 8 }, access = "write-only", description = "Reload line-clock counter" }
+FCCFR = { bits = { lsb = 24 }, access = "write-only", description = "Reload frame-clock counter" }
+
+[CGCR.LCS]
+bits = { lsb = 0, width = 3 }
+description = "Line clock"
+
+[CGCR.LCS.values]
+LINE_COUNTER = { value = 0, description = "Underflow of line-clock counter" }
+FRAME_COUNTER = { value = 1, description = "Underflow of frame-clock counter" }
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+
+[CGCR.LCCHRS]
+bits = { lsb = 12, width = 3 }
+description = "What reloads line-clock counter"
+
+[CGCR.LCCHRS.values]
+NONE = 0
+FRAME_COUNTER = { value = 1, description = "Underflow of frame-clock counter" }
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+
+[CGCR.FCS]
+bits = { lsb = 16, width = 3 }
+description = "Frame clock"
+
+[CGCR.FCS.values]
+LINE_COUNTER = { value = 0, description = "Underflow of line-clock counter" }
+FRAME_COUNTER = { value = 1, description = "Underflow of frame-clock counter" }
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+
+[CGCR.FCCCS]
+bits = { lsb = 20, width = 3 }
+description = "Clock of frame-clock counter"
+
+[CGCR.FCCCS.values]
+OFF = 0
+LINE_COUNTER = { value = 1, description = "Underflow of line-clock counter" }
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+
+[CGCR.FCCHRS]
+bits = { lsb = 28, width = 3 }
+description = "What reloads frame-clock counter"
+
+[CGCR.FCCHRS.values]
+NONE = 0
+LINE_COUNTER = { value = 1, description = "Underflow of line-clock counter" }
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+
+[TCR]
+description = "Start and reset of counters, by writing 1"
+address_offset = 0x08
+AFCEN = { bits = { lsb = 0 }, access = "write-only", description = "Start absolute frame counter" }
+FAFCR = { bits = { lsb = 1 }, access = "write-only", description = "Reset absolute frame counter" }
+ALCEN = { bits = { lsb = 4 }, access = "write-only", description = "Start absolute line counter" }
+FALCR = { bits = { lsb = 5 }, access = "write-only", description = "Reset absolute line counter" }
+RFCxEN = { bits = { lsb = 16, count = 2, step = 4, first = 1 }, access = "write-only", description = "Start relative frame counter" }
+RFCxCM = { bits = { lsb = 17, count = 2, step = 4, first = 1 }, description = "Mode of relative frame counter", values = { ONE_SHOT = 0, CONTINUOUS = 1 } }
+FRFCxR = { bits = { lsb = 18, count = 2, step = 4, first = 1 }, access = "write-only", description = "Reload relative frame counter" }
+
+[TDR]
+description = "Stop of counters, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+AFCDIS = { bits = { lsb = 0 }, description = "Stop absolute frame counter" }
+ALCDIS = { bits = { lsb = 4 }, description = "Stop absolute line counter" }
+RFCxDIS = { bits = { lsb = 16, count = 2, step = 4, first = 1 }, description = "Stop relative frame counter" }
+
+[EVCR]
+description = "Enabled events"
+address_offset = 0x10
+EVxEN = { bits = { lsb = 0, count = 4, first = 1 }, description = "Enable event x" }
+
+[EVSR]
+description = "Sources of events, an event is their combination"
+address_offset = 0x14
+
+[EVSR.LES]
+bits = { lsb = 0, width = 3, count = 4, step = 8, first = 1 }
+description = "Line event"
+
+[EVSR.LES.values]
+NONE = 0
+OVERFLOW = { value = 1, description = "Overflow of absolute line counter" }
+TE = { value = 2, description = "Tearing effect" }
+COMPARE1 = { value = 4, description = "Absolute line counter is ALCC1R" }
+COMPARE2 = { value = 5, description = "Absolute line counter is ALCC2R" }
+
+[EVSR.FES]
+bits = { lsb = 4, width = 3, count = 4, step = 8, first = 1 }
+description = "Frame event"
+
+[EVSR.FES.values]
+NONE = 0
+OVERFLOW = { value = 1, description = "Overflow of absolute frame counter" }
+COMPARE1 = { value = 2, description = "Absolute frame counter is AFCC1R" }
+RELOAD1 = { value = 4, description = "Reload of relative frame counter 1" }
+RELOAD2 = { value = 5, description = "Reload of relative frame counter 2" }
+
+[WDGTCR]
+description = "Control of watchdog"
+address_offset = 0x20
+WDGEN = { bits = { lsb = 0 }, access = "write-only", description = "Start" }
+WDGDIS = { bits = { lsb = 1 }, access = "write-only", description = "Stop" }
+WDGS = { bits = { lsb = 2 }, access = "read-only", description = "Watchdog runs" }
+WDGHRC = { bits = { lsb = 4, width = 2 }, description = "Edge of the external signal which reloads it", values = { NONE = 0, RISING = 1, FALLING = 2 } }
+FWDGR = { bits = { lsb = 16 }, access = "write-only", description = "Reload" }
+
+[WDGTCR.WDGCS]
+bits = { lsb = 8, width = 4 }
+description = "Clock"
+
+[WDGTCR.WDGCS.values]
+LINE_CLOCK = 0
+FRAME_CLOCK = 1
+HSYNC_RISING = 2
+HSYNC_FALLING = 3
+VSYNC_RISING = 4
+VSYNC_FALLING = 5
+TE_RISING = 6
+TE_FALLING = 7
+EVENT1 = 8
+EVENT2 = 9
+EVENT3 = 10
+EVENT4 = 11
+
+[ISR]
+description = "Interrupt flags"
+address_offset = 0x30
+access = "read-only"
+AFCOF = { bits = { lsb = 0 }, description = "Overflow of absolute frame counter" }
+ALCOF = { bits = { lsb = 1 }, description = "Overflow of absolute line counter" }
+TEF = { bits = { lsb = 2 }, description = "Tearing effect" }
+AFCC1F = { bits = { lsb = 4 }, description = "Absolute frame counter is AFCC1R" }
+ALCCxF = { bits = { lsb = 8, count = 2, first = 1 }, description = "Absolute line counter is ALCCxR" }
+RFCxRF = { bits = { lsb = 12, count = 2, first = 1 }, description = "Reload of relative frame counter" }
+EVxF = { bits = { lsb = 16, count = 4, first = 1 }, description = "Event x" }
+WDGAF = { bits = { lsb = 24 }, description = "Alarm of watchdog" }
+WDGPF = { bits = { lsb = 25 }, description = "Pre-alarm of watchdog" }
+
+[ICR]
+description = "Clear flags of ISR, by writing 1"
+address_offset = 0x34
+access = "write-only"
+CAFCOF = { bits = { lsb = 0 }, description = "Clear AFCOF" }
+CALCOF = { bits = { lsb = 1 }, description = "Clear ALCOF" }
+CTEF = { bits = { lsb = 2 }, description = "Clear TEF" }
+CAFCC1F = { bits = { lsb = 4 }, description = "Clear AFCC1F" }
+CALCCxF = { bits = { lsb = 8, count = 2, first = 1 }, description = "Clear ALCCxF" }
+CRFCxRF = { bits = { lsb = 12, count = 2, first = 1 }, description = "Clear RFCxRF" }
+CEVxF = { bits = { lsb = 16, count = 4, first = 1 }, description = "Clear EVxF" }
+CWDGAF = { bits = { lsb = 24 }, description = "Clear WDGAF" }
+CWDGPF = { bits = { lsb = 25 }, description = "Clear WDGPF" }
+
+[IER]
+description = "Enabled interrupts"
+address_offset = 0x38
+AFCOIE = { bits = { lsb = 0 }, description = "Interrupt by AFCOF" }
+ALCOIE = { bits = { lsb = 1 }, description = "Interrupt by ALCOF" }
+TEIE = { bits = { lsb = 2 }, description = "Interrupt by TEF" }
+AFCC1IE = { bits = { lsb = 4 }, description = "Interrupt by AFCC1F" }
+ALCCxIE = { bits = { lsb = 8, count = 2, first = 1 }, description = "Interrupt by ALCCxF" }
+RFCxRIE = { bits = { lsb = 12, count = 2, first = 1 }, description = "Interrupt by RFCxRF" }
+EVxIE = { bits = { lsb = 16, count = 4, first = 1 }, description = "Interrupt by EVxF" }
+WDGAIE = { bits = { lsb = 24 }, description = "Interrupt by WDGAF" }
+WDGPIE = { bits = { lsb = 25 }, description = "Interrupt by WDGPF" }
+
+[TSR]
+description = "Which counters run"
+address_offset = 0x3C
+access = "read-only"
+AFCS = { bits = { lsb = 0 }, description = "Absolute frame counter" }
+ALCS = { bits = { lsb = 4 }, description = "Absolute line counter" }
+RFCxS = { bits = { lsb = 16, count = 2, step = 4, first = 1 }, description = "Relative frame counter" }
+
+[LCCRR]
+description = "Reload of line-clock counter"
+address_offset = 0x40
+RELOAD = { bits = { lsb = 0, width = 22 }, description = "Value after reload" }
+
+[FCCRR]
+description = "Reload of frame-clock counter"
+address_offset = 0x44
+RELOAD = { bits = { lsb = 0, width = 12 }, description = "Value after reload" }
+
+[ATR]
+description = "Absolute time"
+address_offset = 0x50
+access = "read-only"
+LINE = { bits = { lsb = 0, width = 12 }, description = "Absolute line counter" }
+FRAME = { bits = { lsb = 12, width = 20 }, description = "Absolute frame counter" }
+
+[AFCR]
+description = "Absolute frame counter"
+address_offset = 0x54
+FRAME = { bits = { lsb = 0, width = 20 }, description = "Number of frame" }
+
+[ALCR]
+description = "Absolute line counter"
+address_offset = 0x58
+LINE = { bits = { lsb = 0, width = 12 }, description = "Number of line" }
+
+[AFCC1R]
+description = "Compare value of absolute frame counter"
+address_offset = 0x60
+FRAME = { bits = { lsb = 0, width = 20 }, description = "Number of frame" }
+
+[ALCCxR]
+description = "Compare value of absolute line counter"
+address_offset = 0x70
+count = 2
+first = 1
+LINE = { bits = { lsb = 0, width = 12 }, description = "Number of line" }
+
+[RFCxR]
+description = "Relative frame counter"
+address_offset = 0x80
+count = 2
+step = 8
+first = 1
+access = "read-only"
+FRAME = { bits = { lsb = 0, width = 12 }, description = "Current value" }
+
+[RFCxRR]
+description = "Reload of relative frame counter"
+address_offset = 0x84
+count = 2
+step = 8
+first = 1
+FRAME = { bits = { lsb = 0, width = 12 }, description = "Value after reload" }
+
+[WDGCR]
+description = "Watchdog counter"
+address_offset = 0xA0
+access = "read-only"
+VALUE = { bits = { lsb = 0, width = 16 }, description = "Current value" }
+
+[WDGRR]
+description = "Reload of watchdog"
+address_offset = 0xA4
+RELOAD = { bits = { lsb = 0, width = 16 }, description = "Value after reload" }
+
+[WDGPAR]
+description = "Pre-alarm of watchdog"
+address_offset = 0xA8
+PREALARM = { bits = { lsb = 0, width = 16 }, description = "Value of the counter which sets WDGPF" }

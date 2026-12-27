@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4S9 and STM32U5A9 of STMicroelectronics (Apache-2.0), changed:
+# see gfxmmu_v1.
+#
+# GFXMMU of STM32U599 and U5A9 has a cache of data with prefetch as the one of H7A3 (feature
+# `cache`). The one of U5Fx and U5Gx has only a cache of addresses (feature `address_cache`).
+# It is by RM0456 table 183, headers agree. Registers of the manual have bits of both.
+#
+# CCR stays in both variants, headers of U5Fx and U5Gx have it, too.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["gfxmmu_v1_h7a3"]
+features = ["cache", "address_cache"]
+ref = "RM0456 21.6"
+
+[[original]]
+header = ["stm32u5*"]
+name = { "CR.BM192" = "192BM" }
+
+[variants]
+# only in imported chips: u59x is for U599 and U5A9, u5fx for U5Fx and U5Gx
+u59x = ["cache"]
+u5fx = ["address_cache"]
+
+[CR]
+CE = { feature = "cache" }
+CL = { feature = "cache" }
+CLB = { feature = "cache" }
+FC = { feature = "cache" }
+PD = { feature = "cache" }
+OC = { feature = "cache" }
+OB = { feature = "cache" }
+ACE = { bits = { lsb = 20 }, feature = "address_cache", description = "Cache of addresses" }
+ACLB = { bits = { lsb = 21, width = 2 }, feature = "address_cache", description = "Number of the buffer for ACE" }

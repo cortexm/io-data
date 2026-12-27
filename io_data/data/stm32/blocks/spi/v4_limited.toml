@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see spi_v3.
+#
+# spi_v4 with a limited set of features (SPI3 of STM32U5, SPI3 and SPI4 of STM32U3): only
+# frames with 8 or 16 bits, packets up to 4 frames, up to 1023 frames in a transfer and no
+# counter of the remaining ones. The lowest 3 bits of DSIZE and CRCSIZE are always 1.
+#
+# SVD and headers have one type for all instances.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["spi_v4"]
+description = "Serial peripheral interface, limited"
+ref = "RM0456 68.8, table 696"
+
+[variants]
+# only in imported chips
+u5 = ["autocr"]
+
+[CR2.TSIZE]
+bits = { width = 10 }
+
+[CFG1.DSIZE]
+bits = { width = 4 }
+description = "Number of bits in frame - 1, only 7 or 15"
+
+[CFG1.FTHLV]
+bits = { width = 2 }
+
+[CFG1.CRCSIZE]
+bits = { width = 4 }
+description = "Number of bits in CRC - 1, only 7 or 15"
+
+[SR]
+CTSIZE = false
+
+[CRCPOLY.CRCPOLY]
+bits = { width = 16 }
+
+[TXCRC.TXCRC]
+bits = { width = 16 }
+
+[RXCRC.RXCRC]
+bits = { width = 16 }
+
+[UDRDR.UDRDR]
+bits = { width = 16 }

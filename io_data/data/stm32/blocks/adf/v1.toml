@@ -1,0 +1,146 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: see mdf_v1.
+#
+# Audio digital filter of STM32U5: mdf_v1 with one filter, without parts for motors (OLD, SCD,
+# OEC, integrator and snapshots), and with a detector of sound activity (SAD).
+#
+# RM0456 40.8.6 has DATSRC, but its table 388 says that ADC isn't connected to ADF1. STM32U3
+# has the same registers and TRGISEL (RM0487 28.8.3), it isn't here.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["mdf_v1"]
+description = "Audio digital filter"
+features = []
+ref = "RM0456 40.8"
+DFLTxINTR = false
+OLDxCR = false
+OLDxTHLR = false
+OLDxTHHR = false
+SCDxCR = false
+OECxCR = false
+SNPSxDR = false
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["OR"]
+name = { "CKGCR.CKGDEN" = "CKDEN", "CKGCR.CKGACTIVE" = "CCKACTIVE", "BSMX?CR.BSMXACTIVE" = "BSMXACTIVATE" }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[GCR]
+TRGO = { description = "Start the filter with ACQMOD SYNC_* and trigger TRGO, cleared by hardware" }
+ILVNB = false
+
+[SITFxCR]
+count = 1
+
+[SITFxCR.SCKSRC.values]
+CKI = false
+
+[BSMXxCR]
+count = 1
+description = "Selection of the bitstream for DFLT"
+BSSEL = { description = "0 is rising edge of the serial interface, 1 is the falling one" }
+
+[DFLTxCR]
+count = 1
+SNPSFMT = false
+
+[DFLTxCR.ACQMOD.values]
+SNAPSHOT = false
+
+[DFLTxCICR]
+count = 1
+
+[DFLTxCICR.CICMOD]
+description = "Type of filter"
+values = { FAST_SINC = false, SINC1 = false, SINC2 = false, SINC3 = false }
+
+[DFLTxRSFR]
+count = 1
+
+[DLYxCR]
+count = 1
+
+[DFLTxIER]
+count = 1
+SSDRIE = false
+OLDIE = false
+SSOVRIE = false
+SCDIE = false
+SDDETIE = { bits = { lsb = 12 }, description = "Interrupt by SDDETF" }
+SDLVLIE = { bits = { lsb = 13 }, description = "Interrupt by SDLVLF" }
+
+[DFLTxISR]
+count = 1
+SSDRF = false
+OLDF = false
+THLF = false
+THHF = false
+SSOVRF = false
+SCDF = false
+SDDETF = { bits = { lsb = 12 }, description = "Event of SAD, by DETCFG" }
+SDLVLF = { bits = { lsb = 13 }, description = "New sound level, SDLVL and ANLVL don't change until it is cleared" }
+
+[SADCR]
+description = "Control of sound activity detector"
+address_offset = 0xB8
+SADEN = { bits = { lsb = 0 }, description = "Enable" }
+DATCAP = { bits = { lsb = 1, width = 2 }, description = "When data go to RX FIFO", values = { NEVER = 0, DETECT = 1, ALWAYS = 2 } }
+DETCFG = { bits = { lsb = 3 }, description = "What sets SDDETF", values = { MONITOR = { value = 0, description = "Start of the state MONITOR" }, DETECT = { value = 1, description = "Start and end of the state DETECT" } } }
+SADST = { bits = { lsb = 4, width = 2 }, access = "read-only", description = "State", values = { LEARN = 0, MONITOR = 1, DETECT = 3 } }
+HYSTEN = { bits = { lsb = 7 }, description = "Hysteresis, not with SADMOD NOISE" }
+FRSIZE = { bits = { lsb = 8, width = 3 }, description = "Number of samples in a frame", values = { SAMPLES8 = 0, SAMPLES16 = 1, SAMPLES32 = 2, SAMPLES64 = 3, SAMPLES128 = 4, SAMPLES256 = 5, SAMPLES512 = 6 } }
+SADACTIVE = { bits = { lsb = 31 }, access = "read-only", description = "Detector is active" }
+
+[SADCR.SADMOD]
+bits = { lsb = 12, width = 2 }
+description = "What is compared with a threshold"
+
+[SADCR.SADMOD.values]
+VOICE = { value = 0, description = "Sound level, the threshold is by estimated noise" }
+SOUND = { value = 1, description = "Sound level, the threshold is ANMIN with gain SNTHR" }
+NOISE = { value = 2, description = "Estimated noise with gain SNTHR, the threshold is 4 * ANMIN" }
+
+[SADCFGR]
+description = "Configuration of sound activity detector"
+address_offset = 0xBC
+ANSLP = { bits = { lsb = 4, width = 3 }, description = "Slope of the noise estimator" }
+LFRNB = { bits = { lsb = 8, width = 3 }, description = "Number of frames for learning", values = { FRAMES2 = 0, FRAMES4 = 1, FRAMES8 = 2, FRAMES16 = 3, FRAMES32 = 4 } }
+HGOVR = { bits = { lsb = 12, width = 3 }, description = "Number of frames under the threshold which end the state DETECT", values = { FRAMES4 = 0, FRAMES8 = 1, FRAMES16 = 2, FRAMES32 = 3, FRAMES64 = 4, FRAMES128 = 5, FRAMES256 = 6, FRAMES512 = 7 } }
+ANMIN = { bits = { lsb = 16, width = 13 }, description = "Minimum level of noise" }
+
+[SADCFGR.SNTHR]
+bits = { lsb = 0, width = 4 }
+description = "Threshold over the level of noise, DB3_5 is 3.5 dB"
+
+[SADCFGR.SNTHR.values]
+DB3_5 = 0
+DB6_0 = 1
+DB9_5 = 2
+DB12_0 = 3
+DB15_6 = 4
+DB18_0 = 5
+DB21_6 = 6
+DB24_1 = 7
+DB27_6 = 8
+DB30_1 = 9
+
+[SADSDLVR]
+description = "Sound level"
+address_offset = 0xC0
+access = "read-only"
+SDLVL = { bits = { lsb = 0, width = 15 }, description = "The last level" }
+
+[SADANLVR]
+description = "Level of noise"
+address_offset = 0xC4
+access = "read-only"
+ANLVL = { bits = { lsb = 0, width = 15 }, description = "The last estimate" }
+
+[DFLTxDR]
+count = 1

@@ -176,6 +176,21 @@ typedef struct
             [address for address, places in header.registers.items()
                 if places[0].instance == 'G'], [0x100, 0x104, 0x108, 0x10C])
 
+    def test_other_name_of_type(self):
+        """OCTOSPI of U5 and H5 is only another name of XSPI"""
+        header = _header.Header('''
+typedef struct
+{
+  __IO uint32_t CR;
+} XSPI_TypeDef;
+typedef  XSPI_TypeDef OCTOSPI_TypeDef;
+#define OCTOSPI1 ((OCTOSPI_TypeDef *) 0x40001000UL)
+''')
+        self.assertEqual(
+            header.instances, {'OCTOSPI1': ('OCTOSPI_TypeDef', 0x40001000)})
+        self.assertEqual(
+            [place.name for place in header.registers[0x40001000]], ['CR'])
+
     def test_device_defines(self):
         """Type which is only for one MCU, as HASH in stm32l4p5xx.h"""
         text = self._replaced(HEADER, '#endif', '''

@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32u5a9xx of STMicroelectronics
+# (Apache-2.0), changed: see fmc_l4.
+#
+# FMC of STM32U5 (FSMC in the text of the manual): the same as fmc_l4_l4r with cscount, only
+# FMCEN is added. It doesn't include fmc_l4_l4r, there would be too many levels.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["fmc_l4"]
+ref = "RM0456 27.6.6, 27.7.7"
+original = []
+
+[variants]
+# only in imported chips
+u5 = []
+
+[BCRx]
+WFDIS = { bits = { lsb = 21 }, description = "Disable the write FIFO, only in BCR1" }
+NBLSET = { bits = { lsb = 22, width = 2 }, description = "Setup of byte lanes in clock cycles" }
+FMCEN = { bits = { lsb = 31 }, description = "Enable the whole FMC, only in BCR1" }
+
+[BTRx]
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles, one more for writes" }
+
+[BWTRx]
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles - 1" }
+
+[PCSCNTR]
+description = "Limit of the time when PSRAM is selected"
+address_offset = 0x20
+CSCOUNT = { bits = { lsb = 0, width = 16 }, description = "Number of clock cycles, then the access is split" }
+CNTBxEN = { bits = { lsb = 16, count = 4, first = 1 }, description = "Bank uses the limit" }

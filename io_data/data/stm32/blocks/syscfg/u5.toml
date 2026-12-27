@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: access fixed, constants and descriptions are ours, bits are linked to peripherals.
+#
+# SYSCFG of all STM32U5. It begins as syscfg_l5, but it has compensation cells of pins, PHY of OTG_HS,
+# and state of erased memories. Fast mode plus of I2C is in GPIO speed and in I2C, only pins have
+# bits here. Erase and protection of SRAM is in RAMCFG.
+#
+# FPUIMR, CNSLCKR and CSLCKR are only for privileged access. SECCFGR, CSLCKR and RSSCMDR are only
+# for secure access, they read as 0 when TrustZone is off.
+#
+# Reset values are the ones of U535, U545, U575 and U585. All others have 0x10000000 in CFGR1, 0x2A
+# in CCCSR and 0x00787878 in CCCR, it is in their chips.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "System configuration"
+# otg_hs: PHY of OTG_HS and cache of SRAM for GPU2D, only U59x, U5Ax, U5Fx and U5Gx. Headers and the
+#   reset value have SRAMCACHED also in U595 and U5A5, which don't have DCACHE2
+features = ["otg_hs"]
+ref = "RM0456 15.3"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "SYSCFG_"
+# the ones of the biggest MCU in all files
+reset_value = { CFGR1 = 0x10000000, CCCSR = 0x2A, CCCR = 0x787878, OTGHSPHYTUNER2 = 0x81CD06B2 }
+
+[variants]
+# only in imported chips
+u575 = []
+u59x = ["otg_hs"]
+
+[SECCFGR]
+description = "Registers written only by secure access"
+address_offset = 0x00
+SYSCFGSEC = { bits = { lsb = 0 }, description = "Clock of SYSCFG in RCC, MESR and compensation cells" }
+CLASSBSEC = { bits = { lsb = 1 }, description = "CFGR2" }
+FPUSEC = { bits = { lsb = 3 }, description = "FPUIMR" }
+
+# access depends on security of ADC and pins
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x04
+BOOSTEN = { bits = { lsb = 8 }, description = "Analog switches are supplied by a booster, for low VDDA" }
+ANASWVDD = { bits = { lsb = 9 }, description = "Supply of analog switches", values = { VDDA = { value = 0, description = "Or the booster" }, VDD = 1 } }
+PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6 without I2C" }
+PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7 without I2C" }
+PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8 without I2C" }
+PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9 without I2C" }
+ENDCAP = { bits = { lsb = 24, width = 2 }, peripheral = "HSPI1", description = "Decoupling capacitance of the supply of HSPI1", values = { OFF = 0, THIRD = 1, TWO_THIRDS = 2, FULL = 3 } }
+SRAMCACHED = { bits = { lsb = 28 }, feature = "otg_hs",description = "Internal SRAM is cached by DCACHE2" }
+
+[FPUIMR]
+description = "Interrupts of FPU"
+address_offset = 0x08
+reset_value = 0x0000001F
+FPU_IE = { bits = { lsb = 0, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+[CNSLCKR]
+description = "Locks of the non-secure state of the core, until reset"
+address_offset = 0x0C
+write_action = "oneToSet"
+LOCKNSVTOR = { bits = { lsb = 0 }, description = "VTOR" }
+LOCKNSMPU = { bits = { lsb = 1 }, description = "MPU" }
+
+[CSLCKR]
+description = "Locks of the secure state of the core, until reset"
+address_offset = 0x10
+write_action = "oneToSet"
+LOCKSVTAIRCR = { bits = { lsb = 0 }, description = "VTOR, and AIRCR.PRIS and BFHFNMINS" }
+LOCKSMPU = { bits = { lsb = 1 }, description = "MPU" }
+LOCKSAU = { bits = { lsb = 2 }, description = "SAU" }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x14
+write_action = "oneToSet"
+CLL = { bits = { lsb = 0 }, description = "Lockup of the core" }
+SPL = { bits = { lsb = 1 }, description = "Double ECC error of SRAM" }
+PVDL = { bits = { lsb = 2 }, description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, description = "Double ECC error of flash" }
+
+# MCLR is not changed by a system reset
+[MESR]
+description = "State of erased memories"
+address_offset = 0x18
+reset_mask = 0xFFFFFFFE
+write_action = "oneToClear"
+MCLR = { bits = { lsb = 0 }, description = "SRAM2, BKPSRAM, caches and PKA were erased after power on or tamper" }
+IPMEE = { bits = { lsb = 16 }, description = "ICACHE and PKA were erased after a potential tamper" }
+
+[CCCSR]
+description = "Control of compensation cells of pins, RDY needs HSI"
+address_offset = 0x1C
+reset_value = 0x0000000A
+EN1 = { bits = { lsb = 0 }, description = "Cell of VDD is on" }
+CS1 = { bits = { lsb = 1 }, description = "Code of the cell of VDD", values = { CELL = { value = 0, description = "CCVR" }, REGISTER = { value = 1, description = "CCCR" } } }
+EN2 = { bits = { lsb = 2 }, description = "Cell of VDDIO2 is on" }
+CS2 = { bits = { lsb = 3 }, description = "Code of the cell of VDDIO2", values = { CELL = { value = 0, description = "CCVR" }, REGISTER = { value = 1, description = "CCCR" } } }
+EN3 = { bits = { lsb = 4 }, peripheral = "HSPI1", description = "Cell of HSPI1 is on" }
+CS3 = { bits = { lsb = 5 }, peripheral = "HSPI1", description = "Code of the cell of HSPI1", values = { CELL = { value = 0, description = "CCVR" }, REGISTER = { value = 1, description = "CCCR" } } }
+RDY1 = { bits = { lsb = 8 }, access = "read-only", description = "Cell of VDD is ready" }
+RDY2 = { bits = { lsb = 9 }, access = "read-only", description = "Cell of VDDIO2 is ready" }
+RDY3 = { bits = { lsb = 10 }, access = "read-only", peripheral = "HSPI1", description = "Cell of HSPI1 is ready" }
+
+[CCVR]
+description = "Codes made by compensation cells"
+address_offset = 0x20
+access = "read-only"
+NCV1 = { bits = { lsb = 0, width = 4 }, description = "NMOS of VDD" }
+PCV1 = { bits = { lsb = 4, width = 4 }, description = "PMOS of VDD" }
+NCV2 = { bits = { lsb = 8, width = 4 }, description = "NMOS of VDDIO2" }
+PCV2 = { bits = { lsb = 12, width = 4 }, description = "PMOS of VDDIO2" }
+NCV3 = { bits = { lsb = 16, width = 4 }, peripheral = "HSPI1", description = "NMOS of HSPI1" }
+PCV3 = { bits = { lsb = 20, width = 4 }, peripheral = "HSPI1", description = "PMOS of HSPI1" }
+
+[CCCR]
+description = "Codes of compensation cells written by software"
+address_offset = 0x24
+reset_value = 0x00007878
+NCC1 = { bits = { lsb = 0, width = 4 }, description = "NMOS of VDD" }
+PCC1 = { bits = { lsb = 4, width = 4 }, description = "PMOS of VDD" }
+NCC2 = { bits = { lsb = 8, width = 4 }, description = "NMOS of VDDIO2" }
+PCC2 = { bits = { lsb = 12, width = 4 }, description = "PMOS of VDDIO2" }
+NCC3 = { bits = { lsb = 16, width = 4 }, peripheral = "HSPI1", description = "NMOS of HSPI1" }
+PCC3 = { bits = { lsb = 20, width = 4 }, peripheral = "HSPI1", description = "PMOS of HSPI1" }
+
+# reset only by power on
+[RSSCMDR]
+description = "Command for the secure firmware of ST in system memory"
+address_offset = 0x2C
+RSSCMD = { bits = { lsb = 0, width = 16 } }
+
+[OTGHSPHYCR]
+description = "PHY of OTG_HS"
+address_offset = 0x74
+feature = "otg_hs"
+EN = { bits = { lsb = 0 }, description = "PHY is on" }
+PDCTRL = { bits = { lsb = 1 }, description = "PLL and bias of PHY are off in suspend" }
+CLKSEL = { bits = { lsb = 2, width = 4 }, description = "Frequency of its reference clock", values = { MHZ16 = 3, MHZ19_2 = 8, MHZ20 = 9, MHZ24 = 10, MHZ32 = 11, MHZ26 = 14 } }
+
+# reset value is of U59x and U5Ax, U5Fx and U5Gx have 0x81CD06B2, which is in their chips
+[OTGHSPHYTUNER2]
+description = "Tuning of PHY of OTG_HS"
+address_offset = 0x7C
+reset_value = 0x81CD06B1
+feature = "otg_hs"
+COMPDISTUNE = { bits = { lsb = 0, width = 3 }, description = "Threshold of disconnection in host mode", values = { DEFAULT = 1, PLUS5_9 = { value = 2, description = "5.9 % more, recommended" } } }
+SQRXTUNE = { bits = { lsb = 4, width = 3 }, description = "Threshold of valid data", values = { PLUS15 = { value = 0, description = "15 % more, recommended" }, DEFAULT = 3 } }
+TXPREEMPAMPTUNE = { bits = { lsb = 13, width = 2 }, description = "Preemphasis current of the transmitter, 0 is off" }

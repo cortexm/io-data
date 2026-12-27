@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32u5a9xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4 and aes_f4_u5.
+#
+# Secure AES coprocessor: aes_f4_u5 protected against side channel attacks (it needs random
+# numbers of RNG), with keys of hardware which software can't read. In STM32U5 it has only ECB
+# and CBC, STM32H5 and STM32U3 have all modes (feature `gcm`, RM0481 38.8, RM0487 34.8).
+#
+# KEYSEL = 7 (test key) is only in RM0456. RM0456 mentions also SAES_DPACFG at CR.IPRST,
+# but such register isn't described anywhere.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["aes_f4_u5"]
+features = ["gcm"]
+ref = "RM0456 50.7"
+
+# one type for AES and SAES
+[[original]]
+header = ["stm32u5*"]
+extra = ["CR.GCMPH", "CR.NPBLB", "SUSP?R"]
+
+[variants]
+# only in imported chips
+u5 = []
+u3 = ["gcm"]
+
+[CR]
+GCMPH = { feature = "gcm" }
+CHMOD_2 = { feature = "gcm" }
+NPBLB = { feature = "gcm" }
+KEYPROT = { bits = { lsb = 19 }, description = "Access from another security context than the one which loaded the key is an error" }
+KMOD = { description = "What the key is used for", values = { WRAPPED = { value = 1, description = "Only for other keys, decrypted key is loaded to KEYR" }, SHARED = { description = "The same, and the key is given to AES" } } }
+KSHAREID = { bits = { lsb = 26, width = 2 }, description = "Who can take over the shared key", values = { AES = 0 } }
+
+[CR.CHMOD.values]
+CTR = { value = 2, feature = "gcm" }
+GCM = { feature = "gcm" }
+
+[CR.KEYSEL]
+bits = { lsb = 28, width = 3 }
+description = "Source of the key"
+
+[CR.KEYSEL.values]
+SOFTWARE = { value = 0, description = "KEYR" }
+DHUK = { value = 1, description = "Derived from the unique key of hardware" }
+BHK = { value = 2, description = "Boot key in backup registers" }
+DHUK_XOR_BHK = 4
+TEST = { value = 7, description = "Constant 0xA5A5...A5" }
+
+[SR]
+BUSY = { description = "Encryption, initialization, reading of a random number, or loading of a key" }
+
+[SUSPxR]
+feature = "gcm"
+
+[IER]
+RNGEIE = { bits = { lsb = 3 }, description = "Error of RNG" }
+
+[ISR]
+KEIF = { description = "Error of the key: it can't be loaded, wrong order of writes, or access from another security context" }
+RNGEIF = { bits = { lsb = 3 }, description = "Random number can't be read" }
+
+[ICR]
+RNGEIF = { bits = { lsb = 3 }, description = "Error of RNG, a new number is read then" }

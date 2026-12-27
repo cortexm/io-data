@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U575 and from CMSIS headers and drivers of STM32U5 of
+# STMicroelectronics (Apache-2.0 and BSD-3-Clause), changed: see comp_g0.
+#
+# Comparators of STM32U5: as comp_g0, with other inputs. Features:
+#   comp2: the second comparator and the window mode, not in STM32U535 and U545
+#   inp6: COMP1 has six inputs, only in STM32U535 and U545 (RM0456 table 353)
+#
+# Numbers of inputs are by RM0456 tables 354 to 359, their pins are by the LL driver of ST and
+# agree with STM32_open_pin_data.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["comp_g0"]
+features = ["comp2", "inp6"]
+ref = "RM0456 37.7"
+COMP3_CSR = false
+
+[[original]]
+ref = "RM0456 37.7"
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+header = ["stm32u5*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+svd = ["STM32U5*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[variants]
+# only in imported chips, u575 is for all except of U535 and U545
+u535 = ["inp6"]
+u575 = ["comp2"]
+
+[COMP1_CSR]
+WINMODE = { feature = "comp2" }
+WINOUT = { feature = "comp2" }
+LOCK = { write_action = "oneToSet" }
+
+[COMP1_CSR.PWRMODE.values]
+LOW = 3
+
+[COMP1_CSR.INMSEL.values]
+INM1 = { value = 6, description = "PB1" }
+INM2 = { value = 7, description = "PC4" }
+INM3 = false
+
+[COMP1_CSR.INPSEL]
+bits = { width = 3 }
+
+[COMP1_CSR.INPSEL.values]
+INP3 = { value = 2, description = "PA2" }
+INP4 = { value = 3, feature = "inp6", description = "PB3" }
+INP5 = { value = 4, feature = "inp6", description = "PB4" }
+INP6 = { value = 5, feature = "inp6", description = "PB6" }
+NONE = false
+
+[COMP1_CSR.BLANKING.values]
+TIM1_OC4 = false
+TIM15_OC2 = false
+TIM1_OC5 = 1
+TIM2_OC3 = 2
+TIM3_OC3 = 4
+
+[COMP2_CSR]
+feature = "comp2"
+LOCK = { write_action = "oneToSet" }
+
+[COMP2_CSR.PWRMODE.values]
+LOW = 3
+
+[COMP2_CSR.INMSEL.values]
+INM1 = { value = 6, description = "PB3" }
+INM2 = { value = 7, description = "PB7" }
+INM3 = false
+
+[COMP2_CSR.INPSEL.values]
+INP3 = false
+NONE = false
+
+[COMP2_CSR.BLANKING.values]
+TIM1_OC4 = false
+TIM1_OC5 = false
+TIM2_OC3 = false
+TIM3_OC3 = false
+TIM15_OC2 = false
+TIM3_OC4 = 1
+TIM8_OC5 = 2
+TIM15_OC1 = 4

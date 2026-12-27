@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# mpcbb_v1 for 768 KB of SRAM, 48 super-blocks: GTZC1_MPCBB1 (SRAM1) of STM32U59x, U5Ax, U5Fx and
+# U5Gx. The second register of locks is needed for more than 32 of them.
+#
+# By RM0456 Rev 7 (5.8 and table 33), not measured.
+
+include = ["mpcbb_v1"]
+ref = "RM0456 5.8"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "MPCBB1_"
+name = { CFGLOCKR1 = "MPCBB1_CFGLOCK1", CFGLOCKR2 = "MPCBB1_CFGLOCK2" }
+extra = ["CFGLOCKR2.SPLCK*", "MPCBB1_SECCFGR*", "MPCBB1_PRIVCFGR*"]
+
+# one type for all MPCBB
+[[original]]
+header = ["stm32u5*"]
+extra = ["CFGLOCKR2.SPLCK*", "SECCFGR*", "PRIVCFGR*"]
+
+[variants]
+# only in imported chips
+priv = ["priv"]
+
+[CFGLOCKR2]
+description = "Lock of super-blocks from 32"
+address_offset = 0x014
+write_action = "oneToSet"
+SPLCK = { bits = { lsb = 0, count = 16, first = 32 }, description = "Configuration of the super-block is locked until reset" }
+
+[SECCFGRx]
+count = 48
+
+[PRIVCFGRx]
+count = 48

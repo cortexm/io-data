@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: see gpdma_v1.
+#
+# LPDMA of STM32U5: gpdma_v1 with 4 channels, without FIFO, bursts, 2D addressing, and with only one
+# port of bus. It is in the SmartRun domain, so it can access only SRAM4 and peripherals of AHB3 and
+# APB3, and it works also in Stop modes 0 to 2.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["gpdma_v1"]
+description = "Low-power DMA with linked lists"
+ref = "RM0456 18.8"
+CxTR3 = false
+CxBR2 = false
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "LPDMA_"
+missing = ["RCFGLOCKR", "C?SR.TOF", "C?FCR.TOF", "C?CR.TOIE"]
+width = { "C?TR1.PAM" = 2 }
+access = { "C?CR.RESET" = "read-write", MISR = "read-write", SMISR = "read-write", "C?SR" = "read-write", "C?FCR" = "read-write" }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[SECCFGR]
+SEC = { bits = { count = 4 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 4 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 4 } }
+
+[MISR]
+MIS = { bits = { count = 4 } }
+
+[SMISR]
+MIS = { bits = { count = 4 } }
+
+[CxLBAR]
+count = 4
+
+[CxFCR]
+count = 4
+
+[CxSR]
+count = 4
+FIFOL = false
+
+[CxCR]
+count = 4
+LAP = false
+
+[CxTR1]
+count = 4
+SBL_1 = false
+SBX = false
+SAP = false
+DBL_1 = false
+DBX = false
+DHX = false
+DAP = false
+PAM = { bits = { width = 1 }, values = { PACK = false } }
+
+[CxTR2]
+count = 4
+REQSEL = { bits = { width = 5 } }
+DREQ = false
+BREQ = { values = { BURST = false, SINGLE = 0 } }
+TRIGSEL = { bits = { width = 5 } }
+TRIGM = { values = { REPEATED_BLOCK = false, BURST = false, SINGLE = 3 } }
+TCEM = { values = { REPEATED_BLOCK = false } }
+
+[CxBR1]
+count = 4
+BRC = false
+SDEC = false
+DDEC = false
+BRSDEC = false
+BRDDEC = false
+
+[CxSAR]
+count = 4
+
+[CxDAR]
+count = 4
+
+[CxLLR]
+count = 4
+UB2 = false
+UT3 = false

@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see rng_v1 and rng_v2.
+#
+# RNG of STM32U5: rng_v2 with a choice of six oscillators (rng_v2_u0 has two) and with a bit
+# which disables the automatic reset after an error of the seed. RNG of STM32H562 to H573 has
+# the same registers (RM0481 36.7), STM32U3 and the other ones of H5 have more of them.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["rng_v2"]
+ref = "RM0456 48.7"
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+reset_value = 0x00800D00
+ARDIS = { bits = { lsb = 7 }, description = "No automatic reset after an error of the seed" }
+
+# NSCR and HTCR are changed only when CR.CONDRST is 1 and CR.CONFIGLOCK is 0
+[NSCR]
+description = "Sources of noise, used only when RNG is enabled"
+address_offset = 0x0C
+reset_value = 0x0003FFFF
+EN_OSCx = { bits = { lsb = 0, width = 3, count = 6, first = 1 }, description = "Bit for each input from the oscillator" }
+
+[HTCR]
+description = "Health tests"
+reset_value = 0x000072AC

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: see gpio_v2 and gpio_v2_l5.
+#
+# Port of all STM32U5: gpio_v2_l5 with HSLVR for fast pins with a low supply. All ports have LCKR,
+# AFRL and AFRH. Reset values of a port with less pins are in the chip.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["gpio_v2_l5"]
+ref = "RM0456 13.4"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "GPIO_"
+access = { IDR = "read-write", BSRR = "read-write", BRR = "read-write" }
+
+# masks of pin 11 are 0 there
+[[original]]
+header = ["stm32u5*"]
+missing = ["SECCFGR.SEC11", "HSLVR.HSLV11"]
+mask = ["SECCFGR.SEC11", "HSLVR.HSLV11"]
+
+[variants]
+# only in imported chips
+u5 = ["brr", "lckr", "afr"]
+
+# only with options IO_VDD_HSLV or IO_VDDIO2_HSLV, a supply above 2.7 V can damage the pin
+[HSLVR]
+description = "Fast pins with a supply below 2.7 V"
+address_offset = 0x2C
+HSLV = { bits = { lsb = 0, count = 16 }, description = "Pin x is optimized for a low supply, not all pins have it" }

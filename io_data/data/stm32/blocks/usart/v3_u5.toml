@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see usart_v3.
+#
+# USART of STM32U5 and STM32U3 (RM0487 51.8 has the same registers): usart_v3 with the
+# autonomous mode, and without the wake up event (WUF, its place is taken by any interrupt
+# with CR1.UESM). STM32H5 has usart_v3 (RM0481 56.8). Features are the ones of usart_v3, UART
+# has only uart (RM0456 tables 673 and 674).
+#
+# Sources of triggers (AUTOCR.TRIGSEL) belong to the chip.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["usart_v3"]
+ref = "RM0456 66.8"
+
+[[original]]
+header = ["stm32u5*", "stm32u3*"]
+missing = ["BRR.BRR"]
+extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA", "BRR.LPUART"]
+
+[original.name]
+"CR1.RXNEIE" = "RXNEIE_RXFNEIE"
+"CR1.TXEIE" = "TXEIE_TXFNFIE"
+"CR2.ABRMOD" = "ABRMODE"
+"ISR.RXNE" = "RXNE_RXFNE"
+"ISR.TXE" = "TXE_TXFNF"
+
+[variants]
+# only in imported chips
+u5 = ["uart", "sync", "smartcard"]
+
+[CR3]
+WUS = false
+WUFIE = false
+
+[ISR]
+WUF = false
+
+[ICR]
+WUCF = false
+
+# bit 31 is reserved in the manual with 1 after reset, SVD calls it TECLREN
+[AUTOCR]
+description = "Autonomous mode, can be changed only when CR1.UE is 0"
+address_offset = 0x30
+reset_value = 0x80000000
+original = [{ svd = ["STM32U5*", "STM32U3*"], extra = ["AUTOCR.TECLREN"] }]
+TDN = { bits = { lsb = 0, width = 16 }, description = "Number of data to transmit" }
+TRIGPOL = { bits = { lsb = 16 }, description = "Edge of trigger", values = { RISING = 0, FALLING = 1 } }
+TRIGEN = { bits = { lsb = 17 }, description = "CR1.TE is set by trigger" }
+IDLEDIS = { bits = { lsb = 18 }, description = "No idle frame after CR1.TE is set" }
+TRIGSEL = { bits = { lsb = 19, width = 4 }, description = "Source of trigger" }

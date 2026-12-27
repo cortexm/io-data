@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32l4q5xx and stm32u5a9xx of STMicroelectronics (Apache-2.0),
+# changed: see pka_v1.
+#
+# PKA of STM32U5 with cryptography: pka_v1 with more operations, with a bigger RAM (5336 bytes)
+# and with an error when the operation doesn't exist. It needs random numbers of RNG.
+#
+# STM32H5 and STM32U3 have these registers and more flags (RM0481 41.8, RM0487 36.8).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["pka_v1"]
+ref = "RM0456 53.7"
+
+[[original]]
+header = ["stm32u5*"]
+missing = ["RAMx.*"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+EN = { description = "Enable, it works after SR.INITOK is set. RAM can be accessed also without it" }
+OPERRIE = { bits = { lsb = 21 }, description = "Interrupt by OPERRF" }
+
+# protected: against side channel attacks, for private keys
+[CR.MODE.values]
+MODULAR_EXP_PROTECTED = 0x03
+ECC_MULTIPLICATION = { description = "Scalar multiplication with its Montgomery parameter, protected" }
+ECC_MULTIPLICATION_FAST = false
+ECC_ADDITION = { value = 0x23, description = "Complete addition of points" }
+ECDSA_SIGN = { value = 0x24, description = "Protected" }
+ECC_DOUBLE_LADDER = { value = 0x27, description = "Sum of two scalar multiplications" }
+ECC_TO_AFFINE = { value = 0x2F, description = "Projective coordinates to affine ones" }
+
+[SR]
+INITOK = { bits = { lsb = 0 }, description = "Initialization is finished, operations can be started" }
+OPERRF = { bits = { lsb = 21 }, description = "Operation in CR.MODE doesn't exist" }
+
+[CLRFR]
+OPERRFC = { bits = { lsb = 21 } }
+
+[RAMx]
+count = 1334

@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see lptim_v2_u0.
+#
+# LPTIM of STM32U5: lptim_v2_u0 with two channels. RM0481 (STM32H5) and RM0487 (STM32U3) have
+# the same registers.
+#   encoder: encoder mode and the second input, LPTIM1 and LPTIM2 (RM0456 tables 599 and 606)
+# LPTIM4 doesn't have any channels, it is in lptim_v2_basic_u5.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["lptim_v2_u0"]
+features = ["encoder"]
+ref = "RM0456 58.7"
+original = [{ header = ["stm32u5*", "stm32u3*", "stm32h5*"], extra = ["CFGR.WAVPOL"] }]
+CCMR2 = false
+CCR3 = false
+CCR4 = false
+
+[variants]
+# only in imported chips, LPTIM3 is without encoder
+u5 = ["encoder"]
+
+[ISR]
+UP = { feature = "encoder" }
+DOWN = { feature = "encoder" }
+CC3IF = false
+CC4IF = false
+CC3OF = false
+CC4OF = false
+CMP3OK = false
+CMP4OK = false
+
+[ICR]
+UPCF = { feature = "encoder" }
+DOWNCF = { feature = "encoder" }
+CC3CF = false
+CC4CF = false
+CC3OCF = false
+CC4OCF = false
+CMP3OKCF = false
+CMP4OKCF = false
+
+[DIER]
+UPIE = { feature = "encoder" }
+DOWNIE = { feature = "encoder" }
+CC3IE = false
+CC4IE = false
+CC3OIE = false
+CC4OIE = false
+CMP3OKIE = false
+CMP4OKIE = false
+CC3DE = false
+CC4DE = false
+
+[CFGR]
+ENC = { feature = "encoder" }
+
+[CFGR2]
+IN2SEL = { feature = "encoder" }
+IC3SEL = false
+IC4SEL = false

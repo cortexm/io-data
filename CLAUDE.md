@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 214 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, WB and WL are imported
+limits of clocks, by manuals and datasheets (not measured). Other 226 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U5, WB and WL are imported
 automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
 requests, memories and vendor values, and most of them of clocks only the limit of the core (C0,
-F1, G4, H7, L5, U0, WB and WL have all limits). All 224 chips have pins and their alternate
-functions, by `STM32_open_pin_data`, 28 of 68 tables are compared with datasheets.
+F1, G4, H7, L5, U0, U5, WB and WL have all limits). All 236 chips have pins and their alternate
+functions, by `STM32_open_pin_data`, 32 of 72 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -1166,6 +1166,32 @@ What is doubtful:
   which are in it, for both cores. Chips `_CM4` have the values, not the memory.
 - CTI of Cortex-M4 (table 660) isn't in our core table.
 
+U5 (12 MCUs) is complete, by RM0456 and its datasheets. There are four silicons: U535 and U545 (DEV_ID
+0x455), U575 and U585 (0x482), U59x and U5Ax (0x481), U5Fx and U5Gx (0x476). It has TrustZone as L5, and
+GPDMA and LPDMA instead of DMAMUX: numbers of requests are valid for all channels. New blocks have suffix
+`_u5`, or are new generations (`spi_v4`, `gpdma_v1`, `tim_v3_u5`, `mdf_v1`, ...), which are shared with H5
+and U3. Errata wasn't used. What is doubtful:
+
+- GPU2D has no registers in the manual. Our block has four of them by the HAL driver, all `unverified`.
+- FDCAN1 of U5F7 and U5F9 is only in headers, our data don't have it.
+- AES, SAES, PKA and OTFDEC are in tables 4 and 6 for all MCUs, by headers and datasheets only U545, U585,
+  U5Ax and U5Gx have them (ours).
+- HSPI1 of U595, U5A5, U5F7 and U5G7 is in the manual (table 262) and in headers (ours), but it has no pins.
+- `SCB.CPUID` is `unverified`: r0p0 by the macro in headers, r0p1 by its comment, r0p2 by the manual.
+- Sizes of FIFO of OTG_HS after reset are as measured on H743, RM0456 has a half of them. To be measured first.
+- `RNG.HTCR`, `RNG.CR` and `HASH.CSR0` after reset are by the manual, SVD has other values.
+- `GPDMA.CxTR2.TRIGSEL` has 6 bits in one place of the text, 7 bits in others and by table 139 (ours).
+- Table 6 has addresses of MPCBB5 and MPCBB6 exchanged between its columns, ours are by headers.
+- `COMP1_CSR.WINMODE` and `WINOUT` of U535 and U545 are only in headers, our data don't have them.
+- `DSI.VMCCR` has bits 2 to 9 in the manual (ours), 8 to 15 in headers.
+- `VREFINT_CAL` is at an odd address (0x0BFA07A5) in all datasheets and in the LL driver.
+- Whether a DMA can access the packet memory of USB in U535 and U545 isn't in the manual, our data have none.
+- FLASH is described with two banks (`DUALBANK`), as after delivery. The secure bootloader isn't in memories.
+- `USB_DM` and `USB_DP` of U535 have AF10 in the table of alternate functions, but not in the table of pins
+  (ours). `LPGPIO1_P0` to `P15` (AF11) are only in datasheets and HAL, not in CubeMX.
+- Revision X of U575 and U585 differs (`CALFACT` of ADC, `TAMP.ATCKSEL`, no LSECSS in EXTI).
+- Ports without any pin in CubeMX aren't in chips (GPIOJ of U595, GPIOF of U5F7, ...), headers have them.
+
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
 
@@ -1198,8 +1224,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 120 chips were compared with tables of alternate functions in 60 datasheets, the header
-of each table says with which ones. The other 40 of 68 tables weren't (C0, F042, F1, F303x8,
+Pins of 128 chips were compared with tables of alternate functions in 68 datasheets, the header
+of each table says with which ones. The other 40 of 72 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

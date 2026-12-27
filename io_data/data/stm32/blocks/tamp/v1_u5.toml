@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see tamp_v1.
+#
+# TAMP of STM32U5: tamp_v1 with eight inputs, which can be also active (compared with
+# a pseudorandom output), with internal tampers 1 to 13 (without 4 and 10), a monotonic counter
+# and registers for secure and privileged access.
+#
+# "Device secrets" are backup registers, SRAM2, ICACHE, keys of OTFDEC, SAES, AES, HASH and RAM
+# of PKA (RM0456 table 644). A tamper is confirmed (it erases them), or only potential with
+# NOERASE (it only blocks access to them).
+#
+# ATOSEL1 to ATOSEL4 are in ATCR1 and again in ATCR2, where they have one bit more.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["tamp_v1"]
+ref = "RM0456 64.7"
+
+[[original]]
+ref = "RM0456 64.7.2, 64.7.3"
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER", "CR3.ITAMP*NOERASE" = "ITAMP*NOER" }
+
+[[original]]
+svd = ["STM32U5*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER", "CR3.ITAMP*NOERASE" = "ITAMP*NOER" }
+
+[[original]]
+header = ["stm32u5*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER", "CR3.ITAMP*NOERASE" = "ITAMP*NOER" }
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR1]
+reset_value = 0x00000000
+TAMPxE = { bits = { count = 8 } }
+ITAMP1E = { bits = { lsb = 16 }, description = "Voltage of the backup domain, needs PWR.BDCR1.MONEN" }
+ITAMP2E = { bits = { lsb = 17 }, description = "Temperature, needs PWR.BDCR1.MONEN" }
+ITAMP3E = { bits = { lsb = 18 }, description = "Failure of LSE" }
+ITAMP5E = { bits = { lsb = 20 }, description = "Overflow of calendar" }
+ITAMP6E = { bits = { lsb = 21 }, description = "Access by JTAG or SWD when RDP isn't level 0" }
+ITAMP7E = { bits = { lsb = 22 }, description = "Analog watchdog 1 of ADC4" }
+ITAMP8E = { bits = { lsb = 23 }, description = "Overflow of COUNT1R" }
+ITAMP9E = { bits = { lsb = 24 }, description = "Fault of SAES, AES, PKA or RNG" }
+ITAMP11E = { bits = { lsb = 26 }, description = "Reset by IWDG when a tamper flag is set" }
+ITAMP12E = { bits = { lsb = 27 }, description = "Analog watchdog 2 of ADC4" }
+ITAMP13E = { bits = { lsb = 28 }, description = "Analog watchdog 3 of ADC4" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 8 }, description = "Tamper is only potential, device secrets are not erased", original = [] }
+TAMPxMSK = { bits = { count = 3 } }
+BKBLOCK = { bits = { lsb = 22 }, description = "Device secrets can't be accessed" }
+BKERASE = { description = "Erase device secrets" }
+TAMPxTRG = { bits = { count = 8 } }
+
+[CR3]
+description = "Configuration of internal tampers"
+address_offset = 0x08
+ITAMPxNOERASE = { bits = { lsb = 0, count = 13, first = 1, skip = [4, 10] }, description = "Tamper is only potential, device secrets are not erased" }
+
+# ATCKSEL has only 3 bits in revision X of U575 and U585 (RM0456 64.3)
+[ATCR1]
+description = "Active tampers"
+address_offset = 0x10
+reset_value = 0x00070000
+TAMPxAM = { bits = { lsb = 0, count = 8, first = 1 }, description = "Active mode of the input" }
+ATOSEL = { bits = { lsb = 8, width = 2, count = 4, first = 1 }, description = "Output for the input, only with ATOSHARE", values = { OUT1 = 0, OUT2 = 1, OUT3 = 2, OUT4 = 3 } }
+ATCKSEL = { bits = { lsb = 16, width = 4 }, description = "Clock CK_ATPRE is RTCCLK divided by 2^ATCKSEL, only 0 to 7 and 11" }
+ATPER = { bits = { lsb = 24, width = 3 }, description = "Outputs are changed each 2^ATPER periods of CK_ATPRE" }
+ATOSHARE = { bits = { lsb = 30 }, description = "Output for each input is selected by ATOSEL, otherwise it is the one with the same number" }
+FLTEN = { bits = { lsb = 31 }, description = "Tamper only after 2 mismatches in 4 samples" }
+
+[ATSEEDR]
+description = "Seed of the generator, 128 bits by four writes"
+address_offset = 0x14
+access = "write-only"
+SEED = { bits = { lsb = 0, width = 32 } }
+
+# SEEDF is cleared by system reset
+[ATOR]
+description = "State of active tampers"
+address_offset = 0x18
+access = "read-only"
+PRNG = { bits = { lsb = 0, width = 8 }, description = "Output of the generator, valid when two reads are the same" }
+SEEDF = { bits = { lsb = 14 }, description = "Seed is being processed" }
+INITS = { bits = { lsb = 15 }, description = "Active tampers are running" }
+
+[ATCR2]
+description = "Outputs of active tampers, only with ATOSHARE"
+address_offset = 0x1C
+ATOSEL = { bits = { lsb = 8, width = 3, count = 8, first = 1 }, description = "Output for the input", values = { OUT1 = 0, OUT2 = 1, OUT3 = 2, OUT4 = 3, OUT5 = 4, OUT6 = 5, OUT7 = 6, OUT8 = 7 } }
+
+# written only by secure access, BKPRWSEC, BKPWSEC and BHKLOCK also by other one when TrustZone
+# is off
+[SECCFGR]
+description = "Secure access, backup registers have three zones"
+address_offset = 0x20
+BKPRWSEC = { bits = { lsb = 0, width = 8 }, description = "First register of zone 2, zone 1 before it is only for secure access" }
+CNT1SEC = { bits = { lsb = 15 }, description = "COUNT1R is only for secure access" }
+BKPWSEC = { bits = { lsb = 16, width = 8 }, description = "First register of zone 3, zone 2 before it is written only by secure access" }
+BHKLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Registers BKP0R to BKP7R (boot key for SAES) can't be accessed" }
+TAMPSEC = { bits = { lsb = 31 }, description = "Other registers can be written only by secure access" }
+
+# written only by privileged access
+[PRIVCFGR]
+description = "What needs privileged access"
+address_offset = 0x24
+CNT1PRIV = { bits = { lsb = 15 }, description = "Read and write of COUNT1R" }
+BKPRWPRIV = { bits = { lsb = 29 }, description = "Read and write of backup registers in zone 1" }
+BKPWPRIV = { bits = { lsb = 30 }, description = "Write of backup registers in zone 2" }
+TAMPPRIV = { bits = { lsb = 31 }, description = "Write of other registers" }
+
+[IER]
+TAMPxIE = { bits = { count = 8 } }
+ITAMPxIE = { bits = { lsb = 16, count = 13, first = 1, skip = [4, 10] } }
+
+[SR]
+TAMPxF = { bits = { count = 8 } }
+ITAMPxF = { bits = { lsb = 16, count = 13, first = 1, skip = [4, 10] } }
+
+[MISR]
+description = "Flags with enabled non-secure interrupt"
+TAMPxMF = { bits = { count = 8 } }
+ITAMPxMF = { bits = { lsb = 16, count = 13, first = 1, skip = [4, 10] } }
+
+[SMISR]
+description = "Flags with enabled secure interrupt"
+address_offset = 0x38
+access = "read-only"
+TAMPxMF = { bits = { lsb = 0, count = 8, first = 1 } }
+ITAMPxMF = { bits = { lsb = 16, count = 13, first = 1, skip = [4, 10] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 8 } }
+CITAMPxF = { bits = { lsb = 16, count = 13, first = 1, skip = [4, 10] } }
+
+[COUNT1R]
+description = "Monotonic counter, a write of any value adds 1. It stops at the maximum"
+address_offset = 0x40
+COUNT = { bits = { lsb = 0, width = 32 } }
+
+[ERCFGR]
+description = "Other device secrets"
+address_offset = 0x54
+ERCFG0 = { bits = { lsb = 0 }, description = "BKPSRAM is one of them, too" }

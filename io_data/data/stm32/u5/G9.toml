@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32U5G9, CMSIS header stm32u5g9xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32U5F9 is here, both have the same DEV_ID.
+
+include = ["STM32U5F9"]
+devices = ["STM32U5G9xJ"]
+imported = true
+incomplete = false
+svd = "STM32U5G9"
+
+[memory.FLASH]
+size = "4M"
+
+[memory.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0456 2.3.2 (table 6), 70.3.6"
+
+# by the manual, not compared with a described chip
+[FDCAN1]
+block = "fdcan_v1"
+base = 0x4000A400
+features = ["ckdiv"]
+irq = { FDCAN1_IT0 = 39, FDCAN1_IT1 = 40 }
+
+# by the manual, not compared with a described chip
+[GPDMA1.requests]
+AES_IN = 87
+AES_OUT = 88
+SAES_IN = 103
+SAES_OUT = 104
+
+# by the manual, not compared with a described chip
+[AES]
+block = "aes_f4_u5"
+base = 0x420C0000
+irq = { AES = 93 }
+
+# by the manual, not compared with a described chip
+[SAES]
+block = "saes_v1"
+base = 0x420C0C00
+irq = { SAES = 28 }
+
+# by the manual, not compared with a described chip
+[PKA]
+block = "pka_v1_u5"
+base = 0x420C2000
+irq = { PKA = 97 }
+
+# by the manual, not compared with a described chip
+[OTFDEC1]
+block = "otfdec_v1_l5"
+base = 0x420C5000
+irq = { OTFDEC1 = 108 }
+
+# by the manual, not compared with a described chip
+[OTFDEC2]
+block = "otfdec_v1_l5"
+base = 0x420C5400
+irq = { OTFDEC2 = 109 }

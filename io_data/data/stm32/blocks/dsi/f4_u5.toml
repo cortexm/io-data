@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F769 and STM32U5A9 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see dsi_f4.
+#
+# DSI host of STM32U599, U5A9, U5F9 and U5G9: dsi_f4 with a newer version of the host and with
+# another PHY. The PHY has its own registers instead of WPCR1 to WPCR4, there is no regulator,
+# and the reference bias must be turned on (BCFGR).
+#
+# DPDLxHSOCR and DPDLxLPXOCR are named by registers of the manual (DPDL0HSOCR, DPDL1HSOCR).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["dsi_f4"]
+ref = "RM0456 44.15, 44.16, 44.17, 44.18"
+WPCR1 = false
+WPCR2 = false
+WPCR3 = false
+WPCR4 = false
+
+[variants]
+# only in imported chips
+u5 = []
+
+[VR]
+reset_value = 0x3134312A
+
+[PCR]
+ETTXLPE = { bits = { lsb = 5 }, description = "Transmission of EoTp in low-power" }
+
+[GVCIDR]
+description = "Virtual channels of generic packets"
+VCID = false
+VCIDRX = { bits = { lsb = 0, width = 2 }, description = "Number of the channel of read responses" }
+VCIDTX = { bits = { lsb = 16, width = 2 }, description = "Number of the channel of transmitted packets" }
+
+[GPSR]
+reset_value = 0x00050015
+CMDBE = { bits = { lsb = 16 }, description = "Command buffer is empty" }
+CMDBF = { bits = { lsb = 17 }, description = "Command buffer is full" }
+PBE = { bits = { lsb = 18 }, description = "Payload buffer is empty" }
+PBF = { bits = { lsb = 19 }, description = "Payload buffer is full" }
+
+[DLTCR]
+MRD_TIME = false
+LP2HS_TIME = { bits = { lsb = 0, width = 10 } }
+HS2LP_TIME = { bits = { lsb = 16, width = 10 } }
+
+[ISR1]
+PBUE = { bits = { lsb = 19 }, description = "Underflow of payload buffer" }
+
+[IER1]
+PBUEIE = { bits = { lsb = 19 }, description = "Interrupt by PBUE" }
+
+[FIR1]
+FPBUE = { bits = { lsb = 19 }, description = "Set PBUE" }
+
+[DLTRCR]
+description = "Maximum time of read"
+address_offset = 0xF4
+MRD_TIME = { bits = { lsb = 0, width = 15 }, description = "Time in lane byte clocks" }
+
+[FBSR]
+description = "Status of FIFOs and buffers in video and adapted command mode"
+address_offset = 0x168
+access = "read-only"
+reset_value = 0x00050015
+VCWFE = { bits = { lsb = 0 }, description = "Video mode, command FIFO is empty" }
+VCWFF = { bits = { lsb = 1 }, description = "Video mode, command FIFO is full" }
+VPWFE = { bits = { lsb = 2 }, description = "Video mode, payload FIFO is empty" }
+VPWFF = { bits = { lsb = 3 }, description = "Video mode, payload FIFO is full" }
+ACWFE = { bits = { lsb = 4 }, description = "Command mode, command FIFO is empty" }
+ACWFF = { bits = { lsb = 5 }, description = "Command mode, command FIFO is full" }
+APWFE = { bits = { lsb = 6 }, description = "Command mode, payload FIFO is empty" }
+APWFF = { bits = { lsb = 7 }, description = "Command mode, payload FIFO is full" }
+VPBE = { bits = { lsb = 16 }, description = "Video mode, payload buffer is empty" }
+VPBF = { bits = { lsb = 17 }, description = "Video mode, payload buffer is full" }
+ACBE = { bits = { lsb = 20 }, description = "Command mode, command buffer is empty" }
+ACBF = { bits = { lsb = 21 }, description = "Command mode, command buffer is full" }
+APBE = { bits = { lsb = 22 }, description = "Command mode, payload buffer is empty" }
+APBF = { bits = { lsb = 23 }, description = "Command mode, payload buffer is full" }
+
+[WIER]
+RRIE = false
+
+[WISR]
+RRS = false
+RRIF = false
+
+[WIFCR]
+CRRIF = false
+
+[WPCR0]
+description = "D-PHY: lanes"
+UIX4 = false
+HSICL = false
+HSIDL = false
+CDOFFDL = false
+TDDL = false
+PDEN = false
+TCLKPREPEN = false
+TCLKZEROEN = false
+THSPREPEN = false
+THSTRAILEN = false
+THSZEROEN = false
+TLPXDEN = false
+THSEXITEN = false
+TLPXCEN = false
+TCLKPOSTEN = false
+
+[WRPCR]
+description = "PLL"
+NDIV = { bits = { width = 9 }, description = "Multiplier of PLL is 2 * NDIV, 0 is as 1" }
+IDF = { bits = { width = 9 }, description = "Input divider of PLL, 0 is as 1" }
+ODF = { bits = { lsb = 20, width = 9 }, description = "Output divider of PLL, 0 is as 1", values = { DIV1 = false, DIV2 = false, DIV4 = false, DIV8 = false } }
+REGEN = false
+BC = { bits = { lsb = 29, width = 2 }, description = "Band of VCO", values = { MHZ500_800 = 0, MHZ800_1000 = 1 } }
+
+[WPTR]
+description = "Tuning of PLL by the frequency after its input divider"
+address_offset = 0x434
+CP = { bits = { lsb = 8, width = 4 }, description = "Charge pump, 0 for 2 to 4.4 and 14.1 to 30.9 MHz, 1 to 14.1 MHz, 2 for 45.7 to 50 MHz, 3 to 45.7 MHz" }
+LPF = { bits = { lsb = 12, width = 4 }, description = "Loop filter, 0 to 4.4 MHz, 1 to 30.9 MHz, 2 to 50 MHz" }
+
+[BCFGR]
+description = "Reference bias of D-PHY"
+address_offset = 0x808
+PWRUP = { bits = { lsb = 6 }, description = "Turn on the bias" }
+
+[DPCBCR]
+description = "D-PHY: band of clock lane"
+address_offset = 0xC04
+
+[DPCBCR.BC]
+bits = { lsb = 3, width = 5 }
+description = "Range of frequency"
+
+[DPCBCR.BC.values]
+MHZ80_100 = 0
+MHZ100_120 = 1
+MHZ120_160 = 2
+MHZ160_200 = 3
+MHZ200_240 = 4
+MHZ240_320 = 5
+MHZ320_390 = 6
+MHZ390_450 = 7
+MHZ450_510 = 8
+
+[DPCSRCR]
+description = "D-PHY: slew rate of clock lane"
+address_offset = 0xC34
+SRC = { bits = { lsb = 0, width = 8 }, description = "Slew rate in high-speed, must be 0x0E" }
+
+[DPDLxHSOCR]
+description = "D-PHY: offset of tHS-PREPARE of data lane"
+address_offset = 0xC5C
+count = 2
+step = 0x98
+HSPRPO = { bits = { lsb = 4, width = 4 }, description = "Offset in lane byte clocks, it depends on the band: 0 for bands 1, 2 and 5, 1 for 0, 3, 4 and 6, 2 for 7 and 8" }
+
+[DPDLxLPXOCR]
+description = "D-PHY: offset of tLPX of data lane"
+address_offset = 0xC60
+count = 2
+step = 0x98
+LPXO = { bits = { lsb = 0, width = 4 }, description = "Signed offset in lane byte clocks, -8 to 7" }
+
+[DPDLxBCR]
+description = "D-PHY: band of data lane"
+address_offset = 0xC70
+count = 2
+step = 0x98
+
+[DPDLxBCR.BC]
+bits = { lsb = 0, width = 5 }
+description = "Range of frequency"
+
+[DPDLxBCR.BC.values]
+MHZ80_100 = 0
+MHZ100_120 = 1
+MHZ120_160 = 2
+MHZ160_200 = 3
+MHZ200_240 = 4
+MHZ240_320 = 5
+MHZ320_390 = 6
+MHZ390_450 = 7
+MHZ450_510 = 8
+
+[DPDLxSRCR]
+description = "D-PHY: slew rate of data lane"
+address_offset = 0xCA0
+count = 2
+step = 0x98
+SRC = { bits = { lsb = 0, width = 8 }, description = "Slew rate in high-speed, must be 0x0E" }

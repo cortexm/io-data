@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see opamp_l4.
+#
+# Two amplifiers of STM32U5: opamp_l4 with a faster mode. STM32U535 and U545 have only the first
+# one (opamp_l4_u5_1amp).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["opamp_l4"]
+ref = "RM0456 38.5"
+
+[[original]]
+header = ["stm32u5*"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+name = { "OPAMP?_CSR.OPA_RANGE" = "OPARANGE", "OPAMP?_CSR.OPAHSM" = "HSM" }
+
+[[original]]
+svd = ["STM32U5*"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+
+[variants]
+# only in imported chips
+u575 = []
+
+[OPAMPx_CSR]
+CALOUT = { original = [] }
+OPAHSM = { bits = { lsb = 30 }, description = "Higher slew rate and consumption, also with OPALPM" }
+
+# only one value is allowed, in L4 it depends on VDDA
+[OPAMPx_CSR.OPA_RANGE]
+description = "Must be set before any amplifier is enabled, only in OPAMP1_CSR for all of them"
+
+[OPAMPx_CSR.OPA_RANGE.values]
+LOW = false
+HIGH = { value = 1, description = "The only allowed one" }
+
+[OPAMPx_CSR.VM_SEL.values]
+GPIO = { value = 0, description = "PA1 of OPAMP1, PA7 of OPAMP2" }
+LOW_LEAKAGE = { value = 1, description = "Dedicated input" }
+NONE = { value = 2, description = "Not connected to any pin, 3 is the same" }
+
+[OPAMPx_CSR.VP_SEL.values]
+GPIO = { value = 0, description = "PA0 of OPAMP1, PA6 of OPAMP2" }
+DAC = { value = 1, description = "DAC1_OUT1 for OPAMP1, DAC1_OUT2 for OPAMP2" }

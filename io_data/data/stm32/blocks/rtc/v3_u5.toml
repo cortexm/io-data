@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412, STM32L4P5 and STM32U575 and from CMSIS headers of STM32U5
+# of STMicroelectronics (Apache-2.0), changed: see rtc_v3 and rtc_v3_binary.
+#
+# RTC of STM32U5: rtc_v3_binary with flags of alarms which can be cleared by hardware, and with
+# registers for secure and privileged access. They have the opposite meaning than SMCR of
+# STM32L5. STM32H5 and STM32U3 have the same registers and something more:
+#   or: another pin of RTC_OUT2, STM32H5 (RM0481 51.6.24)
+#   tampts: selection and source of timestamps by tampers, STM32U3 (RM0487 46.6.24, 46.6.25)
+#
+# By RM0456 Rev 7, RM0481 Rev 6 and RM0487 Rev 3, not measured.
+
+include = ["rtc_v3_binary"]
+features = ["or", "tampts"]
+ref = "RM0456 63.6"
+
+[variants]
+# only in imported chips
+u5 = []
+# only in imported chips, STM32U3 (RM0487 46.6)
+u3 = ["tampts"]
+
+[CR]
+ALRAFCLR = { bits = { lsb = 27 }, description = "SR.ALRAF is cleared by hardware, the alarm is only a trigger" }
+ALRBFCLR = { bits = { lsb = 28 }, description = "SR.ALRBF is cleared by hardware, the alarm is only a trigger" }
+
+# written only by privileged access
+[PRIVCFGR]
+description = "What can be changed only by privileged access"
+address_offset = 0x1C
+ALRAPRIV = { bits = { lsb = 0 }, description = "Alarm A and SSRUF" }
+ALRBPRIV = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTPRIV = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSPRIV = { bits = { lsb = 3 }, description = "Timestamp" }
+CALPRIV = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITPRIV = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+PRIV = { bits = { lsb = 15 }, description = "All registers" }
+
+# written only by secure access
+[SECCFGR]
+description = "What can be changed only by secure access"
+address_offset = 0x20
+ALRASEC = { bits = { lsb = 0 }, description = "Alarm A and SSRUF" }
+ALRBSEC = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTSEC = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSSEC = { bits = { lsb = 3 }, description = "Timestamp" }
+CALSEC = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITSEC = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+SEC = { bits = { lsb = 15 }, description = "All registers" }
+
+[MISR]
+description = "Flags with enabled non-secure interrupt"
+
+[SMISR]
+description = "Flags with enabled secure interrupt"
+address_offset = 0x58
+access = "read-only"
+ALRAMF = { bits = { lsb = 0 }, description = "Alarm A" }
+ALRBMF = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTMF = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSMF = { bits = { lsb = 3 }, description = "Timestamp" }
+TSOVMF = { bits = { lsb = 4 }, description = "Overflow of timestamp" }
+ITSMF = { bits = { lsb = 5 }, description = "Timestamp by internal event" }
+SSRUMF = { bits = { lsb = 6 }, description = "Underflow of the 32 bit counter" }
+
+[OR]
+description = "Options"
+address_offset = 0x60
+feature = "or"
+OUT2_RMP = { bits = { lsb = 0 }, description = "Pin of RTC_OUT2", values = { PI8 = 0, PB2 = 1 } }
+
+[TAMPTSCR]
+description = "Timestamps by tampers when CR.TAMPTS is 0, must be 0 before initialization"
+address_offset = 0x64
+feature = "tampts"
+TAMPxTS = { bits = { lsb = 0, count = 5, first = 1 }, description = "By the tamper input" }
+ITAMPTS = { bits = { lsb = 16 }, description = "By any internal tamper" }
+
+[TSIDR]
+description = "Source of the timestamp, valid when SR.TSF is set"
+address_offset = 0x68
+access = "read-only"
+feature = "tampts"
+
+[TSIDR.TSID]
+bits = { lsb = 0, width = 6 }
+values = { PIN = 0, TAMP1 = 1, TAMP2 = 2, TAMP3 = 3, TAMP4 = 4, TAMP5 = 5, INTERNAL_TAMPER = 16, INTERNAL_EVENT = 32 }

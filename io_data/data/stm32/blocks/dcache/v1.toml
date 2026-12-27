@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U5A9 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# Data cache of STM32U5 and H5 for external memories. DCACHE2 (U59x and newer U5) is for GPU2D.
+# Size of the cache depends on the MCU: 4 KB with 2 ways and lines of 16 bytes, or 16 KB with 4
+# ways and lines of 32 bytes (U59x and newer U5, RM0456 tables 89 and 90).
+#
+# By RM0456 Rev 7, RM0481 9.7 has the same registers, not measured.
+
+description = "Data cache"
+features = []
+ref = "RM0456 9.7"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "DCACHE_"
+name = { "RMMONR.RMISSMON" = "MRISSMON" }
+
+# positions there are 0, although masks begin at bit 4, in U59x and newer U5 at bit 5
+[[original]]
+header = ["stm32u5*"]
+mask = ["CMDRSADDRR.CMDSTARTADDR", "CMDREADDRR.CMDENDADDR"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+CACHEINV = { bits = { lsb = 1 }, access = "write-only", description = "Invalidate the whole cache, only when it is on" }
+CACHECMD = { bits = { lsb = 8, width = 3 }, description = "Command for a range of addresses", values = { NONE = 0, CLEAN = 1, INVALIDATE = 2, CLEAN_INVALIDATE = 3 } }
+STARTCMD = { bits = { lsb = 11 }, access = "write-only", description = "Start CACHECMD, only when the cache is on and not busy" }
+RHITMEN = { bits = { lsb = 16 }, description = "Count read hits" }
+RMISSMEN = { bits = { lsb = 17 }, description = "Count read misses" }
+RHITMRST = { bits = { lsb = 18 }, description = "Reset of RHMONR, must be cleared for counting" }
+RMISSMRST = { bits = { lsb = 19 }, description = "Reset of RMMONR, must be cleared for counting" }
+WHITMEN = { bits = { lsb = 20 }, description = "Count write hits" }
+WMISSMEN = { bits = { lsb = 21 }, description = "Count write misses" }
+WHITMRST = { bits = { lsb = 22 }, description = "Reset of WHMONR, must be cleared for counting" }
+WMISSMRST = { bits = { lsb = 23 }, description = "Reset of WMMONR, must be cleared for counting" }
+HBURST = { bits = { lsb = 31 }, description = "Type of read bursts, changed only when the cache is off", values = { WRAP = 0, INCR = 1 } }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+reset_value = 0x00000001
+access = "read-only"
+BUSYF = { bits = { lsb = 0 }, description = "Whole cache is being invalidated, also after reset" }
+BSYENDF = { bits = { lsb = 1 }, description = "Whole cache was invalidated" }
+ERRF = { bits = { lsb = 2 }, description = "Error of writing a line back to memory" }
+BUSYCMDF = { bits = { lsb = 3 }, description = "Command CACHECMD is running" }
+CMDENDF = { bits = { lsb = 4 }, description = "Command CACHECMD is finished" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x08
+BSYENDIE = { bits = { lsb = 1 }, description = "Interrupt by BSYENDF" }
+ERRIE = { bits = { lsb = 2 }, description = "Interrupt by ERRF" }
+CMDENDIE = { bits = { lsb = 4 }, description = "Interrupt by CMDENDF" }
+
+[FCR]
+description = "Clear flags of SR, by writing 1"
+address_offset = 0x0C
+access = "write-only"
+CBSYENDF = { bits = { lsb = 1 } }
+CERRF = { bits = { lsb = 2 } }
+CCMDENDF = { bits = { lsb = 4 } }
+
+[RHMONR]
+description = "Number of read hits"
+address_offset = 0x10
+access = "read-only"
+RHITMON = { bits = { lsb = 0, width = 32 } }
+
+[RMMONR]
+description = "Number of read misses"
+address_offset = 0x14
+access = "read-only"
+RMISSMON = { bits = { lsb = 0, width = 16 } }
+
+[WHMONR]
+description = "Number of write hits"
+address_offset = 0x20
+access = "read-only"
+WHITMON = { bits = { lsb = 0, width = 32 } }
+
+[WMMONR]
+description = "Number of write misses"
+address_offset = 0x24
+access = "read-only"
+WMISSMON = { bits = { lsb = 0, width = 16 } }
+
+[CMDRSADDRR]
+description = "Start of range for CACHECMD"
+address_offset = 0x28
+CMDSTARTADDR = { bits = { lsb = 4, width = 28 }, description = "Bits 31 to 4 of the address" }
+
+[CMDREADDRR]
+description = "End of range for CACHECMD"
+address_offset = 0x2C
+CMDENDADDR = { bits = { lsb = 4, width = 28 }, description = "Bits 31 to 4 of the address" }

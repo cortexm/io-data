@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32u5a9xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4.
+#
+# AES of STM32U5 with cryptography: aes_f4 with own registers of interrupts, which are also at
+# another place than in older ones, with a key shared by SAES and with a software reset. Keys
+# can't be read. STM32H5 and STM32U3 have the same registers (RM0481 39.8, RM0487 33.8), only
+# SR.RDERR and WRERR are RDERRF and WRERRF there.
+#
+# The header has one type for AES and SAES, so it has also bits which are only in SAES.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["aes_f4"]
+features = []
+ref = "RM0456 49.7"
+
+[[original]]
+header = ["stm32u5*"]
+extra = ["CR.KEYPROT", "CR.KSHAREID", "CR.KEYSEL", "IER.RNGEIE", "ISR.RNGEIF", "ICR.RNGEIF"]
+
+[variants]
+# only in imported chips
+u5 = []
+
+[CR]
+CCFC = false
+ERRC = false
+CCFIE = false
+ERRIE = false
+NPBLB = { feature = [] }
+KMOD = { bits = { lsb = 24, width = 2 }, description = "Where the key is from", values = { NORMAL = 0, SHARED = { value = 2, description = "By SAES" } } }
+IPRST = { bits = { lsb = 31 }, description = "Reset of registers and of the key, stays 1 until it is cleared" }
+
+[CR.MODE.values]
+KEY_DERIVATION_AND_DECRYPT = false
+
+[SR]
+CCF = { description = "Computation is finished, the same as ISR.CCF" }
+RDERR = { description = "Unexpected read of DOUTR, cleared by ICR.RWEIF" }
+WRERR = { description = "Unexpected write of DINR, cleared by ICR.RWEIF" }
+BUSY = { description = "Encryption in payload phase of GCM, or the shared key is being loaded" }
+KEYVALID = { bits = { lsb = 7 }, description = "The whole key is loaded, CR.EN can be set" }
+
+[DINR]
+access = "write-only"
+
+[KEYRx]
+access = "write-only"
+
+[KEYR4]
+access = "write-only"
+
+[KEYR5]
+access = "write-only"
+
+[KEYR6]
+access = "write-only"
+
+[KEYR7]
+access = "write-only"
+
+[IER]
+description = "Interrupts"
+address_offset = 0x300
+CCFIE = { bits = { lsb = 0 }, description = "Computation is finished" }
+RWEIE = { bits = { lsb = 1 }, description = "Unexpected read or write" }
+KEIE = { bits = { lsb = 2 }, description = "Error of the key" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x304
+access = "read-only"
+CCF = { bits = { lsb = 0 }, description = "Computation is finished" }
+RWEIF = { bits = { lsb = 1 }, description = "Unexpected read or write, SR says which one" }
+KEIF = { bits = { lsb = 2 }, description = "Error of the key: it can't be loaded, or it was written in a wrong order" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x308
+access = "write-only"
+CCF = { bits = { lsb = 0 }, description = "Computation is finished" }
+RWEIF = { bits = { lsb = 1 }, description = "Also SR.RDERR and WRERR" }
+KEIF = { bits = { lsb = 2 }, description = "Error of the key" }

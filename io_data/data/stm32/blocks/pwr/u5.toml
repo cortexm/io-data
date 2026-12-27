@@ -1,0 +1,347 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32U5 of STMicroelectronics (Apache-2.0),
+# changed: arrays, constants and descriptions are ours, bits are linked to peripherals.
+#
+# PWR of all STM32U5: 4 ranges of core voltage with a booster (EPOD), LDO or step-down converter,
+# Stop modes 0 to 3, power of each part of SRAM. Bits for a memory or a peripheral are linked to it,
+# so a chip has only the ones which it needs.
+#
+# SRAM1, SRAM3, SRAM5 and SRAM6 have pages of 64 KB in xPDS, numbered from 1. SRAM2 has page 1 with
+# 8 KB and page 2 with 56 KB. PDS bits turn the page off in Stop modes, its content is lost.
+#
+# Pins of ports G and H which U535 and U545 don't have are left out by their headers, the manual has
+# all of them.
+#
+# By RM0456 Rev 7, not measured.
+
+description = "Power control"
+# pins: ports F and I, and all pins of G and H, not U535 and U545
+# pins_j: port J and pins 8 to 15 of port I, only U59x, U5Ax, U5Fx and U5Gx
+# ucpd: dead battery and Standby mode of UCPD1, not U535 and U545
+# sram5: pages of the bigger SRAM1 and SRAM3, and of SRAM5, only U59x, U5Ax, U5Fx and U5Gx
+# sram6: pages of SRAM6, only U5Fx and U5Gx
+features = ["pins", "pins_j", "ucpd", "sram5", "sram6"]
+ref = "RM0456 10.10"
+
+[[original]]
+svd = ["STM32U5*"]
+prefix = "PWR_"
+access = { WUSCR = "read-write" }
+missing = ["CR1.FORCE_USBPWR", "VOSR.VDD11USBDIS"]
+
+[[original]]
+header = ["stm32u5*"]
+name = { "UCPDR.UCPD_STBY" = "UCPD_STDBY" }
+
+[variants]
+# only in imported chips
+u535 = []
+u575 = ["pins", "ucpd"]
+u59x = ["pins", "pins_j", "ucpd", "sram5"]
+u5fx = ["pins", "pins_j", "ucpd", "sram5", "sram6"]
+
+[CR1]
+description = "Low-power mode and power of SRAM"
+address_offset = 0x00
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STOP3 = 3, STANDBY = 4, SHUTDOWN = { value = 6, description = "Only when BDCR1.BREN is 0, otherwise Standby" } } }
+RRSB1 = { bits = { lsb = 5 }, description = "Page 1 of SRAM2 and the backup SRAM keep their content in Stop 3 and Standby modes" }
+RRSB2 = { bits = { lsb = 6 }, description = "Page 2 of SRAM2 and the backup SRAM keep their content in Stop 3 and Standby modes" }
+ULPMEN = { bits = { lsb = 7 }, description = "BOR of level 0 is sampled in Standby mode, for the lowest current" }
+SRAM1PD = { bits = { lsb = 8 }, memory = "SRAM1", description = "SRAM1 is off" }
+SRAM2PD = { bits = { lsb = 9 }, memory = "SRAM2", description = "SRAM2 is off" }
+SRAM3PD = { bits = { lsb = 10 }, memory = "SRAM3", description = "SRAM3 is off" }
+SRAM4PD = { bits = { lsb = 11 }, memory = "SRAM4", description = "SRAM4 is off" }
+SRAM5PD = { bits = { lsb = 12 }, memory = "SRAM5", description = "SRAM5 is off" }
+SRAM6PD = { bits = { lsb = 13 }, memory = "SRAM6", description = "SRAM6 is off" }
+FORCE_USBPWR = { bits = { lsb = 15 }, peripheral = "OTG_HS", description = "PHY is powered also in Stop 2, Stop 3 and Standby modes" }
+
+[CR2]
+description = "Power of SRAM in Stop modes"
+address_offset = 0x04
+SRAM1PDS = { bits = { lsb = 0, count = 3, first = 1 }, memory = "SRAM1" }
+SRAM2PDS = { bits = { lsb = 4, count = 2, first = 1 }, memory = "SRAM2", description = "Page of SRAM2 is off in Stop 0 to 2" }
+SRAM4PDS = { bits = { lsb = 6 }, memory = "SRAM4" }
+DC2RAMPDS = { bits = { lsb = 7 }, peripheral = "DCACHE2" }
+ICRAMPDS = { bits = { lsb = 8 }, peripheral = "ICACHE" }
+DC1RAMPDS = { bits = { lsb = 9 }, peripheral = "DCACHE1" }
+DMA2DRAMPDS = { bits = { lsb = 10 }, peripheral = "DMA2D" }
+PRAMPDS = { bits = { lsb = 11 }, description = "RAM of FMAC, FDCAN1 and USB" }
+PKARAMPDS = { bits = { lsb = 12 }, peripheral = "PKA" }
+SRAM4FWU = { bits = { lsb = 13 }, memory = "SRAM4", description = "SRAM4 stays in normal mode, for faster wake up from Stop 0 to 2" }
+FLASHFWU = { bits = { lsb = 14 }, peripheral = "FLASH", description = "FLASH stays in normal mode, for faster wake up from Stop 0 and 1" }
+SRAM3PDS = { bits = { lsb = 16, count = 8, first = 1 }, memory = "SRAM3" }
+GPRAMPDS = { bits = { lsb = 24 }, peripheral = ["LTDC", "GFXMMU"], description = "RAM of LTDC and GFXMMU" }
+DSIRAMPDS = { bits = { lsb = 25 }, peripheral = "DSI", description = "RAM of DSI, in Stop 0 and 1" }
+JPEGRAMPDS = { bits = { lsb = 26 }, peripheral = "JPEG", description = "RAM of JPEG, in Stop 0 and 1" }
+SRDRUN = { bits = { lsb = 31 }, description = "Clocks of the SmartRun domain are kept in Stop 0 to 2" }
+
+# reset only by power on, except of REGSEL
+[CR3]
+description = "Regulator"
+address_offset = 0x08
+REGSEL = { bits = { lsb = 1 }, description = "Used regulator, SMPS isn't in all packages", values = { LDO = 0, SMPS = 1 } }
+FSTEN = { bits = { lsb = 2 }, description = "Fast start of the regulator" }
+
+[VOSR]
+description = "Voltage scaling"
+address_offset = 0x0C
+reset_value = 0x00008000
+USBBOOSTRDY = { bits = { lsb = 13 }, access = "read-only", peripheral = "OTG_HS", description = "Booster of OTG_HS is ready" }
+BOOSTRDY = { bits = { lsb = 14 }, access = "read-only", description = "Booster is ready" }
+VOSRDY = { bits = { lsb = 15 }, access = "read-only", description = "Voltage is at least as VOS" }
+VOS = { bits = { lsb = 16, width = 2 }, description = "Voltage of core", values = { RANGE4 = { value = 0, description = "The lowest power, at most 25 MHz" }, RANGE3 = { value = 1, description = "At most 55 MHz" }, RANGE2 = { value = 2, description = "At most 110 MHz" }, RANGE1 = { value = 3, description = "The highest performance" } } }
+BOOSTEN = { bits = { lsb = 18 }, description = "Booster, needed for system clock above 55 MHz" }
+USBPWREN = { bits = { lsb = 19 }, peripheral = "OTG_HS", description = "Power of OTG_HS" }
+USBBOOSTEN = { bits = { lsb = 20 }, peripheral = "OTG_HS", description = "Booster of OTG_HS, it must be ready before its clock" }
+VDD11USBDIS = { bits = { lsb = 21 }, peripheral = "OTG_HS", description = "Supply VDD11USB is off" }
+
+[SVMCR]
+description = "Monitoring of supply voltages"
+address_offset = 0x10
+PVDE = { bits = { lsb = 4 }, description = "Programmable voltage detector" }
+PVDLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+UVMEN = { bits = { lsb = 24 }, description = "Monitor of VDDUSB" }
+IO2VMEN = { bits = { lsb = 25 }, description = "Monitor of VDDIO2" }
+AVM1EN = { bits = { lsb = 26 }, description = "Monitor of VDDA, 1.6 V" }
+AVM2EN = { bits = { lsb = 27 }, description = "Monitor of VDDA, 1.8 V" }
+USV = { bits = { lsb = 28 }, description = "VDDUSB is valid, needed by USB" }
+IO2SV = { bits = { lsb = 29 }, description = "VDDIO2 is valid, needed by PG2 to PG15" }
+ASV = { bits = { lsb = 30 }, description = "VDDA is valid, needed by analog peripherals" }
+
+[WUCR1]
+description = "Wake up enable"
+address_offset = 0x14
+WUPEN = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUCR2]
+description = "Edge for wake up"
+address_offset = 0x18
+WUPP = { bits = { lsb = 0, count = 8, first = 1 }, values = { RISING = 0, FALLING = 1 } }
+
+# table 97 (pins for 0, 1, 2 and an internal source for 3):
+# 1: PA0 PB2 PE4, 2: PA4 PC13 PE5, 3: PE6 PA1 PB6, 4: PA2 PB1 PB7
+# 5: PC5 PA3 PB8, early interrupt of IWDG (not U575 and U585)
+# 6: PB5 PA5 PE7, secure events of RTC, 7: PB15 PA6 PE8, other events of RTC
+# 8: PF2 PA7 PB10, TAMP
+[WUCR3]
+description = "Source of wake up"
+address_offset = 0x1C
+WUSEL = { bits = { lsb = 0, width = 2, count = 8, first = 1 }, description = "One of 3 pins, or 3 for an internal source, only in 5 to 8" }
+
+# in the backup domain
+[BDCR1]
+description = "Control of the backup domain"
+address_offset = 0x20
+BREN = { bits = { lsb = 0 }, description = "Backup SRAM keeps its content in Standby and VBAT modes" }
+MONEN = { bits = { lsb = 4 }, description = "Monitor of temperature and VBAT" }
+
+# reset only by power on
+[BDCR2]
+description = "Charging of VBAT"
+address_offset = 0x24
+VBE = { bits = { lsb = 0 }, description = "Charge the battery on VBAT" }
+VBRS = { bits = { lsb = 1 }, description = "Charging resistor", values = { KOHM5 = 0, KOHM1_5 = 1 } }
+
+[DBPR]
+description = "Access to the backup domain"
+address_offset = 0x28
+DBP = { bits = { lsb = 0 }, description = "Backup domain can be written" }
+
+[UCPDR]
+description = "Control of UCPD1"
+address_offset = 0x2C
+feature = "ucpd"
+UCPD_DBDIS = { bits = { lsb = 0 }, description = "Pull-downs of the dead battery are off" }
+UCPD_STBY = { bits = { lsb = 1 }, description = "Configuration of UCPD1 is kept in Stop 3 and Standby modes" }
+
+[SECCFGR]
+description = "Parts of PWR only for secure access"
+address_offset = 0x30
+WUPxSEC = { bits = { lsb = 0, count = 8, first = 1 }, description = "Wake up by WKUPx" }
+LPMSEC = { bits = { lsb = 12 }, description = "CR1, CR2 and SR.CSSF" }
+VDMSEC = { bits = { lsb = 13 }, description = "SVMCR and CR3" }
+VBSEC = { bits = { lsb = 14 }, description = "BDCR1, BDCR2 and DBPR" }
+APCSEC = { bits = { lsb = 15 }, description = "APCR" }
+
+[PRIVCFGR]
+description = "Parts of PWR only for privileged access"
+address_offset = 0x34
+SPRIV = { bits = { lsb = 0 }, description = "Secure part of PWR" }
+NSPRIV = { bits = { lsb = 1 }, description = "Other part of PWR" }
+
+[SR]
+description = "Flags of low-power modes"
+address_offset = 0x38
+CSSF = { bits = { lsb = 0 }, access = "write-only", description = "Clear STOPF and SBF" }
+STOPF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in a Stop mode" }
+SBF = { bits = { lsb = 2 }, access = "read-only", description = "MCU was in Standby mode, not cleared by a system reset" }
+
+[SVMSR]
+description = "Status of supply voltages"
+address_offset = 0x3C
+access = "read-only"
+reset_value = 0x00008000
+REGS = { bits = { lsb = 1 }, description = "Used regulator", values = { LDO = 0, SMPS = 1 } }
+PVDO = { bits = { lsb = 4 }, description = "VDD is below the level of PVD" }
+ACTVOSRDY = { bits = { lsb = 15 }, description = "Voltage is equal to ACTVOS" }
+ACTVOS = { bits = { lsb = 16, width = 2 }, description = "Used voltage of core", values = { RANGE4 = 0, RANGE3 = 1, RANGE2 = 2, RANGE1 = 3 } }
+VDDUSBRDY = { bits = { lsb = 24 }, description = "VDDUSB is above its level" }
+VDDIO2RDY = { bits = { lsb = 25 }, description = "VDDIO2 is above its level" }
+VDDA1RDY = { bits = { lsb = 26 }, description = "VDDA is above 1.6 V" }
+VDDA2RDY = { bits = { lsb = 27 }, description = "VDDA is above 1.8 V" }
+
+# in the backup domain
+[BDSR]
+description = "Status of the backup domain, only with BDCR1.MONEN"
+address_offset = 0x40
+access = "read-only"
+VBATH = { bits = { lsb = 1 }, description = "Voltage is above the high level" }
+TEMPL = { bits = { lsb = 2 }, description = "Temperature is below the low level" }
+TEMPH = { bits = { lsb = 3 }, description = "Temperature is above the high level" }
+
+[WUSR]
+description = "Flags of wake up"
+address_offset = 0x44
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUSCR]
+description = "Clear flags of wake up"
+address_offset = 0x48
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[APCR]
+description = "Pull-ups and pull-downs"
+address_offset = 0x4C
+APC = { bits = { lsb = 0 }, description = "PUCRx and PDCRx are used" }
+
+# SWD and JTAG pins don't have pull-ups and pull-downs against their own ones after reset
+[PUCRA]
+description = "Pull-ups of port A, used when APCR.APC is set. PDCRA has priority"
+address_offset = 0x50
+PU = { bits = { lsb = 0, count = 16, skip = [14] } }
+
+[PDCRA]
+description = "Pull-downs of port A, used when APCR.APC is set"
+address_offset = 0x54
+PD = { bits = { lsb = 0, count = 15, skip = [13] } }
+
+[PUCRB]
+description = "Pull-ups of port B, used when APCR.APC is set. PDCRB has priority"
+address_offset = 0x58
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRB]
+description = "Pull-downs of port B, used when APCR.APC is set"
+address_offset = 0x5C
+PD = { bits = { lsb = 0, count = 16, skip = [4] } }
+
+[PUCRC]
+description = "Pull-ups of port C, used when APCR.APC is set. PDCRC has priority"
+address_offset = 0x60
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRC]
+description = "Pull-downs of port C, used when APCR.APC is set"
+address_offset = 0x64
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRD]
+description = "Pull-ups of port D, used when APCR.APC is set. PDCRD has priority"
+address_offset = 0x68
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRD]
+description = "Pull-downs of port D, used when APCR.APC is set"
+address_offset = 0x6C
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRE]
+description = "Pull-ups of port E, used when APCR.APC is set. PDCRE has priority"
+address_offset = 0x70
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRE]
+description = "Pull-downs of port E, used when APCR.APC is set"
+address_offset = 0x74
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRF]
+description = "Pull-ups of port F, used when APCR.APC is set. PDCRF has priority"
+address_offset = 0x78
+feature = "pins"
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRF]
+description = "Pull-downs of port F, used when APCR.APC is set"
+address_offset = 0x7C
+feature = "pins"
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRG]
+description = "Pull-ups of port G, used when APCR.APC is set. PDCRG has priority"
+address_offset = 0x80
+PU = { bits = { lsb = 2, count = 14, first = 2 } }
+PUx = { bits = { lsb = 0, count = 2 }, feature = "pins" }
+
+[PDCRG]
+description = "Pull-downs of port G, used when APCR.APC is set"
+address_offset = 0x84
+PD = { bits = { lsb = 2, count = 14, first = 2 } }
+PDx = { bits = { lsb = 0, count = 2 }, feature = "pins" }
+
+[PUCRH]
+description = "Pull-ups of port H, used when APCR.APC is set. PDCRH has priority"
+address_offset = 0x88
+PU = { bits = { lsb = 0, count = 4, skip = [2] } }
+PU2 = { bits = { lsb = 2 }, feature = "pins" }
+PUx = { bits = { lsb = 4, count = 12, first = 4 }, feature = "pins" }
+
+[PDCRH]
+description = "Pull-downs of port H, used when APCR.APC is set"
+address_offset = 0x8C
+PD = { bits = { lsb = 0, count = 4, skip = [2] } }
+PD2 = { bits = { lsb = 2 }, feature = "pins" }
+PDx = { bits = { lsb = 4, count = 12, first = 4 }, feature = "pins" }
+
+[PUCRI]
+description = "Pull-ups of port I, used when APCR.APC is set. PDCRI has priority"
+address_offset = 0x90
+feature = "pins"
+PU = { bits = { lsb = 0, count = 8 } }
+PUx = { bits = { lsb = 8, count = 8, first = 8 }, feature = "pins_j" }
+
+[PDCRI]
+description = "Pull-downs of port I, used when APCR.APC is set"
+address_offset = 0x94
+feature = "pins"
+PD = { bits = { lsb = 0, count = 8 } }
+PDx = { bits = { lsb = 8, count = 8, first = 8 }, feature = "pins_j" }
+
+[PUCRJ]
+description = "Pull-ups of port J, used when APCR.APC is set. PDCRJ has priority"
+address_offset = 0x98
+feature = "pins_j"
+PU = { bits = { lsb = 0, count = 12 } }
+
+[PDCRJ]
+description = "Pull-downs of port J, used when APCR.APC is set"
+address_offset = 0x9C
+feature = "pins_j"
+PD = { bits = { lsb = 0, count = 12 } }
+
+[CR4]
+description = "Power of other pages of SRAM in Stop modes"
+address_offset = 0xA8
+feature = "sram5"
+SRAM1PDS = { bits = { lsb = 0, count = 9, first = 4 } }
+SRAM3PDS = { bits = { lsb = 10, count = 5, first = 9 } }
+SRAM5PDS = { bits = { lsb = 16, count = 13, first = 1 } }
+
+[CR5]
+description = "Power of SRAM6 in Stop modes"
+address_offset = 0xAC
+feature = "sram6"
+SRAM6PDS = { bits = { lsb = 0, count = 8, first = 1 } }

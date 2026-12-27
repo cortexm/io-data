@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474 and STM32U575 of STMicroelectronics (Apache-2.0),
+# changed: see dac_h7 and dac_g4.
+#
+# DAC1 of STM32U5: dac_g4 without the generator of sawtooth, it works also in Stop modes with
+# DMA (feature `autocr`). STM32U3 has the same one, STM32H5 is without `autocr` (RM0481 30.7,
+# RM0487 24.7).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["dac_g4"]
+features = ["autocr"]
+ref = "RM0456 35.7"
+STR1 = false
+STR2 = false
+STMODR = false
+
+[[original]]
+header = ["stm32u5*"]
+name = { "SWTRGR" = "SWTRIGR" }
+
+[variants]
+# only in imported chips
+u5 = ["autocr"]
+h5 = []
+
+[CR.WAVE.values]
+SAWTOOTH = false
+
+[SWTRGR]
+SWTRIG = { description = "Trigger, cleared by hardware" }
+SWTRIGB = false
+
+[AUTOCR]
+description = "Autonomous mode"
+address_offset = 0x54
+feature = "autocr"
+AUTOMODE = { bits = { lsb = 22 }, description = "DAC asks for its clocks by itself in Stop modes" }

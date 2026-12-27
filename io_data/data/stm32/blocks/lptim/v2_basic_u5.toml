@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U5 of STMicroelectronics
+# (Apache-2.0), changed: see lptim_v2_u0.
+#
+# LPTIM4 of STM32U5, STM32H5 and STM32U3: only one output, no capture, no encoder and no DMA
+# requests. The polarity of its output is WAVPOL, there is no CCMR1 (RM0456 58.3).
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["lptim_v2_u5"]
+description = "Low-power timer, one output"
+ref = "RM0456 58.7.1, 58.7.4, 58.7.7, 58.7.10 to 58.7.16"
+original = []
+CCMR1 = false
+CCR2 = false
+
+[variants]
+# only in imported chips
+u5 = []
+
+[ISR]
+CC1IF = { description = "Compare 1" }
+CC2IF = false
+CC1OF = false
+CC2OF = false
+CMP2OK = false
+
+[ICR]
+CC2CF = false
+CC1OCF = false
+CC2OCF = false
+CMP2OKCF = false
+
+[DIER]
+CC2IE = false
+CC1OIE = false
+CC2OIE = false
+CC1DE = false
+CMP2OKIE = false
+UEDE = false
+CC2DE = false
+
+[CFGR]
+WAVPOL = { bits = { lsb = 21 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+
+[CCR1]
+description = "Compare 1, written only when the timer is enabled"
+CCR1 = { description = "Compare value" }
+
+[CFGR2]
+IC1SEL = false
+IC2SEL = false

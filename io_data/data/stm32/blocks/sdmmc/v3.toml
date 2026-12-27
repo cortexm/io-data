@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see sdmmc_v2.
+#
+# SDMMC of STM32U5 and STM32H5: sdmmc_v2 with a linked list of buffers instead of two buffers
+# (RM0481 has the same registers). An item of the list has IDMALAR, IDMABASER and IDMABSIZER of
+# the next buffer.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["sdmmc_v2"]
+ref = "RM0456 31.10"
+IDMABASE0R = false
+IDMABASE1R = false
+
+# the header has only the first register of FIFO
+[[original]]
+header = ["stm32u5*"]
+missing = ["FIFOR?*"]
+extra = ["IPVR"]
+
+[original.name]
+"DCNTR" = "DCOUNT"
+"RESP1R.CARDSTATUS" = "CARDSTATUS1"
+"RESP2R.CARDSTATUS" = "CARDSTATUS2"
+"RESP3R.CARDSTATUS" = "CARDSTATUS3"
+"RESP4R.CARDSTATUS" = "CARDSTATUS4"
+
+[variants]
+# only in imported chips
+u5 = []
+
+[IDMACTRLR]
+IDMABMODE = { description = "Mode of buffers", values = { SINGLE = 0, DOUBLE = false, LINKED_LIST = 1 } }
+IDMABACT = false
+
+[IDMABSIZER]
+description = "Size of buffer, only with the linked list"
+IDMABNDT = { bits = { width = 12 } }
+
+[IDMABASER]
+description = "Address of buffer"
+address_offset = 0x58
+IDMABASE = { bits = { lsb = 0, width = 32 }, description = "Address, bits 0 and 1 are always 0" }
+
+[IDMALAR]
+description = "Next item of the linked list"
+address_offset = 0x64
+IDMALA = { bits = { lsb = 2, width = 14 }, description = "Offset of the item from IDMABAR in words" }
+ABR = { bits = { lsb = 29 }, description = "Buffer of the loaded item is ready, otherwise it is an error. Not used for the first one" }
+ULS = { bits = { lsb = 30 }, description = "IDMABSIZER is loaded from the item, too" }
+ULA = { bits = { lsb = 31 }, description = "IDMALAR is loaded from the item, 0 is the end of the list" }
+
+[IDMABAR]
+description = "Base address of the linked list"
+address_offset = 0x68
+IDMABA = { bits = { lsb = 2, width = 30 }, description = "Address in words" }

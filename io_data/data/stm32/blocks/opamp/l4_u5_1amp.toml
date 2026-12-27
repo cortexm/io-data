@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U575 and from CMSIS headers of STM32U5 of
+# STMicroelectronics (Apache-2.0), changed: see opamp_l4 and opamp_l4_u5.
+#
+# Amplifier of STM32U535 and STM32U545: opamp_l4_u5 with OPAMP1 only.
+#
+# By RM0456 Rev 7, not measured.
+
+include = ["opamp_l4_u5"]
+
+[[original]]
+header = ["stm32u5*"]
+name = { "OPAMP?_CSR.OPA_RANGE" = "OPARANGE", "OPAMP?_CSR.OPAHSM" = "HSM" }
+
+[variants]
+# only in imported chips
+u535 = []
+
+[OPAMPx_CSR]
+count = 1
+
+[OPAMPx_OTR]
+count = 1
+
+[OPAMPx_LPOTR]
+count = 1
