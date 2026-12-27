@@ -6,6 +6,8 @@ error, so a typo can't be lost.
 """
 
 import dataclasses
+import functools
+import operator
 import pathlib
 import re
 import tomllib
@@ -144,8 +146,10 @@ class Register:
 
     def elements(self):
         """Tuple of all registers in the array, each as a single register"""
-        if not self.positions:
-            return (self,)
+        return self._elements if self.positions else (self,)
+
+    @functools.cached_property
+    def _elements(self):
         return tuple(
             dataclasses.replace(
                 self, name=numbered(self.name, number), address_offset=offset,
@@ -182,6 +186,14 @@ def _active(items, features):
         if all(feature in features for feature in item.feature))
 
 
+def _with_items(parent, name, items):
+    """Parent with other items, the same object when nothing has changed"""
+    if all(map(operator.is_, items, getattr(parent, name))) and len(
+            items) == len(getattr(parent, name)):
+        return parent
+    return dataclasses.replace(parent, **{name: items})
+
+
 def _is_linked(field, peripherals, memories):
     """Something what the field controls exists, None: all of them do"""
     if not field.peripherals and not field.memories:
@@ -216,9 +228,8 @@ class Block:
         names are left out, None keeps all of them.
         """
         return tuple(
-            dataclasses.replace(register, fields=tuple(
-                dataclasses.replace(
-                    field, values=_active(field.values, features))
+            _with_items(register, 'fields', tuple(
+                _with_items(field, 'values', _active(field.values, features))
                 for field in _active(register.fields, features)
                 if _is_linked(field, peripherals, memories)))
             for register in _active(self.registers, features))
@@ -810,6 +821,8 @@ def _override(register, reset_values, where):
     Name of an array changes all its registers, name of one register in the
     array (ID_MMFR0) only that one.
     """
+    if not reset_values and not register.reset_values:
+        return register
     names = [element.name for element in register.elements()]
     values = [element.reset_value for element in register.elements()]
     for name in {register.name, *names} & reset_values.keys():
