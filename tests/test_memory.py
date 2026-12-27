@@ -205,6 +205,26 @@ class TestMemory(_TestChip):
         with self.assertRaisesRegex(_reader.DataError, 'no memories'):
             self._chip(CHIP).memories()
 
+    def test_secure(self):
+        """Address of the memory for the secure state"""
+        self.assertIsNone(self._memory('').secure_base)
+        self.assertEqual(
+            self._memory('secure = 0x70000000').secure_base, 0x70000000)
+        # with its second bank it is over another memory
+        other = (
+            '\n[memory.Y]\nbase = 0x70020000\nsize = "1K"\naccess = "r"\n'
+            'dma = []\n')
+        self._memory('secure = 0x70000000' + other)
+        for text, message in {
+                'secure = 0x70018000' + other: 'overlaps X',
+                'secure = 0x70000000\nbanks = { count = 2, step = "128K" }'
+                + other: 'X: memory overlaps Y',
+                'secure = 0x60008000': 'overlaps X',
+                'secure = 0x40000000': 'overlaps RCC',
+                'secure = true': "'secure'"}.items():
+            with self.subTest(text):
+                self._memory_error(message, text)
+
     def test_attributes(self):
         """Unknown attributes and wrong values"""
         for text, message in {

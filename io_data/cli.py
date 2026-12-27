@@ -9,14 +9,20 @@ from io_data import reader as _reader
 from io_data import svd as _svd
 
 
+def _secure(item):
+    """Address of a peripheral or a memory for the secure state, when it has it"""
+    return '' if item.secure_base is None else f'/{item.secure_base:08x}'
+
+
 def _print_memories(chip):
     """Memories for each size of FLASH, and values programmed by the vendor"""
     for code, memories in chip.memory_tables.items():
         print("memories:" if code is None else f"memories, FLASH code {code}:")
         for memory in sorted(memories.values(), key=lambda item: item.base):
             print(
-                f"  {memory.base:08x} {memory.name:<12} {memory.size:>8}"
-                f" {memory.access:<3} {' '.join(memory.dma)}".rstrip())
+                f"  {memory.base:08x}{_secure(memory)} {memory.name:<12}"
+                f" {memory.size:>8} {memory.access:<3}"
+                f" {' '.join(memory.dma)}".rstrip())
     if chip.factory:
         print("programmed by the vendor:")
     for value in chip.factory.values():
@@ -98,7 +104,7 @@ def _print_chip(chip):
         irq = ' '.join(
             f'{key}={number}' for key, number in peripheral.irq.items())
         print(
-            f"  {peripheral.base:08x} {peripheral.name:<12}"
+            f"  {peripheral.base:08x}{_secure(peripheral)} {peripheral.name:<12}"
             f" {name}_{variants[name]}"
             f" [{' '.join(peripheral.features)}] {irq}".rstrip())
     _print_memories(chip)

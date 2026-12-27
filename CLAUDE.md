@@ -176,8 +176,8 @@ Already here:
 
 ## Format (draft, to be verified by the pilot)
 
-TOML. The examples show the idea, their values are not verified. Not
-implemented in the reader yet: `secure_offset`. Unknown attribute is an error.
+TOML. The examples show the idea, their values are not verified. Unknown attribute
+is an error.
 
 Block: one peripheral, shared by all MCUs. Differences between variants are
 optional parts (`features`):
@@ -293,7 +293,10 @@ base = 0x48021000
   its registers, name of one of them (`ID_MMFR0`) only that one.
 - Secure alias (TrustZone) is the same instance, not another peripheral. Its
   offset is always 0x10000000 in ST SVD files (4 190 instances), so the chip
-  has only `secure_offset`, a peripheral without the alias `secure = false`.
+  has only `secure_offset`, a peripheral without the alias `secure = false`. It is
+  `Peripheral.secure_base` in the reader and `SEC_SPI1` in the exported SVD, as in the
+  ones of ST. Offsets of memories differ (FLASH 0x04000000, SRAM 0x10000000), so each of
+  them has its own address: `secure = 0x0C000000`.
 - Core table `data/arm/cores/cm7.toml` lists core blocks and their addresses,
   `core.block` in chip refers to it. Chip adds what the vendor selects:
   optional parts (`features`), number of NVIC priority bits (`priority_bits`)

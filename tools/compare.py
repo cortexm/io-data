@@ -232,6 +232,30 @@ def _split(vendor, bases):
     return result
 
 
+def _compare_secure(ours, vendor, names):
+    """Compare addresses for the secure state, and remove these peripherals
+
+    Their registers are the ones of the peripheral from which they are derived.
+    """
+    prefix = _export.SECURE
+    mine, theirs = [
+        {name.removeprefix(prefix): items.pop(name)[0]
+         for name in list(items) if name.startswith(prefix)}
+        for items in (ours, vendor)]
+    for name in ours:
+        vendor_name = names.get(name, name)
+        if not isinstance(vendor_name, str):
+            # divided to more of them, the first one is at our address
+            vendor_name = vendor_name[0]
+        base, vendor_base = mine.get(name), theirs.get(vendor_name)
+        if base != vendor_base:
+            attribute = (
+                'missing' if vendor_base is None else
+                'extra' if base is None else 'base')
+            yield Difference(
+                prefix + name, None, None, attribute, base, vendor_base)
+
+
 def compare(ours, vendor, names=None, offsets=None):
     """List of Difference between two SVD documents
 
@@ -240,7 +264,7 @@ def compare(ours, vendor, names=None, offsets=None):
     of renamed() and moved().
     """
     ours, vendor = peripherals(ours), peripherals(vendor)
-    result = []
+    result = list(_compare_secure(ours, vendor, names or {}))
     divided = collections.defaultdict(dict)
     for name, vendor_name in (names or {}).items():
         if isinstance(vendor_name, str) and name in ours:
@@ -315,7 +339,8 @@ def _notes(chip, difference):
     """Notes `original` which can describe the difference, number in array"""
     for note in chip.original:
         yield note, None
-    peripheral = chip.peripherals.get(difference.peripheral)
+    peripheral = chip.peripherals.get(
+        difference.peripheral.removeprefix(_export.SECURE))
     if peripheral is None:
         return
     for note in (*peripheral.original, *peripheral.block.original):

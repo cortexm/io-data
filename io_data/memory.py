@@ -8,7 +8,7 @@ from io_data.common import (
 
 _MEMORY = COMMON | {
     'description', 'base', 'size', 'access', 'dma', 'aliases', 'banks',
-    'sectors', 'program', 'erased', 'backup', 'peripheral', 'spread'}
+    'sectors', 'program', 'erased', 'backup', 'peripheral', 'spread', 'secure'}
 _BANKS = {'count', 'step'}
 _SECTORS = {'count', 'size'}
 _FACTORY = COMMON | {
@@ -32,7 +32,8 @@ class Memory:
     it is written by its peripheral. DMA are names of peripherals which can
     access the memory.
 
-    Aliases are other addresses of the same memory.
+    Aliases are other addresses of the same memory. Secure base is the address for
+    the secure state of TrustZone, None when there isn't any.
 
     Sectors are tuples (address, size) of parts which can be erased, program
     are the possible numbers of bytes which are written at once and erased is
@@ -57,6 +58,7 @@ class Memory:
     peripherals: tuple = ()
     spread: int = 1
     unverified: bool = False
+    secure_base: int | None = None
 
     @property
     def is_ram(self):
@@ -201,7 +203,9 @@ def _memory(name, attributes, size, where):
         backup=boolean(attributes, 'backup', where),
         peripherals=name_list(attributes, 'peripheral', where),
         spread=spread,
-        unverified=boolean(attributes, 'unverified', where))
+        unverified=boolean(attributes, 'unverified', where),
+        secure_base=integer(attributes, 'secure', where)
+        if 'secure' in attributes else None)
 
 
 def _codes(items, where):
@@ -230,6 +234,10 @@ def _check(memories, peripherals, where):
         for memory in memories.values()
         for start, size in (
             *memory.regions,
+            # the same banks with the same holes
+            *((start - memory.base + memory.secure_base, size)
+              for start, size in memory.regions
+              if memory.secure_base is not None),
             *((alias, memory.size * memory.spread)
               for alias in memory.aliases)))
     for (_, end, first), (start, _, second) in zip(places, places[1:]):
@@ -237,7 +245,8 @@ def _check(memories, peripherals, where):
             raise DataError(f"{where}.{second}: memory overlaps {first}")
     for start, end, name in places:
         for peripheral in peripherals.values():
-            if start <= peripheral.base < end:
+            if any(base is not None and start <= base < end for base in (
+                    peripheral.base, peripheral.secure_base)):
                 raise DataError(
                     f"{where}.{name}: memory overlaps {peripheral.name}")
 

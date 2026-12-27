@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from io_data import svd as _svd
 
 _SCHEMA = 'CMSIS-SVD.xsd'
+# prefix of peripherals at their addresses for the secure state
+SECURE = 'SEC_'
 
 # items of <cpu>: (tag, feature of the core)
 _CPU_FLAGS = (
@@ -157,4 +159,12 @@ def export(chip, core=True):
         _add_peripheral(
             peripherals, peripheral,
             same if same != peripheral.name else None, bases)
+        if peripheral.secure_base is not None:
+            # names of ST, it has also derived ones without interrupts
+            secure = _add(peripherals, 'peripheral')
+            secure.set('derivedFrom', peripheral.name)
+            _add(secure, 'name', SECURE + peripheral.name)
+            _add(
+                secure, 'baseAddress',
+                _svd.format_hex(peripheral.secure_base, 8))
     return _svd.Document(root)

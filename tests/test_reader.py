@@ -634,6 +634,50 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
         self.assertEqual(unknown, [_compare.Difference(
             'P1', 'CR', None, 'reset_value', 0x20, 0x21)])
 
+    def test_secure(self):
+        """Address for the secure state is the same instance, not another one"""
+        self._write(
+            '2', 'secure_offset = 0x10000000\ninclude = ["CHIP1"]\n'
+            '[P2]\nsecure = false\n'
+            'original = [{ svd = ["CHIP2"], extra = ["SEC_P2"] }]\n')
+        chip = self._chip('CHIP2')
+        self.assertEqual(
+            {name: item.secure_base for name, item in chip.peripherals.items()},
+            {'P1': 0x10001000, 'P2': None, 'P3': 0x10003000})
+        self.assertIsNone(self._chip().peripherals['P1'].secure_base)
+        ours = _export.export(chip)
+        text = _svd.dumps(ours)
+        self.assertIn(b'<peripheral derivedFrom="P3">', text)
+        self.assertEqual(_compare.compare(ours, _svd.loads(text)), [])
+        vendor = text.replace(b'0x10001000', b'0x10001400').replace(
+            b'SEC_P3', b'SEC_P2')
+        differences = _compare.compare(ours, _svd.loads(vendor))
+        self.assertEqual(
+            [(item.peripheral, item.attribute, item.vendor)
+                for item in differences],
+            [('SEC_P1', 'base', 0x10001400), ('SEC_P2', 'extra', 0x10003000),
+             ('SEC_P3', 'missing', None)])
+        self.assertEqual(
+            [_compare.is_intended(chip, 'CHIP2', item) for item in differences],
+            [False, True, False])
+        # vendor has another name, also of the interrupt
+        differences = _compare.compare(
+            ours, _svd.loads(text.replace(b'P1<', b'X1<').replace(
+                b'"P1"', b'"X1"')), {'P1': 'X1'})
+        self.assertEqual(
+            [item.attribute for item in differences], ['name', 'irq'])
+
+    def test_secure_errors(self):
+        """Wrong addresses for the secure state"""
+        for text, message in (
+                ('[P1]\nsecure = false\n', "without 'secure_offset'"),
+                ('secure_offset = 16\n[P1]\nsecure = 1\n', 'true or false'),
+                ('secure_offset = 0x1000\n', 'same address')):
+            with self.subTest(text):
+                head, _, tables = text.partition('[')
+                self._error(
+                    message, f'{head}include = ["CHIP1"]\n'
+                    + (f'[{tables}' if tables else ''))
 
     def test_register_array(self):
         self._write('blocks/test_v1', BLOCK + (

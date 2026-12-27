@@ -18,6 +18,7 @@ from io_data import pin as _pin
 from io_data.common import ARRAY_NAME as _ARRAY_NAME
 from io_data.common import COMMON as _COMMON
 from io_data.common import DataError
+from io_data.common import boolean as _boolean
 from io_data.common import choice as _choice
 from io_data.common import integer as _integer
 from io_data.common import name_list as _name_list
@@ -49,11 +50,11 @@ _BITS = {'lsb', 'width', 'count', 'step', 'first', 'skip'}
 _VALUE = _COMMON | {'description', 'value', 'feature'}
 _CHIP = _COMMON | {
     'description', 'include', 'incomplete', 'imported', 'core', 'svd', 'memory',
-    'factory', 'clocks', 'devices', 'pins'}
+    'factory', 'clocks', 'devices', 'pins', 'secure_offset'}
 _PERIPHERAL = _COMMON | {
     'block', 'base', 'features', 'reset_value', 'irq', 'measured', 'values',
-    'requests', 'outputs'}
-_CORE = _COMMON | {'description', 'features'}
+    'requests', 'outputs', 'secure'}
+_CORE =_COMMON | {'description', 'features'}
 # what a chip says about its core
 _CHIP_CORE = {'block', 'features', 'priority_bits', 'interrupts'}
 # directory of cores and of blocks used by them
@@ -233,7 +234,11 @@ class Block:
 
 @dataclasses.dataclass(frozen=True)
 class Peripheral:
-    """Instance of a block in a chip, registers have final reset values"""
+    """Instance of a block in a chip, registers have final reset values
+
+    Secure base is the address of the same registers for the secure state of
+    TrustZone, None when the peripheral doesn't have it.
+    """
     name: str
     block: Block
     base: int
@@ -241,6 +246,7 @@ class Peripheral:
     irq: dict
     registers: tuple
     original: tuple = ()
+    secure_base: int | None = None
 
 
 def _variants(peripherals):
@@ -905,15 +911,35 @@ def _core_features(attributes, known, where):
     return tuple(features)
 
 
+def _with_secure_bases(peripherals, items, attributes, where):
+    """Peripherals with addresses for the secure state
+
+    All of them are shifted by the same offset, only `secure = false` of a
+    peripheral says that it doesn't have such an address.
+    """
+    offset = _integer(attributes, 'secure_offset', where, 0)
+    result = {}
+    for key, peripheral in peripherals.items():
+        if not offset and 'secure' in items[key]:
+            raise DataError(f"{where}.{key}: 'secure' without 'secure_offset'")
+        is_secure = offset and _boolean(
+            {'secure': True} | items[key], 'secure', f"{where}.{key}")
+        result[key] = dataclasses.replace(
+            peripheral, secure_base=peripheral.base + offset
+        ) if is_secure else peripheral
+    return result
+
+
 def _check_places(peripherals, where):
     """Peripherals at the same address, interrupts with two numbers"""
     bases = {}
     interrupts = {}
     for key, peripheral in peripherals.items():
-        if peripheral.base in bases:
-            raise DataError(
-                f"{where}.{key}: same address as {bases[peripheral.base]}")
-        bases[peripheral.base] = key
+        for base in (peripheral.base, peripheral.secure_base):
+            if base in bases:
+                raise DataError(f"{where}.{key}: same address as {bases[base]}")
+            if base is not None:
+                bases[base] = key
         for irq, number in peripheral.irq.items():
             if interrupts.setdefault(irq, number) != number:
                 raise DataError(f"{where}.{key}: {irq} has two numbers")
@@ -1166,8 +1192,10 @@ class Data:
         core = None
         if 'core' in attributes:
             core = self._core(attributes['core'], f"{name}.core")
-        peripherals = self._peripherals(vendor, items, existing, name)
-        devices = _device.parse_devices(attributes, name)
+        peripherals = _with_secure_bases(
+            self._peripherals(vendor, items, existing, name), items, attributes,
+            name)
+        devices =_device.parse_devices(attributes, name)
         chip = Chip(
             name, attributes.get('description', ', '.join(devices)),
             peripherals,
