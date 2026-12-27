@@ -3,8 +3,8 @@
 # Derived from SVD files STM32L476 and STM32F407 of STMicroelectronics
 # (Apache-2.0), changed: see can_v1.
 #
-# bxCAN for MCUs with two of them (F2, F4, F7 and others are not verified yet),
-# which share 28 filter banks. Features:
+# bxCAN for MCUs with two of them (F105, F107, F2, F4, F7, L49x), which share 28 filter
+# banks. Features:
 #   filters: registers of filters, only CAN1 has them
 #
 # Registers of filters can be read also in CAN2, but they can't be written there

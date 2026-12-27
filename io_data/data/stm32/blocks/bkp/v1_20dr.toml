@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F100 of STMicroelectronics (Apache-2.0), changed: see bkp_v1.
+#
+# The same as bkp_v1, but with 20 data registers. Only in F100xE (high density value line).
+# Sources contradict each other in their number:
+#   20: RM0041 5.4.1 and 5.4.5 (register map), and 40 bytes in 5.2
+#   42: RM0041 5.1 and the CMSIS header
+#   10: DS5944 2.2.16 and SVD
+#
+# By RM0041 Rev 6, not measured.
+
+include = ["bkp_v1"]
+features = []
+ref = "RM0041 5.4"
+
+[[original]]
+svd = ["STM32F100"]
+missing = ["DR1[1-9]", "DR20"]
+
+[[original]]
+header = ["stm32f100xe"]
+extra = ["DR2[1-9]", "DR[34][0-9]", "DR2[1-9].*", "DR[34][0-9].*"]
+
+[variants]
+# only in imported chips
+f100xe = []
+
+# the only variant always has them
+[DRx]
+description = "Data 11 to 20"
+count = 10
+feature = []

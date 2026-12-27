@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103, STM32F107 and STM32F303 of STMicroelectronics
+# (Apache-2.0), changed: see pwr_f3.
+#
+# The same as pwr_f3, but with only one pin WKUP and without the flag of VREFINT. All F1 have
+# the same one.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured.
+
+include = ["pwr_f3"]
+ref = "RM0008 5.4, RM0041 4.4"
+
+[[original]]
+svd = ["STM32F10[012357]"]
+access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" }
+
+[variants]
+# only in imported chips
+f1 = []
+
+[CSR]
+# SBF and WUF aren't changed by leaving Standby mode
+reset_mask = 0xFFFFFFFC
+VREFINTRDYF = false
+EWUP1 = false
+EWUP2 = false
+EWUP3 = false
+EWUP = { bits = { lsb = 8 }, description = "Pin WKUP wakes up from Standby mode" }

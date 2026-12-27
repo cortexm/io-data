@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM9 and TIM12 of F1: the same as tim_v1, but with two channels, without DMA. Features
+# are the ones of tim_v2, trgo is here also for SMCR.MSM.
+#
+# Which MCU has which variant:
+#   f101xg_f103xg: TIM9 and TIM12 of F101xG and F103xG. RM0008 has neither CR2 nor MSM
+#   f100xe: TIM12 of F100xC, xD and xE, with trigger output (RM0041 14.4.2, 14.4.3)
+#
+# OC1CE and OC2CE are described in RM0008 16.4.6, but they are reserved in its register map
+# (table 91), and these timers have no external trigger, so they aren't here.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6 (F100), not measured.
+
+include = ["tim_v1"]
+description = "Timer, two channels"
+ref = "RM0008 16.4, RM0041 14.4"
+original = []
+
+[variants]
+# only in imported chips
+f101xg_f103xg = ["ch1", "ch2", "slave"]
+# only in imported chips
+f100xe = ["ch1", "ch2", "slave", "trgo"]
+
+[CR2]
+feature = "trgo"
+TI1S = false
+
+[SMCR]
+MSM = { feature = "trgo" }

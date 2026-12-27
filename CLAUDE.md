@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 165 MCUs of C0, F0, F2, F3,
-F4, F7, G0, G4, L0, L1, L4, L4+ and U0, and H742, H750 and H753, are imported automatically by
-`tools/importer.py`, not reviewed, all of them have all peripherals, DMA requests, memories and
-vendor values, and most of them of clocks only the limit of the core (C0, G4, H7 and U0 have all
-limits). All 175 chips have pins and their alternate functions, by `STM32_open_pin_data`, 21 of
-54 tables are compared with datasheets.
+limits of clocks, by manuals and datasheets (not measured). Other 179 MCUs of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, L0, L1, L4, L4+ and U0, and H742, H750 and H753, are imported automatically
+by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA requests, memories
+and vendor values, and most of them of clocks only the limit of the core (C0, F1, G4, H7 and U0
+have all limits). All 189 chips have pins and their alternate functions, by
+`STM32_open_pin_data`, 21 of 61 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -160,6 +160,11 @@ Already here:
 - `docs/import/dma_requests.toml`: DMA requests of imported MCUs by manuals, only what
   differs from a chip described by hand
 - `docs/import/memories.toml`: the same for memories and vendor values
+- New series have their own files, `dma_requests_f1.toml` and `memories_f1.toml`, the
+  importer reads all of them
+- `tools/series/f1.py`: rules of the importer for one series by its manuals (blocks,
+  constants, core, clocks, interrupts), found by the importer itself. Older series have
+  their rules in `tools/importer.py`
 
 - One repository and one PyPI package `mcu-io-data` (import `io_data`,
   command `io-data svd STM32H743`). PyPI refuses `io-data`, it is too similar to
@@ -730,8 +735,8 @@ Open questions:
   stm32-rs or stm32-data.
 - The same interrupt has one name in all series, also when manuals differ, so a handler
   can be used in all of them: `DMA1_STR0` (F4 has `DMA1_Stream0`), `DMA1_CH1`,
-  `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`. Short names are the ones of newer manuals
-  (`GPDMA1_CH0`). Interrupt shared by more peripherals keeps all of them in its name
+  `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`, `USB_WKUP`. Short names are the ones of newer
+  manuals (`GPDMA1_CH0`). Interrupt shared by more peripherals keeps all of them in its name
   (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
   is in `_irq_name()` of the importer, a test checks all chips.
 - The same bit has one name in all series, too, although manuals of older ones have another
@@ -819,7 +824,8 @@ How `tools/importer.py` does it:
    in `_BLOCKS_BY_MANUAL`, `_FEATURES_BY_MANUAL`, `_VALUES_BY_MANUAL` (constants which
    depend on the chip), `_RESET_VALUES_BY_MANUAL` and
    `_DEV_ID_BY_MANUAL` of the tool, old SVD files which are replaced by the one of the
-   same silicon in `_NEWER_SVD`.
+   same silicon in `_NEWER_SVD`. A new series has all of these in its own module in
+   `tools/series/`, tables which it can have are in the text of `tools/series/__init__.py`.
 7. Another series is used only when the own one doesn't have a similar peripheral.
 8. Registers and fields which the block has, but only the header of the reference has
    them, are in a comment at the peripheral: `# not in the header: ...`. The MCU probably
@@ -1017,6 +1023,32 @@ G484 and G491 were compared with headers and SVD. What is doubtful:
 - SVD doesn't have the second part of `TRIGSEL` in LPTIM1, `CHSIDE`, `UDR` and `ASTRTEN` of SPI,
   `LPMCSR` and `BCDR` of USB, and it has FDCAN at the address of its message RAM.
 
+F1 (14 MCUs) is complete, by RM0008 (F101, F102, F103, F105, F107) and RM0041 (F100). Datasheets
+of F101 and F102, errata and programming manuals of FLASH (PM0063, PM0068, PM0075) aren't
+available. Block and features of each peripheral are given by the manual. New blocks have suffix
+`_f1`, or are the first generation of the peripheral (`gpio_v1`, `afio_f1`, `bkp_v1`, `rtc_v1`,
+`cec_v1`). F103xG, F100xE and F107 were compared with headers, 6 MCUs with SVD. Tables of pins
+agree with the ones of remaps in both manuals. What is doubtful:
+
+- Bits of `FLASH.SR`, `CR`, `OBR` and `WRPR`, and all registers of the second bank, are only by
+  headers, SVD and HAL (`unverified`). The manuals have only `ACR` and addresses.
+- F100xE has 20 backup registers by RM0041 (ours), 42 by its header, 10 by DS5944.
+- Revision of the core is r1p1 by both manuals (ours), r2p0 by headers.
+- Limits of buses of F101, and `PCLK1` of F102 (missing), aren't verified.
+- Banks of xG are 512 KB and the rest, our format needs the same size, so they aren't there.
+- `RTC.DIVH` has 4 bits in the text and in the header (ours), 16 bits in the register map.
+- `ARR` of TIM15 to TIM17 of F100 is 0 after reset in RM0041, our data have 0xFFFF as measured on
+  F072. `SMCR.OCCS` of F100 is only in the manual.
+- `OTG_FS` has other reset values in RM0008 than the ones measured on F407, ours are the measured
+  ones. To be measured first.
+- `FSMC` of F101 and F103: timings `ADDSET`, `ADDHLD`, `DATAST` and `BUSTURN` are by one HCLK longer
+  than in descriptions of our shared block. F100 is as F4.
+- `FSMC` of F100xE has the interrupt 48 by RM0041, its header doesn't have it.
+- `TIM67_DAC_DMA_REMAP` is in the header of F100xB, but its requests don't depend on it (RM0041).
+- EXTI of F105 has line 19 (Ethernet), and of F101 line 18 (USB), which these MCUs don't have.
+- SVD has DMA2 with 7 channels, no OTG, ETH and DBGMCU of F107, and I2S in SPI1.
+- `DAC` has an interrupt only in F100 (underrun, shared with TIM6).
+
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
 
@@ -1064,7 +1096,7 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
   doesn't say it.
 
 Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
-of each table says with which ones. 33 of 54 tables have no datasheet here (C0, F042, F303x8,
+of each table says with which ones. The other 40 of 61 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

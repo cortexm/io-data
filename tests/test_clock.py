@@ -170,7 +170,8 @@ class TestData(unittest.TestCase):
         """Each chip has the limit of core, described ones also of buses"""
         for name, chip in self.chips.items():
             with self.subTest(name):
-                self.assertGreaterEqual(chip.clocks.limit('SYSCLK'), 32000000)
+                # F100 is the slowest one
+                self.assertGreaterEqual(chip.clocks.limit('SYSCLK'), 24000000)
                 if chip.imported:
                     continue
                 clocks = chip.clocks

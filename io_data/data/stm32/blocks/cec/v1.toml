@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F100 of STMicroelectronics (Apache-2.0), changed:
+# access, constants and descriptions are ours.
+#
+# The first generation, only in F100: with its own prescaler, one interrupt enable for all
+# flags and one own address. Newer series have cec_v2.
+#
+# By RM0041 Rev 6, not measured.
+
+description = "HDMI-CEC controller"
+features = []
+ref = "RM0041 24.9"
+
+[variants]
+# only in imported chips
+f100 = []
+
+[CFGR]
+description = "Configuration"
+address_offset = 0x00
+# Software writes 0 to disable it and hardware clears the bit when the bus is idle (RM0041
+# 24.7.8), so 0 isn't neutral
+PE = { bits = { lsb = 0 }, description = "Enable, it stays set after writing 0 until the bus is idle", original = [{ ref = "RM0041 24.9.1", write_action = "oneToSet" }] }
+IE = { bits = { lsb = 1 }, description = "Interrupt by RBTF, RERR, TBTRF and TERR" }
+BTEM = { bits = { lsb = 2 }, description = "Errors of bit timing", values = { STANDARD = 0, ERROR_FREE = 1 } }
+BPEM = { bits = { lsb = 3 }, description = "Errors of bit period", values = { STANDARD = 0, FLEXIBLE = 1 } }
+
+[OAR]
+description = "Own address"
+address_offset = 0x04
+OA = { bits = { lsb = 0, width = 4 }, description = "Own address, 0 is a TV" }
+
+[PRES]
+description = "Prescaler"
+address_offset = 0x08
+PRESC = { bits = { lsb = 0, width = 14 }, description = "Number of PCLK1 clocks in 50 us - 1" }
+
+[ESR]
+description = "Errors, cleared together with CSR.RERR or CSR.TERR"
+address_offset = 0x0C
+access = "read-only"
+BTE = { bits = { lsb = 0 }, description = "Bit timing, by RERR" }
+BPE = { bits = { lsb = 1 }, description = "Bit period, by RERR" }
+RBTFE = { bits = { lsb = 2 }, description = "RBTF wasn't cleared before the next received byte, by RERR", original = [{ ref = "RM0041 24.9.4", name = "RTBFE" }] }
+SBE = { bits = { lsb = 3 }, description = "Start bit inside of a message, by RERR" }
+ACKE = { bits = { lsb = 4 }, description = "Wrong acknowledge, by TERR or RERR" }
+LINE = { bits = { lsb = 5 }, description = "Line is low when it isn't driven, by TERR" }
+TBTFE = { bits = { lsb = 6 }, description = "TBTRF wasn't cleared before the next transmitted byte, by TERR" }
+
+[CSR]
+description = "Control and flags"
+address_offset = 0x10
+TSOM = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Send a message, TXD has its header. Cleared by hardware" }
+TEOM = { bits = { lsb = 1 }, description = "The next byte is the last one" }
+TERR = { bits = { lsb = 2 }, write_action = "zeroToClear", description = "Error of transmission, see ESR" }
+TBTRF = { bits = { lsb = 3 }, write_action = "zeroToClear", description = "TXD needs the next byte, or the message was sent when TEOM is set" }
+RSOM = { bits = { lsb = 4 }, write_action = "zeroToClear", description = "Received byte is a header" }
+REOM = { bits = { lsb = 5 }, write_action = "zeroToClear", description = "Received byte is the last one" }
+RERR = { bits = { lsb = 6 }, write_action = "zeroToClear", description = "Error of reception, see ESR" }
+RBTF = { bits = { lsb = 7 }, write_action = "zeroToClear", description = "Received byte is in RXD" }
+
+[TXD]
+description = "Transmitted data"
+address_offset = 0x14
+TXD = { bits = { lsb = 0, width = 8 } }
+
+[RXD]
+description = "Received data"
+address_offset = 0x18
+access = "read-only"
+RXD = { bits = { lsb = 0, width = 8 } }

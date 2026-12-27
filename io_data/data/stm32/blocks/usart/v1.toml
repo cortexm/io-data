@@ -4,8 +4,8 @@
 # USART and UART described once, reset value fixed, constants and descriptions
 # are ours.
 #
-# The first generation, with SR and DR (F2, F4, L1). F1 has a similar one without
-# OVER8 and ONEBIT, it is not verified yet. Newer ones are usart_v2 and usart_v3.
+# The first generation, with SR and DR (F2, F4, L1, F100). Other F1 have usart_v1_f1,
+# without OVER8 and ONEBIT. Newer ones are usart_v2 and usart_v3.
 #
 # Features, UART4 and UART5 don't have them:
 #   sync: synchronous mode

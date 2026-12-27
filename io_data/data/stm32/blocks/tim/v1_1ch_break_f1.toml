@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM16 and TIM17 of F100: the same as tim_v1_1ch_break, but with interrupt, DMA request,
+# flag and event of a trigger (TIE, TDE, TIF and TG). RM0041 15.6.3 to 15.6.5 has them,
+# although these timers have no SMCR, so nothing but TG can probably set TIF.
+#
+# The register map of RM0041 (table 83) has also CR2.TI1S and MMS, the description of CR2
+# (15.6.2) has them reserved, so they aren't here. Reset value of ARR is 0 in 15.6.10 and
+# 0xFFFF in table 83, other series have 0xFFFF.
+#
+# By RM0041 Rev 6, not measured.
+
+include = ["tim_v1"]
+description = "Timer, one channel with complementary output"
+ref = "RM0041 15.6"
+original = []
+
+[variants]
+# only in imported chips
+f100 = ["ch1", "dma", "break"]
+
+[DIER]
+TIE = { feature = "break" }
+TDE = { feature = ["break", "dma"] }
+
+[SR]
+TIF = { feature = "break" }
+
+[EGR]
+TG = { feature = "break" }

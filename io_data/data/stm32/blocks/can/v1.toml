@@ -5,8 +5,8 @@
 # value fixed, constants and descriptions are ours.
 #
 # bxCAN, CAN 2.0B, the only one in the MCU, with 14 filter banks. When there are
-# two of them (F1, F2, F4, F7, L49x), they share 28 banks and FMR.CANSB divides
-# them, it will be another block.
+# two of them (F105, F107, F2, F4, F7, L49x), they share 28 banks and FMR.CANSB divides
+# them, it is can_v1_28f.
 #
 # Names, bits and constants are verified in RM0351 Rev 11, names and bits also in
 # RM0316 Rev 10 (F303) and RM0091 Rev 10 (F0).

@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F103, STM32F105 and STM32F107 of STMicroelectronics (Apache-2.0),
+# changed: see rcc_f1.
+#
+# RCC of the connectivity line (F105 and F107). It has PLL2 and PLL3 for Ethernet, I2S and the
+# input of PLL, another set of multipliers, reset of peripherals on AHB, and bits of CAN2,
+# OTG_FS and ETH (only F107).
+#
+# RM0008 has "Bits 26:24 MCO[3:0]" in the text of 8.3.2, the table of its bits, the register map
+# and headers have 4 bits.
+#
+# By RM0008 Rev 21 chapter 8, not measured.
+
+include = ["rcc_f1"]
+ref = "RM0008 8.3"
+
+[[original]]
+svd = ["STM32F10[57]"]
+access = { "CSR.*RSTF" = "read-write" }
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+"APB1RSTR.UART?RST" = "USART*RST"
+
+# bits of ETH, F105 has the same file
+[[original]]
+svd = ["STM32F105"]
+extra = ["AHBENR.ETHMAC*EN", "AHBRSTR.ETHMACRST"]
+
+[[original]]
+header = ["stm32f10[57]*"]
+extra = ["CFGR.PLLMULL*", "CFGR2.PLL[23]MUL*"]
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"CFGR.PLLMUL" = "PLLMULL"
+"CFGR2.PLL?MUL" = "PLL*MUL20"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+
+[[original]]
+ref = "RM0008 8.3"
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+
+[variants]
+# only in imported chips
+f105_f107 = []
+
+[CR]
+PLL2ON = { bits = { lsb = 26 } }
+PLL2RDY = { bits = { lsb = 27 }, access = "read-only" }
+PLL3ON = { bits = { lsb = 28 } }
+PLL3RDY = { bits = { lsb = 29 }, access = "read-only" }
+
+[CFGR]
+PLLSRC = { values = { HSE = false, PREDIV1 = { value = 1, description = "Clock selected by CFGR2.PREDIV1SRC and divided by PREDIV1" } } }
+PLLXTPRE = { description = "The same bit as bit 0 of CFGR2.PREDIV1" }
+USBPRE = false
+# VCO of PLL has the double frequency of PLL
+OTGFSPRE = { bits = { lsb = 22 }, peripheral = "OTG_FS", description = "Divider of PLL for OTG_FS, which needs 48 MHz, the PLL has 72 or 48 MHz", values = { DIV1_5 = 0, DIV1 = 1 } }
+
+[CFGR.PLLMUL]
+description = "Multiplier of PLL, for at most 72 MHz, changed only when PLL is off"
+values = { MUL2 = false, MUL3 = false, MUL10 = false, MUL11 = false, MUL12 = false, MUL13 = false, MUL14 = false, MUL15 = false, MUL16 = false, MUL6_5 = 13 }
+
+[CFGR.MCOSEL]
+bits = { width = 4 }
+values = { PLL2 = 8, PLL3_DIV2 = 9, XT1 = { value = 10, description = "External oscillator of 3 to 25 MHz, for Ethernet" }, PLL3 = 11 }
+
+[CIR]
+PLL2RDYF = { bits = { lsb = 5 }, access = "read-only" }
+PLL3RDYF = { bits = { lsb = 6 }, access = "read-only" }
+PLL2RDYIE = { bits = { lsb = 13 } }
+PLL3RDYIE = { bits = { lsb = 14 } }
+PLL2RDYC = { bits = { lsb = 21 }, access = "write-only" }
+PLL3RDYC = { bits = { lsb = 22 }, access = "write-only" }
+
+[APB1RSTR]
+CAN2RST = { bits = { lsb = 26 }, peripheral = "CAN2" }
+
+[AHBENR]
+OTGFSEN = { bits = { lsb = 12 }, peripheral = "OTG_FS" }
+ETHMACEN = { bits = { lsb = 14 }, peripheral = "ETH" }
+ETHMACTXEN = { bits = { lsb = 15 }, peripheral = "ETH" }
+ETHMACRXEN = { bits = { lsb = 16 }, peripheral = "ETH" }
+
+[APB1ENR]
+CAN2EN = { bits = { lsb = 26 }, peripheral = "CAN2" }
+
+[AHBRSTR]
+description = "Reset of peripherals on AHB"
+address_offset = 0x28
+role = "reset"
+OTGFSRST = { bits = { lsb = 12 }, peripheral = "OTG_FS" }
+ETHMACRST = { bits = { lsb = 14 }, peripheral = "ETH" }
+
+[CFGR2]
+description = "Dividers and multipliers of PLL2 and PLL3, clocks of PLL and I2S"
+address_offset = 0x2C
+PREDIV1 = { bits = { lsb = 0, width = 4 }, description = "Divider of PLL input minus 1, changed only when PLL is off" }
+PREDIV2 = { bits = { lsb = 4, width = 4 }, description = "Divider of HSE for PLL2 and PLL3 minus 1, changed only when both are off" }
+PLL2MUL = { bits = { lsb = 8, width = 4 }, description = "Multiplier of PLL2, changed only when it is off", values = { MUL8 = 6, MUL9 = 7, MUL10 = 8, MUL11 = 9, MUL12 = 10, MUL13 = 11, MUL14 = 12, MUL16 = 14, MUL20 = 15 } }
+PLL3MUL = { bits = { lsb = 12, width = 4 }, description = "Multiplier of PLL3, changed only when it is off", values = { MUL8 = 6, MUL9 = 7, MUL10 = 8, MUL11 = 9, MUL12 = 10, MUL13 = 11, MUL14 = 12, MUL16 = 14, MUL20 = 15 } }
+PREDIV1SRC = { bits = { lsb = 16 }, description = "Input of PREDIV1, changed only when PLL is off", values = { HSE = 0, PLL2 = 1 } }
+I2S2SRC = { bits = { lsb = 17 }, peripheral = "SPI2", description = "Clock of I2S2", values = { SYSCLK = 0, PLL3_VCO = { value = 1, description = "Double frequency of PLL3" } } }
+I2S3SRC = { bits = { lsb = 18 }, peripheral = "SPI3", description = "Clock of I2S3", values = { SYSCLK = 0, PLL3_VCO = { value = 1, description = "Double frequency of PLL3" } } }

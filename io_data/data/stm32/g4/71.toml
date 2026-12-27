@@ -271,7 +271,7 @@ irq = { I2C2_EV = 33, I2C2_ER = 34 }
 block = "usb_v1"
 base = 0x40005C00
 features = ["lpm", "bcd"]
-irq = { USB_HP = 19, USB_LP = 20, USBWAKEUP = 42 }
+irq = { USB_HP = 19, USB_LP = 20, USB_WKUP = 42 }
 
 # by the manual, not compared with a described chip
 [FDCAN1]

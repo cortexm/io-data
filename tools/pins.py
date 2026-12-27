@@ -3,7 +3,8 @@
 CubeMX has one table of alternate functions for each silicon and a list of signals
 of pins for each package. We have one table of pins for each silicon, in
 io_data/data/stm32/pins, and chips say what they don't have. Names of signals are
-changed to the ones of our peripherals and of manuals.
+changed to the ones of our peripherals and of manuals. F1 has fields of AFIO instead
+of numbers, CubeMX has macros of the HAL driver for them.
 
 Usage:
     python3 -m tools.pins                   write tables of all described chips
@@ -75,6 +76,13 @@ _TABLE_NAMES = {
     'c091xx': 'c091'}
 _PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
 _NUMBER = re.compile(r'GPIO_AF(\d+)')
+# F1 has fields of AFIO instead of numbers: macros of the HAL driver and our constants
+_REMAP_MACRO = re.compile(r'__HAL_AFIO_REMAP_([A-Z0-9]+)_(\w+)')
+_REMAPS = {
+    'ENABLE': 'FULL', 'PARTIAL': 'PARTIAL', 'PARTIAL_1': 'PARTIAL1',
+    'PARTIAL_2': 'PARTIAL2'}
+_CAN_REMAPS = {'2': 'PARTIAL', '3': 'FULL'}
+_REMAP_FIELDS = {'I2S3': 'SPI3', 'CAN': 'CAN1'}
 # the pin itself, and other names of functions which are at the same pin, too
 _SKIPPED = re.compile(
     r'GPIO|\w*EXTI\d+|(LP)?US?ART\d+_DE|FS?MC_(DA\d+|ALE|CLE)|TIM\d+_IC\d|\w*BOOT0')
@@ -95,6 +103,8 @@ _NAMES = {
     # one pin, RTC selects what is there
     'RTC_OUT_ALARM': ('RTC_OUT',),
     'RTC_OUT_CALIB': ('RTC_OUT',),
+    # F1, it is controlled by BKP
+    'RTC_TAMPER': ('BKP_TAMPER',),
     # full names as in manuals, some signals are in both interfaces
     **{f'ETH_{name}': (f'ETH_MII_{name}',) for name in (
         'COL', 'CRS', 'RX_CLK', 'RX_DV', 'RX_ER', 'RXD2', 'RXD3', 'TX_CLK',
@@ -146,8 +156,12 @@ _BREAK_INPUTS = {
     ('PA6', 'TIM1_BKIN'): 1, ('PA6', 'TIM8_BKIN'): 3, ('PA11', 'TIM1_BKIN2'): 2,
     ('PB6', 'TIM8_BKIN2'): 3, ('PB7', 'TIM8_BKIN'): 3, ('PB12', 'TIM1_BKIN'): 1,
     ('PC9', 'TIM8_BKIN2'): 1, ('PE14', 'TIM1_BKIN2'): 2, ('PE15', 'TIM1_BKIN'): 1}
+# RM0041 7.3.8, CubeMX has it only at PB10 and without the field
+_CEC_F100 = {
+    ('PB8', 'CEC'): ('CEC_REMAP=NONE',), ('PB10', 'CEC'): ('CEC_REMAP=FULL',)}
 # numbers which CubeMX doesn't have
 _FUNCTIONS_BY_MANUAL = {
+    'f100x8': _CEC_F100, 'f100xc': _CEC_F100,
     # ports without AFRL and AFRH have only AF0: DS9773 table 16, DocID022265
     # table 13
     'f031': {
@@ -216,6 +230,56 @@ def _numbers(directory, version):
     return result, comparators
 
 
+@functools.cache
+def _remaps(directory, version):
+    """Dict {(pin, signal of CubeMX): list of settings FIELD=CONSTANT}, only F1
+
+    Macros of the HAL driver say which value it is, names like TIM1_REMAP2 have only
+    the order. Pins after reset don't have any macro.
+    """
+    result = {}
+    root = ET.parse(directory / 'IP' / f'GPIO-{version}_Modes.xml').getroot()
+    for pin in root.iter(f'{_XMLNS}GPIO_Pin'):
+        name = _PIN_NAME.match(pin.get('Name'))
+        for signal in pin.iter(f'{_XMLNS}PinSignal'):
+            for block in signal.iter(f'{_XMLNS}RemapBlock'):
+                macros = [
+                    item.text for item in block.iter(f'{_XMLNS}PossibleValue')]
+                if macros:
+                    field, value = _REMAP_MACRO.fullmatch(macros[0]).groups()
+                    # CAN is the first one of two
+                    is_can = field == 'CAN1'
+                    value = (_CAN_REMAPS if is_can else _REMAPS)[value]
+                else:
+                    field, value = block.get('Name').partition('_')[0], 'NONE'
+                    field = _REMAP_FIELDS.get(field, field)
+                result.setdefault((name[0], signal.get('Name')), []).append(
+                    f'{field}_REMAP={value}')
+    return result
+
+
+def _remap_fields(peripherals):
+    """Fields of AFIO which the MCU has, without the ones of missing peripherals"""
+    if 'AFIO' not in peripherals:
+        return set()
+    afio = peripherals['AFIO']
+    return {
+        field.name for register in afio.block.select(afio.features)
+        for field in register.fields}
+
+
+def _remapped(settings, fields):
+    """Settings of one function as in a table of pins, or None without any field
+
+    Function which a missing field would move there isn't at the pin, it is False.
+    SPI3 of F103 can't be moved, although CubeMX has it.
+    """
+    known = [item for item in settings if item.partition('=')[0] in fields]
+    if known:
+        return tuple(known)
+    return None if any(item.endswith('=NONE') for item in settings) else False
+
+
 def _names(signal, table, peripherals):
     """Our names of a signal of CubeMX, most of them have only one"""
     name = re.sub(r'^(SYS|DEBUG)_', '', signal)
@@ -241,7 +305,8 @@ def _names(signal, table, peripherals):
             ('DSIHOST', 'DSI'), ('USB_OTG_HS', 'USB1_OTG_HS'),
             ('USB_OTG_HS', 'OTG_HS'), ('USB_OTG_FS', 'USB2_OTG_FS'),
             ('USB_OTG_FS', 'OTG_FS'), ('ADC', 'ADC1'), ('DAC', 'DAC1'),
-            ('DAC1', 'DAC'), ('HRTIM', 'HRTIM1'), ('QUADSPI1', 'QUADSPI')):
+            ('DAC1', 'DAC'), ('HRTIM', 'HRTIM1'), ('QUADSPI1', 'QUADSPI'),
+            ('CAN', 'CAN1')):
         if (name.startswith(f'{theirs}_') and theirs not in peripherals
                 and ours in peripherals):
             name = ours + name.removeprefix(theirs)
@@ -261,15 +326,23 @@ def functions(mcu, peripherals):
     """Dict {pin: {function: number or None}} of all packages of one MCU
 
     Peripherals are the ones of our chip. Pin with one function at more numbers is
-    an error, no MCU has it.
+    an error, no MCU has it. F1 has a tuple of settings instead of the number.
     """
     table = table_name(mcu)
+    is_f1 = mcu.series == 'f1'
+    fields = _remap_fields(peripherals) if is_f1 else set()
     result = {}
     for tree in mcu.pin_trees:
         version = next(
             item.get('Version') for item in tree.iter(f'{_XMLNS}IP')
             if item.get('Name') == 'GPIO')
-        numbers, comparators = _numbers(mcu.pin_directory, version)
+        if is_f1:
+            comparators = {}
+            numbers = {
+                key: _remapped(settings, fields) for key, settings
+                in _remaps(mcu.pin_directory, version).items()}
+        else:
+            numbers, comparators = _numbers(mcu.pin_directory, version)
         for item in tree.iter(f'{_XMLNS}Pin'):
             match = _PIN_NAME.match(item.get('Name'))
             if not match:
@@ -280,7 +353,8 @@ def functions(mcu, peripherals):
             signals.update(
                 _signal(signal.get('Name')) for signal in item.iter(f'{_XMLNS}Signal'))
             for signal in sorted(signals):
-                if _SKIPPED.fullmatch(signal):
+                if (_SKIPPED.fullmatch(signal)
+                        or numbers.get((match[0], signal)) is False):
                     continue
                 for name in _names(signal, table, peripherals):
                     name = _PIN_NAMES_BY_MANUAL.get(
@@ -295,7 +369,8 @@ def functions(mcu, peripherals):
                                 f"{mcu.name}: {match[0]} has {name} twice")
                         pin[name] = max(
                             pin[name], number, key=lambda item: item is None)
-    if not any('EVENTOUT' in pin for pin in result.values()):
+    # AFIO.EVCR selects one pin of F1 for it, it can be any of PA0 to PE15
+    if not is_f1 and not any('EVENTOUT' in pin for pin in result.values()):
         # CubeMX doesn't have it in some series, it is AF15 in all their manuals
         # (RM0038, RM0090, RM0368, RM0383, RM0386, RM0390, RM0433)
         without = _WITHOUT_EVENTOUT.get(table, _WITHOUT_EVENTOUT.get(mcu.series, ()))
@@ -429,6 +504,15 @@ def _pin_key(pin):
     return pin[:2], int(pin[2:])
 
 
+def _selection_text(number):
+    """Number, settings or true in TOML"""
+    if number is None:
+        return 'true'
+    if isinstance(number, tuple):
+        return json.dumps(number[0] if len(number) == 1 else number)
+    return str(number)
+
+
 def table_text(version, table, compared=None):
     """Table of pins in TOML, functions are sorted by their numbers
 
@@ -441,10 +525,11 @@ def table_text(version, table, compared=None):
             lines.append('')
             port = pin[:2]
         items = ', '.join(
-            f"{function} = {'true' if number is None else number}"
+            f"{function} = {_selection_text(number)}"
             for function, number in sorted(
-                table[pin].items(),
-                key=lambda item: (item[1] is None, item[1] or 0, item[0])))
+                table[pin].items(), key=lambda item: (
+                    item[1] is None,
+                    item[1] if isinstance(item[1], int) else 0, item[0])))
         lines.append(f"{pin} = {{ {items} }}" if items else f'{pin} = {{}}')
     return _LICENSE.format(
         version=version,
@@ -474,8 +559,9 @@ def _write_tables():
             if all(
                 _pin.owner(function, peripherals) is None
                 for _, peripherals in chips)]
-        report += [
-            f"{name}: {item} has no number" for item in problems(table)]
+        if chips[0][0].series != 'f1':
+            report += [
+                f"{name}: {item} has no number" for item in problems(table)]
         path = _DIRECTORY / f'{name}.toml'
         if name in known and not data.is_pin_table_imported('stm32', name):
             if data.pin_table('stm32', name) != table:

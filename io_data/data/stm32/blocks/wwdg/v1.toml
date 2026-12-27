@@ -13,6 +13,7 @@ ref = "RM0351 37.5, RM0090 22.6, RM0316 26.5, RM0038 22.6, RM0091 24.5"
 original = [
     { svd = ["STM32F407", "STM32L152"], extra = ["CFR.WDGTB1"], width = { "CFR.WDGTB" = 1 }, name = { "CFR.WDGTB" = "WDGTB0" } },
     { svd = ["STM32L152"], access = { "CR.WDGA" = "write-only", "CFR.EWI" = "write-only" } },
+    { svd = ["STM32F10[012357]*"], name = { "SR.EWIF" = "EWI" } },
 ]
 
 [variants]

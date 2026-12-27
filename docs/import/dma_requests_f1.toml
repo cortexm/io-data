@@ -1,0 +1,76 @@
+# DMA requests of STM32F1, see dma_requests.toml for the format
+
+# TIM1_CH2 is only in figure 50. ADC2 has no request, its data are in ADC1.DR in dual mode.
+# UART5 has none either (table 197).
+[[requests]]
+chips = ["STM32F101*", "STM32F102*", "STM32F103*", "STM32F105", "STM32F107"]
+base = "STM32F303xC"
+ref = "RM0008 13.3.7, tables 78 and 79, figure 50"
+
+[requests.DMA1]
+TIM6_UP = false
+TIM7_UP = false
+
+[requests.DMA2]
+ADC2 = false
+SDIO = { 4 = true }
+DAC_CH1 = { 3 = true }
+DAC_CH2 = { 4 = true }
+TIM5_CH1 = { 5 = true }
+TIM5_CH2 = { 4 = true }
+TIM5_CH3 = { 2 = true }
+TIM5_CH4 = { 1 = true }
+TIM5_UP = { 2 = true }
+TIM5_TRIG = { 1 = true }
+TIM6_UP = { 3 = true }
+TIM7_UP = { 4 = true }
+
+# Remaps are in AFIO.MAPR2. There is no DMA2, so requests of TIM6, TIM7 and DAC are always
+# here.
+[[requests]]
+chips = ["STM32F100xB"]
+base = "STM32F303xC"
+ref = "RM0041 9.3.7, table 54"
+
+[requests.DMA1]
+DAC_CH1 = { 3 = true }
+DAC_CH2 = { 4 = true }
+TIM1_CH1 = { 2 = "TIM1_DMA_REMAP=DMA1_CH2_CH3", 6 = "TIM1_DMA_REMAP=DMA1_CH6" }
+TIM1_CH2 = { 3 = "TIM1_DMA_REMAP=DMA1_CH2_CH3", 6 = "TIM1_DMA_REMAP=DMA1_CH6" }
+TIM6_UP = { 3 = true }
+TIM7_UP = { 4 = true }
+TIM16_CH1 = { 6 = true }
+TIM16_UP = { 6 = true }
+TIM17_CH1 = { 7 = true }
+TIM17_UP = { 7 = true }
+
+[[requests]]
+chips = ["STM32F100xE"]
+base = "STM32F303xC"
+ref = "RM0041 9.3.7, tables 54 and 55"
+
+[requests.DMA1]
+DAC_CH1 = { 3 = "TIM67_DAC_DMA_REMAP=DMA1_CH3_CH4" }
+DAC_CH2 = { 4 = "TIM67_DAC_DMA_REMAP=DMA1_CH3_CH4" }
+TIM1_CH1 = { 2 = "TIM1_DMA_REMAP=DMA1_CH2_CH3", 6 = "TIM1_DMA_REMAP=DMA1_CH6" }
+TIM1_CH2 = { 3 = "TIM1_DMA_REMAP=DMA1_CH2_CH3", 6 = "TIM1_DMA_REMAP=DMA1_CH6" }
+TIM6_UP = { 3 = "TIM67_DAC_DMA_REMAP=DMA1_CH3_CH4" }
+TIM7_UP = { 4 = "TIM67_DAC_DMA_REMAP=DMA1_CH3_CH4" }
+TIM16_CH1 = { 6 = true }
+TIM16_UP = { 6 = true }
+TIM17_CH1 = { 7 = true }
+TIM17_UP = { 7 = true }
+
+[requests.DMA2]
+UART5_RX = { 4 = true }
+UART5_TX = { 1 = true }
+DAC_CH1 = { 3 = "TIM67_DAC_DMA_REMAP=DMA2_CH3_CH4" }
+DAC_CH2 = { 4 = "TIM67_DAC_DMA_REMAP=DMA2_CH3_CH4" }
+TIM5_CH1 = { 5 = true }
+TIM5_CH2 = { 4 = true }
+TIM5_CH3 = { 2 = true }
+TIM5_CH4 = { 1 = true }
+TIM5_UP = { 2 = true }
+TIM5_TRIG = { 1 = true }
+TIM6_UP = { 3 = "TIM67_DAC_DMA_REMAP=DMA2_CH3_CH4" }
+TIM7_UP = { 4 = "TIM67_DAC_DMA_REMAP=DMA2_CH3_CH4" }

@@ -27,7 +27,7 @@ extra = ["OB.*"]
 unused = [
     "ADC12_CSR_*", "ADC34_CSR_*", "ADC12_CCR_*", "ADC34_CCR_*", "ADC12_CDR_*",
     "ADC34_CDR_*", "RDP_KEY", "FLASH_KEY?", "OB_*", "GPIO_OSPEEDER_*"]
-name = { "irq.DMA?_CH?" = "DMA*_CHANNEL*" }
+name = { "irq.DMA?_CH?" = "DMA*_CHANNEL*", "irq.USB_WKUP" = "USBWAKEUP", "irq.USB_WKUP_RMP" = "USBWAKEUP_RMP" }
 
 # r0p1 (stm32f303xc.h), number of interrupts and priority bits by RM0316 14.1. The
 # core was measured (DEV_ID 0x422, REV_ID 0x1003).
@@ -476,7 +476,7 @@ measured = "DEV_ID 0x422, REV_ID 0x1003"
 [USB]
 block = "usb_v1"
 base = 0x40005C00
-irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, USBWAKEUP = 42, USB_HP = 74, USB_LP = 75, USBWAKEUP_RMP = 76 }
+irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, USB_WKUP = 42, USB_HP = 74, USB_LP = 75, USB_WKUP_RMP = 76 }
 measured = "DEV_ID 0x422, REV_ID 0x1003"
 original = [{ svd = ["STM32F303"], name = "USB_FS", irq = { USB_WKUP = 42, USB_HP = 74, USB_LP = 75 } }]
 

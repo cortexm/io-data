@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103, STM32F107 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see exti_f4.
+#
+# The same as exti_f4, but with less lines. Lines 0 to 15 are pins (AFIO.EXTICRx), others:
+#   16  PVD
+#   17  alarm of RTC
+#   18  wake up of USB, or of OTG_FS (feature `line18`, all except of F100). By RM0008 also in
+#       F101, which doesn't have USB
+#   19  wake up of ETH (feature `line19`, only F105 and F107)
+#
+# RM0008 has line 19 in the whole connectivity line, F105 doesn't have Ethernet, but its header
+# has the line.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured. Names of fields are other ones there, see
+# exti_f4.
+
+include = ["exti_f4"]
+features = ["line18", "line19"]
+ref = "RM0008 10.3, RM0041 8.3"
+
+[[original]]
+svd = ["STM32F10[012357]"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32f10*"]
+extra = ["IMR.IM"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[variants]
+# only in imported chips
+f100 = []
+f10x = ["line18"]
+f105 = ["line18", "line19"]
+
+[IMR]
+IM = { bits = { count = 18 } }
+IM18 = { bits = { lsb = 18 }, feature = "line18" }
+IM19 = { bits = { lsb = 19 }, feature = "line19" }
+
+[EMR]
+EM = { bits = { count = 18 } }
+EM18 = { bits = { lsb = 18 }, feature = "line18" }
+EM19 = { bits = { lsb = 19 }, feature = "line19" }
+
+[RTSR]
+RT = { bits = { count = 18 } }
+RT18 = { bits = { lsb = 18 }, feature = "line18" }
+RT19 = { bits = { lsb = 19 }, feature = "line19" }
+
+[FTSR]
+FT = { bits = { count = 18 } }
+FT18 = { bits = { lsb = 18 }, feature = "line18" }
+FT19 = { bits = { lsb = 19 }, feature = "line19" }
+
+[SWIER]
+SWI = { bits = { count = 18 } }
+SWI18 = { bits = { lsb = 18 }, feature = "line18" }
+SWI19 = { bits = { lsb = 19 }, feature = "line19" }
+
+[PR]
+PIF = { bits = { count = 18 } }
+PIF18 = { bits = { lsb = 18 }, feature = "line18" }
+PIF19 = { bits = { lsb = 19 }, feature = "line19" }

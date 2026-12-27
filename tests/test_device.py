@@ -113,9 +113,10 @@ class TestData(unittest.TestCase):
                 if peripheral.startswith(('TIM', 'IWDG', 'WWDG', 'RTC')):
                     if not chip.linked(peripheral, 'freeze'):
                         without[peripheral].append(name)
-        # Cat.1 of L1 doesn't have the bit (RM0038 30.16.4)
+        # Cat.1 of L1 doesn't have the bit (RM0038 30.16.4), nor F1 (RM0008 31.16.3)
         self.assertEqual(without, {
-            'RTC': ['STM32L100xB', 'STM32L151xB', 'STM32L152xB']})
+            'RTC': [name for name in self.chips if name.startswith('STM32F1')] + [
+                'STM32L100xB', 'STM32L151xB', 'STM32L152xB']})
         chip = self.chips['STM32F407']
         self.assertEqual(
             chip.linked('IWDG', 'freeze'), {0xE0042008: 1 << 12})

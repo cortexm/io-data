@@ -35,7 +35,7 @@ ref = "RM0316 3.2.2, 32.3, 32.6.2"
 [USB]
 block = "usb_v1"
 base = 0x40005C00
-irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, USBWAKEUP = 42, USB_HP = 74, USB_LP = 75, USBWAKEUP_RMP = 76 }
+irq = { USB_HP_CAN_TX = 19, USB_LP_CAN_RX0 = 20, USB_WKUP = 42, USB_HP = 74, USB_LP = 75, USB_WKUP_RMP = 76 }
 
 # as STM32F303xC.PWR
 [PWR]

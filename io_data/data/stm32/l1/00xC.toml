@@ -185,7 +185,7 @@ irq = { I2C2_EV = 33, I2C2_ER = 34 }
 [USB]
 block = "usb_v1"
 base = 0x40005C00
-irq = { USB_HP = 19, USB_LP = 20, USB_FS_WKUP = 42 }
+irq = { USB_HP = 19, USB_LP = 20, USB_WKUP = 42 }
 
 # as STM32L152xE.PWR
 [PWR]

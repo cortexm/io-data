@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed: see spi_v1.
+#
+# SPI of F1: spi_v1 without TI mode, so without CR2.FRF and SR.FRE.
+#
+# Which MCU has which variant:
+#   f101xe_f107: F101xE, F101xG, F103xE, F103xG, F105 and F107, their SPI2 and SPI3 have I2S.
+#     SPI1 never has it
+#   f100_f103xb: F100, F101x6, F101xB, F102, F103x6 and F103xB, without I2S
+#
+# By RM0008 Rev 21 and RM0041 Rev 6 (F100), not measured.
+
+include = ["spi_v1"]
+ref = "RM0008 25.5, RM0041 21.4"
+original = []
+
+[variants]
+# only in imported chips
+f101xe_f107 = ["i2s"]
+# only in imported chips
+f100_f103xb = []
+
+[CR2]
+FRF = false
+
+[SR]
+FRE = false

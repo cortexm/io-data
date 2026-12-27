@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see otg_h7.
+#
+# OTG_FS of F105 and F107: otg_fs_f4 without GCCFG.NOVBUSSENS, which is reserved in RM0008
+# 28.16.2 and isn't in the CMSIS header. Everything else is the same in both manuals. It
+# includes otg_hs_f4, there would be too many levels with otg_fs_f4.
+#
+# Reset values are the ones of otg_fs_f4, measured on F407. RM0008 has another one only in
+# text of some registers (GUSBCFG 0xA00, HNPTXFSIZ 0x200, DIEPTXFx 0x02000200, DCFG
+# 0x02200000, DIEPCTL0 0, DOEPINTx 0x80), the same or similar ones as RM0090 has, which were
+# wrong in F407. The register map (table 208) has GUSBCFG 0x1440 as measured.
+#
+# By RM0008 Rev 21, not measured.
+
+include = ["otg_hs_f4"]
+description = "USB on-the-go full speed, host and device"
+ref = "RM0008 28.16"
+original = []
+
+HCSPLTx = false
+HCDMAx = false
+DTHRCTL = false
+DEACHINT = false
+DEACHINTMSK = false
+DIEPEACHMSK1 = false
+DOEPEACHMSK1 = false
+DIEPDMAx = false
+DOEPDMAx = false
+
+[variants]
+# only in imported chips
+f105_f107 = []
+
+[GAHBCFG]
+HBSTLEN = false
+DMAEN = false
+
+[GUSBCFG]
+reset_value = 0x00001440
+original = [{ ref = "RM0008 28.16.2", reset_value = 0x00000A00 }]
+TSDPS = false
+PHYLPC = false
+
+[GUSBCFG.PHYSEL]
+access = "read-only"
+description = "Internal PHY, always 1"
+values = { ULPI = false, INTERNAL = false }
+
+[GRSTCTL]
+DMAREQ = false
+
+[GINTSTS]
+DATAFSUSP = false
+
+[GINTMSK]
+FSUSPM = false
+
+[GRXSTSR_DEVICE]
+original = [{ ref = "RM0008 28.16.2", name = "GRXSTSR" }]
+
+[GRXSTSR_HOST]
+original = [{ ref = "RM0008 28.16.2", name = "GRXSTSR" }]
+
+[GRXSTSP_DEVICE]
+original = [{ ref = "RM0008 28.16.2", name = "GRXSTSP" }]
+
+[GRXSTSP_HOST]
+original = [{ ref = "RM0008 28.16.2", name = "GRXSTSP" }]
+
+[GRXFSIZ]
+reset_value = 0x00000200
+
+[HNPTXFSIZ]
+reset_value = 0x02000200
+original = [{ ref = "RM0008 28.16.2", reset_value = 0x00000200 }]
+
+[DIEPTXF0]
+reset_value = 0x02000200
+original = [{ ref = "RM0008 28.16.2", reset_value = 0x00000200 }]
+
+[HNPTXSTS]
+reset_value = 0x00080200
+original = []
+
+[GCCFG]
+I2CPADEN = false
+NOVBUSSENS = false
+
+[CID]
+reset_value = 0x00001200
+
+[HPTXFSIZ]
+reset_value = 0x02000400
+original = []
+PTXFSIZ = { original = [] }
+
+[DIEPTXFx]
+count = 3
+reset_value = [0x02000400, 0x02000600, 0x02000800]
+original = [{ ref = "RM0008 28.16.2", reset_value = 0x02000200 }]
+
+# Host mode
+
+[HCFG]
+original = []
+
+[HFIR]
+original = []
+
+[HFNUM]
+original = []
+
+[HPTXSTS]
+original = []
+
+[HPRT.PSPD]
+values = { HIGH = false }
+
+[HCCHARx]
+count = 8
+MCNT = { original = [] }
+
+[HCINTx]
+count = 8
+AHBERR = false
+NYET = false
+
+[HCINTMSKx]
+count = 8
+AHBERRM = false
+NYET = false
+
+[HCTSIZx]
+count = 8
+DOPNG = { original = [{ ref = "RM0008 28.16.3", missing = true }] }
+
+# Device mode
+
+[DCFG]
+original = [{ ref = "RM0008 28.16.4", reset_value = 0x02200000 }]
+PERSCHIVL = false
+DSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DSTS]
+original = []
+ENUMSPD = { values = { HIGH = false, FULL_HS_PHY = false } }
+
+[DIEPMSK]
+AHBERRM = false
+TXFURM = false
+
+[DOEPMSK]
+AHBERRM = false
+B2BSTUPM = false
+NYETMSK = false
+OUTPKTERRM = { original = [] }
+STSPHSRXM = { original = [] }
+
+[DIEPCTL0]
+original = [{ ref = "RM0008 28.16.4", reset_value = 0 }]
+
+[DIEPCTLx]
+count = 3
+EONUM_DPID = { original = [{ ref = "RM0008 28.16.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0008 28.16.4", name = "SD0PID" }] }
+
+[DIEPINTx]
+count = 4
+AHBERR = false
+TXFIFOUDRN = false
+
+# MCNT is reserved in the description of the register, but RM0008 28.17.6 says to write it,
+# and it can be written in F407 (see otg_fs_f4)
+[DIEPTSIZx]
+count = 3
+MCNT = { original = [{ ref = "RM0008 28.16.4", missing = true }] }
+
+[DTXFSTSx]
+count = 4
+reset_value = 0x00000200
+
+[DOEPCTLx]
+count = 3
+EONUM_DPID = { original = [{ ref = "RM0008 28.16.4", name = "EONUM" }] }
+SD0PID_SEVNFRM = { original = [{ ref = "RM0008 28.16.4", name = "SD0PID" }] }
+SD1PID_SODDFRM = { original = [{ ref = "RM0008 28.16.4", name = "SD1PID" }] }
+
+[DOEPINTx]
+count = 4
+original = [{ ref = "RM0008 28.16.4", reset_value = 0x00000080 }]
+AHBERR = false
+B2BSTUP = false
+NYET = false
+STSPHSRX = { bits = { lsb = 5 }, description = "Status phase of a control write received" }
+
+[DOEPTSIZx]
+count = 3
+RXDPID_STUPCNT = { original = [{ ref = "RM0008 28.16.4", name = "RXDPID" }] }
+
+[DFIFOx]
+count = 8

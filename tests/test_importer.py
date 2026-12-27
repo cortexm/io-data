@@ -1,13 +1,14 @@
 """Tests of the import of chips, without files of ST"""
 
 import fnmatch
+import re
 import tomllib
 import types
 import unittest
 from unittest import mock
 
 from io_data import reader as _reader
-from tools import importer
+from tools import importer, series
 
 BLOCK = '''
 features = ["extra"]
@@ -504,7 +505,8 @@ class TestNames(unittest.TestCase):
                 ('DMA1_Stream0', 'DMA1_STR0'), ('DMA2_Channel3', 'DMA2_CH3'),
                 ('DMA1_Channel2_3', 'DMA1_CH2_3'), ('LPUART', 'LPUART1'),
                 ('TAMPER_STAMP', 'TAMP_STAMP'), ('TAMP_STAMP', 'TAMP_STAMP'),
-                ('HRTIM1_Master', 'HRTIM1_MST'), ('DMAMUX1_OV', 'DMAMUX1_OVR')):
+                ('HRTIM1_Master', 'HRTIM1_MST'), ('DMAMUX1_OV', 'DMAMUX1_OVR'),
+                ('USBWakeUp', 'USB_WKUP'), ('USB_FS_WKUP', 'USB_WKUP')):
             with self.subTest(name):
                 self.assertEqual(importer._irq_name(name), expected)
 
@@ -653,6 +655,37 @@ class TestDevices(unittest.TestCase):
                         series='h7', line='H745', _suffix=suffix)
                     self.assertEqual(
                         importer.Mcu._is_mine(mcu, 'Z', code, ''), expected)
+
+
+class TestRules(unittest.TestCase):
+    """Rules of series in their own modules, tools/series"""
+
+    def test_tables(self):
+        """Modules have only known tables, a misspelled one would be ignored"""
+        for module in series.modules():
+            names = [name for name in vars(module) if re.match('[A-Z]', name)]
+            with self.subTest(module.__name__):
+                self.assertLessEqual(set(names), set(series.TABLES))
+
+    def test_added(self):
+        """All tables are added to the ones of the importer"""
+        for module in series.modules():
+            for key, value in getattr(module, 'BLOCKS', {}).items():
+                self.assertEqual(importer._BLOCKS_WITHOUT_REFERENCE[key], value)
+
+    def test_twice(self):
+        """The same key can't be at two places"""
+        key = next(iter(series.modules()[0].BLOCKS))
+        with self.assertRaisesRegex(ValueError, 'BLOCKS.*is already known'):
+            series.add_rules('BLOCKS', {key: None})
+
+    def test_irqs(self):
+        """Interrupts which headers don't have are in the imported chips"""
+        data = _reader.Data()
+        for (chip, name), irqs in importer._IRQS_BY_MANUAL.items():
+            with self.subTest(chip=chip, name=name):
+                self.assertLessEqual(
+                    irqs.items(), data.chip(chip).peripherals[name].irq.items())
 
 
 class TestRequests(unittest.TestCase):

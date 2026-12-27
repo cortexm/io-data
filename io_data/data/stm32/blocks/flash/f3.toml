@@ -3,8 +3,8 @@
 # Derived from SVD file STM32F303 of STMicroelectronics (Apache-2.0), changed:
 # names and access fixed, constants and descriptions are ours.
 #
-# Flash with pages of 2 KB, programmed by 16 bits (F0 and F1 have a similar one, not
-# verified yet). Option bytes are at 0x1FFFF800.
+# Flash with pages of 2 KB, programmed by 16 bits (F0 and F1 have a similar one, flash_f0
+# and flash_f1). Option bytes are at 0x1FFFF800.
 #
 # Names, bits and constants are verified in RM0316 Rev 10.
 

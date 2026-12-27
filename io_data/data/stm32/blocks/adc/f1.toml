@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F103 of STMicroelectronics (Apache-2.0), changed:
+# arrays, access, constants and descriptions are ours.
+#
+# 12 bit ADC of F1, older than adc_f4: with calibration, without resolution and overrun, and
+# triggers have only an enable bit instead of edges. There are no common registers, what is
+# common for ADC1 and ADC2 is in ADC1.
+#
+# Features:
+#   dual: ADC1 of MCUs with ADC2, dual mode and data of both ADC in DR
+#   tsvref: temperature sensor and reference voltage, only in ADC1
+# Which MCU has which variant:
+#   f103_f107: ADC1 of F103, F105 and F107
+#   f100_f102: ADC1 of F100, F101 and F102, which don't have ADC2
+# ADC2 and ADC3 have none of them.
+#
+# Only ADC1 and ADC3 make DMA requests, data of ADC2 are transferred by ADC1 in dual mode
+# (RM0008 11.8), but the manual has CR2.DMA in all of them.
+#
+# Triggers (EXTSEL, JEXTSEL) depend on the MCU and on the instance, they are in chips.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6 (F100), not measured.
+
+description = "Analog to digital converter"
+features = ["dual", "tsvref"]
+ref = "RM0008 11.12, RM0041 10.11"
+
+[variants]
+# only in imported chips
+f103_f107 = ["dual", "tsvref"]
+# only in imported chips
+f100_f102 = ["tsvref"]
+
+[SR]
+description = "Flags, cleared by writing 0"
+address_offset = 0x00
+write_action = "zeroToClear"
+AWD = { bits = { lsb = 0 }, description = "Analog watchdog" }
+EOC = { bits = { lsb = 1 }, description = "End of conversions, also cleared by reading DR" }
+JEOC = { bits = { lsb = 2 }, description = "End of injected conversions" }
+JSTRT = { bits = { lsb = 3 }, description = "Injected conversion started" }
+STRT = { bits = { lsb = 4 }, description = "Regular conversion started" }
+
+[CR1]
+description = "Control 1"
+address_offset = 0x04
+AWDCH = { bits = { lsb = 0, width = 5 }, description = "Channel guarded by watchdog, 0 to 17" }
+EOCIE = { bits = { lsb = 5 }, description = "Interrupt by EOC" }
+AWDIE = { bits = { lsb = 6 }, description = "Interrupt by AWD" }
+JEOCIE = { bits = { lsb = 7 }, description = "Interrupt by JEOC" }
+SCAN = { bits = { lsb = 8 }, description = "Convert all channels of sequence" }
+AWDSGL = { bits = { lsb = 9 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = 1 } }
+JAUTO = { bits = { lsb = 10 }, description = "Injected conversions after regular ones" }
+DISCEN = { bits = { lsb = 11 }, description = "Discontinuous mode of regular channels" }
+JDISCEN = { bits = { lsb = 12 }, description = "Discontinuous mode of injected channels" }
+DISCNUM = { bits = { lsb = 13, width = 3 }, description = "Number of channels in discontinuous mode - 1" }
+JAWDEN = { bits = { lsb = 22 }, description = "Watchdog guards injected channels" }
+AWDEN = { bits = { lsb = 23 }, description = "Watchdog guards regular channels" }
+
+[CR1.DUALMOD]
+description = "Dual mode of ADC1 and ADC2"
+bits = { lsb = 16, width = 4 }
+feature = "dual"
+
+[CR1.DUALMOD.values]
+INDEPENDENT = 0
+REGULAR_INJECTED = { value = 1, description = "Both regular and injected simultaneous" }
+REGULAR_ALTERNATE = { value = 2, description = "Regular simultaneous, injected by alternate trigger" }
+INJECTED_FAST = { value = 3, description = "Injected simultaneous, regular fast interleaved" }
+INJECTED_SLOW = { value = 4, description = "Injected simultaneous, regular slow interleaved" }
+INJECTED = { value = 5, description = "Injected simultaneous" }
+REGULAR = { value = 6, description = "Regular simultaneous" }
+FAST = { value = 7, description = "Regular fast interleaved" }
+SLOW = { value = 8, description = "Regular slow interleaved" }
+ALTERNATE = { value = 9, description = "Injected by alternate trigger" }
+
+[CR2]
+description = "Control 2"
+address_offset = 0x08
+# writing 1 again starts a conversion when no other bit of CR2 is changed
+ADON = { bits = { lsb = 0 }, description = "Enable, writing 1 when it is already set starts a conversion" }
+CONT = { bits = { lsb = 1 }, description = "Continuous conversions" }
+CAL = { bits = { lsb = 2 }, description = "Start calibration, cleared by hardware at its end" }
+RSTCAL = { bits = { lsb = 3 }, description = "Reset calibration, cleared by hardware" }
+DMA = { bits = { lsb = 8 }, description = "DMA of regular data, only ADC1 and ADC3" }
+ALIGN = { bits = { lsb = 11 }, description = "Alignment of data", values = { RIGHT = 0, LEFT = 1 } }
+JEXTSEL = { bits = { lsb = 12, width = 3 }, description = "Trigger of injected conversions" }
+JEXTTRIG = { bits = { lsb = 15 }, description = "Injected conversions are started by JEXTSEL, needed also for JSWSTART" }
+EXTSEL = { bits = { lsb = 17, width = 3 }, description = "Trigger of regular conversions" }
+EXTTRIG = { bits = { lsb = 20 }, description = "Regular conversions are started by EXTSEL, needed also for SWSTART" }
+JSWSTART = { bits = { lsb = 21 }, description = "Start injected conversions when JEXTSEL is SOFTWARE, cleared by hardware" }
+SWSTART = { bits = { lsb = 22 }, description = "Start regular conversions when EXTSEL is SOFTWARE, cleared by hardware" }
+TSVREFE = { bits = { lsb = 23 }, feature = "tsvref", description = "Temperature sensor and reference voltage, channels 16 and 17" }
+
+[SMPR1]
+description = "Sampling time of channels 10 to 17"
+address_offset = 0x0C
+
+[SMPR1.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 8, first = 10 }
+values = { CYCLES_1_5 = 0, CYCLES_7_5 = 1, CYCLES_13_5 = 2, CYCLES_28_5 = 3, CYCLES_41_5 = 4, CYCLES_55_5 = 5, CYCLES_71_5 = 6, CYCLES_239_5 = 7 }
+
+[SMPR2]
+description = "Sampling time of channels 0 to 9"
+address_offset = 0x10
+
+[SMPR2.SMP]
+description = "Sampling time in clocks"
+bits = { lsb = 0, width = 3, count = 10 }
+values = { CYCLES_1_5 = 0, CYCLES_7_5 = 1, CYCLES_13_5 = 2, CYCLES_28_5 = 3, CYCLES_41_5 = 4, CYCLES_55_5 = 5, CYCLES_71_5 = 6, CYCLES_239_5 = 7 }
+
+[JOFRx]
+description = "Offset of injected data"
+address_offset = 0x14
+count = 4
+first = 1
+JOFFSET = { bits = { lsb = 0, width = 12 }, description = "Subtracted from data" }
+
+[HTR]
+description = "Higher threshold of watchdog"
+address_offset = 0x24
+reset_value = 0x00000FFF
+HT = { bits = { lsb = 0, width = 12 } }
+
+[LTR]
+description = "Lower threshold of watchdog"
+address_offset = 0x28
+LT = { bits = { lsb = 0, width = 12 } }
+
+[SQR1]
+description = "Regular sequence, length and conversions 13 to 16"
+address_offset = 0x2C
+SQ = { bits = { lsb = 0, width = 5, count = 4, first = 13 }, description = "Channel" }
+L = { bits = { lsb = 20, width = 4 }, description = "Number of conversions - 1" }
+
+[SQR2]
+description = "Regular sequence, conversions 7 to 12"
+address_offset = 0x30
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 7 }, description = "Channel" }
+
+[SQR3]
+description = "Regular sequence, conversions 1 to 6"
+address_offset = 0x34
+SQ = { bits = { lsb = 0, width = 5, count = 6, first = 1 }, description = "Channel" }
+
+[JSQR]
+description = "Injected sequence. It ends always with JSQ4, a shorter one starts with a higher number"
+address_offset = 0x38
+JSQ = { bits = { lsb = 0, width = 5, count = 4, first = 1 }, description = "Channel" }
+JL = { bits = { lsb = 20, width = 2 }, description = "Number of conversions - 1" }
+
+[JDRx]
+description = "Injected data"
+address_offset = 0x3C
+count = 4
+first = 1
+access = "read-only"
+JDATA = { bits = { lsb = 0, width = 16 } }
+
+[DR]
+description = "Regular data, reading clears SR.EOC"
+address_offset = 0x4C
+access = "read-only"
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 16 } }
+ADC2DATA = { bits = { lsb = 16, width = 16 }, feature = "dual", description = "Data of ADC2 in dual mode" }

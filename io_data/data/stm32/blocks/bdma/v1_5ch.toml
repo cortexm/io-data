@@ -24,6 +24,10 @@ svd = ["STM32F0x[01]"]
 missing = ["CSELR"]
 extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
 
+[[original]]
+svd = ["STM32F10[012357]*"]
+extra = ["ISR.*[67]", "IFCR.*[67]", "CCR[67]", "CNDTR[67]", "CPAR[67]", "CMAR[67]"]
+
 # channels 6 and 7 are in the header of F091, too, CHx_* are requests of channels, they are not
 # described yet
 [[original]]

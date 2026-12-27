@@ -556,6 +556,20 @@ class TestData(unittest.TestCase):
                     (route.dma, route.channel, route.value)
                     for route in chips[name].dma_routes(request)], expected)
 
+    def test_remap_in_afio(self):
+        """Requests of F1 are moved by AFIO, other series have it in SYSCFG"""
+        chip = next(
+            chip for chip in self.chips if chip.name == 'STM32F100xE')
+        # RM0041 tables 54 and 55
+        routes = {
+            (route.dma, route.channel): [
+                (item.peripheral, item.field, item.value)
+                for item in route.settings]
+            for route in chip.dma_routes('DAC_CH1')}
+        self.assertEqual(routes, {
+            ('DMA1', 3): [('AFIO', 'TIM67_DAC_DMA_REMAP', 1)],
+            ('DMA2', 3): [('AFIO', 'TIM67_DAC_DMA_REMAP', 0)]})
+
     def test_print(self):
         """Command prints memories, vendor values and requests"""
         output = io.StringIO()

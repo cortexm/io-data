@@ -54,6 +54,7 @@ from io_data import svd as _svd
 from tools import compare as _compare
 from tools import header as _header
 from tools import pins as _pins
+from tools import series as _series
 
 _ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 _SVD_DIR = _ROOT / 'svd-stm32' / 'svd'
@@ -61,8 +62,9 @@ _SOURCES = _ROOT / '_sources'
 _PINS = _SOURCES / 'STM32_open_pin_data' / 'mcu'
 _BY_MANUAL = (
     pathlib.Path(__file__).resolve().parent.parent / 'docs' / 'import')
-_REQUESTS = _BY_MANUAL / 'dma_requests.toml'
-_MEMORIES = _BY_MANUAL / 'memories.toml'
+# names of files: memories.toml is for more series, memories_f1.toml only for one
+_REQUESTS = 'dma_requests'
+_MEMORIES = 'memories'
 
 # stm32f303xc.h, stm32l152xba.h, stm32f410cx.h, stm32wba52xx.h, stm32wb05.h
 _HEADER_NAME = re.compile(
@@ -1522,6 +1524,37 @@ _NEWER_SVD = {
     'STM32F378': 'STM32F373',
     'STM32F398': 'STM32F303',
 }
+# interrupts which ST has with more names
+_IRQ_NAMES = {
+    'TAMPER_STAMP': 'TAMP_STAMP', 'LPUART': 'LPUART1',
+    'DMAMUX1_OV': 'DMAMUX1_OVR', 'DMAMUX_OVR': 'DMAMUX1_OVR',
+    'HRTIM1_MASTER': 'HRTIM1_MST', 'HRTIM_MASTER': 'HRTIM1_MST',
+    'USBWAKEUP': 'USB_WKUP', 'USBWAKEUP_RMP': 'USB_WKUP_RMP', 'USB_FS_WKUP': 'USB_WKUP'}
+# peripherals which share an interrupt and its name doesn't have their numbers:
+# {(series, interrupt): peripherals}
+_IRQ_OWNERS_BY_MANUAL = {
+    # RM0490 13.3 (table 56), monitoring of a supply voltage
+    ('c0', 'PVM_VDDIO2'): ('PWR',),
+    # RM0503 11.3 (table 55)
+    ('u0', 'ADC_COMP'): ('ADC1',),
+    ('u0', 'DMA1_CH4_5_6_7'): ('DMAMUX1',),
+    ('u0', 'DMA1_CH4_7_DMA2_CH1_5_DMAMUX_OVR'): ('DMAMUX1',),
+    ('u0', 'TIM6_DAC_LPTIM1'): ('DAC1',),
+    ('u0', 'RNG_CRYP'): ('AES',),
+    # RM0440 14.3 (table 100)
+    ('g4', 'TIM6_DAC'): ('DAC1', 'DAC3'),
+    ('g4', 'TIM7_DAC'): ('DAC2', 'DAC4')}
+# interrupts which headers don't have: {(chip, peripheral): {name: number}}
+_IRQS_BY_MANUAL = {}
+# rules of other series are in their own modules
+for _name, _table in (
+        ('BLOCKS', _BLOCKS_WITHOUT_REFERENCE), ('RESET_VALUES', _RESET_VALUES_BY_MANUAL),
+        ('VALUES', _VALUES_BY_MANUAL), ('CORES', _CORES), ('CLOCKS', _CLOCK_TABLES),
+        ('IRQ_OWNERS', _IRQ_OWNERS_BY_MANUAL), ('IRQ_NAMES', _IRQ_NAMES),
+        ('IRQS', _IRQS_BY_MANUAL),
+        ('HEADER_NAMES', _HEADER_NAMES), ('MISSING', _MISSING_PERIPHERALS),
+        ('DEV_IDS', _DEV_ID_BY_MANUAL), ('NEWER_SVD', _NEWER_SVD)):
+    _series.add_rules(_name, _table)
 
 
 def series_of(line):
@@ -2377,29 +2410,6 @@ def _reset_values(mcu, proposal):
     return result
 
 
-# interrupts which ST has with more names
-_IRQ_NAMES = {
-    'TAMPER_STAMP': 'TAMP_STAMP', 'LPUART': 'LPUART1',
-    'DMAMUX1_OV': 'DMAMUX1_OVR', 'DMAMUX_OVR': 'DMAMUX1_OVR',
-    'HRTIM1_MASTER': 'HRTIM1_MST', 'HRTIM_MASTER': 'HRTIM1_MST'}
-
-
-# peripherals which share an interrupt and its name doesn't have their numbers:
-# {(series, interrupt): peripherals}
-_IRQ_OWNERS_BY_MANUAL = {
-    # RM0490 13.3 (table 56), monitoring of a supply voltage
-    ('c0', 'PVM_VDDIO2'): ('PWR',),
-    # RM0503 11.3 (table 55)
-    ('u0', 'ADC_COMP'): ('ADC1',),
-    ('u0', 'DMA1_CH4_5_6_7'): ('DMAMUX1',),
-    ('u0', 'DMA1_CH4_7_DMA2_CH1_5_DMAMUX_OVR'): ('DMAMUX1',),
-    ('u0', 'TIM6_DAC_LPTIM1'): ('DAC1',),
-    ('u0', 'RNG_CRYP'): ('AES',),
-    # RM0440 14.3 (table 100)
-    ('g4', 'TIM6_DAC'): ('DAC1', 'DAC3'),
-    ('g4', 'TIM7_DAC'): ('DAC2', 'DAC4')}
-
-
 def _irq_name(name):
     """Name of an interrupt as in our data: DMA1_CH1 for DMA1_Channel1
 
@@ -2447,6 +2457,8 @@ def _assign_irq(mcu, proposals, references):
             *sorted(map(_irq_name, mcu.svd_interrupts.get(number, ())))]
         # owner which the MCU doesn't have isn't the right one: I2C4_EV in SVD is
         # FMPI2C1_EV of F410
+        if (mcu.series, _irq_name(header_name)) in _IRQ_OWNERS_BY_MANUAL:
+            candidates = [_irq_name(header_name)]
         name, found = next((
             (name, owners[name, reference.chip.name])
             for reference in references for name in candidates
@@ -2565,7 +2577,10 @@ def propose(mcu, references):
         best.extra = _extra(best, theirs)
         best.reset_value = _reset_values(mcu, best)
         result.append(best)
-    return result, _assign_irq(mcu, result, references)
+    unknown = _assign_irq(mcu, result, references)
+    for item in result:
+        item.irq.update(_IRQS_BY_MANUAL.get((mcu.name, item.instance.name), {}))
+    return result, unknown
 
 
 @functools.cache
@@ -2789,21 +2804,23 @@ def _requests(table, proposal, names, remaps):
 
 
 @functools.cache
-def _groups(path):
+def _groups(kind):
     """Groups of MCUs with data by manuals, see the files in docs/import"""
-    with open(path, 'rb') as toml_file:
-        (groups,) = tomllib.load(toml_file).values()
-    return groups
+    result = []
+    for path in sorted(_BY_MANUAL.glob(f'{kind}*.toml')):
+        (groups,) = tomllib.loads(path.read_text(encoding='utf-8')).values()
+        result += groups
+    return result
 
 
-def _group(path, chip):
+def _group(kind, chip):
     """Group of the MCU, None when it isn't in the file"""
     groups = [
-        group for group in _groups(path)
+        group for group in _groups(kind)
         if chip != group['base'] and any(
             fnmatch.fnmatchcase(chip, item) for item in group['chips'])]
     if len(groups) > 1:
-        raise ValueError(f"{chip} is in more groups of {path}")
+        raise ValueError(f"{chip} is in more groups of {kind}")
     return groups[0] if groups else None
 
 

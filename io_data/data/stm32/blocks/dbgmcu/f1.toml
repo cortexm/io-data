@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103 and STM32F107 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# The oldest one, bits which stop peripherals are in CR, there are no registers APBx_FZ. CR is
+# reset only by power on, not by a system reset. Manuals have one list of peripherals for all
+# MCUs, here only the ones of the MCU exist by `peripheral`.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured.
+
+description = "Debug support"
+features = []
+ref = "RM0008 31.16, RM0041 25.15"
+
+# TIM9 to TIM14 of XL density are only in the manual and in the header
+[[original]]
+svd = ["STM32F10[12357]"]
+missing = ["CR.DBG_TIM9_STOP", "CR.DBG_TIM1[0-4]_STOP"]
+extra = [
+    "CR.DBG_CAN[12]_STOP", "CR.DBG_TIM[1-8]_STOP", "CR.DBG_TIM1[2-7]_STOP",
+    "CR.DBG_I2C2_SMBUS_TIMEOUT"]
+reset_value = { IDCODE = 0 }
+
+[[original]]
+svd = ["STM32F102"]
+missing = ["CR.DBG_TIM4_STOP", "CR.DBG_I2C2_SMBUS_TIMEOUT"]
+
+[[original]]
+svd = ["STM32F100"]
+extra = ["CR.DBG_TIM5_STOP", "CR.DBG_TIM1[234]_STOP"]
+reset_value = { IDCODE = 0 }
+
+# bits of peripherals which the MCU doesn't have
+[[original]]
+header = ["stm32f10*"]
+extra = [
+    "CR.DBG_CAN[12]_STOP", "CR.DBG_TIM[1-9]_STOP", "CR.DBG_TIM1[0-7]_STOP",
+    "CR.DBG_I2C2_SMBUS_TIMEOUT"]
+
+# RM0041 has them without any note
+[[original]]
+header = ["stm32f100xb"]
+missing = ["CR.DBG_TIM[67]_STOP"]
+
+[variants]
+# only in imported chips
+f1 = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00000410
+reset_mask = 0x00000FFF
+ref = "RM0008 31.6.1, RM0041 25.6.1"
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x412 in low density, 0x410 in medium, 0x414 in high, 0x430 in XL, 0x418 in F105 and F107, 0x420 in F100xB, 0x428 in F100xE" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration, and peripherals stopped when the core is halted"
+address_offset = 0x04
+role = "freeze"
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+TRACE_IOEN = { bits = { lsb = 5 }, description = "Trace pins" }
+TRACE_MODE = { bits = { lsb = 6, width = 2 }, description = "Mode of trace pins", values = { ASYNCHRONOUS = 0, SYNCHRONOUS_1 = { value = 1, description = "One data pin" }, SYNCHRONOUS_2 = { value = 2, description = "Two data pins" }, SYNCHRONOUS_4 = { value = 3, description = "Four data pins" } } }
+DBG_IWDG_STOP = { bits = { lsb = 8 }, peripheral = "IWDG" }
+DBG_WWDG_STOP = { bits = { lsb = 9 }, peripheral = "WWDG" }
+DBG_TIM1_STOP = { bits = { lsb = 10 }, peripheral = "TIM1" }
+DBG_TIM2_STOP = { bits = { lsb = 11 }, peripheral = "TIM2" }
+DBG_TIM3_STOP = { bits = { lsb = 12 }, peripheral = "TIM3" }
+DBG_TIM4_STOP = { bits = { lsb = 13 }, peripheral = "TIM4" }
+DBG_CAN1_STOP = { bits = { lsb = 14 }, peripheral = "CAN1", description = "Only receive registers" }
+DBG_I2C1_SMBUS_TIMEOUT = { bits = { lsb = 15 }, peripheral = "I2C1", description = "Only SMBus timeout" }
+DBG_I2C2_SMBUS_TIMEOUT = { bits = { lsb = 16 }, peripheral = "I2C2", description = "Only SMBus timeout" }
+DBG_TIM8_STOP = { bits = { lsb = 17 }, peripheral = "TIM8" }
+DBG_TIM5_STOP = { bits = { lsb = 18 }, peripheral = "TIM5" }
+DBG_TIM6_STOP = { bits = { lsb = 19 }, peripheral = "TIM6" }
+DBG_TIM7_STOP = { bits = { lsb = 20 }, peripheral = "TIM7" }
+DBG_CAN2_STOP = { bits = { lsb = 21 }, peripheral = "CAN2", description = "Only receive registers" }
+DBG_TIM15_STOP = { bits = { lsb = 22 }, peripheral = "TIM15" }
+DBG_TIM16_STOP = { bits = { lsb = 23 }, peripheral = "TIM16" }
+DBG_TIM17_STOP = { bits = { lsb = 24 }, peripheral = "TIM17" }
+DBG_TIM12_STOP = { bits = { lsb = 25 }, peripheral = "TIM12" }
+DBG_TIM13_STOP = { bits = { lsb = 26 }, peripheral = "TIM13" }
+DBG_TIM14_STOP = { bits = { lsb = 27 }, peripheral = "TIM14" }
+DBG_TIM9_STOP = { bits = { lsb = 28 }, peripheral = "TIM9" }
+DBG_TIM10_STOP = { bits = { lsb = 29 }, peripheral = "TIM10" }
+DBG_TIM11_STOP = { bits = { lsb = 30 }, peripheral = "TIM11" }

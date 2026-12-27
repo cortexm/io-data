@@ -6,7 +6,7 @@ Requests are at the peripheral which selects them (DMA, or its multiplexer):
     USART1_TX = { 7 = 4 }           channel 7 with number 4
     TIM1_CH3 = { 6 = [0, 6] }       channel 6 with number 0 or 6
     SPI1_RX = { 2 = true }          always at channel 2
-    TIM16_UP = { 3 = "A=CH3, B=X" } channel 3 when fields of SYSCFG are set
+    TIM16_UP = { 3 = "A=CH3, B=X" } channel 3 when fields of SYSCFG are set (AFIO in F1)
 """
 
 import dataclasses
@@ -14,8 +14,9 @@ import dataclasses
 from io_data.common import DataError, Setting, name_list, split
 from io_data.common import settings as _settings
 
-# peripheral with the fields which move requests to other channels
-_REMAP = 'SYSCFG'
+# peripherals with the fields which move requests to other channels, a chip has only one
+# of them
+_REMAPS = ('SYSCFG', 'AFIO')
 
 
 @dataclasses.dataclass(frozen=True)
@@ -75,7 +76,9 @@ def _routes(request, channel, target, item, peripheral, peripherals, where):
         if value is True:
             settings, value = (), None
         elif isinstance(value, str):
-            settings, value = _settings(peripherals, _REMAP, value, where), None
+            remap = next(
+                (name for name in _REMAPS if name in peripherals), _REMAPS[0])
+            settings, value = _settings(peripherals, remap, value, where), None
         elif type(value) is int and value >= 0:
             settings = (_selection(peripheral, channel, value, where),)
         else:

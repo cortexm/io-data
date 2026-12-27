@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F103 of STMicroelectronics (Apache-2.0), changed:
+# access, constants and descriptions are ours.
+#
+# The first generation (F1): only a 32 bit counter with a divider and one alarm, there is no
+# calendar. Tamper, calibration and backup registers are in BKP. Newer series have rtc_v2.
+#
+# Registers have 16 bits, they are read as 32 bits. PRL, DIV, CNT and ALR are in the backup
+# domain, only its reset changes them. PRL, CNT and ALR are written only with CRL.CNF, each
+# write must wait for CRL.RTOFF.
+#
+# Names and bits by RM0008 Rev 21 and RM0041 Rev 6 (F100), which are the same, not measured.
+
+description = "Real-time clock, 32 bit counter with alarm"
+features = []
+ref = "RM0008 18.4, RM0041 17.4"
+
+[variants]
+# only in imported chips
+f1 = []
+
+[CRH]
+description = "Interrupts"
+address_offset = 0x00
+SECIE = { bits = { lsb = 0 }, description = "Interrupt by SECF" }
+ALRIE = { bits = { lsb = 1 }, description = "Interrupt by ALRF" }
+OWIE = { bits = { lsb = 2 }, description = "Interrupt by OWF" }
+
+[CRL]
+description = "Flags and configuration mode"
+address_offset = 0x04
+reset_value = 0x00000020
+SECF = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "Counter was incremented" }
+ALRF = { bits = { lsb = 1 }, write_action = "zeroToClear", description = "Alarm" }
+OWF = { bits = { lsb = 2 }, write_action = "zeroToClear", description = "Overflow of the counter" }
+RSF = { bits = { lsb = 3 }, write_action = "zeroToClear", description = "Registers are synchronized and can be read, to be cleared after reset or wake-up" }
+CNF = { bits = { lsb = 4 }, description = "Configuration mode, new values are used when it ends" }
+RTOFF = { bits = { lsb = 5 }, access = "read-only", description = "The last write is complete" }
+
+[PRLH]
+description = "Divider of clock, higher part"
+address_offset = 0x08
+access = "write-only"
+PRL = { bits = { lsb = 0, width = 4 }, description = "Bits 19:16 of divider - 1" }
+
+[PRLL]
+description = "Divider of clock, lower part"
+address_offset = 0x0C
+access = "write-only"
+reset_value = 0x00008000
+PRL = { bits = { lsb = 0, width = 16 }, description = "Bits 15:0 of divider - 1, the whole one shouldn't be 0" }
+
+# the register map (RM0008 table 95) has 16 bits
+[DIVH]
+description = "Counter of the divider, higher part"
+address_offset = 0x10
+access = "read-only"
+DIV = { bits = { lsb = 0, width = 4 }, description = "Bits 19:16, it counts down from PRL", original = [{ ref = "RM0008 18.4.4", name = "RTC_DIV" }] }
+
+[DIVL]
+description = "Counter of the divider, lower part"
+address_offset = 0x14
+access = "read-only"
+reset_value = 0x00008000
+DIV = { bits = { lsb = 0, width = 16 }, description = "Bits 15:0", original = [{ ref = "RM0008 18.4.4", name = "RTC_DIV" }] }
+
+[CNTH]
+description = "Counter, higher part"
+address_offset = 0x18
+CNT = { bits = { lsb = 0, width = 16 }, description = "Bits 31:16", original = [{ ref = "RM0008 18.4.5", name = "RTC_CNT" }] }
+
+[CNTL]
+description = "Counter, lower part"
+address_offset = 0x1C
+CNT = { bits = { lsb = 0, width = 16 }, description = "Bits 15:0", original = [{ ref = "RM0008 18.4.5", name = "RTC_CNT" }] }
+
+[ALRH]
+description = "Alarm, higher part"
+address_offset = 0x20
+access = "write-only"
+reset_value = 0x0000FFFF
+ALR = { bits = { lsb = 0, width = 16 }, description = "Bits 31:16", original = [{ ref = "RM0008 18.4.6", name = "RTC_ALR" }] }
+
+[ALRL]
+description = "Alarm, lower part"
+address_offset = 0x24
+access = "write-only"
+reset_value = 0x0000FFFF
+ALR = { bits = { lsb = 0, width = 16 }, description = "Bits 15:0, ALRF is set one count after it", original = [{ ref = "RM0008 18.4.6", name = "RTC_ALR" }] }

@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100 and STM32F103 of STMicroelectronics (Apache-2.0), changed:
+# see rcc_f1.
+#
+# RCC of the value line (F100). It has CFGR2 with a divider of HSE for PLL, TIM15 to TIM17 and
+# CEC. The core and all buses run with at most 24 MHz.
+#
+# By RM0041 Rev 6, not measured.
+
+include = ["rcc_f1"]
+ref = "RM0041 6.3"
+
+# there is one file for both F100, the manual has UART4RST and UART5RST
+[[original]]
+svd = ["STM32F100"]
+extra = [
+    "APB?RSTR.*RST", "APB?ENR.*EN", "AHBENR.*EN"]
+access = { "CSR.*RSTF" = "read-write" }
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+"APB1RSTR.UART?RST" = "USART*RST"
+
+[[original]]
+header = ["stm32f100*"]
+missing = ["CFGR.PLLMUL"]
+extra = ["CFGR.PLLMULL*"]
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+
+[[original]]
+ref = "RM0041 6.3"
+
+[original.name]
+"CFGR.MCOSEL" = "MCO"
+"APB2ENR.GPIO?EN" = "IOP*EN"
+"APB2RSTR.GPIO?RST" = "IOP*RST"
+
+[variants]
+# only in imported chips
+f100 = []
+
+[CFGR]
+PLLSRC = { values = { HSE = false, HSE_PREDIV1 = { value = 1, description = "HSE divided by CFGR2.PREDIV1" } } }
+PLLXTPRE = { description = "The same bit as bit 0 of CFGR2.PREDIV1" }
+PLLMUL = { description = "Multiplier of PLL, for 16 to 24 MHz, changed only when PLL is off" }
+
+[APB2RSTR]
+TIM15RST = { bits = { lsb = 16 }, peripheral = "TIM15" }
+TIM16RST = { bits = { lsb = 17 }, peripheral = "TIM16" }
+TIM17RST = { bits = { lsb = 18 }, peripheral = "TIM17" }
+
+[APB1RSTR]
+CECRST = { bits = { lsb = 30 }, peripheral = "CEC" }
+
+[APB2ENR]
+TIM15EN = { bits = { lsb = 16 }, peripheral = "TIM15" }
+TIM16EN = { bits = { lsb = 17 }, peripheral = "TIM16" }
+TIM17EN = { bits = { lsb = 18 }, peripheral = "TIM17" }
+
+[APB1ENR]
+CECEN = { bits = { lsb = 30 }, peripheral = "CEC" }
+
+[CFGR2]
+description = "Divider of PLL input"
+address_offset = 0x2C
+PREDIV1 = { bits = { lsb = 0, width = 4 }, description = "Divider of HSE for PLL minus 1, changed only when PLL is off" }

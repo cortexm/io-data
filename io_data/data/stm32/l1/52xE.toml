@@ -23,7 +23,7 @@ extra = ["AES", "FSMC", "SDIO", "USB_SRAM"]
 header = ["stm32l152xe"]
 extra = ["OB.*"]
 unused = ["GPIO_OSPEEDER_*", "USB_EP*", "USB_ADDR*", "USB_COUNT*"]
-name = { "irq.DMA?_CH?" = "DMA*_CHANNEL*", "irq.TAMP_STAMP" = "TAMPER_STAMP" }
+name = { "irq.DMA?_CH?" = "DMA*_CHANNEL*", "irq.TAMP_STAMP" = "TAMPER_STAMP", "irq.USB_WKUP" = "USB_FS_WKUP" }
 
 # r2p0, number of interrupts and priority bits by RM0038 10.1. The core was measured
 # (DEV_ID 0x437, REV_ID 0x1000), what is different is in arm/cores/cm3.toml.
@@ -503,5 +503,6 @@ measured = "DEV_ID 0x437, REV_ID 0x1000"
 [USB]
 block = "usb_v1"
 base = 0x40005C00
-irq = { USB_HP = 19, USB_LP = 20, USB_FS_WKUP = 42 }
+irq = { USB_HP = 19, USB_LP = 20, USB_WKUP = 42 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
+original = [{ svd = ["STM32L152"], irq = { USB_HP = 19, USB_LP = 20, USB_FS_WKUP = 42 } }]

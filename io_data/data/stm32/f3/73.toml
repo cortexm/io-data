@@ -203,7 +203,7 @@ irq = { I2C2_EV = 33, I2C2_ER = 34 }
 [USB]
 block = "usb_v1"
 base = 0x40005C00
-irq = { USB_HP = 74, USB_LP = 75, USBWAKEUP = 76 }
+irq = { USB_HP = 74, USB_LP = 75, USB_WKUP = 76 }
 
 # as STM32F303xC.CAN
 [CAN]

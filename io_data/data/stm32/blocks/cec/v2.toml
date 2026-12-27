@@ -3,8 +3,7 @@
 # Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
 # constants and descriptions are ours.
 #
-# Generation 1 is the one of F1, with prescaler and other registers. Other series
-# with this one are not verified in manuals yet.
+# Generation 1 is the one of F100 (cec_v1), with prescaler and other registers.
 #
 # Names, bits and constants are verified in RM0433 Rev 9, names and bits also in RM0091
 # Rev 10 (F0). Flags are cleared only by writing 1, reading of RXDR doesn't clear RXBR.

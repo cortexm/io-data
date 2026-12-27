@@ -3,8 +3,8 @@
 # Derived from SVD files STM32L476 and STM32F407 of STMicroelectronics
 # (Apache-2.0), changed: see sdmmc_v1.
 #
-# SDIO of F2 and F4 (F1 and L1 are not verified yet): the same as sdmmc_v1, but
-# with CE-ATA and with detection of start bit.
+# SDIO of F1, F2, F4 and L1: the same as sdmmc_v1, but with CE-ATA and with detection of
+# start bit.
 #
 # Names, bits and constants are verified in RM0090 Rev 23.
 

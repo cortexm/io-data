@@ -3,8 +3,8 @@
 # Derived from CMSIS headers stm32f423xx and stm32u083xx of STMicroelectronics (Apache-2.0),
 # changed: see aes_f4.
 #
-# AES of STM32U083: aes_f4 with the size of padding, and without the mode of key derivation
-# together with decryption, which is reserved.
+# AES of STM32U083 and STM32WL: aes_f4 with the size of padding, without the mode of key
+# derivation together with decryption, which is reserved, and keys can't be read.
 #
 # The header has also CR.IPRST, SR.KEYVALID and registers IER, ISR and ICR of a newer
 # version. The manual doesn't have them, so they are not here.
@@ -29,3 +29,18 @@ NPBLB = { feature = [] }
 
 [CR.MODE.values]
 KEY_DERIVATION_AND_DECRYPT = false
+
+[KEYRx]
+access = "write-only"
+
+[KEYR4]
+access = "write-only"
+
+[KEYR5]
+access = "write-only"
+
+[KEYR6]
+access = "write-only"
+
+[KEYR7]
+access = "write-only"

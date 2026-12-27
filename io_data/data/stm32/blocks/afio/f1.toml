@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103 and STM32F107 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# AFIO of STM32F1: pins of peripherals, lines of EXTI and pins of the debug port. In other
+# series it is SYSCFG and AFRL and AFRH of GPIO.
+#
+# A field of MAPR or MAPR2 moves all pins of a peripheral together. NONE are pins after reset,
+# FULL all of them moved, PARTIAL only some of them. The field exists only when the chip has the
+# peripheral. Which pins it gives is in the table of pins, and differs between F100 and others.
+#
+# SWJ_CFG is write-only and its value when it is read is undefined, so MAPR can't be changed by
+# read-modify-write only: SWJ_CFG must be always written again. HAL drivers write all its bits
+# as 1 (no effect), when they change another field.
+#
+# Features:
+#   mapr2: MAPR2, not in low and medium density of F101, F102 and F103, and in F105 and F107
+#   adc_etrg: triggers of ADC from TIM8, only F103xE and F103xG
+#   spi3_remap: SPI3, only in F105 and F107. F101 and F103 have SPI3 without it
+#   tim_dma: DMA requests of TIM1, TIM6 and TIM7, only F100
+#   misc: TIM12 and MISC_REMAP, only F100xE. TIM12 of XL density can't be moved
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured. RM0008 has TIM5CH4_IREMAP only in high density
+# value line by the note in 9.4.2, but table 42 has it in high and XL density and in the
+# connectivity line, as headers do.
+
+description = "Alternate functions of pins and lines of EXTI"
+features = ["mapr2", "adc_etrg", "spi3_remap", "tim_dma", "misc"]
+ref = "RM0008 9.4, RM0041 7.4"
+
+# there is one file for all MCUs of a line, with remaps of missing peripherals
+[[original]]
+svd = ["STM32F10[1235]", "STM32F107"]
+extra = [
+    "MAPR2", "MAPR.TIM[1-4]_REMAP", "MAPR.TIM5CH4_IREMAP", "MAPR.USART3_REMAP",
+    "MAPR.CAN_REMAP", "MAPR.ADC[12]_ETRG*_REMAP", "MAPR.ETH_REMAP", "MAPR.MII_RMII_SEL",
+    "MAPR.PTP_PPS_REMAP", "MAPR2.TIM*_REMAP", "MAPR2.FSMC_NADV"]
+
+[[original]]
+svd = ["STM32F10[123]"]
+name = { "MAPR.CAN1_REMAP" = "CAN_REMAP" }
+
+[[original]]
+svd = ["STM32F100"]
+extra = ["MAPR.TIM5CH4_IREMAP", "MAPR2.TIM1[234]_REMAP", "MAPR2.MISC_REMAP", "MAPR2.FSMC_NADV"]
+
+[[original]]
+header = ["stm32f10*"]
+extra = [
+    "MAPR2", "MAPR.TIM1_REMAP", "MAPR.ETH_REMAP", "MAPR.MII_RMII_SEL",
+    "MAPR.PTP_PPS_REMAP", "MAPR.SWJ_CFG.*"]
+name = { "MAPR.CAN1_REMAP" = "CAN_REMAP", "MAPR2.FSMC_NADV" = "FSMC_NADV_REMAP" }
+
+# CAN of F103, the other name is of the connectivity line
+[[original]]
+ref = "RM0008 9.4.2"
+name = { "MAPR.CAN1_REMAP" = "CAN_REMAP" }
+
+[variants]
+# only in imported chips: F101, F102 and F103 x6 and xB
+f10x_xb = []
+f101xe = ["mapr2"]
+f103xe = ["mapr2", "adc_etrg"]
+f105 = ["spi3_remap"]
+f100xb = ["mapr2", "tim_dma"]
+f100xe = ["mapr2", "tim_dma", "misc"]
+
+[EVCR]
+description = "Output of event of the core (EVENTOUT)"
+address_offset = 0x00
+PIN = { bits = { lsb = 0, width = 4 }, description = "Number of the pin" }
+PORT = { bits = { lsb = 4, width = 3 }, description = "Port of the pin", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4 } }
+EVOE = { bits = { lsb = 7 }, description = "EVENTOUT is connected to the pin" }
+
+[MAPR]
+description = "Pins of peripherals and of the debug port"
+address_offset = 0x04
+SPI1_REMAP = { bits = { lsb = 0 }, peripheral = "SPI1", values = { NONE = { value = 0, description = "PA4 to PA7" }, FULL = { value = 1, description = "PA15, PB3, PB4, PB5" } } }
+I2C1_REMAP = { bits = { lsb = 1 }, peripheral = "I2C1", values = { NONE = { value = 0, description = "PB6, PB7" }, FULL = { value = 1, description = "PB8, PB9" } } }
+USART1_REMAP = { bits = { lsb = 2 }, peripheral = "USART1", description = "Only TX and RX", values = { NONE = { value = 0, description = "PA9, PA10" }, FULL = { value = 1, description = "PB6, PB7" } } }
+USART2_REMAP = { bits = { lsb = 3 }, peripheral = "USART2", values = { NONE = { value = 0, description = "PA0 to PA4" }, FULL = { value = 1, description = "PD3 to PD7" } } }
+USART3_REMAP = { bits = { lsb = 4, width = 2 }, peripheral = "USART3", values = { NONE = { value = 0, description = "PB10 to PB14" }, PARTIAL = { value = 1, description = "TX, RX and CK at PC10, PC11 and PC12" }, FULL = { value = 3, description = "PD8 to PD12" } } }
+TIM1_REMAP = { bits = { lsb = 6, width = 2 }, peripheral = "TIM1", values = { NONE = { value = 0, description = "PA8 to PA12, PB12 to PB15" }, PARTIAL = { value = 1, description = "BKIN and CHxN at PA6, PA7, PB0 and PB1" }, FULL = { value = 3, description = "PE7 to PE15" } } }
+TIM2_REMAP = { bits = { lsb = 8, width = 2 }, peripheral = "TIM2", values = { NONE = { value = 0, description = "PA0 to PA3" }, PARTIAL1 = { value = 1, description = "CH1, ETR and CH2 at PA15 and PB3" }, PARTIAL2 = { value = 2, description = "CH3 and CH4 at PB10 and PB11" }, FULL = { value = 3, description = "PA15, PB3, PB10, PB11" } } }
+TIM3_REMAP = { bits = { lsb = 10, width = 2 }, peripheral = "TIM3", description = "Not ETR", values = { NONE = { value = 0, description = "PA6, PA7, PB0, PB1" }, PARTIAL = { value = 2, description = "CH1 and CH2 at PB4 and PB5" }, FULL = { value = 3, description = "PC6 to PC9" } } }
+TIM4_REMAP = { bits = { lsb = 12 }, peripheral = "TIM4", description = "Not ETR", values = { NONE = { value = 0, description = "PB6 to PB9" }, FULL = { value = 1, description = "PD12 to PD15" } } }
+CAN1_REMAP = { bits = { lsb = 13, width = 2 }, peripheral = "CAN1", values = { NONE = { value = 0, description = "PA11, PA12" }, PARTIAL = { value = 2, description = "PB8, PB9" }, FULL = { value = 3, description = "PD0, PD1" } } }
+PD01_REMAP = { bits = { lsb = 15 }, description = "PD0 and PD1 are at pins OSC_IN and OSC_OUT, only for packages with 36, 48 and 64 pins, others have PD0 and PD1 at their own pins" }
+TIM5CH4_IREMAP = { bits = { lsb = 16 }, peripheral = "TIM5", description = "Input of TIM5_CH4, LSI can be measured by it", values = { PA3 = 0, LSI = 1 } }
+ADC1_ETRGINJ_REMAP = { bits = { lsb = 17 }, feature = "adc_etrg", description = "External trigger of injected channels", values = { EXTI15 = 0, TIM8_CC4 = 1 } }
+ADC1_ETRGREG_REMAP = { bits = { lsb = 18 }, feature = "adc_etrg", description = "External trigger of regular channels", values = { EXTI11 = 0, TIM8_TRGO = 1 } }
+ADC2_ETRGINJ_REMAP = { bits = { lsb = 19 }, feature = "adc_etrg", description = "External trigger of injected channels", values = { EXTI15 = 0, TIM8_CC4 = 1 } }
+ADC2_ETRGREG_REMAP = { bits = { lsb = 20 }, feature = "adc_etrg", description = "External trigger of regular channels", values = { EXTI11 = 0, TIM8_TRGO = 1 } }
+ETH_REMAP = { bits = { lsb = 21 }, peripheral = "ETH", description = "Only RX_DV (CRS_DV) and RXD0 to RXD3", values = { NONE = { value = 0, description = "PA7, PC4, PC5, PB0, PB1" }, FULL = { value = 1, description = "PD8 to PD12" } } }
+CAN2_REMAP = { bits = { lsb = 22 }, peripheral = "CAN2", values = { NONE = { value = 0, description = "PB12, PB13" }, FULL = { value = 1, description = "PB5, PB6" } } }
+MII_RMII_SEL = { bits = { lsb = 23 }, peripheral = "ETH", description = "Interface of PHY, changed only when ETH is in reset or without clock", values = { MII = 0, RMII = 1 } }
+SWJ_CFG = { bits = { lsb = 24, width = 3 }, access = "write-only", description = "Pins of the debug port, other ones are free for GPIO", values = { FULL = { value = 0, description = "JTAG and SWD" }, NO_NJTRST = { value = 1, description = "JTAG without NJTRST, and SWD" }, SWD = { value = 2, description = "Only SWD" }, OFF = { value = 4, description = "None" } } }
+SPI3_REMAP = { bits = { lsb = 28 }, feature = "spi3_remap", peripheral = "SPI3", values = { NONE = { value = 0, description = "PA15, PB3, PB4, PB5" }, FULL = { value = 1, description = "PA4, PC10, PC11, PC12" } } }
+TIM2ITR1_IREMAP = { bits = { lsb = 29 }, peripheral = "OTG_FS", description = "Internal trigger ITR1 of TIM2", values = { ETH_PTP = 0, OTG_FS_SOF = 1 } }
+PTP_PPS_REMAP = { bits = { lsb = 30 }, peripheral = "ETH", description = "PTP_PPS is at PB5" }
+
+[EXTICR1]
+description = "Pins of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR2]
+description = "Pins of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR3]
+description = "Pins of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR4]
+description = "Pins of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+# TIM13 and TIM14 have other pins in F100xE than in XL density
+[MAPR2]
+description = "Pins and DMA requests of peripherals"
+address_offset = 0x1C
+feature = "mapr2"
+TIM15_REMAP = { bits = { lsb = 0 }, peripheral = "TIM15", values = { NONE = { value = 0, description = "PA2, PA3" }, FULL = { value = 1, description = "PB14, PB15" } } }
+TIM16_REMAP = { bits = { lsb = 1 }, peripheral = "TIM16", values = { NONE = { value = 0, description = "PB8" }, FULL = { value = 1, description = "PA6" } } }
+TIM17_REMAP = { bits = { lsb = 2 }, peripheral = "TIM17", values = { NONE = { value = 0, description = "PB9" }, FULL = { value = 1, description = "PA7" } } }
+CEC_REMAP = { bits = { lsb = 3 }, peripheral = "CEC", values = { NONE = { value = 0, description = "PB8" }, FULL = { value = 1, description = "PB10" } } }
+TIM1_DMA_REMAP = { bits = { lsb = 4 }, feature = "tim_dma", description = "DMA requests of TIM1_CH1 and TIM1_CH2", values = { DMA1_CH2_CH3 = 0, DMA1_CH6 = 1 } }
+TIM9_REMAP = { bits = { lsb = 5 }, peripheral = "TIM9", values = { NONE = { value = 0, description = "PA2, PA3" }, FULL = { value = 1, description = "PE5, PE6" } } }
+TIM10_REMAP = { bits = { lsb = 6 }, peripheral = "TIM10", values = { NONE = { value = 0, description = "PB8" }, FULL = { value = 1, description = "PF6" } } }
+TIM11_REMAP = { bits = { lsb = 7 }, peripheral = "TIM11", values = { NONE = { value = 0, description = "PB9" }, FULL = { value = 1, description = "PF7" } } }
+TIM13_REMAP = { bits = { lsb = 8 }, peripheral = "TIM13", values = { NONE = { value = 0, description = "PA6, in F100xE PC8" }, FULL = { value = 1, description = "PF8, in F100xE PB0" } } }
+TIM14_REMAP = { bits = { lsb = 9 }, peripheral = "TIM14", values = { NONE = { value = 0, description = "PA7, in F100xE PC9" }, FULL = { value = 1, description = "PF9, in F100xE PB1" } } }
+FSMC_NADV = { bits = { lsb = 10 }, peripheral = "FSMC", description = "Signal NADV isn't connected, its pin is free" }
+# by the manual requests of low and medium density are always at DMA1, they have no DMA2, but
+# the bit is there without any note and also in the header (unverified)
+TIM67_DAC_DMA_REMAP = { bits = { lsb = 11 }, feature = "tim_dma", description = "DMA requests of TIM6, TIM7 and DAC", values = { DMA2_CH3_CH4 = 0, DMA1_CH3_CH4 = 1 } }
+TIM12_REMAP = { bits = { lsb = 12 }, feature = "misc", peripheral = "TIM12", values = { NONE = { value = 0, description = "PC4, PC5" }, FULL = { value = 1, description = "PB12, PB13" } } }
+MISC_REMAP = { bits = { lsb = 13 }, feature = "misc", description = "Trigger 3 of DAC and trigger of TIM1 and TIM3 from TIM5 or TIM15. With TIM15 also channel 5 of DMA2 has its own interrupt 60, otherwise it is shared with channel 4", values = { TIM5 = 0, TIM15 = 1 } }

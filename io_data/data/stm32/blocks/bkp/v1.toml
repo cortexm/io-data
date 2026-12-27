@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103 and STM32F107 of STMicroelectronics
+# (Apache-2.0), changed: registers as arrays, constants and descriptions are ours.
+#
+# Backup registers of STM32F1, a peripheral of its own there, in other series they are in RTC or
+# TAMP. It keeps its content by VBAT, a system reset doesn't change it. Writing needs clocks of
+# BKP and PWR (RCC.APB1ENR) and PWR.CR.DBP. The tamper event resets all DR registers.
+#
+# Number of DR registers:
+#   10: low and medium density (F100xB, F101, F102 and F103 x6 and xB)
+#   42: high density, XL and connectivity line (F101 and F103 xE and xG, F105, F107), feature
+#       `dr42`
+#   20: only F100xE (bkp_v1_20dr)
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured.
+
+description = "Backup registers, tamper and calibration of RTC"
+features = ["dr42"]
+ref = "RM0008 6.4, RM0041 5.4"
+
+# there is one file for all MCUs of a line
+[[original]]
+svd = ["STM32F10[123]"]
+extra = ["DR1[1-9]", "DR[234][0-9]"]
+
+[variants]
+# only in imported chips
+f10x_xb = []
+f10x_xe = ["dr42"]
+
+[DR]
+description = "Data 1 to 10"
+address_offset = 0x04
+count = 10
+first = 1
+D = { bits = { lsb = 0, width = 16 }, description = "Data of user", original = [{ svd = ["STM32F10[012357]"], name = "Dx" }] }
+
+[RTCCR]
+description = "Calibration of RTC and its output to pin TAMPER"
+address_offset = 0x2C
+CAL = { bits = { lsb = 0, width = 7 }, description = "Clock pulses ignored in each 2^20 of them, it only slows RTC down" }
+CCO = { bits = { lsb = 7 }, description = "Clock of RTC divided by 64 on the pin" }
+ASOE = { bits = { lsb = 8 }, description = "Pulse selected by ASOS on the pin" }
+ASOS = { bits = { lsb = 9 }, description = "Source of the pulse", values = { ALARM = 0, SECOND = 1 } }
+
+[CR]
+description = "Control of tamper"
+address_offset = 0x30
+TPE = { bits = { lsb = 0 }, description = "Pin TAMPER is used for tamper detection" }
+TPAL = { bits = { lsb = 1 }, description = "Active level of the pin", values = { HIGH = 0, LOW = 1 } }
+
+[CSR]
+description = "Control and status of tamper"
+address_offset = 0x34
+CTE = { bits = { lsb = 0 }, access = "write-only", description = "Clear TEF" }
+CTI = { bits = { lsb = 1 }, access = "write-only", description = "Clear TIF" }
+TPIE = { bits = { lsb = 2 }, description = "Interrupt by tamper" }
+TEF = { bits = { lsb = 8 }, access = "read-only", description = "Tamper event" }
+TIF = { bits = { lsb = 9 }, access = "read-only", description = "Interrupt by tamper" }
+
+[DRx]
+description = "Data 11 to 42"
+address_offset = 0x40
+feature = "dr42"
+count = 32
+first = 11
+D = { bits = { lsb = 0, width = 16 }, description = "Data of user", original = [{ svd = ["STM32F10[12357]"], name = "DRx" }, { svd = ["STM32F10[12357]"], name = "Dx" }] }

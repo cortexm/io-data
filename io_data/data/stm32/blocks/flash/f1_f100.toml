@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100 and STM32F303 of STMicroelectronics (Apache-2.0), changed:
+# see flash_f1.
+#
+# The same as flash_f1, but without wait states and prefetch, F100 has at most 24 MHz. Pages have
+# 1 KB in F100xB and 2 KB in F100xE.
+#
+# ACR and addresses of registers are by RM0041 Rev 6. The rest is in PM0063, which wasn't
+# available, it is by CMSIS headers, HAL drivers and SVD, which agree (unverified). Nothing was
+# measured.
+
+include = ["flash_f1"]
+features = []
+ref = "RM0041 2.3.3"
+
+# there is only one bank
+KEYR2 = false
+SR2 = false
+CR2 = false
+AR2 = false
+
+[[original]]
+svd = ["STM32F100"]
+
+[original.name]
+"KEYR.FKEYR" = "KEY"
+"OPTKEYR.OPTKEYR" = "OPTKEY"
+"SR.WRPERR" = "WRPRTERR"
+
+[[original]]
+header = ["stm32f100*"]
+extra = ["OBR.USER"]
+name = { "SR.WRPERR" = "WRPRTERR", "OBR.WDG_SW" = "IWDG_SW" }
+
+[variants]
+# only in imported chips
+f100 = []
+
+[ACR]
+reset_value = 0
+LATENCY = false
+PRFTBE = false
+PRFTBS = false
+
+[OBR]
+BFB2 = false

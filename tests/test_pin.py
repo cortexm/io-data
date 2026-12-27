@@ -4,6 +4,8 @@ import collections
 import contextlib
 import fnmatch
 import io
+import pathlib
+import tempfile
 import types
 import unittest
 
@@ -184,6 +186,58 @@ class TestTool(unittest.TestCase):
         self.assertEqual(
             _pin.parse_table(_reader.tomllib.loads(text), 't1'), table)
 
+    def test_remaps(self):
+        """Remaps of F1 are settings of fields in AFIO"""
+        def signal(name, *blocks):
+            items = ''.join(
+                f'<RemapBlock Name="{block}">' + (
+                    '<SpecificParameter Name="GPIO_AF"><PossibleValue>'
+                    f'__HAL_AFIO_REMAP_{macro}</PossibleValue></SpecificParameter>'
+                    if macro else '') + '</RemapBlock>'
+                for block, macro in blocks)
+            return f'<PinSignal Name="{name}">{items}</PinSignal>'
+        text = (
+            f'<IP xmlns="{_pins._XMLNS.strip("{}")}"><GPIO_Pin Name="PA15">'
+            + signal(
+                'TIM2_CH1', ('TIM2_REMAP1', 'TIM2_PARTIAL_1'),
+                ('TIM2_REMAP3', 'TIM2_ENABLE'))
+            + signal('SPI3_NSS', ('SPI3_REMAP0', None))
+            + signal('I2S3_WS', ('I2S3_REMAP0', None))
+            + '</GPIO_Pin><GPIO_Pin Name="PB8">'
+            + signal('CAN_RX', ('CAN_REMAP1', 'CAN1_2'))
+            + signal('I2C1_SCL', ('I2C1_REMAP1', 'I2C1_ENABLE'))
+            + '</GPIO_Pin></IP>')
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory)
+            (path / 'IP').mkdir()
+            (path / 'IP' / 'GPIO-X_Modes.xml').write_text(text, encoding='utf-8')
+            remaps = _pins._remaps(path, 'X')
+        self.assertEqual(remaps, {
+            ('PA15', 'TIM2_CH1'): ['TIM2_REMAP=PARTIAL1', 'TIM2_REMAP=FULL'],
+            ('PA15', 'SPI3_NSS'): ['SPI3_REMAP=NONE'],
+            ('PA15', 'I2S3_WS'): ['SPI3_REMAP=NONE'],
+            ('PB8', 'CAN_RX'): ['CAN1_REMAP=PARTIAL'],
+            ('PB8', 'I2C1_SCL'): ['I2C1_REMAP=FULL']})
+
+    def test_remapped(self):
+        """Function without its field is only at the pin after reset"""
+        for settings, expected in (
+                (['TIM2_REMAP=PARTIAL1', 'TIM2_REMAP=FULL'],
+                 ('TIM2_REMAP=PARTIAL1', 'TIM2_REMAP=FULL')),
+                (['SPI3_REMAP=NONE'], None), (['SPI3_REMAP=FULL'], False)):
+            with self.subTest(settings):
+                self.assertEqual(
+                    _pins._remapped(settings, {'TIM2_REMAP'}), expected)
+
+    def test_remapped_text(self):
+        """More possibilities are a list, one of them is only a text"""
+        text = _pins.table_text('X', {'PA15': {
+            'TIM2_CH1': ('TIM2_REMAP=PARTIAL1', 'TIM2_REMAP=FULL'),
+            'SPI1_NSS': ('SPI1_REMAP=FULL',), 'JTDI': None}})
+        self.assertEqual(_reader.tomllib.loads(text)['PA15'], {
+            'TIM2_CH1': ['TIM2_REMAP=PARTIAL1', 'TIM2_REMAP=FULL'],
+            'SPI1_NSS': 'SPI1_REMAP=FULL', 'JTDI': True})
+
     def test_datasheet(self):
         """Words of a page are divided to pins and columns by their coordinates"""
         def word(x, y, text):
@@ -284,6 +338,12 @@ class TestData(unittest.TestCase):
                 ('STM32F030x8', 'PF6', 'I2C2_SCL', 0)):
             with self.subTest(name, function=function):
                 self.assertEqual(self.chips[name].pins[pin][function], number)
+        # RM0008 table 54, one bit of AFIO instead of the number
+        places = self.chips['STM32F103xB'].function_pins('USART1_TX')
+        self.assertEqual(
+            {pin: [[(item.field, item.value) for item in items] for items in ways]
+             for pin, ways in places.items()},
+            {'PA9': [[('USART1_REMAP', 0)]], 'PB6': [[('USART1_REMAP', 1)]]})
         chip = self.chips['STM32F407']
         self.assertEqual(
             chip.function_pins('USART1_TX'), {'PA9': 7, 'PB6': 7})

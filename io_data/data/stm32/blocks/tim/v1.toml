@@ -22,6 +22,8 @@
 #   tim_v1_2ch_l1                                  TIM9
 #   tim_v1_2ch_break                                              TIM15
 #
+# F1 has also tim_v1_f1, tim_v1_2ch_f1 and tim_v1_1ch_break_f1.
+#
 # Features ch56, bkf, break2, af, tisel and ts5 of tim_v2 are never used here, occs is
 # only in TIM2 to TIM4 of L1 and in TIM1 to TIM3 of F0.
 #

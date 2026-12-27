@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed: see
+# usart_v1.
+#
+# USART and UART of F101, F102, F103, F105 and F107: usart_v1 without oversampling by 8 and
+# without the method of one sample. F100 has both of them, so it has usart_v1.
+#
+# UART4 and UART5 have none of the features. UART5 has no DMA (RM0008 table 197, 27.6.6), its
+# CR3.DMAR and DMAT do nothing.
+#
+# By RM0008 Rev 21, not measured.
+
+include = ["usart_v1"]
+ref = "RM0008 27.6"
+original = [{ ref = "RM0008 27.6.1", name = { "SR.NF" = "NE" } }]
+
+[variants]
+# only in imported chips
+f101_f107 = ["sync", "smartcard", "flow"]
+
+[BRR]
+description = "Divider of clock, in 1/16"
+DIV_FRACTION = { description = "Fraction" }
+
+[CR1]
+OVER8 = false
+
+[CR3]
+ONEBIT = false

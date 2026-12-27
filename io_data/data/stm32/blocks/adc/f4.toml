@@ -4,9 +4,8 @@
 # arrays, sampling times of channels as fields, constants and descriptions are
 # ours.
 #
-# 12 bit ADC of F2 and F4. ADC of F1 is older (calibration, no resolution), the
-# one of F7 should be the same, they are not verified yet. Registers common for
-# all ADC are in adc_common_f4.
+# 12 bit ADC of F2, F4 and F7. ADC of F1 is older (calibration, no resolution), it is
+# adc_f1. Registers common for all ADC are in adc_common_f4.
 #
 # Triggers (EXTSEL, JEXTSEL) are the same in all MCUs of RM0090. What is connected to
 # channels isn't described.

@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F100, STM32F103 and STM32F107 of STMicroelectronics
+# (Apache-2.0), changed: fields as arrays, constants and descriptions are ours.
+#
+# The first generation of GPIO, only in STM32F1. Mode and configuration of a pin are in 4 bits
+# of CRL or CRH, there are no numbers of alternate functions, peripherals are moved to other
+# pins by AFIO.MAPR and MAPR2. All ports of all F1 are the same, smaller packages don't have
+# all their pins.
+#
+# Names of fields in IDR and ODR are the ones of gpio_v2.
+#
+# By RM0008 Rev 21 and RM0041 Rev 6, not measured.
+
+description = "General purpose I/O port"
+features = []
+ref = "RM0008 9.2, RM0041 7.2"
+
+[[original]]
+svd = ["STM32F10[012357]"]
+name = { "IDR.ID*" = "IDR*", "ODR.OD*" = "ODR*" }
+
+[[original]]
+header = ["stm32f10*"]
+extra = ["CRL.MODE", "CRL.CNF", "CRH.MODE", "CRH.CNF"]
+name = { "IDR.ID*" = "IDR*", "ODR.OD*" = "ODR*" }
+
+[variants]
+# only in imported chips
+f1 = []
+
+[CRL]
+description = "Configuration of pins 0 to 7"
+address_offset = 0x00
+reset_value = 0x44444444
+
+[CRL.MODE]
+description = "Direction and the highest speed of output"
+bits = { lsb = 0, width = 2, count = 8, step = 4 }
+values = { INPUT = 0, OUTPUT_10MHZ = 1, OUTPUT_2MHZ = 2, OUTPUT_50MHZ = 3 }
+
+# the meaning depends on MODE, both are in the name: of an input, then of an output
+[CRL.CNF]
+description = "Configuration, another one for input and for output"
+bits = { lsb = 2, width = 2, count = 8, step = 4 }
+
+[CRL.CNF.values]
+ANALOG_PUSH_PULL = { value = 0, description = "Analog input, or push-pull output" }
+FLOATING_OPEN_DRAIN = { value = 1, description = "Floating input, or open-drain output" }
+PULL_ALTERNATE_PUSH_PULL = { value = 2, description = "Input with pull-up (ODR is 1) or pull-down (ODR is 0), or push-pull output of a peripheral" }
+ALTERNATE_OPEN_DRAIN = { value = 3, description = "Open-drain output of a peripheral, reserved for input" }
+
+[CRH]
+description = "Configuration of pins 8 to 15"
+address_offset = 0x04
+reset_value = 0x44444444
+
+[CRH.MODE]
+description = "Direction and the highest speed of output"
+bits = { lsb = 0, width = 2, count = 8, step = 4, first = 8 }
+values = { INPUT = 0, OUTPUT_10MHZ = 1, OUTPUT_2MHZ = 2, OUTPUT_50MHZ = 3 }
+
+[CRH.CNF]
+description = "Configuration, another one for input and for output"
+bits = { lsb = 2, width = 2, count = 8, step = 4, first = 8 }
+
+[CRH.CNF.values]
+ANALOG_PUSH_PULL = { value = 0, description = "Analog input, or push-pull output" }
+FLOATING_OPEN_DRAIN = { value = 1, description = "Floating input, or open-drain output" }
+PULL_ALTERNATE_PUSH_PULL = { value = 2, description = "Input with pull-up (ODR is 1) or pull-down (ODR is 0), or push-pull output of a peripheral" }
+ALTERNATE_OPEN_DRAIN = { value = 3, description = "Open-drain output of a peripheral, reserved for input" }
+
+# after reset it depends on pins
+[IDR]
+description = "Input data"
+address_offset = 0x08
+access = "read-only"
+ID = { bits = { lsb = 0, count = 16 }, description = "Input level of pin" }
+
+[ODR]
+description = "Output data, for input it selects pull-up or pull-down"
+address_offset = 0x0C
+OD = { bits = { lsb = 0, count = 16 }, description = "Output level of pin" }
+
+[BSRR]
+description = "Set and reset of outputs"
+address_offset = 0x10
+access = "write-only"
+BS = { bits = { lsb = 0, count = 16 }, description = "Set output of pin, it has priority over reset" }
+BR = { bits = { lsb = 16, count = 16 }, description = "Reset output of pin" }
+
+[BRR]
+description = "Reset of outputs"
+address_offset = 0x14
+access = "write-only"
+BR = { bits = { lsb = 0, count = 16 }, description = "Reset output of pin" }
+
+[LCKR]
+description = "Lock of the configuration (CRL and CRH)"
+address_offset = 0x18
+LCK = { bits = { lsb = 0, count = 16 }, description = "Lock configuration of pin" }
+LCKK = { bits = { lsb = 16 }, description = "Lock key, configuration is locked until reset" }

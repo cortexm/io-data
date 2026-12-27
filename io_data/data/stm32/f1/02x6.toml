@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32F102, CMSIS header stm32f102x6 (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32F101x6 is here, both have the same DEV_ID.
+
+include = ["STM32F101x6"]
+devices = ["STM32F102x4", "STM32F102x6"]
+imported = true
+incomplete = false
+svd = "STM32F102"
+
+[core]
+interrupts = 43
+
+[memory.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = 512
+access = "rw"
+dma = []
+peripheral = "USB"
+spread = 2
+ref = "RM0008 3.3 (table 3), 23.3, 23.5.3"
+
+[clocks.max]
+SYSCLK = 48
+HCLK = 48
+PCLK2 = 48
+PCLK1 = false
+
+[[clocks.flash]]
+"ACR.LATENCY" = [24, 48]
+
+# by the manual, not compared with a described chip
+[USB]
+block = "usb_v1"
+base = 0x40005C00
+irq = { USB_HP = 19, USB_LP = 20, USB_WKUP = 42 }

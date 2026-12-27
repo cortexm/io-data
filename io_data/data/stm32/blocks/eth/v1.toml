@@ -5,8 +5,8 @@
 # fields added, wrong bits, names, access and reset values fixed, constants and
 # descriptions are ours.
 #
-# Ethernet of F4 (F107, F2 and F7 are not verified yet): MAC for 10 and 100 Mbit/s
-# with MII or RMII. Ethernet of H5 and H7 is another generation (eth_h7).
+# Ethernet of F2, F4 and F7: MAC for 10 and 100 Mbit/s with MII or RMII. F107 has
+# eth_v1_f1, Ethernet of H5 and H7 is another generation (eth_h7).
 #
 # Names, bits and constants are verified in RM0090 Rev 23. Descriptors in memory
 # are not described here.

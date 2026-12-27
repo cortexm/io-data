@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM2 to TIM5 of F1: the same as tim_v1, all of them have 16 bits, but they don't have
+# CCER.CCxNP, so a capture can't be at both edges. TIM1 and TIM8 have these bits
+# (tim_v1_advanced).
+#
+# Which MCU has which variant:
+#   f101_f107: all MCUs of RM0008 (F101, F102, F103, F105 and F107)
+#   f100: with SMCR.OCCS, which RM0008 has reserved
+#
+# By RM0008 Rev 21 and RM0041 Rev 6 (F100), not measured.
+
+include = ["tim_v1"]
+ref = "RM0008 15.4, RM0041 13.4"
+original = []
+
+[variants]
+# only in imported chips
+f101_f107 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
+# only in imported chips
+f100 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+
+[CCER]
+CC1P = { description = "Output is active low, or capture at the falling edge" }
+CC1NP = false
+CC2P = { description = "Output is active low, or capture at the falling edge" }
+CC2NP = false
+CC3P = { description = "Output is active low, or capture at the falling edge" }
+CC3NP = false
+CC4P = { description = "Output is active low, or capture at the falling edge" }
+CC4NP = false

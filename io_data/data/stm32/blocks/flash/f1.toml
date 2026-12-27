@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F103, STM32F107 and STM32F303 of STMicroelectronics (Apache-2.0),
+# changed: see flash_f3.
+#
+# The same as flash_f3, but with another layout of OBR and without CR.OBL_LAUNCH, new option
+# bytes are loaded only by a reset. Pages have 1 KB in low and medium density, 2 KB in others.
+# Option bytes are at 0x1FFFF800. F100 has flash_f1_f100.
+#
+# XL density (F101xG and F103xG) has registers of bank 2 (feature `bank2`), from 0x08080000.
+# Option bytes and OBR are shared, they are controlled by registers of bank 1.
+#
+# ACR and addresses of registers are by RM0008 Rev 21. The rest is in PM0075 and PM0068, which
+# weren't available, it is by CMSIS headers, HAL drivers and SVD, which agree (unverified).
+# Nothing was measured.
+
+include = ["flash_f3"]
+features = ["bank2"]
+ref = "RM0008 3.3.3"
+
+[[original]]
+svd = ["STM32F10[12357]"]
+
+[original.name]
+"KEYR.FKEYR" = "KEY"
+"OPTKEYR.OPTKEYR" = "OPTKEY"
+"SR.WRPERR" = "WRPRTERR"
+
+# registers of bank 2 are only in the manual and in the header
+[[original]]
+svd = ["STM32F10[13]"]
+missing = ["KEYR2", "SR2", "CR2", "AR2", "OBR.BFB2"]
+
+[[original]]
+header = ["stm32f10*"]
+extra = ["OBR.USER"]
+
+[original.name]
+"SR.WRPERR" = "WRPRTERR"
+"SR2.WRPERR" = "WRPRTERR"
+"OBR.WDG_SW" = "IWDG_SW"
+
+# macros of bank 2
+[[original]]
+header = ["stm32f10[13]xg"]
+
+[original.name]
+"KEYR2.FKEYR" = "FKEYR2"
+"OPTKEYR.OPTKEYR" = "OPTKEYR2"
+"AR.FAR" = "FAR2"
+"AR2.FAR" = "FAR2"
+
+[variants]
+# only in imported chips
+f10x = []
+f10x_xg = ["bank2"]
+
+[ACR]
+LATENCY = { description = "Number of wait states, one for each 24 MHz of SYSCLK" }
+HLFCYA = { description = "Half cycle access, only for at most 8 MHz, without PLL and with HPRE = DIV1" }
+
+[SR]
+unverified = true
+
+[CR]
+unverified = true
+OBL_LAUNCH = false
+
+# All bits are 1 in erased option bytes, reset value is the one of options from factory.
+[OBR]
+unverified = true
+reset_value = 0x03FFFFFC
+# reserved bits aren't defined
+reset_mask = 0x03FFFC1F
+RDPRT = { bits = { lsb = 1, width = 1 }, description = "Read protection", values = { LEVEL0 = false, LEVEL1 = false, LEVEL2 = false } }
+WDG_SW = { bits = { lsb = 2 } }
+NRST_STOP = { bits = { lsb = 3 } }
+NRST_STDBY = { bits = { lsb = 4 } }
+NBOOT1 = false
+VDDA_MONITOR = false
+SRAM_PE = false
+BFB2 = { bits = { lsb = 5 }, feature = "bank2", description = "Bank for boot from flash", values = { BANK2 = 0, BANK1 = 1 } }
+DATA0 = { bits = { lsb = 10 } }
+DATA1 = { bits = { lsb = 18 } }
+
+[WRPR]
+unverified = true
+WRP = { description = "Each bit is for 4 pages with 1 KB, or for 2 pages with 2 KB and the last one for all from page 62" }
+
+[KEYR2]
+description = "Unlock CR2, by the same keys as KEYR"
+address_offset = 0x44
+access = "write-only"
+feature = "bank2"
+unverified = true
+FKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SR2]
+description = "Status of bank 2"
+address_offset = 0x4C
+write_action = "oneToClear"
+feature = "bank2"
+unverified = true
+BSY = { bits = { lsb = 0 }, access = "read-only", description = "Operation is running" }
+PGERR = { bits = { lsb = 2 }, description = "Programmed address wasn't erased" }
+WRPERR = { bits = { lsb = 4 }, description = "Protected from writing" }
+EOP = { bits = { lsb = 5 }, description = "Operation finished" }
+
+[CR2]
+description = "Control of bank 2, locked"
+address_offset = 0x50
+reset_value = 0x00000080
+feature = "bank2"
+unverified = true
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of page" }
+MER = { bits = { lsb = 2 }, description = "Erase of all pages of the bank" }
+STRT = { bits = { lsb = 6 }, write_action = "oneToSet", description = "Start erase, cleared by hardware" }
+LOCK = { bits = { lsb = 7 }, write_action = "oneToSet", description = "CR2 is locked, unlocked by KEYR2" }
+ERRIE = { bits = { lsb = 10 }, description = "Interrupt by PGERR and WRPERR" }
+EOPIE = { bits = { lsb = 12 }, description = "Interrupt by EOP" }
+
+[AR2]
+description = "Address in the erased page of bank 2"
+address_offset = 0x54
+access = "write-only"
+feature = "bank2"
+unverified = true
+FAR = { bits = { lsb = 0, width = 32 } }
