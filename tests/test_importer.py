@@ -276,6 +276,14 @@ class TestProposal(unittest.TestCase):
     def test_without_reference(self):
         """Peripherals given by a manual have existing blocks and features"""
         data = _reader.Data()
+        # one variant is for all instances of the chip
+        used = {}
+        for (chip, _), (block, features) in (
+                importer._BLOCKS_WITHOUT_REFERENCE.items()):
+            used.setdefault((chip, block), set()).update(features)
+        for (chip, block), features in used.items():
+            with self.subTest(chip=chip, block=block):
+                data.block('stm32', block).variant(features)
         for (chip, name), (block, features) in (
                 importer._BLOCKS_WITHOUT_REFERENCE.items()):
             with self.subTest(chip=chip, name=name):
@@ -284,7 +292,6 @@ class TestProposal(unittest.TestCase):
                     importer.Instance(name, 0, 0x400, name, [name]))
                 self.assertTrue(proposal.is_usable)
                 self.assertEqual(proposal.features, features)
-                data.block('stm32', block).variant(features)
                 self.assertEqual(
                     importer._peripheral_table(
                         chip, proposal, None, {}, {}, {}).get('block'), block)
@@ -713,7 +720,10 @@ class TestMemories(unittest.TestCase):
                         continue
                     old = base.get(name, {})
                     for key, value in item.items():
-                        self.assertNotEqual(old.get(key, False), value, key)
+                        # address 0 is equal to False
+                        self.assertFalse(
+                            key not in old and value is False
+                            or key in old and old[key] == value, key)
 
     def test_used(self):
         """Each memory is in some chip of its group"""

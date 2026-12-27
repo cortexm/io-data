@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS headers stm32f746xx and stm32f769xx of
+# STMicroelectronics (Apache-2.0), changed: see exti_f4.
+#
+# EXTI of STM32F7: exti_f4 with line 23, wake up of LPTIM1. Line 19 (Ethernet) is reserved
+# in F72x and F73x, but it is in their SVD files and headers. Features:
+#   line24: MDIOS, only in F76x and F77x
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["exti_f4"]
+ref = "RM0385 11.9, RM0410 11.9, RM0431 10.9"
+features = ["line24"]
+
+[[original]]
+svd = ["STM32F7*"]
+missing = ["*.*2[34]"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32f7*"]
+extra = ["IMR.IM"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[variants]
+# only in imported chips
+f7 = []
+f76x = ["line24"]
+
+[IMR]
+IM = { bits = { count = 24 } }
+IM24 = { bits = { lsb = 24 }, feature = "line24" }
+
+[EMR]
+EM = { bits = { count = 24 } }
+EM24 = { bits = { lsb = 24 }, feature = "line24" }
+
+[RTSR]
+RT = { bits = { count = 24 } }
+RT24 = { bits = { lsb = 24 }, feature = "line24" }
+
+[FTSR]
+FT = { bits = { count = 24 } }
+FT24 = { bits = { lsb = 24 }, feature = "line24" }
+
+[SWIER]
+SWI = { bits = { count = 24 } }
+SWI24 = { bits = { lsb = 24 }, feature = "line24" }
+
+[PR]
+PIF = { bits = { count = 24 } }
+PIF24 = { bits = { lsb = 24 }, feature = "line24" }

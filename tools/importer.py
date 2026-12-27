@@ -68,6 +68,7 @@ _HEADER_NAME = re.compile(
     r'stm32(wba\d[0-9a-wyz]|w[bl][0-9a-wyz]{2}|[a-z]\d[0-9a-z]\d)([0-9a-z]{2,3})?')
 # headers with another name than their MCUs have
 _SHARED_HEADERS = {
+    'stm32f769xx': ('F768', 'F769'), 'stm32f779xx': ('F778', 'F779'),
     'stm32wl3xx': ('WL30', 'WL31', 'WL33'), 'stm32wl3rx': ('WL3R',)}
 _LINE = r'WBA\d\w|\w{4}'
 # STM32F303CB, STM32L151CB-A, STM32WBA52CG
@@ -90,9 +91,14 @@ _SERIES = {
 # series which has no described MCU, but it is an older or newer version of another one,
 # with the same triggers and DMA requests (L4+ has them by docs/import)
 _FAMILIES = {'f2': 'f4', 'l4plus': 'l4'}
-# cores of series without a described MCU: chip of another series with the same revision
-# of the core and what differs from it, number of interrupts and priority bits are from
-# the header
+# F7 by manuals: RM0385, RM0410 and RM0431
+_F74X = ('45', '46', '50', '56')
+_F76X = ('65', '67', '68', '69', '77', '78', '79')
+_F72X = ('22', '23', '30', '32', '33')
+_F7 = (*_F74X, *_F76X, *_F72X)
+# cores of series (or lines) without a described MCU: chip of another series with the
+# same core and what differs from it, number of interrupts and priority bits are from the
+# header
 _CORES = {
     # 15000 by RM0033 8.1.2, bits SKEW and NOREF are as measured on F407
     'f2': ('STM32L152xE', {
@@ -100,6 +106,21 @@ _CORES = {
     # RM0432 15.2
     'l4plus': ('STM32L476', {
         'SYSTICK': {'reset_value': {'CALIB': 0x40003A97}}}),
+    # PM0253 tables 11 to 13: 8 regions of MPU, no CTI and no ECC, only F76x and F77x have
+    # double precision. Revision is by the headers, r0p1 in F74x and F75x, r1p0 in others.
+    # 18750 by RM0385 10.1.1, RM0410 10.1.1 and RM0431 9.1.1, SKEW and NOREF are as in H743.
+    **{f'F7{line}': ('STM32H743', {
+        'features': [
+            'fpu', *(['fpu_dp'] if line in _F76X else []), 'mpu', 'icache', 'dcache',
+            'itcm', 'dtcm', 'etm'],
+        'SCB': {'reset_value': {
+            'CPUID': 0x410FC271 if line in _F74X else 0x411FC270,
+            'ID_MMFR0': 0x00110030}},
+        'SYSTICK': {'reset_value': {'CALIB': 0x4000493E}},
+        'FPU': {} if line in _F76X else {
+            'reset_value': {'MVFR0': 0x10110021, 'MVFR1': 0x11000011}},
+        'MPU': False, 'CTI': False})
+       for line in _F7},
 }
 # codes of FLASH size, ordered by the size, 0 is without FLASH
 _FLASH_CODES = '03468BZCDEYFGHIKJ'
@@ -113,6 +134,18 @@ _PART = re.compile(
 # instances in headers which are not peripherals: option bytes in FLASH
 # HASH_DIGEST is a part of HASH
 _NOT_PERIPHERALS = {'OB', 'HASH_DIGEST'}
+# peripherals which only the other MCU with the same header has: ETH isn't in tables of
+# features of DS11532 and DS11243 for F768 and F778, nor in STM32_open_pin_data
+_MISSING_PERIPHERALS = {'STM32F768': {'ETH'}, 'STM32F778': {'ETH'}}
+# Devices which are in no pack of ST, and the SVD file of the same silicon. It is in the
+# table of devices of DS11532.
+_MISSING_DEVICES = {'f7': {'STM32F768AI': 'STM32F769'}}
+# Our names of peripherals in headers, by series. ADC is an alias of ADC123_COMMON, F4 has
+# the same one.
+_HEADER_NAMES = {
+    'f7': {
+        'ADC': 'ADC123_COMMON', 'ADC123_COMMON': 'ADC123_COMMON',
+        'USB_HS_PHYC': 'USBPHYC'}}
 # peripherals of the core with an interrupt of the vendor
 _CORE_PERIPHERALS = {'FPU'}
 _XMLNS = '{http://dummy.com}'
@@ -145,6 +178,10 @@ _MAX_INCLUDED_PART = 0.5
 _IMPORTED = True
 # L4+, all of them are in RM0432
 _L4PLUS = ('P5', 'Q5', 'R5', 'R7', 'R9', 'S5', 'S7', 'S9')
+# features of timers of F7 with four channels, and what TIM1 and TIM8 have more
+_TIM_F7 = (
+    'ch1', 'ch2', 'ch34', 'updown', 'slave', 'etr', 'trgo', 'dma', 'dma_ch2')
+_BREAK_F7 = ('ch56', 'break', 'bkf', 'break2', 'sbif')
 # what sources have wrong: {(chip, peripheral): block}
 _BLOCKS_BY_MANUAL = {
     # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
@@ -266,6 +303,14 @@ _BLOCKS_BY_MANUAL = {
        for name, block in (
            ('PWR', 'pwr_f4_f2xx'), ('RTC', 'rtc_v2_f4_f2xx'),
            *((f'GPIO{port}', 'gpio_v2') for port in 'ABCDEFGHI'))},
+    # RM0090 11.5 and RM0386 10.5 have less modes and bits than H743
+    **{(f'STM32F4{chip}', 'DMA2D'): 'dma2d_h7_f4'
+       for chip in ('27', '29', '37', '39', '69', '79')},
+    # RM0386 13.5, RM0390 12.5, RM0402 12.5 and RM0430 12.5
+    **{(f'STM32F4{chip}', 'QUADSPI'): 'quadspi_v1_f4'
+       for chip in ('12Rx', '12Vx', '12Zx', '13', '23', '46', '69', '79')},
+    # RM0430 32.2, own 14 filters
+    **{(f'STM32F4{chip}', 'CAN3'): 'can_v1' for chip in ('13', '23')},
     # RM0432, manuals and headers are named in the blocks
     **{(f'STM32L4{chip}', name): block
        for chip in _L4PLUS
@@ -285,8 +330,8 @@ _BLOCKS_BY_MANUAL = {
            *((name, 'usart_v3') for name in (
                'USART1', 'USART2', 'USART3', 'UART4', 'UART5')))},
 }
-# Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
-# features)}. Sources can't be compared with a reference, so it is by the manual.
+# Blocks of peripherals which aren't compared with a described chip: {(chip, peripheral):
+# (block, features)}. No chip has them, or the manual was compared, so it is by the manual.
 _BLOCKS_WITHOUT_REFERENCE = {
     # RM0090 23.6 and 25.4, SVD and header of F41x have also registers of GCM, but not
     # its bits
@@ -378,6 +423,85 @@ _BLOCKS_WITHOUT_REFERENCE = {
            (('R9', 'S9'), (('DSI', 'dsi_f4', ()),)))
        for chip in chips
        for name, block, features in names},
+    # RM0385, RM0410 and RM0431, sections are in the blocks. Which instance has what is by
+    # their tables of implementation. F7 is between F4, L4 and H7, so votes of them would
+    # say less than the manuals.
+    **{(f'STM32F7{chip}', name): (block, features)
+       for chips, names in (
+           (_F7, {
+               **{name: ('adc_f7', ()) for name in ('ADC1', 'ADC2', 'ADC3')},
+               'ADC123_COMMON': ('adc_common_f4', ()), 'CRC': ('crc_v2', ()),
+               'CEC': ('cec_v2', ()), 'DAC': ('dac_v1', ()),
+               'DBGMCU': ('dbgmcu_f7', ()), 'DCMI': ('dcmi_v1', ('subsampling',)),
+               'ETH': ('eth_v1', ()), 'FMC': ('fmc_f446', ()),
+               # SVD files have BRR, too, it was removed in revision 2 of RM0385
+               **{f'GPIO{port}': ('gpio_v2', ('lckr', 'afr'))
+                  for port in 'ABCDEFGHIJK'},
+               'IWDG': ('iwdg_v2', ()),
+               **{f'I2C{number}': ('i2c_v2', ('smbus',)) for number in range(1, 5)},
+               'LPTIM1': ('lptim_v1', ('encoder',)), 'LTDC': ('ltdc_v1', ()),
+               'PWR': ('pwr_f7', ()), 'QUADSPI': ('quadspi_v1_f4', ()),
+               'RNG': ('rng_v1', ()), 'RTC': ('rtc_v2_f7', ()),
+               'SAI1': ('sai_v1', ()), 'SAI2': ('sai_v1', ()),
+               'SDMMC1': ('sdmmc_v1', ()), 'SDMMC2': ('sdmmc_v1', ()),
+               'SPDIFRX': ('spdifrx_h7', ()),
+               **{f'SPI{number}': ('spi_v2_f7', ('i2s',) if number < 4 else ())
+                  for number in range(1, 7)},
+               'TIM2': ('tim_v2_32b_f7', (*_TIM_F7, 'itr1_rmp')),
+               'TIM3': ('tim_v2', _TIM_F7), 'TIM4': ('tim_v2', _TIM_F7),
+               'TIM5': ('tim_v2_32b_f7', (*_TIM_F7, 'ti4_rmp')),
+               'TIM6': ('tim_v2_basic', ('trgo', 'dma')),
+               'TIM7': ('tim_v2_basic', ('trgo', 'dma')),
+               **{name: ('tim_v2_2ch_f7', ('ch1', 'ch2', 'slave'))
+                  for name in ('TIM9', 'TIM12')},
+               **{name: ('tim_v2_1ch_f7', ('ch1',))
+                  for name in ('TIM10', 'TIM13', 'TIM14')},
+               'TIM11': ('tim_v2_1ch_f7', ('ch1', 'ti1_rmp')),
+               'WWDG': ('wwdg_v1', ())}),
+           (_F74X, {
+               'CAN1': ('can_v1_28f', ('filters',)), 'CAN2': ('can_v1_28f', ()),
+               'DMA2D': ('dma2d_h7_f4', ()), 'EXTI': ('exti_f7', ()),
+               'FLASH': ('flash_f7', ()), 'OTG_FS': ('otg_fs_f7', ()),
+               'OTG_HS': ('otg_hs_f7', ('ulpi',)), 'RCC': ('rcc_f7', ()),
+               'SYSCFG': ('syscfg_f7', ('eth',))}),
+           (_F76X, {
+               'CAN1': ('can_v1_28f', ('filters',)), 'CAN2': ('can_v1_28f', ()),
+               # own 14 filters, RM0410 table 289
+               'CAN3': ('can_v1', ()), 'DFSDM1': ('dfsdm_v1', ()),
+               'DMA2D': ('dma2d_h7_f4', ('swap',)), 'DSI': ('dsi_f4', ()),
+               'EXTI': ('exti_f7', ('line24',)), 'FLASH': ('flash_f7_f76x', ()),
+               'JPEG': ('jpeg_v1', ()), 'MDIOS': ('mdios_v1', ()),
+               'OTG_FS': ('otg_fs_f7', ()), 'OTG_HS': ('otg_hs_f7', ('ulpi',)),
+               'RCC': ('rcc_f7_f76x', ()),
+               'SYSCFG': ('syscfg_f7', ('eth', 'fmp', 'i2c4', 'banks', 'classb'))}),
+           (_F72X, {
+               'CAN1': ('can_v1', ()), 'EXTI': ('exti_f7', ()),
+               'FLASH': ('flash_f7', ('pcrop',)), 'OTG_FS': ('otg_fs_f7', ('bcd',)),
+               'RCC': ('rcc_f7_f72x', ()), 'SYSCFG': ('syscfg_f7', ('fmp',))}),
+           # only these have the high speed PHY, RM0431 33
+           (('22', '32'), {'OTG_HS': ('otg_hs_f7', ('ulpi',))}),
+           (('23', '30', '33'), {
+               'OTG_HS': ('otg_hs_f7', ('ulpi', 'phyc')),
+               'USBPHYC': ('usbphyc_f7', ())}),
+           (('50', '56', '77', '78', '79'), {
+               'CRYP': ('cryp_f4', ('gcm',)), 'HASH': ('hash_f4', ('sha2',))}),
+           (('30', '32', '33'), {'AES': ('aes_f4', ())}),
+           *((chips, {
+               # CHSEL has 3 bits in RM0385 and 4 in the other ones
+               'DMA1': (dma, ('chsel',)), 'DMA2': (dma, ('chsel',)),
+               'TIM1': ('tim_v2_advanced_f7', (*_TIM_F7, *advanced)),
+               'TIM8': ('tim_v2_advanced_f7', (*_TIM_F7, *advanced)),
+               **{name: ('usart_v2_f7', ('uart', 'sync', 'smartcard', *usart))
+                  for name in ('USART1', 'USART2', 'USART3', 'USART6')},
+               **{name: ('usart_v2_f7', ('uart', *uart))
+                  for name in ('UART4', 'UART5', 'UART7', 'UART8')}})
+             for chips, dma, advanced, usart, uart in (
+                 (_F74X, 'dma_v1', _BREAK_F7, (), ()),
+                 (_F76X, 'dma_v1_f413', (*_BREAK_F7, 'af'), ('stop', 'tcbgt'),
+                  ('stop',)),
+                 (_F72X, 'dma_v1_f413', _BREAK_F7, ('tcbgt',), ()))))
+       for chip in chips
+       for name, (block, features) in names.items()},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -465,6 +589,22 @@ _RESET_VALUES_BY_MANUAL = {
 } | {
     # RM0432 56.15.16
     (f'STM32L4{chip}', 'OTG_FS'): {'CID': 0x3000} for chip in _L4PLUS
+} | {
+    # RM0431 32.15.16, the other manuals have 0x2000 and 0x2100
+    (f'STM32F7{chip}', name): {'CID': value}
+    for chip in _F72X for name, value in (('OTG_FS', 0x3000), ('OTG_HS', 0x3100))
+} | {
+    # RM0385 6.4, RM0410 6.4 and RM0431 6.5, pins of the debugger
+    (f'STM32F7{chip}', name): values
+    for chip in _F7
+    for name, values in (
+        ('GPIOA', {
+            'MODER': 0xA8000000, 'OSPEEDR': 0x0C000000, 'PUPDR': 0x64000000}),
+        ('GPIOB', {'MODER': 0x280, 'OSPEEDR': 0xC0, 'PUPDR': 0x100}))
+} | {
+    # RM0410 44.6.1 and RM0431 34.6.1, the block has the one of F74x
+    (f'STM32F7{chip}', 'DBGMCU'): {'IDCODE': value}
+    for chips, value in ((_F76X, 0x451), (_F72X, 0x452)) for chip in chips
 }
 # constants which depend on the chip and the reference has them different:
 # {(chip, peripheral): {field: constants}}
@@ -513,6 +653,25 @@ _VALUES_BY_MANUAL = {
             'DMA2D_TC': 24, 'LTDC_LI': 25}
         for field in ('CxCR.SYNC_ID', 'RGxCR.SIG_ID')}
     for chip in _L4PLUS
+} | {
+    # RM0385 16.5.1, RM0410 16.5.1 and RM0431 15.5.1
+    (f'STM32F7{chip}', 'DAC'): {'CR.TSEL': {
+        'TIM6_TRGO': 0, 'TIM8_TRGO': 1, 'TIM7_TRGO': 2, 'TIM5_TRGO': 3,
+        'TIM2_TRGO': 4, 'TIM4_TRGO': 5, 'EXTI9': 6, 'SOFTWARE': 7}}
+    for chip in _F7
+} | {
+    # RM0385 26.4.2, RM0410 29.4.2 and RM0431 22.4.2, there are no comparators
+    (f'STM32F7{chip}', 'LPTIM1'): {'CFGR.TRIGSEL': {
+        'GPIO': 0, 'RTC_ALARMA': 1, 'RTC_ALARMB': 2, 'RTC_TAMP1': 3,
+        'RTC_TAMP2': 4, 'RTC_TAMP3': 5}}
+    for chip in _F7
+} | {
+    # RM0410 17.4.2, table 110
+    (f'STM32F7{chip}', 'DFSDM1'): {'FLTxCR1.JEXTSEL': {
+        'TIM1_TRGO': 0, 'TIM1_TRGO2': 1, 'TIM8_TRGO': 2, 'TIM8_TRGO2': 3,
+        'TIM3_TRGO': 4, 'TIM4_TRGO': 5, 'TIM10_CC1': 6, 'TIM6_TRGO': 7,
+        'TIM7_TRGO': 8, 'EXTI11': 24, 'EXTI15': 25, 'LPTIM1_OUT': 26}}
+    for chip in _F76X
 }
 # Limits of clocks which are the same as in a described chip: {chip: (chip, ref)}
 _CLOCKS_BY_MANUAL = {
@@ -572,7 +731,7 @@ def _devices(series):
     return {
         device: next(iter(cores.values()))['svd']
         for device, cores in json.loads(path.read_text()).items()
-        if len(cores) == 1}
+        if len(cores) == 1} | _MISSING_DEVICES.get(series, {})
 
 
 def _size_order(code):
@@ -1102,9 +1261,14 @@ def _names(mcu, references):
     result = {}
     unknown = []
     for name, (type_name, address) in mcu.header.instances.items():
-        if name in _NOT_PERIPHERALS or (
-                name.startswith('GPIO') and mcu.ports
+        if (
+                name in _NOT_PERIPHERALS
+                or name in _MISSING_PERIPHERALS.get(mcu.name, ())
+                or name.startswith('GPIO') and mcu.ports
                 and name[4:] not in mcu.ports):
+            continue
+        if name in _HEADER_NAMES.get(mcu.series, {}):
+            result[name] = _HEADER_NAMES[mcu.series][name], 0
             continue
         for reference in references:
             if name in reference.places:
@@ -1676,10 +1840,11 @@ def _difference(base, table):
 def _core_table(mcu, references):
     """Core as in the most similar MCU of the series, changed by the header
 
-    Series without a described MCU is in _CORES.
+    Series or line without a described MCU is in _CORES.
     """
-    if mcu.series in _CORES:
-        name, changes = _CORES[mcu.series]
+    known = _CORES.get(mcu.line, _CORES.get(mcu.series))
+    if known:
+        name, changes = known
         core = _reader.Data().chip_table(name)['core'] | changes
     else:
         reference = max(
@@ -1702,7 +1867,7 @@ def _core_table(mcu, references):
         if name == 'FPU':
             if 'fpu' not in features:
                 continue
-            table = {'irq': {
+            table = table | {'irq': {
                 irq.upper(): number
                 for number, irq in mcu.header.interrupts.items()
                 if irq.upper() == 'FPU'}}
@@ -1859,7 +2024,7 @@ def _requests_by_manual(group, dma, names):
 def _notes(chip, proposal):
     """Comments of one peripheral: where it is from and what is doubtful"""
     if proposal.reference is None:
-        return ['by the manual, no described chip has it']
+        return ['by the manual, not compared with a described chip']
     source =f'{proposal.reference.chip.name}.{proposal.model}'
     differences = [
         f'{count} in {name}'
@@ -1885,11 +2050,9 @@ def _peripheral_table(chip, proposal, table, names, remaps, done):
         'block': proposal.block.name, 'base': proposal.instance.base,
         'features': list(proposal.features), 'irq': proposal.irq,
         'reset_value': proposal.reset_value}
-    if proposal.reference is None:
-        return {
-            key: value for key, value in result.items() if value or value == 0}
-    values = _values(table, proposal, names) | _VALUES_BY_MANUAL.get(
-        (chip, proposal.instance.name), {})
+    values = _VALUES_BY_MANUAL.get((chip, proposal.instance.name), {})
+    if proposal.reference is not None:
+        values = _values(table, proposal, names) | values
     result['values'] = next(
         (name for name, item in done.items() if item == values), values)
     if values and result['values'] is values:
@@ -1897,10 +2060,13 @@ def _peripheral_table(chip, proposal, table, names, remaps, done):
     group = _request_group(chip)
     if group and proposal.block.channels:
         requests = _requests_by_manual(group, proposal.instance.name, names)
-    else:
+    elif proposal.reference is not None:
         requests = _requests(table, proposal, names, remaps)
+    else:
+        requests = {}
     if requests:
-        result['outputs'] = table[proposal.model].get('outputs')
+        if proposal.reference is not None:
+            result['outputs'] = table[proposal.model].get('outputs')
         result['requests'] = requests
     return {key: value for key, value in result.items() if value or value == 0}
 

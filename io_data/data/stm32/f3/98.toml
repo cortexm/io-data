@@ -516,7 +516,7 @@ values = "ADC3"
 block = "adc_common_f3"
 base = 0x50000700
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMC]
 block = "fmc_f3"
 base = 0xA0000000

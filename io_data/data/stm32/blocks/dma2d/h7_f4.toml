@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS headers stm32f439xx and stm32f769xx of
+# STMicroelectronics (Apache-2.0), changed: see dma2d_h7.
+#
+# DMA2D of STM32F4 and F7, the older version: without LOM, SB, YCbCr and modes with fixed
+# color, line offsets have 14 bits. Features:
+#   swap: AI and RBS, only in F76x and F77x
+#
+# By RM0090 Rev 23, RM0386 Rev 6, RM0385 Rev 9 and RM0410 Rev 5, not measured.
+
+include = ["dma2d_h7"]
+ref = "RM0090 11.5, RM0386 11.5, RM0385 9.5, RM0410 9.5"
+features = ["swap"]
+original = []
+
+[variants]
+# only in imported chips
+f4_f74x = []
+f76x = ["swap"]
+
+[CR]
+LOM = false
+
+[CR.MODE]
+bits = { width = 2 }
+original = []
+
+[CR.MODE.values]
+M2M_BLEND_FG = false
+M2M_BLEND_BG = false
+
+[FGOR]
+LO = { bits = { width = 14 }, description = "Pixels added at the end of line", original = [] }
+
+[BGOR]
+LO = { bits = { width = 14 }, description = "Pixels added at the end of line", original = [] }
+
+[FGPFCCR]
+CSS = false
+AI = { feature = "swap" }
+RBS = { feature = "swap" }
+
+[FGPFCCR.CM.values]
+YCBCR = false
+
+[FGCOLR]
+description = "Color of foreground, for formats A4 and A8"
+
+[BGPFCCR]
+AI = { feature = "swap" }
+RBS = { feature = "swap" }
+
+[BGCOLR]
+description = "Color of background, for formats A4 and A8"
+
+[OPFCCR]
+SB = false
+AI = { feature = "swap" }
+RBS = { feature = "swap" }
+
+[OOR]
+LO = { bits = { width = 14 }, description = "Pixels added at the end of line", original = [] }

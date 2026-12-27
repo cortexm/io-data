@@ -35,10 +35,9 @@ QUADSPI = { 7 = 3 }
 block = "fsmc_f4_f412"
 base = 0xA0000000
 
-# as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
-# not in the header: CCR.FRCM
+# as STM32L476.QUADSPI
 [QUADSPI]
-block = "quadspi_v1"
+block = "quadspi_v1_f4"
 base = 0xA0001000
 irq = { QUADSPI = 92 }
 

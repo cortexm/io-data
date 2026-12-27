@@ -179,7 +179,7 @@ base = 0x40003C00
 features = ["i2s"]
 irq = { SPI3 = 51 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [SPDIFRX]
 block = "spdifrx_h7"
 base = 0x40004000
@@ -229,7 +229,7 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMPI2C1]
 block = "i2c_v2"
 base = 0x40006000
@@ -573,16 +573,15 @@ base = 0x50050000
 features = ["subsampling"]
 irq = { DCMI = 78 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMC]
 block = "fmc_f446"
 base = 0xA0000000
 irq = { FMC = 48 }
 
-# as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
-# not in the header: CCR.FRCM
+# as STM32L476.QUADSPI
 [QUADSPI]
-block = "quadspi_v1"
+block = "quadspi_v1_f4"
 base = 0xA0001000
 irq = { QUADSPI = 92 }
 

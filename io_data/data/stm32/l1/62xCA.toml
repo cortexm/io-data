@@ -32,7 +32,7 @@ irq = { LCD = 24 }
 AES_IN = { 5 = true }
 AES_OUT = { 3 = true }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_l1"
 base = 0x50060000

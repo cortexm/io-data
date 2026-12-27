@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F746 of STMicroelectronics (Apache-2.0),
+# changed: see rtc_v2.
+#
+# RTC of STM32F7: rtc_v2 with another layout of OR.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["rtc_v2"]
+ref = "RM0385 29.6, RM0410 32.6, RM0431 25.6"
+
+[variants]
+# only in imported chips
+f7 = []
+
+[OR]
+original = []
+RTC_OUT_RMP = false
+TSINSEL = { bits = { lsb = 1, width = 2 }, description = "Pin of timestamp", values = { PC13 = 0, PI8 = 1, PC1 = { value = 2, description = "3 is the same" } } }
+RTC_ALARM_TYPE = { bits = { lsb = 3 } }

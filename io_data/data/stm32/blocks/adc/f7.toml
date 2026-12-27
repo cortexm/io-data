@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed: see adc_f4.
+#
+# ADC of STM32F7: adc_f4 with other triggers.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["adc_f4"]
+ref = "RM0385 15.13, RM0410 15.13, RM0431 14.13"
+
+[variants]
+# only in imported chips
+f7 = []
+
+# RM0385 tables 96 and 97, the same are in the other manuals
+[CR2.JEXTSEL.values]
+TIM1_CC4 = 1
+TIM1_TRGO = 0
+TIM2_CC1 = 3
+TIM2_TRGO = 2
+TIM3_CC1 = 13
+TIM3_CC2 = false
+TIM3_CC3 = 11
+TIM3_CC4 = 4
+TIM4_CC1 = false
+TIM4_CC2 = false
+TIM4_CC3 = false
+TIM4_TRGO = 5
+TIM5_CC4 = false
+TIM5_TRGO = 12
+TIM6_TRGO = 14
+TIM8_CC2 = false
+TIM8_CC3 = false
+TIM8_CC4 = 7
+TIM1_TRGO2 = 8
+TIM8_TRGO = 9
+TIM8_TRGO2 = 10
+EXTI15 = false
+
+[CR2.EXTSEL.values]
+TIM2_CC3 = false
+TIM2_CC4 = false
+TIM1_TRGO = 9
+TIM1_TRGO2 = 10
+TIM2_TRGO = 11
+TIM3_CC1 = false
+TIM3_CC4 = 6
+TIM3_TRGO = false
+TIM4_CC4 = 5
+TIM4_TRGO = 12
+TIM5_CC1 = false
+TIM5_CC2 = false
+TIM5_CC3 = false
+TIM5_TRGO = 4
+TIM6_TRGO = 13
+TIM8_CC1 = false
+TIM8_TRGO = 7
+TIM8_TRGO2 = 8

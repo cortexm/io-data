@@ -400,7 +400,7 @@ block = "ltdc_v1"
 base = 0x40016800
 irq = { LTDC = 91, LTDC_ER = 92 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [DSI]
 block = "dsi_f4"
 base = 0x40016C00
@@ -554,7 +554,7 @@ block = "dma2d_h7_l4r"
 base = 0x4002B000
 irq = { DMA2D = 90 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [GFXMMU]
 block = "gfxmmu_v1"
 base = 0x4002C000
@@ -660,7 +660,7 @@ base = 0x50060800
 features = ["ced"]
 irq = { RNG = 80 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPIM]
 block = "octospim_v1"
 base = 0x50061C00
@@ -678,13 +678,13 @@ block = "fmc_l4_l4r"
 base = 0xA0000000
 irq = { FMC = 48 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPI1]
 block = "octospi_v1_l4r"
 base = 0xA0001000
 irq = { OCTOSPI1 = 71 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPI2]
 block = "octospi_v1_l4r"
 base = 0xA0001400

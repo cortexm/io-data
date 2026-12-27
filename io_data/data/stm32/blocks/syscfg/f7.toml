@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F746 and from CMSIS headers stm32f746xx,
+# stm32f769xx and stm32f730xx of STMicroelectronics (Apache-2.0), changed: see syscfg_f4 and
+# syscfg_f4_f42x.
+#
+# SYSCFG of STM32F7: syscfg_f4_f42x with boot addresses instead of the memory at address 0.
+# Features:
+#   eth: interface of Ethernet, not in F72x and F73x
+#   fmp: fast mode plus of I2C, not in F74x and F75x
+#   i2c4: the same for I2C4, only in F76x and F77x
+#   banks: swap of FLASH banks, only in F76x and F77x
+#   classb: protection of PVD and lockup of the core connected to timers, only in F76x and F77x
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["syscfg_f4_f42x"]
+ref = "RM0385 7.2, RM0410 7.2, RM0431 7.2"
+features = ["eth", "fmp", "i2c4", "banks", "classb"]
+
+[[original]]
+svd = ["STM32F7*"]
+extra = ["MEMRMP.FB_MODE", "PMC.ADC[23]DC2"]
+missing = ["PMC.*_FMP", "CBR"]
+name = { "MEMRMP" = "MEMRM", "MEMRMP.MEM_BOOT" = "MEM_MODE", "MEMRMP.SWP_FB" = "FB_MODE" }
+width = { "MEMRMP.MEM_BOOT" = 3 }
+access = { "MEMRMP.MEM_BOOT" = "read-write", "CMPCR.CMP_PD" = "read-only" }
+
+[variants]
+# only in imported chips
+f74x = ["eth"]
+f76x = ["eth", "fmp", "i2c4", "banks", "classb"]
+f72x = ["fmp"]
+
+[MEMRMP]
+description = "Boot address and swap of memories"
+reset_mask = 0xFFFFFFFE
+MEM_MODE = false
+FB_MODE = false
+MEM_BOOT = { bits = { lsb = 0 }, access = "read-only", description = "Boot address by pin BOOT", values = { BOOT_ADD0 = 0, BOOT_ADD1 = 1 } }
+SWP_FB = { bits = { lsb = 8 }, feature = "banks", description = "Bank of flash at the beginning of its address range, the other one is behind it", values = { BANK1 = 0, BANK2 = 1 } }
+
+[PMC]
+I2C1_FMP = { bits = { lsb = 0 }, feature = "fmp", description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 1 }, feature = "fmp", description = "Fast mode plus of pins of I2C2" }
+I2C3_FMP = { bits = { lsb = 2 }, feature = "fmp", description = "Fast mode plus of pins of I2C3" }
+I2C4_FMP = { bits = { lsb = 3 }, feature = "i2c4", description = "Fast mode plus of pins of I2C4" }
+PB6_FMP = { bits = { lsb = 4 }, feature = "fmp", description = "Fast mode plus of pin PB6" }
+PB7_FMP = { bits = { lsb = 5 }, feature = "fmp", description = "Fast mode plus of pin PB7" }
+PB8_FMP = { bits = { lsb = 6 }, feature = "fmp", description = "Fast mode plus of pin PB8" }
+PB9_FMP = { bits = { lsb = 7 }, feature = "fmp", description = "Fast mode plus of pin PB9" }
+MII_RMII_SEL = { feature = "eth" }
+
+# port I isn't in RM0385 and RM0431, but in RM0410 since its revision 5 and in all headers
+[EXTICR4]
+EXTI = { values = { PI = 8 } }
+
+[CBR]
+description = "Break of TIM1 and TIM8 by failures, set only once until reset"
+address_offset = 0x1C
+feature = "classb"
+CLL = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+PVDL = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, and its configuration in PWR.CR1 is locked" }

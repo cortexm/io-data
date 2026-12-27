@@ -106,7 +106,7 @@ base = 0x40001000
 features = ["trgo", "dma"]
 irq = { TIM6 = 54 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [RTC]
 block = "rtc_v3"
 base = 0x40002800
@@ -123,7 +123,7 @@ irq = { WWDG = 0 }
 block = "iwdg_v2"
 base = 0x40003000
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [TAMP]
 block = "tamp_v1"
 base = 0x40003400
@@ -176,7 +176,7 @@ block = "crs_f0_7bit"
 base = 0x40006000
 irq = { CRS = 82 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [USB]
 block = "usb_v1"
 base = 0x40006800

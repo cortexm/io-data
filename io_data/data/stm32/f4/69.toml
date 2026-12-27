@@ -417,7 +417,7 @@ block = "ltdc_v1"
 base = 0x40016800
 irq = { LTDC = 88, LTDC_ER = 89 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [DSI]
 block = "dsi_f4"
 base = 0x40016C00
@@ -619,12 +619,10 @@ block = "eth_v1"
 base = 0x40028000
 irq = { ETH = 61, ETH_WKUP = 62 }
 
-# as STM32H743.DMA2D, differences: 17 in SVD, 27 in header
-# not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI
-#     BGPFCCR.RBS OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED
-#     OCOLR.ALPHA
+# as STM32H743.DMA2D, differences: 10 in SVD, 10 in header
+# not in the header: OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
 [DMA2D]
-block = "dma2d_h7"
+block = "dma2d_h7_f4"
 base = 0x4002B000
 irq = { DMA2D = 90 }
 
@@ -653,16 +651,15 @@ block = "rng_v1"
 base = 0x50060800
 irq = { HASH_RNG = 80 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMC]
 block = "fmc_f446"
 base = 0xA0000000
 irq = { FMC = 48 }
 
-# as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
-# not in the header: CCR.FRCM
+# as STM32L476.QUADSPI
 [QUADSPI]
-block = "quadspi_v1"
+block = "quadspi_v1_f4"
 base = 0xA0001000
 irq = { QUADSPI = 91 }
 

@@ -318,20 +318,20 @@ base = 0x40015C00
 features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"]
 irq = { TIM19 = 78 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [SDADC1]
 block = "sdadc_f3"
 base = 0x40016000
 features = ["master"]
 irq = { SDADC1 = 61 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [SDADC2]
 block = "sdadc_f3"
 base = 0x40016400
 irq = { SDADC2 = 62 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [SDADC3]
 block = "sdadc_f3"
 base = 0x40016800

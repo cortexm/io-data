@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F746 and from CMSIS headers stm32f746xx and
+# stm32f730xx of STMicroelectronics (Apache-2.0), changed: see flash_f4.
+#
+# Flash of STM32F7: flash_f4 with ART accelerator instead of caches, with 8 sectors and with
+# boot addresses in options. F76x and F77x have more sectors and two banks, they have
+# flash_f7_f76x. Features:
+#   pcrop: protection from reading by code (F72x and F73x)
+#
+# By RM0385 Rev 9 and RM0431 Rev 5, not measured.
+
+include = ["flash_f4"]
+ref = "RM0385 3.7, RM0431 3.7"
+features = ["pcrop"]
+
+# MER1 is bit 15 of F76x, SVD files have it in all F7
+[[original]]
+svd = ["STM32F7*"]
+extra = ["CR.MER1"]
+missing = ["SR.RDERR"]
+name = { "KEYR.FKEYR" = "KEY", "OPTKEYR.OPTKEYR" = "OPTKEY", "SR.ERSERR" = "PGSERR", "OPTCR2.PCROPI" = "PCROP" }
+width = { "CR.SNB" = 5, "ACR.LATENCY" = 3 }
+reset_value = { OPTCR = 0x0FFFAAED, OPTCR1 = 0x0FFF0000 }
+
+[[original]]
+header = ["stm32f7*"]
+extra = ["ACR.LATENCY_*"]
+name = { "KEYR.FKEYR" = "KEY", "OPTKEYR.OPTKEYR" = "OPTKEY", "OPTCR2.PCROPI" = "PCROP" }
+
+[variants]
+# only in imported chips
+f74x = []
+f72x = ["pcrop"]
+
+[ACR]
+ICEN = false
+DCEN = false
+ICRST = false
+DCRST = false
+LATENCY = { bits = { width = 4 }, description = "Number of wait states, 0 to 15" }
+ARTEN = { bits = { lsb = 9 }, description = "ART accelerator (cache) of the ITCM bus" }
+ARTRST = { bits = { lsb = 11 }, description = "Reset of the ART accelerator, only when it is disabled" }
+
+[SR]
+PGSERR = false
+ERSERR = { bits = { lsb = 7 }, description = "Writing without the right configuration of CR" }
+RDERR = { bits = { lsb = 8 }, feature = "pcrop", description = "Data were read from a sector protected by PCROP" }
+
+[CR]
+SNB = { description = "Number of erased sector, 0 to 7" }
+RDERRIE = { bits = { lsb = 26 }, feature = "pcrop", description = "Interrupt by RDERR" }
+
+[OPTCR]
+reset_value = 0xC0FFAAFD
+WDG_SW = false
+WWDG_SW = { bits = { lsb = 4 }, description = "WWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+IWDG_SW = { bits = { lsb = 5 }, description = "IWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NWRP = { bits = { width = 8 } }
+IWDG_STDBY = { bits = { lsb = 30 }, description = "IWDG in Standby mode", values = { STOPPED = 0, RUNNING = 1 } }
+IWDG_STOP = { bits = { lsb = 31 }, description = "IWDG in Stop mode", values = { STOPPED = 0, RUNNING = 1 } }
+
+# 0x0080 is FLASH by the ITCM bus, 0x2000 by AXI, 0x0040 system memory
+[OPTCR1]
+description = "Boot addresses, bits 29:14 of the address, unlocked and programmed together with OPTCR"
+address_offset = 0x18
+reset_value = 0x00400080
+BOOT_ADD = { bits = { lsb = 0, width = 16, count = 2 }, description = "Address used with BOOT pin 0 or 1" }
+
+[OPTCR2]
+description = "Protection from reading by code, unlocked and programmed together with OPTCR"
+address_offset = 0x1C
+reset_value = 0x800000FF
+feature = "pcrop"
+PCROPI = { bits = { lsb = 0, width = 8 }, description = "Protected sectors, one bit for each" }
+PCROP_RDP = { bits = { lsb = 31 }, description = "Protected sectors when RDP is decreased", values = { KEPT = 0, ERASED = 1 } }

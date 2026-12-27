@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32F303 of STMicroelectronics (Apache-2.0),
+# changed: see spi_v2.
+#
+# SPI of STM32F7: spi_v2 with ASTRTEN in I2S.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["spi_v2"]
+ref = "RM0385 32.9, RM0410 35.9, RM0431 28.9"
+
+[variants]
+# only in imported chips
+f7 = ["i2s"]
+
+[I2SCFGR.ASTRTEN]
+description = "Slave doesn't wait for an edge of WS when it is enabled"
+bits = { lsb = 12 }

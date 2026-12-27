@@ -28,7 +28,7 @@ size = "256K"
 AES_IN = { 1 = 6, 5 = 6 }
 AES_OUT = { 2 = 6, 3 = 6 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_f4"
 base = 0x50060000

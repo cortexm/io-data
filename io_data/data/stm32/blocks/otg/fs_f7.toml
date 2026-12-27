@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L476 of STMicroelectronics
+# (Apache-2.0), changed: see otg_h7.
+#
+# USB OTG full speed of STM32F7: otg_fs_l4 without ADP. Features:
+#   bcd: detection of chargers, only in F72x and F73x
+#
+# Bits of the detection of chargers are in RM0410 and a part of them in RM0385, but both
+# say that it isn't supported (tables 295 and 263), and headers don't have them.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["otg_fs_l4"]
+ref = "RM0385 37.15, RM0410 41.15, RM0431 32.15"
+# the first two are only in otg_h7
+features = ["ulpi", "scatter_gather", "bcd"]
+original = []
+GPWRDN = false
+GADPCTL = false
+
+[variants]
+# only in imported chips
+f7 = []
+f72x = ["bcd"]
+
+[GCCFG]
+DCDET = { feature = "bcd" }
+PDET = { feature = "bcd" }
+SDET = { feature = "bcd" }
+PS2DET = { feature = "bcd" }
+BCDEN = { feature = "bcd" }
+DCDEN = { feature = "bcd" }
+PDEN = { feature = "bcd" }
+SDEN = { feature = "bcd" }

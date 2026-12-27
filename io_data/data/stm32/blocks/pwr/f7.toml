@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F746 and CMSIS header stm32f746xx of STMicroelectronics
+# (Apache-2.0), changed: access fixed, constants and descriptions are ours.
+#
+# PWR of STM32F7: as pwr_f4_f42x, but with 6 pins which wake up the MCU, in CR2 and CSR2.
+# Pins WKUP5 and WKUP6 (PI8 and PI11) are only in packages with port I.
+#
+# CSR1.EIWUP isn't in RM0410 at all, but the other two manuals and all headers have it, F76x
+# and F77x too.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+description = "Power control"
+features = []
+ref = "RM0385 4.4, RM0410 4.4, RM0431 4.4"
+
+[[original]]
+svd = ["STM32F7*"]
+missing = ["CSR1.EIWUP"]
+access = { "CSR1.*RDY" = "read-write", "CR2.CWUPF?" = "read-only", "CR1.CSBF" = "read-write" }
+
+[variants]
+# only in imported chips
+f7 = []
+
+[CR1]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x0000C000
+LPDS = { bits = { lsb = 0 }, description = "Low-power regulator in Stop mode" }
+PDDS = { bits = { lsb = 1 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 1 } }
+CSBF = { bits = { lsb = 3 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR1.SBF" }
+PVDE = { bits = { lsb = 4 }, description = "Monitoring of VDD (PVD)" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2100 = 1, MV2300 = 2, MV2500 = 3, MV2600 = 4, MV2700 = 5, MV2800 = 6, MV2900 = 7 } }
+DBP = { bits = { lsb = 8 }, description = "Registers of backup domain can be written" }
+FPDS = { bits = { lsb = 9 }, description = "Flash is powered down in Stop mode" }
+LPUDS = { bits = { lsb = 10 }, description = "Low-power regulator is in under-drive in Stop mode, flash is powered down" }
+MRUDS = { bits = { lsb = 11 }, description = "Main regulator is in under-drive in Stop mode, flash is powered down" }
+ADCDC1 = { bits = { lsb = 13 }, description = "Less noise of ADC, only above 2.7 V" }
+VOS = { bits = { lsb = 14, width = 2 }, description = "Voltage of core, changed only when the PLL is off", values = { SCALE3 = 1, SCALE2 = 2, SCALE1 = 3 } }
+ODEN = { bits = { lsb = 16 }, description = "Over-drive, changed only with HSI or HSE as system clock" }
+ODSWEN = { bits = { lsb = 17 }, description = "Switch to over-drive, only with CSR1.ODRDY" }
+UDEN = { bits = { lsb = 18, width = 2 }, description = "Under-drive in Stop mode", values = { DISABLED = 0, ENABLED = 3 } }
+
+[CSR1]
+description = "Status"
+address_offset = 0x04
+# VOSRDY and BRR are set after some time, SBF and WUIF aren't changed by leaving Standby mode
+reset_mask = 0xFFFFBFF4
+WUIF = { bits = { lsb = 0 }, access = "read-only", description = "Wake up by RTC" }
+SBF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in Standby mode" }
+PVDO = { bits = { lsb = 2 }, access = "read-only", description = "VDD is below the level of PVD" }
+BRR = { bits = { lsb = 3 }, access = "read-only", description = "Backup regulator is ready" }
+EIWUP = { bits = { lsb = 8 }, description = "RTC wakes up from Standby mode" }
+BRE = { bits = { lsb = 9 }, description = "Backup regulator keeps the backup SRAM in Standby and VBAT modes" }
+VOSRDY = { bits = { lsb = 14 }, access = "read-only", description = "Selected voltage is ready" }
+ODRDY = { bits = { lsb = 16 }, access = "read-only", description = "Over-drive is ready" }
+ODSWRDY = { bits = { lsb = 17 }, access = "read-only", description = "Over-drive is active" }
+UDRDY = { bits = { lsb = 18, width = 2 }, write_action = "oneToClear", description = "Stop mode was with under-drive", values = { INACTIVE = 0, ACTIVE = 3 } }
+
+# pins 1 to 6 are PA0, PA2, PC1, PC13, PI8 and PI11
+[CR2]
+description = "Wake up by pins, clear and polarity"
+address_offset = 0x08
+CWUPF = { bits = { lsb = 0, count = 6, first = 1 }, access = "write-only", write_action = "oneToClear", description = "Clear CSR2.WUPF of the pin" }
+WUPP = { bits = { lsb = 8, count = 6, first = 1 }, description = "Edge of the pin", values = { RISING = 0, FALLING = 1 } }
+
+[CSR2]
+description = "Wake up by pins, flags and enable"
+address_offset = 0x0C
+# flags aren't changed by leaving Standby mode
+reset_mask = 0xFFFFFFC0
+WUPF = { bits = { lsb = 0, count = 6, first = 1 }, access = "read-only", description = "The pin woke up the MCU" }
+EWUP = { bits = { lsb = 8, count = 6, first = 1 }, description = "The pin wakes up from Standby mode" }

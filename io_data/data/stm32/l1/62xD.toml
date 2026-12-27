@@ -98,13 +98,13 @@ AES_IN = { 5 = true }
 AES_OUT = { 3 = true }
 SDIO = { 4 = true }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_l1"
 base = 0x50060000
 irq = { AES = 55 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FSMC]
 block = "fsmc_l1"
 base = 0xA0000000

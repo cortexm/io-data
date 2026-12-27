@@ -531,6 +531,8 @@ def state_of(line, chips):
 
 def _is_covered(line, chips):
     """True if the chips are all MCUs of the line"""
+    if not line.svd:
+        return any(chip.name == line.name for chip in chips)
     done = {
         chip.svd for chip in chips if chip.name in (chip.svd, line.name)}
     for svd in line.svd - done:
@@ -543,7 +545,10 @@ def _is_covered(line, chips):
 
 
 def _is_of_line(chip, line):
-    return chip.svd in line.svd and chip.name.startswith(line.name)
+    # a line without SVD (F768) can have a chip compared with SVD of another one
+    return (
+        (chip.svd in line.svd or not line.svd)
+        and chip.name.startswith(line.name))
 
 
 def ram_cell(line, ram):
@@ -570,11 +575,10 @@ def _row(line, peripherals, data, chips, references, usage, rank, ram):
     described = {
         name: chip for name, chip in chips.items() if _is_of_line(chip, line)}
     state = state_of(line, described.values())
-    if not line.svd:
-        # the ones without SVD are in `peripherals` by the name of the line
-        marks = (
-            cells(peripherals[line.name]) if line.name in peripherals
-            else dict.fromkeys([*_KINDS, _OTHER], _UNKNOWN))
+    # the ones without SVD are in `peripherals` by the name of the line
+    sources = line.svd or {line.name}
+    if not sources & peripherals.keys():
+        marks = dict.fromkeys([*_KINDS, _OTHER], _UNKNOWN)
     else:
         # cores of a dual core MCU have the same peripherals of the vendor, of
         # sizes of FLASH it is the biggest one
@@ -585,7 +589,7 @@ def _row(line, peripherals, data, chips, references, usage, rank, ram):
                 item))
         chip = described.get(name)
         marks = cells(
-            set().union(*(peripherals[svd] for svd in line.svd)), chip,
+            set().union(*(peripherals[source] for source in sources)), chip,
             _measured(data, name) if chip else (),
             same_as_measured(chip, references)
             if chip and chip.imported else ())

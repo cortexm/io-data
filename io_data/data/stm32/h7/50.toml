@@ -711,14 +711,14 @@ base = 0x48020000
 features = ["subsampling"]
 irq = { DCMI = 78 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [CRYP]
 block = "cryp_f4"
 base = 0x48021000
 features = ["gcm", "npblb"]
 irq = { CRYP = 79 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [HASH]
 block = "hash_f4"
 base = 0x48021400

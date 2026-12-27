@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407, STM32F439 and STM32F746 and from CMSIS header
+# stm32f746xx of STMicroelectronics (Apache-2.0), changed: see rcc_f4 and rcc_f4_f42x.
+#
+# RCC of STM32F745, F746, F750 and F756: rcc_f4 with PLLSAI as in rcc_f4_f42x, QUADSPI,
+# kernel clocks of peripherals (DCKCFGR2) and more peripherals. F76x and F77x have
+# rcc_f7_f76x, F72x and F73x rcc_f7_f72x.
+#
+# By RM0385 Rev 9, not measured.
+
+include = ["rcc_f4"]
+ref = "RM0385 5.3"
+
+[[original]]
+svd = ["STM32F7*"]
+extra = ["AHB1LPENR.SRAM3LPEN"]
+missing = ["CR.PLLSAION", "CR.PLLSAIRDY", "BDCR.LSEDRV", "AHB1LPENR.AXILPEN", "AHB1LPENR.DTCMLPEN", "PLLI2SCFGR.PLLI2SP"]
+access = { "CSR.*RSTF" = "read-write" }
+reset_value = { AHB1LPENR = 0x7E6791FF, AHB2LPENR = 0xF1, AHB3LPENR = 1, APB1LPENR = 0x36FEC9FF, APB2LPENR = 0x00075F33, PLLI2SCFGR = 0x20003000, PLLSAICFGR = 0x20003000, DCKCFGR1 = 0x20003000, DCKCFGR2 = 0x20003000 }
+
+[original.name]
+"AHB1ENR.DTCMRAMEN" = "CCMDATARAMEN"
+"CSR.PINRSTF" = "PADRSTF"
+"CSR.IWDGRSTF" = "WDGRSTF"
+"DCKCFGR1" = "DKCFGR1"
+"DCKCFGR2" = "DKCFGR2"
+
+[variants]
+# only in imported chips
+f74x = []
+
+[CR]
+PLLSAION = { bits = { lsb = 28 } }
+PLLSAIRDY = { bits = { lsb = 29 }, access = "read-only" }
+
+[PLLCFGR]
+PLLM = { description = "Divider of input of all PLLs, 2 to 63, for 1 to 2 MHz" }
+PLLSRC = { description = "Input of all PLLs" }
+PLLQ = { description = "Divider for USB OTG FS, RNG and SDMMC, 2 to 15" }
+
+[CIR]
+PLLSAIRDYF = { bits = { lsb = 6 }, access = "read-only" }
+PLLSAIRDYIE = { bits = { lsb = 14 } }
+PLLSAIRDYC = { bits = { lsb = 22 }, access = "write-only" }
+
+[AHB1RSTR]
+GPIOJRST = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKRST = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+DMA2DRST = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3RSTR]
+FSMCRST = false
+FMCRST = { bits = { lsb = 0 }, peripheral = "FMC" }
+QSPIRST = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1RSTR]
+LPTIM1RST = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+SPDIFRXRST = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+I2C4RST = { bits = { lsb = 24 }, peripheral = "I2C4" }
+CECRST = { bits = { lsb = 27 }, peripheral = "CEC" }
+UART7RST = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8RST = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2RSTR]
+SDIORST = false
+SDMMC1RST = { bits = { lsb = 11 }, peripheral = "SDMMC1" }
+SPI4RST = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5RST = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6RST = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1RST = { bits = { lsb = 22 }, peripheral = "SAI1" }
+SAI2RST = { bits = { lsb = 23 }, peripheral = "SAI2" }
+LTDCRST = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[AHB1ENR]
+GPIOJEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKEN = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+CCMDATARAMEN = false
+DTCMRAMEN = { bits = { lsb = 20 }, memory = "DTCM", description = "Data RAM of the core (DTCM)" }
+DMA2DEN = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3ENR]
+FSMCEN = false
+FMCEN = { bits = { lsb = 0 }, peripheral = "FMC" }
+QSPIEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1ENR]
+LPTIM1EN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+SPDIFRXEN = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+I2C4EN = { bits = { lsb = 24 }, peripheral = "I2C4" }
+CECEN = { bits = { lsb = 27 }, peripheral = "CEC" }
+UART7EN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8EN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2ENR]
+SDIOEN = false
+SDMMC1EN = { bits = { lsb = 11 }, peripheral = "SDMMC1" }
+SPI4EN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5EN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6EN = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1EN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+SAI2EN = { bits = { lsb = 23 }, peripheral = "SAI2" }
+LTDCEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[AHB1LPENR]
+reset_value = 0x7EF7B7FF
+GPIOJLPEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+GPIOKLPEN = { bits = { lsb = 10 }, peripheral = "GPIOK" }
+AXILPEN = { bits = { lsb = 13 }, description = "Bridge from AXI to AHB" }
+DTCMLPEN = { bits = { lsb = 20 }, description = "Data RAM of the core (DTCM)" }
+DMA2DLPEN = { bits = { lsb = 23 }, peripheral = "DMA2D" }
+
+[AHB3LPENR]
+reset_value = 0x00000003
+FSMCLPEN = false
+FMCLPEN = { bits = { lsb = 0 }, peripheral = "FMC" }
+QSPILPEN = { bits = { lsb = 1 }, peripheral = "QUADSPI" }
+
+[APB1LPENR]
+reset_value = 0xFFFFCBFF
+LPTIM1LPEN = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+SPDIFRXLPEN = { bits = { lsb = 16 }, peripheral = "SPDIFRX" }
+I2C4LPEN = { bits = { lsb = 24 }, peripheral = "I2C4" }
+CECLPEN = { bits = { lsb = 27 }, peripheral = "CEC" }
+UART7LPEN = { bits = { lsb = 30 }, peripheral = "UART7" }
+UART8LPEN = { bits = { lsb = 31 }, peripheral = "UART8" }
+
+[APB2LPENR]
+reset_value = 0x04F77F33
+SDIOLPEN = false
+SDMMC1LPEN = { bits = { lsb = 11 }, peripheral = "SDMMC1" }
+SPI4LPEN = { bits = { lsb = 13 }, peripheral = "SPI4" }
+SPI5LPEN = { bits = { lsb = 20 }, peripheral = "SPI5" }
+SPI6LPEN = { bits = { lsb = 21 }, peripheral = "SPI6" }
+SAI1LPEN = { bits = { lsb = 22 }, peripheral = "SAI1" }
+SAI2LPEN = { bits = { lsb = 23 }, peripheral = "SAI2" }
+LTDCLPEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+
+[BDCR]
+LSEDRV = { bits = { lsb = 3, width = 2 }, description = "Drive of LSE", values = { LOW = 0, MEDIUM_HIGH = 1, MEDIUM_LOW = 2, HIGH = 3 } }
+
+[PLLI2SCFGR]
+reset_value = 0x24003000
+PLLI2SP = { bits = { lsb = 16, width = 2 }, description = "Divider for SPDIFRX", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+PLLI2SQ = { bits = { lsb = 24, width = 4 }, description = "Divider for SAI, 2 to 15" }
+
+[PLLSAICFGR]
+description = "PLL of SAI, LTDC and 48 MHz clock, changed only when it is off. Its input is the same as the one of the main PLL"
+address_offset = 0x88
+reset_value = 0x24003000
+PLLSAIN = { bits = { lsb = 6, width = 9 }, description = "Multiplier, 50 to 432, for 100 to 432 MHz" }
+PLLSAIP = { bits = { lsb = 16, width = 2 }, description = "Divider for the 48 MHz clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+PLLSAIQ = { bits = { lsb = 24, width = 4 }, description = "Divider for SAI, 2 to 15" }
+PLLSAIR = { bits = { lsb = 28, width = 3 }, description = "Divider for LTDC, 2 to 7" }
+
+[DCKCFGR1]
+description = "Clocks of SAI, LTDC and timers"
+address_offset = 0x8C
+PLLI2SDIVQ = { bits = { lsb = 0, width = 5 }, description = "Another divider of PLLI2SQ for SAI, minus 1" }
+PLLSAIDIVQ = { bits = { lsb = 8, width = 5 }, description = "Another divider of PLLSAIQ for SAI, minus 1" }
+PLLSAIDIVR = { bits = { lsb = 16, width = 2 }, description = "Another divider of PLLSAIR for LTDC", values = { DIV2 = 0, DIV4 = 1, DIV8 = 2, DIV16 = 3 } }
+SAI1SEL = { bits = { lsb = 20, width = 2 }, peripheral = "SAI1", values = { PLLSAI = 0, PLLI2S = 1, CKIN = { value = 2, description = "Pin I2S_CKIN" } } }
+SAI2SEL = { bits = { lsb = 22, width = 2 }, peripheral = "SAI2", values = { PLLSAI = 0, PLLI2S = 1, CKIN = { value = 2, description = "Pin I2S_CKIN" } } }
+TIMPRE = { bits = { lsb = 24 }, description = "Clocks of timers, when APB is divided", values = { MUL2 = { value = 0, description = "2 times the clock of APB" }, MUL4 = { value = 1, description = "4 times the clock of APB, at most HCLK" } } }
+
+[DCKCFGR2]
+description = "Kernel clocks of peripherals"
+address_offset = 0x90
+USART1SEL = { bits = { lsb = 0, width = 2 }, peripheral = "USART1", values = { PCLK2 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+USART2SEL = { bits = { lsb = 2, width = 2 }, peripheral = "USART2", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+USART3SEL = { bits = { lsb = 4, width = 2 }, peripheral = "USART3", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+UART4SEL = { bits = { lsb = 6, width = 2 }, peripheral = "UART4", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+UART5SEL = { bits = { lsb = 8, width = 2 }, peripheral = "UART5", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+USART6SEL = { bits = { lsb = 10, width = 2 }, peripheral = "USART6", values = { PCLK2 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+UART7SEL = { bits = { lsb = 12, width = 2 }, peripheral = "UART7", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+UART8SEL = { bits = { lsb = 14, width = 2 }, peripheral = "UART8", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+I2C1SEL = { bits = { lsb = 16, width = 2 }, peripheral = "I2C1", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+I2C2SEL = { bits = { lsb = 18, width = 2 }, peripheral = "I2C2", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+I2C3SEL = { bits = { lsb = 20, width = 2 }, peripheral = "I2C3", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+I2C4SEL = { bits = { lsb = 22, width = 2 }, peripheral = "I2C4", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+LPTIM1SEL = { bits = { lsb = 24, width = 2 }, peripheral = "LPTIM1", values = { PCLK1 = 0, LSI = 1, HSI = 2, LSE = 3 } }
+CECSEL = { bits = { lsb = 26 }, peripheral = "CEC", values = { LSE = 0, HSI_DIV488 = 1 } }
+CK48MSEL = { bits = { lsb = 27 }, description = "48 MHz clock for USB OTG FS, RNG and SDMMC", values = { PLL = 0, PLLSAI = 1 } }
+SDMMC1SEL = { bits = { lsb = 28 }, peripheral = "SDMMC1", values = { CK48M = 0, SYSCLK = 1 } }

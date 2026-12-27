@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS headers stm32f746xx and stm32f767xx of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM1 and TIM8 of STM32F7: tim_v2_advanced without comparators, which F7 doesn't have, so
+# sources of break (only F76x and F77x can select them) are the pin and DFSDM1.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["tim_v2_advanced"]
+ref = "RM0385 22.4, RM0410 25.4, RM0431 18.4"
+
+[variants]
+# only in imported chips
+f74x = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif"]
+f76x = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af"]
+
+[AF1]
+BKCMP1E = false
+BKCMP2E = false
+BKCMP1P = false
+BKCMP2P = false
+ETRSEL = false
+
+[AF2]
+BK2CMP1E = false
+BK2CMP2E = false
+BK2CMP1P = false
+BK2CMP2P = false

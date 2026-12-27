@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32f746xx of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM9 and TIM12 of STM32F7: tim_v2_2ch without the trigger output, so without CR2.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["tim_v2_2ch"]
+ref = "RM0385 24.4, RM0410 27.4, RM0431 20.4"
+CR2 = false
+
+[variants]
+# only in imported chips
+f7 = ["ch1", "ch2", "slave"]

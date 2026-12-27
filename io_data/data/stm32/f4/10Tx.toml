@@ -129,7 +129,7 @@ block = "i2c_v1"
 base = 0x40005800
 irq = { I2C2_EV = 33, I2C2_ER = 34 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMPI2C1]
 block = "i2c_v2"
 base = 0x40006000

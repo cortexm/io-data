@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers stm32f446xx and stm32f746xx of
+# STMicroelectronics (Apache-2.0), changed: see quadspi_v1.
+#
+# QUADSPI of STM32F4 and F7: quadspi_v1 with DMA and without FRCM.
+#
+# By RM0386 Rev 6, RM0390 Rev 9, RM0402, RM0430 Rev 9, RM0385 Rev 9, RM0410 Rev 5 and RM0431
+# Rev 5, not measured.
+
+include = ["quadspi_v1"]
+ref = "RM0385 14.5, RM0410 14.5, RM0431 13.5, RM0386 13.5"
+original = []
+
+[variants]
+# only in imported chips
+f4_f7 = []
+
+[CR]
+original = []
+DMAEN = { bits = { lsb = 2 }, description = "DMA requests" }
+
+[CCR]
+FRCM = false

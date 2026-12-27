@@ -238,7 +238,7 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMPI2C1]
 block = "i2c_v2"
 base = 0x40006000
@@ -258,11 +258,10 @@ block = "can_v1_28f"
 base = 0x40006800
 irq = { CAN2_TX = 63, CAN2_RX0 = 64, CAN2_RX1 = 65, CAN2_SCE = 66 }
 
-# as STM32F407.CAN1
+# as STM32F072.CAN, differences: 29 in header
 [CAN3]
-block = "can_v1_28f"
+block = "can_v1"
 base = 0x40006C00
-features = ["filters"]
 irq = { CAN3_TX = 74, CAN3_RX0 = 75, CAN3_RX1 = 76, CAN3_SCE = 77 }
 
 # as STM32F407.PWR
@@ -414,7 +413,7 @@ block = "sai_v1"
 base = 0x40015800
 irq = { SAI1 = 87 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [DFSDM1]
 block = "dfsdm_v1_f4"
 base = 0x40016000
@@ -622,10 +621,9 @@ irq = { RNG = 80 }
 block = "fsmc_f4_f412"
 base = 0xA0000000
 
-# as STM32H743.QUADSPI, differences: 2 in SVD, 1 in header
-# not in the header: CCR.FRCM
+# as STM32L476.QUADSPI
 [QUADSPI]
-block = "quadspi_v1"
+block = "quadspi_v1_f4"
 base = 0xA0001000
 irq = { QUADSPI = 92 }
 

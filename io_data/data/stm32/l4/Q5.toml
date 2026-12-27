@@ -138,7 +138,7 @@ base = 0x40001400
 features = ["trgo", "dma"]
 irq = { TIM7 = 55 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [RTC]
 block = "rtc_v3_binary"
 base = 0x40002800
@@ -155,7 +155,7 @@ irq = { WWDG = 0 }
 block = "iwdg_v2"
 base = 0x40003000
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [TAMP]
 block = "tamp_v1_l4p5"
 base = 0x40003400
@@ -659,39 +659,39 @@ base = 0x50050000
 features = ["subsampling"]
 irq = { DCMI_PSSI = 85 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [PSSI]
 block = "pssi_v1"
 base = 0x50050400
 irq = { DCMI_PSSI = 85 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [PKA]
 block = "pka_v1"
 base = 0x5005E000
 irq = { PKA = 86 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_f4"
 base = 0x50060000
 features = ["npblb"]
 irq = { AES = 79 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [HASH]
 block = "hash_f4"
 base = 0x50060400
 features = ["sha2"]
 irq = { HASH_CRS = 82 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [RNG]
 block = "rng_v2"
 base = 0x50060800
 irq = { RNG = 80 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPIM]
 block = "octospim_v1"
 base = 0x50061C00
@@ -718,14 +718,14 @@ base = 0xA0000000
 features = ["cscount"]
 irq = { FMC = 48 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPI1]
 block = "octospi_v1"
 base = 0xA0001000
 features = ["refresh", "maxtran"]
 irq = { OCTOSPI1 = 71 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [OCTOSPI2]
 block = "octospi_v1"
 base = 0xA0001400

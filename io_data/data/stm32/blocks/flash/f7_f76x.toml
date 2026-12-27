@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407 and STM32F746 and from CMSIS headers stm32f746xx and
+# stm32f769xx of STMicroelectronics (Apache-2.0), changed: see flash_f4 and flash_f7.
+#
+# Flash of STM32F765, F767, F769, F777 and F779: flash_f7 with 12 sectors in one bank, or in
+# each of two banks.
+#
+# By RM0410 Rev 5, not measured.
+
+include = ["flash_f7"]
+ref = "RM0410 3.7"
+
+[[original]]
+svd = ["STM32F7*"]
+name = { "KEYR.FKEYR" = "KEY", "OPTKEYR.OPTKEYR" = "OPTKEY", "SR.ERSERR" = "PGSERR", "CR.MER2" = "MER1" }
+reset_value = { OPTCR = 0x0FFFAAED, OPTCR1 = 0x0FFF0000 }
+
+[variants]
+# only in imported chips
+f76x = []
+
+[CR]
+MER = { description = "Erase of all sectors, with two banks only of bank 1" }
+SNB = { bits = { width = 5 }, description = "Number of erased sector, 0 to 11, with two banks 16 to 27 are the ones of bank 2" }
+MER2 = { bits = { lsb = 15 }, description = "Erase of all sectors of bank 2, only with two banks" }
+
+[OPTCR]
+reset_value = 0xFFFFAAFD
+NWRP = { bits = { width = 12 }, description = "Sectors which can be written, 0 is protected. With two banks each bit is for two sectors, the lower 6 bits for bank 1" }
+NDBOOT = { bits = { lsb = 28 }, description = "Boot from both banks, only with two banks", values = { ENABLED = 0, DISABLED = 1 } }
+NDBANK = { bits = { lsb = 29 }, description = "Number of banks", values = { DUAL = { value = 0, description = "Two banks, read by 128 bits" }, SINGLE = { value = 1, description = "One bank, read by 256 bits" } } }

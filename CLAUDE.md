@@ -11,10 +11,10 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 94 MCUs of F0, F2, F3, F4,
-L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
+limits of clocks, by manuals and datasheets (not measured). Other 113 MCUs of F0, F2, F3, F4,
+F7, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
 not reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and
-of clocks only the limit of the core (H7 all limits). All 107 chips have pins and their alternate
+of clocks only the limit of the core (H7 all limits). All 123 chips have pins and their alternate
 functions, by `STM32_open_pin_data`, a half of the tables is compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -875,6 +875,32 @@ and fields of F217, L4P5 and L4S9 were compared with their manuals. What is doub
 - `PC9` of F2 has `I2S3_CKIN` (AF6) only in the datasheet, CubeMX and our data don't.
 - Masters which can access memories of F2 and L4+ are by figures of the bus matrix.
 
+F7 (16 MCUs) is complete, by RM0385 (F74x, F75x), RM0410 (F76x, F77x) and RM0431 (F72x, F73x).
+It is between F4, L4 and H7, so block and features of each peripheral are given by the manual
+(`_BLOCKS_WITHOUT_REFERENCE`) and not by votes. New blocks have suffix `_f7`. Registers and
+fields of F756, F779 and F733 were compared with their manuals, F746, F769 and F723 with their
+headers. Core is `cm7` by lines (`_CORES`), only F76x and F77x have double precision. What is
+doubtful:
+
+- `RNG.CR.CED` and `SMCR.OCCS` of TIM2 to TIM5 are in all three manuals, but neither in headers
+  nor in SVD, so our data don't have them.
+- `OTG_HS.GCCFG.PHYHSEN` of F723, F730 and F733 is only in headers, HAL turns the internal PHY on
+  by it. It is `unverified`.
+- Bits of the detection of chargers (`OTG.GCCFG`) are in RM0410 and partly in RM0385, but their
+  tables 295 and 263 say that it isn't supported, and headers don't have them.
+- `PWR.CSR1.EIWUP` of F76x and F77x isn't in RM0410, only in their headers. The other manuals
+  have it.
+- `RCC.APB1ENR.RTCAPBEN` is 1 after reset in F76x and F77x (RM0410), but 0 in F72x and F73x:
+  RM0431 has the bit, its reset values of `APB1ENR` and `APB1LPENR` don't.
+- `BRR` of GPIO is only in SVD, RM0385 doesn't have it since its revision 2.
+- `SYSCFG.PMC` of F74x has bits of fast mode plus in its header, RM0385 has them reserved.
+- F768 has no SVD and isn't in the pack, it is compared with SVD of F769. F768 and F778 don't
+  have Ethernet by DS11532 and DS11243, their headers are shared with F769 and F779.
+- F72x and F73x have interrupts of Ethernet in their headers, but no Ethernet.
+
+Blocks of F4 were corrected by it: QUADSPI has `DMAEN` and no `FRCM` (`quadspi_v1_f4`), DMA2D is
+older than the one of H743 (`dma2d_h7_f4`) and CAN3 of F413 and F423 has only 14 filters.
+
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
 
@@ -900,6 +926,8 @@ the only differences, our data have what the manual says:
   have it. It has `TIM5_COM` of L47x to L4Ax, but TIM5 has no such event.
 - RM0386 has `I2S2EXT_RX` and `I2S3EXT_RX` at streams 4 and 5 of DMA1, all other manuals
   have `TX` there.
+- F74x and F75x: stm32-data has also channels 8 to 11 of F76x, RM0385 has only 0 to 7 and
+  3 bits of `CHSEL`.
 
 Memories of all imported MCUs agree with CMSIS headers (base addresses, ends of FLASH and
 EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible in data:
@@ -919,8 +947,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 41 chips were compared with tables of alternate functions in 31 datasheets, the header
-of each table says with which ones. 15 of 33 tables have no datasheet here (F042, F303x8, F373,
+Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
+of each table says with which ones. 15 of 36 tables have no datasheet here (F042, F303x8, F373,
 small F4, F42x, F446, L100xC, and L4 except of L47x and L4+). Peripheral and number of each function
 were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
 
@@ -928,6 +956,9 @@ were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7
   neither.
 - `PF6` of L1 has `TIM5_CH1` and `TIM5_ETR`, its AF table in the datasheet only `TIM5_ETR`, the
   table of pins both. The same with `DCMI_D8` at `PH6` of F469 and F479.
+- `PG11` of F72x and F73x has `FMC_INT` in CubeMX and in DS11853, not in DS11854 and DS12536.
+- `PB14` and `PB15` of F723 and F733 are pins of the high speed PHY, their datasheets have
+  functions of F722 and F732 there.
 - CAN of F048 and F078: CMSIS headers have it, so our chips too. `STM32_open_pin_data` doesn't,
   and the pages of these MCUs at st.com have no CAN, so its pins are missing. RM0091 doesn't
   say it.

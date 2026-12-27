@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407, STM32F439 and STM32F746 and from CMSIS headers
+# stm32f746xx and stm32f769xx of STMicroelectronics (Apache-2.0), changed: see rcc_f4 and
+# rcc_f7.
+#
+# RCC of STM32F765, F767, F769, F777 and F779: rcc_f7 with DSI, JPEG, CAN3, SDMMC2, DFSDM1
+# and MDIOS, and with the clock of registers of RTC.
+#
+# By RM0410 Rev 5, not measured. Its reset value of APB2LPENR (0x06F77FB3) has the reserved
+# bit 25 and not the ones of DSI, DFSDM1 and MDIOS.
+
+include = ["rcc_f7"]
+ref = "RM0410 5.3"
+
+[variants]
+# only in imported chips
+f76x = []
+
+[PLLCFGR]
+PLLR = { bits = { lsb = 28, width = 3 }, description = "Divider for DSI, 2 to 7" }
+
+[AHB2RSTR]
+JPEGRST = { bits = { lsb = 1 }, peripheral = "JPEG" }
+
+[APB1RSTR]
+CAN3RST = { bits = { lsb = 13 }, peripheral = "CAN3" }
+
+[APB2RSTR]
+SDMMC2RST = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+DSIRST = { bits = { lsb = 27 }, peripheral = "DSI" }
+DFSDM1RST = { bits = { lsb = 29 }, peripheral = "DFSDM1" }
+MDIORST = { bits = { lsb = 30 }, peripheral = "MDIOS" }
+
+[AHB2ENR]
+JPEGEN = { bits = { lsb = 1 }, peripheral = "JPEG" }
+
+[APB1ENR]
+reset_value = 0x00000400
+RTCAPBEN = { bits = { lsb = 10 }, peripheral = "RTC", description = "Registers of RTC" }
+CAN3EN = { bits = { lsb = 13 }, peripheral = "CAN3" }
+
+[APB2ENR]
+SDMMC2EN = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+DSIEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+DFSDM1EN = { bits = { lsb = 29 }, peripheral = "DFSDM1" }
+MDIOEN = { bits = { lsb = 30 }, peripheral = "MDIOS" }
+
+[AHB2LPENR]
+reset_value = 0x000000F3
+JPEGLPEN = { bits = { lsb = 1 }, peripheral = "JPEG" }
+
+[APB1LPENR]
+reset_value = 0xFFFFEFFF
+RTCAPBLPEN = { bits = { lsb = 10 }, peripheral = "RTC", description = "Registers of RTC" }
+CAN3LPEN = { bits = { lsb = 13 }, peripheral = "CAN3" }
+
+[APB2LPENR]
+reset_value = 0x06F77FB3
+SDMMC2LPEN = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+DSILPEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+DFSDM1LPEN = { bits = { lsb = 29 }, peripheral = "DFSDM1" }
+MDIOLPEN = { bits = { lsb = 30 }, peripheral = "MDIOS" }
+
+[DCKCFGR1]
+description = "Clocks of SAI, LTDC, DFSDM1 and timers"
+SAI1SEL = { values = { PLLSRC = { value = 3, description = "Input of PLL, HSI or HSE" } } }
+SAI2SEL = { values = { PLLSRC = { value = 3, description = "Input of PLL, HSI or HSE" } } }
+DFSDM1SEL = { bits = { lsb = 25 }, peripheral = "DFSDM1", values = { PCLK2 = 0, SYSCLK = 1 } }
+ADFSDM1SEL = { bits = { lsb = 26 }, peripheral = "DFSDM1", description = "Clock of its audio part", values = { SAI1 = 0, SAI2 = 1 } }
+
+[DCKCFGR2]
+SDMMC2SEL = { bits = { lsb = 29 }, peripheral = "SDMMC2", values = { CK48M = 0, SYSCLK = 1 } }
+DSISEL = { bits = { lsb = 30 }, peripheral = "DSI", description = "Clock of DSI byte lanes", values = { DSI_PHY = 0, PLLR = { value = 1, description = "When DSI-PHY is off" } } }

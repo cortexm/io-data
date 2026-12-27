@@ -12,10 +12,8 @@
 #
 # Included, but with other notes:
 #     RCC: as STM32F407.RCC, differences: 6 in SVD, 6 in header
-#     DMA2D: as STM32H743.DMA2D, differences: 17 in SVD, 27 in header
-#     not in the header: CR.LOM FGPFCCR.CSS FGPFCCR.AI FGPFCCR.RBS BGPFCCR.AI
-#         BGPFCCR.RBS OPFCCR.SB OPFCCR.AI OPFCCR.RBS OCOLR.BLUE OCOLR.GREEN OCOLR.RED
-#         OCOLR.ALPHA
+#     DMA2D: as STM32H743.DMA2D, differences: 10 in SVD, 10 in header
+#     not in the header: OCOLR.BLUE OCOLR.GREEN OCOLR.RED OCOLR.ALPHA
 #     OTG_HS: as STM32F407.OTG_HS, differences: 235 in SVD
 
 include = ["STM32F427"]
@@ -67,14 +65,14 @@ CRYP_IN = { 6 = 2 }
 CRYP_OUT = { 5 = 2 }
 HASH_IN = { 7 = 2 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [CRYP]
 block = "cryp_f4"
 base = 0x50060000
 features = ["gcm"]
 irq = { CRYP = 79 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [HASH]
 block = "hash_f4"
 base = 0x50060400

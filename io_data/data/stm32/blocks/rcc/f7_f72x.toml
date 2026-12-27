@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F407, STM32F439 and STM32F746 and from CMSIS headers
+# stm32f746xx and stm32f730xx of STMicroelectronics (Apache-2.0), changed: see rcc_f4 and
+# rcc_f7.
+#
+# RCC of STM32F722, F723, F730, F732 and F733: rcc_f7 without clocks for LTDC and SPDIFRX,
+# with SDMMC2, AES, the controller of the high speed USB PHY, and with the clock of registers
+# of RTC.
+#
+# By RM0431 Rev 5, not measured. Its reset values of APB1ENR and APB1LPENR don't have the bit
+# of RTC, RM0410 has it.
+
+include = ["rcc_f7"]
+ref = "RM0431 5.3"
+
+[variants]
+# only in imported chips
+f72x = []
+
+[AHB2RSTR]
+CRYPRST = false
+HASHRST = false
+AESRST = { bits = { lsb = 4 }, peripheral = "AES" }
+
+[APB2RSTR]
+SDMMC2RST = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+OTGPHYCRST = { bits = { lsb = 31 }, peripheral = "USBPHYC" }
+
+[AHB2ENR]
+CRYPEN = false
+HASHEN = false
+AESEN = { bits = { lsb = 4 }, peripheral = "AES" }
+
+[APB1ENR]
+RTCAPBEN = { bits = { lsb = 10 }, peripheral = "RTC", description = "Registers of RTC" }
+
+[APB2ENR]
+SDMMC2EN = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+OTGPHYCEN = { bits = { lsb = 31 }, peripheral = "USBPHYC" }
+
+[AHB2LPENR]
+CRYPLPEN = false
+HASHLPEN = false
+AESLPEN = { bits = { lsb = 4 }, peripheral = "AES" }
+
+[APB1LPENR]
+RTCAPBLPEN = { bits = { lsb = 10 }, peripheral = "RTC", description = "Registers of RTC" }
+
+[APB2LPENR]
+SDMMC2LPEN = { bits = { lsb = 7 }, peripheral = "SDMMC2" }
+
+[PLLI2SCFGR]
+PLLI2SP = false
+
+[PLLSAICFGR]
+description = "PLL of SAI and 48 MHz clock, changed only when it is off. Its input is the same as the one of the main PLL"
+PLLSAIR = false
+
+[DCKCFGR1]
+description = "Clocks of SAI and timers"
+PLLSAIDIVR = false
+
+[DCKCFGR2]
+SDMMC2SEL = { bits = { lsb = 29 }, peripheral = "SDMMC2", values = { CK48M = 0, SYSCLK = 1 } }

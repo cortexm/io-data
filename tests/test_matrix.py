@@ -252,6 +252,9 @@ class TestCells(unittest.TestCase):
                 ([chip('A', 'Fx2')], {'Fx2'}, '✓'),
                 ([chip('B', 'Fx2')], {'Fx2'}, '·'),
                 # dual core MCU has one SVD file for each core
+                # line without SVD, the chip has the one of the same silicon
+                ([chip('A', 'B')], set(), '✓'),
+                ([chip('B', 'B')], set(), '·'),
                 ([chip('A_1', 'A_1')], {'A_1', 'A_2'}, '◐'),
                 ([chip('A_1', 'A_1'), chip('A_2', 'A_2')], {'A_1', 'A_2'}, '✓')):
             with self.subTest(chips=chips, svd=svd):

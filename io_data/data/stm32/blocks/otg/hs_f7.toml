@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see otg_h7.
+#
+# USB OTG high speed of STM32F7: otg_h7 without DMA with descriptors and without detection
+# of chargers. Features:
+#   phyc: selection of the internal high speed PHY (USBPHYC) and GDFIFOCFG, only in F72x
+#         and F73x
+#
+# Bits of the detection of chargers are in RM0410 and a part of them in RM0385, but both
+# say that it isn't supported (tables 295 and 263), and headers don't have them.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["otg_h7"]
+description = "USB on-the-go high speed, host and device"
+ref = "RM0385 37.15, RM0410 41.15, RM0431 32.15"
+features = ["ulpi", "phyc"]
+original = []
+HFLBADDR = false
+HCTSIZSGx = false
+HCDMASGx = false
+HCDMABx = false
+
+[variants]
+# only in imported chips
+f7 = ["ulpi"]
+f72x = ["ulpi", "phyc"]
+
+[GUSBCFG]
+reset_value = 0x00001400
+ULPISEL = { bits = { lsb = 4 }, feature = "phyc", description = "External PHY, not the internal one", values = { INTERNAL = 0, ULPI = 1 } }
+
+[GCCFG]
+DCDET = false
+PDET = false
+SDET = false
+PS2DET = false
+BCDEN = false
+DCDEN = false
+PDEN = false
+SDEN = false
+# not in RM0431, only in the header, and the HAL driver of ST turns the PHY on by it
+PHYHSEN = { bits = { lsb = 23 }, feature = "phyc", unverified = true, description = "Internal high speed PHY" }
+
+[CID]
+reset_value = 0x00002100
+
+[GDFIFOCFG]
+feature = "phyc"
+reset_value = 0x03EE0400
+
+[HCFG]
+DESCDMA = false
+FRLSTEN = false
+PERSSCHEDENA = false
+
+[HCINTx]
+BNA = false
+XCSXACTERR = false
+DESCLSTROLL = false
+
+[HCINTMSKx]
+BNAMSK = false
+DESCLSTROLLMSK = false
+
+[DCFG]
+DESCDMA = false
+
+[DCTL]
+ENCONTONBNA = false
+
+[DIEPMSK]
+BNAM = false
+
+[DOEPMSK]
+BNAM = false
+
+[DIEPEACHMSK1]
+BNAM = false
+
+[DOEPEACHMSK1]
+BNAM = false
+
+[DIEPINTx]
+BNA = false
+
+[DOEPINTx]
+BNA = false

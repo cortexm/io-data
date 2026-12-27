@@ -28,6 +28,8 @@ original = [
 [variants]
 h743 = ["encoder", "cfgr2", "rst"]
 l4 = ["encoder", "or"]
+# only in imported chips
+f7 = ["encoder"]
 
 [ISR]
 description = "Flags"

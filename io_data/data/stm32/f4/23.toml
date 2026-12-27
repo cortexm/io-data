@@ -32,7 +32,7 @@ reset_value = { AHB2LPENR = 0x000000D0 }
 AES_IN = { 6 = 2 }
 AES_OUT = { 5 = 2 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_f4"
 base = 0x50060000

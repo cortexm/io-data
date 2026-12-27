@@ -46,7 +46,7 @@ block = "ltdc_v1"
 base = 0x40016800
 irq = { LTDC = 91, LTDC_ER = 92 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [GFXMMU]
 block = "gfxmmu_v1"
 base = 0x4002C000

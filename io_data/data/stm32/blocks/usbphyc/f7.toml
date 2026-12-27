@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F730 of STMicroelectronics (Apache-2.0), changed: constants and
+# descriptions are ours.
+#
+# Controller of the internal high speed PHY of USB, in STM32F723, F730 and F733. The SVD file
+# of F723 doesn't have it.
+#
+# By RM0431 Rev 5, not measured. It has two names for fields of PLL1, the ones of its text and
+# of SVD are used.
+
+description = "Controller of USB PHY"
+features = []
+ref = "RM0431 33.4"
+
+[[original]]
+header = ["stm32f7*"]
+missing = ["TUNE.*"]
+name = { "PLL1.PLL1EN" = "PLLEN", "PLL1.PLL1SEL" = "PLLSEL", "LDO.LDO_*" = "*" }
+
+[variants]
+# only in imported chips
+f7 = []
+
+[PLL1]
+description = "PLL of PHY"
+address_offset = 0x00
+PLL1EN = { bits = { lsb = 0 }, description = "PLL is enabled" }
+PLL1SEL = { bits = { lsb = 1, width = 3 }, description = "Frequency of its input (HSE), 2 is the same as 1 and 6 as 5", values = { MHZ12 = 0, MHZ12_5 = 1, MHZ16 = 3, MHZ24 = 4, MHZ25 = 5 } }
+
+[TUNE]
+description = "Tuning of PHY"
+address_offset = 0x0C
+reset_value = 0x00000004
+INCURREN = { bits = { lsb = 0 }, description = "Current boosting" }
+INCURRINT = { bits = { lsb = 1 }, description = "Current of boosting", values = { MA1 = 0, MA2 = 1 } }
+LFSCAPEN = { bits = { lsb = 2 }, description = "Feedback capacitor of low and full speed" }
+HSDRVSLEW = { bits = { lsb = 3 }, description = "Slew rate of high speed is 10 % lower" }
+HSDRVDCCUR = { bits = { lsb = 4 }, description = "DC level of high speed is 5 to 7 mV lower" }
+HSDRVDCLEV = { bits = { lsb = 5 }, description = "How much HSDRVCURINCR increases the DC level", values = { MV5_7 = 0, MV10_14 = 1 } }
+HSDRVCURINCR = { bits = { lsb = 6 }, description = "DC level of high speed is higher by HSDRVDCLEV" }
+FSDRVRFADJ = { bits = { lsb = 7 }, description = "Adjusted rise and fall time of full speed" }
+HSDRVRFRED = { bits = { lsb = 8 }, description = "Rise and fall time of high speed is 20 % longer" }
+HSDRVCHKITRM = { bits = { lsb = 9, width = 4 }, description = "Current of the high speed driver, about 1.56 % more for each step" }
+HSDRVCHKZTRM = { bits = { lsb = 13, width = 2 }, description = "Lower impedance of the high speed driver, 2 ohm for each step" }
+SQLCHCTL = { bits = { lsb = 15, width = 2 }, description = "Shift of the squelch threshold", values = { NONE = 0, MINUS_5MV = 1, PLUS_7MV = 2, PLUS_14MV = 3 } }
+HDRXGNEQEN = { bits = { lsb = 17 }, description = "Gain equalizer of the high speed receiver" }
+STAGSEL = { bits = { lsb = 18 }, description = "Staggering of the high speed transmitter" }
+HSFALLPREEM = { bits = { lsb = 19 }, description = "Fall time isn't controlled during pre-emphasis" }
+HSRXOFF = { bits = { lsb = 20, width = 2 }, description = "Offset of the high speed receiver", values = { NONE = 0, PLUS_5MV = 1, PLUS_10MV = 2, MINUS_5MV = 3 } }
+SHTCCTCTLPROT = { bits = { lsb = 22 }, description = "Protection of the low and full speed driver from a short circuit" }
+SQLBYP = { bits = { lsb = 23 }, description = "Bypass of squelch interlocking" }
+
+[LDO]
+description = "Regulator of PHY"
+address_offset = 0x18
+reset_value = 0x00000001
+LDO_USED = { bits = { lsb = 0 }, access = "read-only", description = "The chip has the regulator" }
+LDO_STATUS = { bits = { lsb = 1 }, access = "read-only", description = "The regulator is ready" }
+# by the text of the manual, in spite of its name
+LDO_DISABLE = { bits = { lsb = 2 }, description = "The regulator is enabled, in spite of its name" }

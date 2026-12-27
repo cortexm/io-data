@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32H743 of STMicroelectronics (Apache-2.0),
+# changed: see usart_v2.
+#
+# USART of STM32F7: usart_v2 with features:
+#   stop: wake up from Stop mode, only in F76x and F77x
+#   tcbgt: TCBGT for smartcard, not in F74x and F75x. ISR.TCBGT isn't 1 after reset in
+#          L476, the manuals have the same reset value for all of them
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["usart_v2"]
+ref = "RM0385 31.8, RM0410 34.8, RM0431 27.8"
+features = ["uart", "sync", "smartcard", "stop", "tcbgt"]
+
+[[original]]
+header = ["stm32f7*"]
+missing = ["BRR.BRR"]
+extra = ["BRR.DIV_FRACTION", "BRR.DIV_MANTISSA"]
+name = { "CR2.ABRMOD" = "ABRMODE", "ICR.NECF" = "NCF" }
+
+[variants]
+# only in imported chips
+f74x = ["uart", "sync", "smartcard"]
+f76x = ["uart", "sync", "smartcard", "stop", "tcbgt"]
+f72x = ["uart", "sync", "smartcard", "tcbgt"]
+
+[CR1]
+UESM = { feature = "stop" }
+
+[CR3]
+WUS = { feature = "stop" }
+WUFIE = { feature = "stop" }
+UCESM = { feature = "stop" }
+TCBGTIE = { bits = { lsb = 24 }, feature = ["smartcard", "tcbgt"], description = "Interrupt by TCBGT" }
+
+[ISR]
+WUF = { feature = "stop" }
+REACK = { feature = "stop" }
+TCBGT = { bits = { lsb = 25 }, access = "read-only", feature = ["smartcard", "tcbgt"], description = "Transmission complete before guard time" }
+
+[ICR]
+WUCF = { feature = "stop" }
+TCBGTCF = { bits = { lsb = 7 }, feature = ["smartcard", "tcbgt"] }

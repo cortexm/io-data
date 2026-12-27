@@ -38,14 +38,14 @@ AES_IN = 91
 AES_OUT = 92
 HASH_IN = 93
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_f4"
 base = 0x50060000
 features = ["npblb"]
 irq = { AES = 79 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [HASH]
 block = "hash_f4"
 base = 0x50060400

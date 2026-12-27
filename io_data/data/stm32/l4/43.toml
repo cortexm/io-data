@@ -107,7 +107,7 @@ base = 0x48001000
 features = ["brr", "lckr", "afr"]
 reset_value = { MODER = 0xFFFFFFFF }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [AES]
 block = "aes_f4"
 base = 0x50060000

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 and from CMSIS headers stm32f746xx and stm32f769xx of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_f4.
+#
+# DBGMCU of STM32F7: dbgmcu_f4 with LPTIM1, I2C4 and CAN3. The timeout of I2C4 is in RM0385,
+# but not in headers of F74x and F75x.
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["dbgmcu_f4"]
+ref = "RM0385 40.16, RM0410 44.16, RM0431 34.16"
+
+[variants]
+# only in imported chips
+f7 = []
+
+[IDCODE]
+ref = "RM0385 40.6.1, RM0410 44.6.1, RM0431 34.6.1"
+reset_value = 0x00000449
+
+[APB1_FZ]
+DBG_LPTIM1_STOP = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+DBG_CAN3_STOP = { bits = { lsb = 13 }, peripheral = "CAN3", description = "Only receive registers" }
+DBG_I2C4_SMBUS_TIMEOUT = { bits = { lsb = 24 }, peripheral = "I2C4", description = "Only SMBus timeout" }

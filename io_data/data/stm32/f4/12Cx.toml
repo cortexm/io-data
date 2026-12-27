@@ -210,7 +210,7 @@ block = "i2c_v1"
 base = 0x40005C00
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [FMPI2C1]
 block = "i2c_v2"
 base = 0x40006000
@@ -336,7 +336,7 @@ base = 0x40015000
 features = ["i2s"]
 irq = { SPI5 = 85 }
 
-# by the manual, no described chip has it
+# by the manual, not compared with a described chip
 [DFSDM1]
 block = "dfsdm_v1_f4"
 base = 0x40016000

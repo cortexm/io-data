@@ -58,6 +58,10 @@ _COMPARED = {
     'f302': 'DS9895 and DS9896', 'f303': 'DS9118 and DS9911',
     'f217': 'DS6329 and DocID17050',
     'f303e': 'DocID026900', 'f417': 'DS8626', 'f469': 'DS11118 and DS11189',
+    # PB14 and PB15 of F723 and F733 are pins of the high speed PHY, datasheets have
+    # their functions of F722 and F732. FMC_INT at PG11 is only in DS11853
+    'f72x': 'DS11853, DS11854 and DS12536',
+    'f746': 'DS10915, DS10916 and DS12535', 'f76x': 'DS11243 and DS11532',
     'h747': 'DS12110, DS12117 and DS12556',
     'l152x8': 'DocID17659 and DocID024295',
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',

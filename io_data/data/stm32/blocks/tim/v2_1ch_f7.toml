@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32f746xx of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM10, TIM11, TIM13 and TIM14 of STM32F7: tim_v2_1ch with the option of F4 (tim_v1_1ch).
+# Features of tim_v2 and:
+#   ti1_rmp: remap of TI1 (TIM11)
+#
+# By RM0385 Rev 9, RM0410 Rev 5 and RM0431 Rev 5, not measured.
+
+include = ["tim_v2_1ch"]
+ref = "RM0385 24.5, RM0410 27.5, RM0431 20.5"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "ti1_rmp"]
+OR1 = false
+OR2 = false
+OR3 = false
+
+[variants]
+# only in imported chips
+f7 = ["ch1", "ti1_rmp"]
+f7_basic = ["ch1"]
+
+[OR]
+description = "Options, sources of inputs"
+address_offset = 0x50
+feature = "ti1_rmp"
+TI1_RMP = { bits = { lsb = 0, width = 2 }, description = "Source of TI1, SPDIFRX isn't in F72x and F73x", values = { GPIO = 0, SPDIFRX_FRAME_SYNC = 1, HSE_RTC = { value = 2, description = "HSE divided by RCC.CFGR.RTCPRE" }, MCO1 = 3 } }
