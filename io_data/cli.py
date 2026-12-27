@@ -1,6 +1,7 @@
 """Command line: io-data"""
 
 import argparse
+import os
 import sys
 
 from io_data import export as _export
@@ -135,5 +136,12 @@ def main(arguments=None):
                 _svd.save(document, args.output)
             else:
                 sys.stdout.write(_svd.dumps(document).decode())
+        # short output is still in the buffer, a closed pipe is found only here
+        sys.stdout.flush()
     except _reader.DataError as err:
         sys.exit(f"error: {err}")
+    except BrokenPipeError:
+        # reader of the pipe (head, less) has ended, the rest of the buffer must
+        # go somewhere, otherwise Python reports the same error at its exit
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(1)
