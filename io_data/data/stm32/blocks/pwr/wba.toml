@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA5 of STMicroelectronics (Apache-2.0),
+# changed: arrays, constants and descriptions are ours, bits are linked to peripherals.
+#
+# PWR of all STM32WBA5: 2 ranges of core voltage, LDO or step-down converter, Stop modes 0 and 1,
+# registers which hold pins in Standby mode, and state of the radio. WBA6 has `pwr_wba_wba6x`, WBA2
+# `pwr_wba_wba2x`, both with Stop 2 mode.
+#
+# Pins and wake up inputs which a package or MCU doesn't have are not left out. WBA50 has no WKUP2
+# and WKUP5 by its header, and no TrustZone (SECCFGR, PRIVCFGR).
+#
+# By RM0493 Rev 7, not measured.
+
+description = "Power control"
+# smps: step-down converter, not WBA50, WBA52 and WBA54
+# pa: power amplifier of the radio can be supplied from the core voltage, the same MCUs
+features = ["smps", "pa"]
+ref = "RM0493 11.10"
+
+[variants]
+# only in imported chips
+wba52 = []
+wba55 = ["smps", "pa"]
+
+[CR1]
+description = "Low-power mode and memories in Standby mode"
+address_offset = 0x00
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STANDBY = 4 } }
+R2RSB1 = { bits = { lsb = 5 }, memory = "SRAM2", description = "SRAM2 keeps its content in Standby mode" }
+ULPMEN = { bits = { lsb = 7 }, description = "BOR of level 0 is sampled in Stop 1 and Standby modes, for the lowest current" }
+RADIORSB = { bits = { lsb = 9 }, description = "Memories and sleep timer of the radio are kept in Standby mode" }
+R1RSB1 = { bits = { lsb = 12 }, memory = "SRAM1", description = "SRAM1 keeps its content in Standby mode" }
+
+[CR2]
+description = "Memories in Stop modes"
+address_offset = 0x04
+SRAM1PDS1 = { bits = { lsb = 0 }, memory = "SRAM1", description = "SRAM1 is off, its content is lost" }
+SRAM2PDS1 = { bits = { lsb = 4 }, memory = "SRAM2", description = "SRAM2 is off, its content is lost" }
+ICRAMPDS = { bits = { lsb = 8 }, peripheral = "ICACHE", description = "RAM of ICACHE is off" }
+FLASHFWU = { bits = { lsb = 14 }, peripheral = "FLASH", description = "FLASH stays in normal mode, for faster wake up" }
+
+# FSTEN is reset only by power on
+[CR3]
+description = "Regulator"
+address_offset = 0x08
+REGSEL = { bits = { lsb = 1 }, feature = "smps", description = "Used regulator", values = { LDO = 0, SMPS = 1 } }
+FSTEN = { bits = { lsb = 2 }, description = "Fast start of the regulator" }
+
+[VOSR]
+description = "Voltage scaling"
+address_offset = 0x0C
+reset_value = 0x00008000
+VOSRDY = { bits = { lsb = 15 }, access = "read-only", description = "Voltage is at least as VOS" }
+VOS = { bits = { lsb = 16 }, description = "Voltage of core", values = { RANGE2 = { value = 0, description = "The lowest power" }, RANGE1 = { value = 1, description = "The highest performance" } } }
+
+[SVMCR]
+description = "Monitoring of supply voltages"
+address_offset = 0x10
+PVDE = { bits = { lsb = 4 }, description = "Programmable voltage detector" }
+PVDLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+
+[WUCR1]
+description = "Wake up enable"
+address_offset = 0x14
+WUPEN = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUCR2]
+description = "Edge for wake up"
+address_offset = 0x18
+WUPP = { bits = { lsb = 0, count = 8, first = 1 }, values = { RISING = 0, FALLING = 1 } }
+
+# table 87 (sources 0, 1, 2 and 3, - is reserved):
+# 1: PA0 PB2 - -, 2: PA4 (only WBA55) PC13 - -, 3: - PA1 PB6 -, 4: PA2 PB1 - -, 5: - PA3 PB7 -
+# 6: PA12 PA5 - secure events of RTC, 7: PB14 PA6 - other events of RTC, 8: - PA7 PB9 TAMP
+[WUCR3]
+description = "Source of wake up"
+address_offset = 0x1C
+WUSEL = { bits = { lsb = 0, width = 2, count = 8, first = 1 }, description = "One of 3 pins, or 3 for an internal source, only in 6 to 8" }
+
+[DBPR]
+description = "Access to the backup domain"
+address_offset = 0x28
+DBP = { bits = { lsb = 0 }, description = "Backup domain can be written" }
+
+[SECCFGR]
+description = "Parts of PWR only for secure access"
+address_offset = 0x30
+WUPxSEC = { bits = { lsb = 0, count = 8, first = 1 }, description = "Wake up by WKUPx" }
+LPMSEC = { bits = { lsb = 12 }, description = "CR1, CR2 and SR.CSSF" }
+VDMSEC = { bits = { lsb = 13 }, description = "SVMCR and CR3" }
+VBSEC = { bits = { lsb = 14 }, description = "DBPR" }
+
+[PRIVCFGR]
+description = "Parts of PWR only for privileged access"
+address_offset = 0x34
+SPRIV = { bits = { lsb = 0 }, description = "Secure part of PWR" }
+NSPRIV = { bits = { lsb = 1 }, description = "Other part of PWR" }
+
+[SR]
+description = "Flags of low-power modes"
+address_offset = 0x38
+CSSF = { bits = { lsb = 0 }, access = "write-only", description = "Clear all flags" }
+STOPF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in a Stop mode" }
+SBF = { bits = { lsb = 2 }, access = "read-only", description = "MCU was in Standby mode" }
+
+[SVMSR]
+description = "Status of supply voltages"
+address_offset = 0x3C
+access = "read-only"
+reset_value = 0x00008000
+REGS = { bits = { lsb = 1 }, feature = "smps", description = "Used regulator", values = { LDO = 0, SMPS = 1 } }
+PVDO = { bits = { lsb = 4 }, description = "VDD is below the level of PVD" }
+ACTVOSRDY = { bits = { lsb = 15 }, description = "Voltage is equal to ACTVOS" }
+ACTVOS = { bits = { lsb = 16 }, description = "Used voltage of core", values = { RANGE2 = 0, RANGE1 = 1 } }
+
+[WUSR]
+description = "Flags of wake up"
+address_offset = 0x44
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUSCR]
+description = "Clear flags of wake up"
+address_offset = 0x48
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[IORETENRA]
+description = "Pins of port A keep their state in Standby mode and after it"
+address_offset = 0x50
+EN = { bits = { lsb = 0, count = 16 } }
+
+[IORETRA]
+description = "Pins of port A which are held after Standby mode"
+address_offset = 0x54
+write_action = "zeroToClear"
+RET = { bits = { lsb = 0, count = 16 } }
+
+[IORETENRB]
+description = "Pins of port B keep their state in Standby mode and after it"
+address_offset = 0x58
+EN = { bits = { lsb = 0, count = 16 } }
+
+[IORETRB]
+description = "Pins of port B which are held after Standby mode"
+address_offset = 0x5C
+write_action = "zeroToClear"
+RET = { bits = { lsb = 0, count = 16 } }
+
+[IORETENRC]
+description = "Pins of port C keep their state in Standby mode and after it"
+address_offset = 0x60
+EN = { bits = { lsb = 13, count = 3, first = 13 } }
+
+[IORETRC]
+description = "Pins of port C which are held after Standby mode"
+address_offset = 0x64
+write_action = "zeroToClear"
+RET = { bits = { lsb = 13, count = 3, first = 13 } }
+
+[IORETENRH]
+description = "Pins of port H keep their state in Standby mode and after it"
+address_offset = 0x88
+EN3 = { bits = { lsb = 3 } }
+
+[IORETRH]
+description = "Pins of port H which are held after Standby mode"
+address_offset = 0x8C
+write_action = "zeroToClear"
+RET3 = { bits = { lsb = 3 } }
+
+[RADIOSCR]
+description = "State and power amplifier of the radio"
+address_offset = 0x100
+MODE = { bits = { lsb = 0, width = 2 }, access = "read-only", description = "Mode of the radio, 3 is active, too", values = { DEEPSLEEP = 0, SLEEP = 1, ACTIVE = 2 } }
+PHYMODE = { bits = { lsb = 2 }, access = "read-only", description = "Mode of the PHY", values = { SLEEP = 0, STANDBY = 1 } }
+ENCMODE = { bits = { lsb = 3 }, access = "read-only", description = "Encryption of the radio is running" }
+RFVDDHPA = { bits = { lsb = 8, width = 5 }, access = "read-only", description = "Requested voltage of the amplifier in bits 3 to 0, event of the radio in bit 4" }
+REGPARDYV11 = { bits = { lsb = 14 }, access = "read-only", feature = "pa", description = "Voltage of the amplifier made from the core voltage is ready" }
+REGPARDYVDDRFPA = { bits = { lsb = 15 }, access = "read-only", description = "Voltage of the amplifier made from the pin VDDRFPA is ready" }
+REGPASEL = { bits = { lsb = 23 }, feature = "pa", description = "Supply of the regulator of the amplifier", values = { VDDRFPA = 0, AUTO = { value = 1, description = "VDDRFPA or the core voltage, by the requested one. Only with SMPS" } } }
+REGPABYPEN = { bits = { lsb = 24 }, feature = "pa", description = "Amplifier is supplied directly from the core voltage, only with REGPASEL" }

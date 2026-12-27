@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA2 of STMicroelectronics (Apache-2.0),
+# changed: see pwr_wba.
+#
+# PWR of all STM32WBA2: `pwr_wba` with Stop 2 and Stop 3 modes, three ranges of core voltage, two
+# pages of SRAM2 (8 and 24 KB), optional power of RTC and TAMP in Standby mode, and without WKUP5.
+#
+# WBA20 isn't in RM0521, its features are by its header.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["pwr_wba"]
+# s2ret: outputs of PTACONV can be held in Stop modes, not WBA20, which has no PTACONV
+features = ["smps", "pa", "s2ret"]
+ref = "RM0521 11.10"
+original = []
+
+[variants]
+# only in imported chips
+wba20 = ["pa"]
+wba23 = ["smps", "s2ret"]
+wba25 = ["smps", "pa", "s2ret"]
+
+[CR1]
+reset_value = 0x00000400
+R2RSB1 = { description = "Page 1 of SRAM2 keeps its content in Standby mode" }
+R2RSB2 = { bits = { lsb = 6 }, memory = "SRAM2", description = "Page 2 of SRAM2 keeps its content in Standby mode" }
+ULPMEN = { description = "BOR of level 0 is sampled in Stop 1 to 3 and Standby modes, for the lowest current" }
+RTCRSB = { bits = { lsb = 10 }, description = "RTC and TAMP run in Standby mode, also when any memory is kept" }
+
+[CR1.LPMS.values]
+STOP2 = 2
+STOP3 = 3
+
+[CR2]
+ICRAMPDS = false
+SRAM2PDS1 = { description = "Page 1 of SRAM2 is off, its content is lost" }
+SRAM2PDS2 = { bits = { lsb = 5 }, memory = "SRAM2", description = "Page 2 of SRAM2 is off, its content is lost" }
+PRAMPDS = { bits = { lsb = 11 }, peripheral = "USB", description = "RAM of USB is off" }
+PKARAMPDS = { bits = { lsb = 12 }, peripheral = "PKA", description = "RAM of PKA is off, in Stop 0 and 1 modes" }
+
+[VOSR.VOS]
+bits = { width = 2 }
+values = { RANGE1_5 = { value = 2, description = "Lower voltage than in range 1" } }
+
+[SVMCR]
+USV = { bits = { lsb = 28 }, peripheral = "USB", description = "VDDUSB is valid, needed by USB" }
+
+[WUCR1]
+WUPEN = { bits = { skip = [5] } }
+
+[WUCR2]
+WUPP = { bits = { skip = [5] } }
+
+# table 93 (sources 0, 1, 2 and 3, - is reserved):
+# 1: PA0 (not WBA25) PB2 - -, 2: - PC13 - -, 3: - PA1 PB6 -, 4: PA2 - - -
+# 6: PA12 PA5 - secure events of RTC, 7: - PA6 - other events of RTC, 8: - PA7 PB9 TAMP
+[WUCR3]
+WUSEL = { bits = { skip = [5] } }
+
+[SECCFGR]
+WUPxSEC = { bits = { skip = [5] } }
+
+[SR]
+STOP2F = { bits = { lsb = 3 }, access = "read-only", description = "MCU was in Stop 2 or 3 mode, some peripherals lost their registers" }
+
+[SVMSR.ACTVOS]
+bits = { width = 2 }
+values = { RANGE1_5 = 2 }
+
+[WUSR]
+WUF = { bits = { skip = [5] } }
+
+[WUSCR]
+CWUF = { bits = { skip = [5] } }
+
+# only pins which exist, WBA25 doesn't have PA0
+[IORETENRA]
+EN = { bits = { skip = [3, 4] } }
+
+[IORETRA]
+RET = { bits = { skip = [3, 4] } }
+
+[IORETENRB]
+EN = { bits = { lsb = 2, count = 14, first = 2, skip = [7, 10, 11, 13, 14] } }
+
+[IORETRB]
+RET = { bits = { lsb = 2, count = 14, first = 2, skip = [7, 10, 11, 13, 14] } }
+
+[S2RETR]
+description = "Outputs of PTACONV keep their state in Stop 2 and 3 modes and after them"
+address_offset = 0x104
+feature = "s2ret"
+PTASREN = { bits = { lsb = 0 }, description = "Hold outputs" }
+PTASR = { bits = { lsb = 16 }, write_action = "zeroToClear", description = "Outputs are held" }

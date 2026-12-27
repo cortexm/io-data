@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA2 of STMicroelectronics (Apache-2.0),
+# changed: see lpdma_v1.
+#
+# LPDMA1 of STM32WBA2: lpdma_v1 with 8 channels and 6 bits of REQSEL. It is the only DMA of these
+# MCUs, so it can access all memories, not only the ones of the SmartRun domain.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["lpdma_v1"]
+ref = "RM0521 16.8"
+original = []
+
+[variants]
+# only in imported chips
+wba2 = []
+
+[SECCFGR]
+SEC = { bits = { count = 8 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 8 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 8 } }
+
+[MISR]
+MIS = { bits = { count = 8 } }
+
+[SMISR]
+MIS = { bits = { count = 8 } }
+
+[CxLBAR]
+count = 8
+
+[CxFCR]
+count = 8
+
+[CxSR]
+count = 8
+
+[CxCR]
+count = 8
+
+[CxTR1]
+count = 8
+
+[CxTR2]
+count = 8
+REQSEL = { bits = { width = 6 } }
+
+[CxBR1]
+count = 8
+
+[CxSAR]
+count = 8
+
+[CxDAR]
+count = 8
+
+[CxLLR]
+count = 8

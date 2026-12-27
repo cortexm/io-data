@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see dbgmcu_u5.
+#
+# DBGMCU of all STM32WBA: `dbgmcu_u5` with SCR instead of CR, it says also in which low-power mode the
+# MCU is. Peripherals of the smart run domain are in APB7FZR. It has no secure alias.
+#
+# Headers of WBA5 and WBA6 don't have SR, DBG_AUTH_HOST and DBG_AUTH_DEVICE, headers of WBA2 don't have
+# bits of trace.
+#
+# DEV_ID is 0x492 in WBA5, 0x4B0 in WBA6 and 0x4B2 in WBA2. WBA20 isn't in RM0521.
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3, not measured.
+
+include = ["dbgmcu_u5"]
+# gpdma: GPDMA1, WBA5 and WBA6
+# lpdma: LPDMA1 with 8 channels, WBA2
+# trace: pins of trace, not WBA5
+# sleep: debugging in Sleep mode, only WBA2
+features = ["gpdma", "lpdma", "trace", "sleep"]
+ref = "RM0493 43.12.7, RM0515 45.13.7, RM0521 41.13.7"
+CR = false
+APB3FZR = false
+AHB3FZR = false
+
+[[original]]
+header = ["stm32wba*"]
+missing = ["SR", "DBG_AUTH_HOST", "DBG_AUTH_DEVICE", "PIDR?", "CIDR?", "PNCR", "SCR.TRACE_*"]
+name = { "SCR.LPMS" = "DBG_LPMS", "SCR.STOPF" = "DBG_STOPF", "SCR.SBF" = "DBG_SBF", "SCR.CS" = "DBG_CS", "SCR.CDS" = "DBG_CDS", "AHB1FZR.DBG_?PDMA?_STOP" = "DBG_*PDMA1_CH*_STOP" }
+
+[variants]
+# only in imported chips
+wba5 = ["gpdma"]
+wba6 = ["gpdma", "trace"]
+wba2 = ["lpdma", "trace", "sleep"]
+
+# reserved bits 15:12 are 6
+[IDCODE]
+reset_value = 0x00006492
+DEV_ID = { description = "Device, 0x492 in WBA5, 0x4B0 in WBA6, 0x4B2 in WBA2" }
+
+[SCR]
+description = "Debugging in low-power modes, pins of trace and state of the MCU"
+address_offset = 0x04
+DBG_SLEEP = { bits = { lsb = 0 }, feature = "sleep", description = "Clocks of SRAM are running in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clock of the core is running in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clock and power of the core stay in Standby mode" }
+TRACE_IOEN = { bits = { lsb = 4 }, feature = "trace", description = "Trace pins are used" }
+TRACE_EN = { bits = { lsb = 5 }, feature = "trace", description = "Clock of the trace port" }
+LPMS = { bits = { lsb = 16, width = 3 }, access = "read-only", description = "Selected low-power mode, 4 and 5 are Standby. Not all MCUs have Stop 2 and Stop 3", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STOP3 = 3, STANDBY = 4 } }
+STOPF = { bits = { lsb = 19 }, access = "read-only", description = "MCU is in Stop mode" }
+SBF = { bits = { lsb = 20 }, access = "read-only", description = "MCU is in Standby mode" }
+CS = { bits = { lsb = 24 }, access = "read-only", description = "Core is in Sleep mode" }
+CDS = { bits = { lsb = 25 }, access = "read-only", description = "Core is in deep sleep" }
+
+[SCR.TRACE_MODE]
+bits = { lsb = 6, width = 2 }
+feature = "trace"
+description = "Mode of trace pins"
+
+[SCR.TRACE_MODE.values]
+ASYNCHRONOUS = 0
+SYNCHRONOUS_1 = { value = 1, description = "One data pin" }
+SYNCHRONOUS_2 = { value = 2, description = "Two data pins" }
+SYNCHRONOUS_4 = { value = 3, description = "Four data pins" }
+
+[APB1LFZR]
+DBG_TIM5_STOP = false
+DBG_TIM6_STOP = false
+DBG_TIM7_STOP = false
+
+[APB1HFZR]
+DBG_I2C5_STOP = false
+DBG_I2C6_STOP = false
+
+[APB2FZR]
+DBG_TIM8_STOP = false
+DBG_TIM15_STOP = false
+
+[APB7FZR]
+description = "Peripherals on APB7 stopped when the core is halted"
+address_offset = 0x24
+role = "freeze"
+DBG_I2C3_STOP = { bits = { lsb = 10 }, peripheral = "I2C3", description = "Timeout of SMBus" }
+DBG_LPTIM1_STOP = { bits = { lsb = 17 }, peripheral = "LPTIM1" }
+DBG_RTC_STOP = { bits = { lsb = 30 }, peripheral = "RTC" }
+
+[AHB1FZR]
+description = "Channels of GPDMA1 or LPDMA1 stopped when the core is halted"
+address_offset = 0x28
+DBG_GPDMAx_STOP = { bits = { count = 8 }, feature = "gpdma" }
+DBG_LPDMAx_STOP = { bits = { lsb = 0, count = 8 }, peripheral = "LPDMA1", feature = "lpdma", description = "Channel x" }
+
+[SR]
+reset_value = 0x00000003
+
+[PNCR]
+description = "Part number, three characters of ASCII"
+address_offset = 0x7DC
+access = "read-only"
+reset_mask = 0
+CODIFICATION = { bits = { lsb = 0, width = 32 }, description = "The first character is in the lowest byte, 0x00353241 is A25" }

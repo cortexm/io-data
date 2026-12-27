@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: constants and descriptions are ours.
+#
+# PTACONV of STM32WBA: converts signals of the radio to pins PTA_ACTIVE, PTA_PRIORITY, PTA_STATUS
+# and PTA_GRANT, by which it shares the band with another radio (packet traffic arbitration).
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3 (the same chapter), not measured.
+
+description = "Converter of signals of packet traffic arbitration"
+features = []
+ref = "RM0493 10.5, RM0515 10.6, RM0521 10.5"
+
+[variants]
+# only in imported chips
+wba = []
+
+[ACTCR]
+description = "Pin PTA_ACTIVE"
+address_offset = 0x00
+reset_value = 0x00050014
+TACTIVE = { bits = { lsb = 0, width = 8 }, description = "Setup time in us, 20 to 150" }
+ACTPOL = { bits = { lsb = 15 }, description = "Polarity", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+TABORT = { bits = { lsb = 16, width = 4 }, description = "Time in us to stop a running transmission, 5 to 10" }
+ABORTDIS = { bits = { lsb = 20 }, description = "Running transmission isn't stopped when the band is denied" }
+
+[PRICR]
+description = "Priority"
+address_offset = 0x04
+reset_value = 0x0000000A
+TPRIORITY = { bits = { lsb = 0, width = 5 }, description = "Time in us of priority at the pin PTA_STATUS, 8 to 20, or 0 when it isn't there" }
+PRIPOL = { bits = { lsb = 15 }, description = "Priority is inverted" }
+
+[CR]
+description = "Pins PTA_STATUS and PTA_GRANT"
+address_offset = 0x08
+TXRXPOL = { bits = { lsb = 15 }, description = "PTA_STATUS is 1 for", values = { TRANSMIT = 0, RECEIVE = 1 } }
+GRANTPOL = { bits = { lsb = 31 }, description = "Polarity of PTA_GRANT", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }

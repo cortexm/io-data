@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 and STM32WBA6 of
+# STMicroelectronics (Apache-2.0), changed: see otg_h7.
+#
+# USB OTG high speed of STM32WBA62, WBA64, WBA65 and WBA6M, with an internal high speed PHY:
+# otg_hs_u5 with GDFIFOCFG and with GRSTCTL.CSRSTDONE. It can't include otg_hs_u5, there would
+# be too many levels, so its changes of otg_hs_f7 are here again.
+#
+# CSRST isn't cleared by hardware as in older cores: software waits for CSRSTDONE and then
+# clears both of them (RM0515 44.14.5).
+#
+# Sizes of FIFO after reset are by the manual: HNPTXFSIZ, DIEPTXF0, DIEPTXFx and DTXFSTSx don't
+# agree with its GRXFSIZ (0x400). RM0433 has the same error, values of otg_h7 are measured on
+# STM32H743 and kept here (unverified).
+#
+# By RM0515 Rev 5, not measured.
+
+include = ["otg_hs_f7"]
+ref = "RM0515 44.14"
+DVBUSDIS = false
+DVBUSPULSE = false
+DEACHINT = false
+DEACHINTMSK = false
+DIEPEACHMSK1 = false
+DOEPEACHMSK1 = false
+
+[[original]]
+header = ["stm32wba*"]
+missing = ["PCGCCTL1*"]
+
+[original.name]
+"GCCFG.HCDPEN" = "H_CDPEN"
+"GCCFG.HCDPDETEN" = "H_CDPDETEN"
+"GCCFG.HVDMSRCEN" = "H_VDMSRCEN"
+"GCCFG.VBVALOVEN" = "VBVALEXTOEN"
+"GCCFG.FORCEHOSTPD" = "PULLDOWNEN"
+
+[variants]
+# only in imported chips
+wba6 = ["phyc"]
+
+[GOTGCTL]
+SRQSCS = false
+SRQ = false
+HNGSCS = false
+HNPRQ = false
+HSHNPEN = false
+DHNPEN = false
+
+[GOTGINT]
+SRSSCHG = false
+HNSSCHG = false
+HNGDET = false
+DBCDNE = false
+MULTVALCHG = false
+
+[GUSBCFG]
+SRPCAP = false
+HNPCAP = false
+PHYSEL = false
+ULPISEL = false
+
+[GRSTCTL]
+description = "Reset, bits of flush are cleared by hardware when it is done"
+CSRST = { description = "Reset of the core, must be cleared by software after CSRSTDONE" }
+CSRSTDONE = { bits = { lsb = 29 }, description = "Reset of the core is done, cleared by software together with CSRST" }
+
+[GCCFG]
+description = "Detection of VBUS and of chargers"
+CHGDET = { bits = { lsb = 0 }, access = "read-only", description = "Result of primary or secondary detection" }
+FSVPLUS = { bits = { lsb = 1 }, access = "read-only", description = "Level of DP" }
+FSVMINUS = { bits = { lsb = 2 }, access = "read-only", description = "Level of DM" }
+SESSVLD = { bits = { lsb = 3 }, access = "read-only", description = "VBUS is over the threshold of session" }
+PWRDWN = false
+PHYHSEN = false
+HCDPEN = { bits = { lsb = 16 }, description = "Host is a charging port (CDP)" }
+HCDPDETEN = { bits = { lsb = 17 }, description = "Host as CDP: detector of voltage at DP" }
+HVDMSRCEN = { bits = { lsb = 18 }, description = "Host as CDP: source of voltage at DM" }
+DCDEN = { bits = { lsb = 19 }, description = "Detection of data contact" }
+PDEN = { bits = { lsb = 20 }, description = "Primary detection" }
+SDEN = { bits = { lsb = 22 }, description = "Secondary detection" }
+VBVALOVAL = { bits = { lsb = 23 }, description = "Value of B-session valid for VBVALOVEN" }
+VBVALOVEN = { bits = { lsb = 24 }, description = "B-session valid is taken from VBVALOVAL" }
+FORCEHOSTPD = { bits = { lsb = 25 }, description = "Pull-downs of host, without ID pin" }
+
+[CID]
+reset_value = 0x00006100
+
+[DCFG]
+DSPD = { values = { FULL_HS_PHY = { value = 1, description = "Full speed" }, FULL = false } }
+
+[PCGCCTL1]
+description = "Automatic clock gating"
+address_offset = 0xE04
+GATEEN = { bits = { lsb = 0 }, description = "Gate clocks of PHY and AHB when they aren't needed" }
+CNTGATECLK = { bits = { lsb = 1, width = 2 }, description = "Idle clock cycles before it", values = { CYCLES64 = 0, CYCLES128 = 1 } }
+RAMGATEEN = { bits = { lsb = 3 }, description = "Gate the clock of FIFO RAM" }

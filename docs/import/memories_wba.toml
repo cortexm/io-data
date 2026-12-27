@@ -1,0 +1,240 @@
+# Memories and values of the vendor of STM32WBA, see memories.toml for the format.
+#
+# Addresses `secure` are for the secure state of TrustZone, WBA50 doesn't have it. SRAM of WBA2 is
+# also in the code region, 0x0A000000 is non-secure and 0x0E000000 secure, WBA5 and WBA6 have it
+# there only by the remap of ICACHE. The secure information block (root security services) isn't
+# here, nor the RAM of the sequencer of the radio (0x48021000, 512 bytes).
+#
+# SRAM6 (RXTXRAM in manuals) belongs to the radio, which isn't described. Its state is in PWR, so
+# PWR is its peripheral, too, and it isn't counted to the sum of RAM. The application must ask the
+# firmware of the radio before it uses this RAM.
+#
+# VREFINT_CAL is at an odd address in all datasheets and in the LL driver.
+
+[[memories]]
+chips = ["STM32WBA50"]
+base = "STM32L476"
+ref = "RM0493 2.1, 2.3.2 (table 5), 2.3.3, 7.3.1, 7.3.7"
+calibration = "DS14688 tables 10 and 11"
+
+[memories.SRAM6]
+description = "RAM of the radio"
+base = 0x48028000
+size = "16K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "PWR"
+
+[memories.FLASH]
+size = { G = "1M" }
+banks = false
+sectors = [{ count = 128, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1"]
+
+[memories.SRAM1]
+size = "16K"
+dma = ["GPDMA1"]
+
+[memories.SRAM2]
+description = "It can be kept in Standby mode"
+base = 0x20010000
+size = "48K"
+dma = ["GPDMA1"]
+
+[memories.SYSTEM]
+base = 0x0BF88000
+size = "32K"
+banks = false
+dma = ["GPDMA1"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BF90000
+size = 512
+program = [16]
+dma = ["GPDMA1"]
+
+[memories.factory]
+UID = { address = 0x0BF90700, ref = "RM0493 44.1.2" }
+FLASH_SIZE = { address = 0x0BF907A0, ref = "RM0493 44.1.7" }
+VREFINT_CAL = { address = 0x0BF907A5 }
+TS_CAL1 = { address = 0x0BF90710 }
+TS_CAL2 = { address = 0x0BF90742, temperature = 130 }
+
+[[memories]]
+chips = ["STM32WBA52", "STM32WBA54", "STM32WBA55", "STM32WBA5M"]
+base = "STM32L476"
+ref = "RM0493 2.1, 2.3.2 (table 5), 2.3.3, 7.3.1, 7.3.7"
+calibration = "DS14127 tables 15 and 16"
+
+[memories.SRAM6]
+description = "RAM of the radio"
+base = 0x48028000
+secure = 0x58028000
+size = "16K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "PWR"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { E = "512K", G = "1M" }
+banks = false
+sectors = [{ count = 128, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+size = { E = "32K", G = "64K" }
+dma = ["GPDMA1"]
+
+[memories.SRAM2]
+description = "It can be kept in Standby mode"
+base = 0x20010000
+secure = 0x30010000
+size = "64K"
+dma = ["GPDMA1"]
+
+[memories.SYSTEM]
+base = 0x0BF88000
+size = "32K"
+banks = false
+dma = ["GPDMA1"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BF90000
+secure = 0x0FF90000
+size = 512
+program = [16]
+dma = ["GPDMA1"]
+
+[memories.factory]
+UID = { address = 0x0BF90700, ref = "RM0493 44.1.2" }
+FLASH_SIZE = { address = 0x0BF907A0, ref = "RM0493 44.1.7" }
+VREFINT_CAL = { address = 0x0BF907A5 }
+TS_CAL1 = { address = 0x0BF90710 }
+TS_CAL2 = { address = 0x0BF90742, temperature = 130 }
+
+# RM0515 7.3.1 has another OTP for the secure state, so the one here has no secure address
+[[memories]]
+chips = ["STM32WBA62", "STM32WBA63", "STM32WBA64", "STM32WBA65", "STM32WBA6M"]
+base = "STM32L476"
+ref = "RM0515 2.1, 2.3.2 (table 5), 2.3.3, 7.3.1 (tables 40 and 41), 7.3.7"
+calibration = "DS14736 tables 14 and 15"
+
+[memories.SRAM6]
+description = "RAM of the radio"
+base = 0x48028000
+secure = 0x58028000
+size = "16K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "PWR"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { G = "1M", I = "2M" }
+sectors = [{ count = 128, size = "8K" }]
+program = [16, 128]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memories.SRAM1]
+secure = 0x30000000
+size = { G = "192K", I = "448K" }
+dma = ["GPDMA1", "OTG_HS"]
+
+[memories.SRAM2]
+description = "It can be kept in Standby mode"
+base = 0x20070000
+secure = 0x30070000
+size = "64K"
+dma = ["GPDMA1", "OTG_HS"]
+
+[memories.SYSTEM]
+base = 0x0BF90000
+size = "32K"
+banks = false
+dma = ["GPDMA1", "OTG_HS"]
+
+[memories.OTP]
+description = "Each quad-word can be written only once"
+base = 0x0BFA0000
+size = 512
+program = [16]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0515 46.1.2" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0515 46.1.7" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742, temperature = 130 }
+
+# DS15003 table 14 has calibrations at addresses of WBA5
+[[memories]]
+chips = ["STM32WBA23", "STM32WBA25"]
+base = "STM32L476"
+ref = "RM0521 2.1, 2.3.2 (table 5), 2.3.3, 7.3.1, 7.3.7"
+calibration = "RM0521 22.4 and 42.1, stm32wbaxx_ll_adc.h"
+
+[memories.SRAM6]
+description = "RAM of the radio"
+base = 0x48028000
+secure = 0x58028000
+aliases = [0x28028000, 0x38028000]
+size = "10K"
+access = "rw"
+dma = ["LPDMA1"]
+peripheral = "PWR"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { E = "512K" }
+banks = false
+sectors = [{ count = 128, size = "4K" }]
+program = [8, 128]
+dma = ["LPDMA1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "64K"
+dma = ["LPDMA1"]
+
+[memories.SRAM2]
+description = "It can be kept in Standby mode"
+base = 0x20010000
+secure = 0x30010000
+aliases = [0x0A010000, 0x0E010000]
+dma = ["LPDMA1"]
+
+[memories.SYSTEM]
+base = 0x0BF85000
+size = "32K"
+banks = false
+dma = ["LPDMA1"]
+
+[memories.OTP]
+base = 0x0BF8D000
+secure = 0x0FF8D000
+size = 512
+dma = ["LPDMA1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.factory]
+UID = { address = 0x0BF8D700, ref = "RM0521 42.1.2" }
+FLASH_SIZE = { address = 0x0BF8D7A0, ref = "RM0521 42.1.7" }
+VREFINT_CAL = { address = 0x0BF8D7A5 }
+TS_CAL1 = { address = 0x0BF8D710 }
+TS_CAL2 = { address = 0x0BF8D742, temperature = 130 }

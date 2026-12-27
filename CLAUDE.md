@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 242 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB
-and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
+limits of clocks, by manuals and datasheets (not measured). Other 254 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB,
+WBA and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB and WL have all limits). All 252 chips have pins and
-their alternate functions, by `STM32_open_pin_data`, 38 of 80 tables are compared with datasheets.
+the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 264 chips have pins and
+their alternate functions, by `STM32_open_pin_data`, 41 of 83 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -1238,6 +1238,30 @@ used. See also contradictions of RM0487 below. What is doubtful:
 - SRAM4 of U3B5 and U3C5 is shared with HSP1, its alias at 0x200A0000 isn't in memories.
 - `SCB.CPUID` is `unverified`, revision of the core is only by headers (r0p0).
 
+WBA (12 MCUs) is complete, by RM0493 (WBA5), RM0515 (WBA6), RM0521 (WBA2) and their datasheets. These are also
+the three silicons (DEV_ID 0x492, 0x4B0 and 0x4B2). It is near to U5, new blocks have suffix `_wba`,
+`_wba_wba6x` and `_wba_wba2x`. Its line has one more character than others (`STM32WBA55`). Errata wasn't used.
+What is doubtful:
+
+- The radio has no registers in manuals, so it is no peripheral. Its interrupt and its RAM (`SRAM6`) are at PWR,
+  that is our decision.
+- WBA20 has only a header, it isn't imported. WBA6M has no datasheet, it is as WBA65.
+- WBA50 has no TrustZone, but its blocks have registers of security, too.
+- LSI2 of WBA50, WBA52 and WBA2 is only in headers, our data don't have it.
+- EXTI lines 19 and 20 (radio) are in RM0515 and not in headers of WBA6, in WBA2 it is the opposite. Ours are by
+  the manuals.
+- `LPTIM2_UE` of WBA2 is the request 43 in RM0521 table 132 (ours), 46 in the LL driver. To be measured first.
+- DS15003 has calibrations of WBA2 at addresses of WBA5, ours are by RM0521 22.4 and the LL driver.
+- `OTG_HS.GRSTCTL.CSRST` of WBA6 must be cleared by software, but its `write_action` is of older ones
+  (`oneToSet`), a block can't remove what it takes over.
+- `AES.SR.CCF` of WBA5 and WBA6 is reserved in the manuals, headers have it (ours, as in U5).
+- `HSLVR` of ports A, B, C and H of WBA6, `PWR.APCR` and `CR2.FPWM` are only in headers, our data don't have them.
+- FLASH of WBA50 needs 7 bits of page numbers for 1 MB (ours), its header has 6.
+- TIM3 has 32 bits in SVD of WBA5, 16 bits in the manuals and headers (ours).
+- Limits of HCLK5 (radio) and wait states of SRAM can't be in our format.
+- Option bytes and the RSS library of WBA6 contradict in RM0515, they aren't in memories.
+- `SCB.CPUID` is `unverified`: r0p0 by the macro in headers, r0p1 by its comment.
+
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
 
@@ -1270,8 +1294,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 139 chips were compared with tables of alternate functions in 79 datasheets, the header
-of each table says with which ones. The other 42 of 80 tables weren't (C0, F042, F1, F303x8,
+Pins of 149 chips were compared with tables of alternate functions in 83 datasheets, the header
+of each table says with which ones. The other 42 of 83 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WBA25 and from CMSIS header stm32wba25xx of STMicroelectronics
+# (Apache-2.0), changed: see octospi_v1.
+#
+# XSPI1 of STM32WBA25: a small version of `octospi_v1` with two chip selects and a switch of prefetch. It
+# has no automatic polling, no wrapped reads, no writes in memory-mapped mode, no HyperBus and no limits
+# of the time with NCS low (RM0521 table 150). Only 4 data lines are on pins.
+#
+# FSEL is at another bit, as in `octospi_v1_h5_h543`.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["octospi_v1"]
+description = "Serial memory interface"
+features = []
+ref = "RM0521 20.7"
+DCR3 = false
+DCR4 = false
+PSMKR = false
+PSMAR = false
+PIR = false
+WPCCR = false
+WPTCR = false
+WPIR = false
+WPABR = false
+WCCR = false
+WTCR = false
+WIR = false
+WABR = false
+HLCR = false
+
+[[original]]
+ref = "RM0521 20.7.1"
+name = { "CR.FSEL" = "MSEL" }
+
+[variants]
+# only in imported chips
+wba25 = []
+
+[CR]
+FSEL = { bits = { lsb = 30 } }
+CSSEL = { bits = { lsb = 24 }, description = "Chip select", values = { NCS1 = 0, NCS2 = 1 } }
+NOPREF = { bits = { lsb = 25 }, description = "No prefetch" }
+SMIE = false
+APMS = false
+PMM = false
+
+[CR.FMODE.values]
+POLLING = false
+
+[DCR1.MTYP.values]
+HYPERBUS_MEMORY = false
+HYPERBUS_REGISTER = false
+
+[DCR2]
+WRAPSIZE = false
+
+[SR]
+SMF = false
+
+[FCR]
+CSMF = false
+
+[CCR]
+SIOO = false

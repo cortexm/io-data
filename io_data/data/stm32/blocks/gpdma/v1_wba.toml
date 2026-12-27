@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA5 of STMicroelectronics (Apache-2.0),
+# changed: see gpdma_v1.
+#
+# GPDMA1 of STM32WBA5: gpdma_v1 with 8 channels, without 2D addressing, with 6 bits of REQSEL and
+# 5 bits of TRIGSEL. Channels 0 to 5 have FIFO of 8 bytes, channels 6 and 7 of 32 bytes (table 125,
+# its text says 0 to 3 and 4 to 7). WBA6 has gpdma_v1_wba_wba6x.
+#
+# By RM0493 Rev 7, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0493 17.8"
+CxTR3 = false
+CxBR2 = false
+
+[variants]
+# only in imported chips
+wba5 = []
+
+[SECCFGR]
+SEC = { bits = { count = 8 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 8 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 8 } }
+
+[MISR]
+MIS = { bits = { count = 8 } }
+
+[SMISR]
+MIS = { bits = { count = 8 } }
+
+[CxLBAR]
+count = 8
+
+[CxFCR]
+count = 8
+
+[CxSR]
+count = 8
+
+[CxCR]
+count = 8
+
+[CxTR1]
+count = 8
+
+[CxTR2]
+count = 8
+REQSEL = { bits = { width = 6 } }
+TRIGSEL = { bits = { width = 5 } }
+TRIGM = { values = { REPEATED_BLOCK = false } }
+TCEM = { values = { REPEATED_BLOCK = false } }
+
+[CxBR1]
+count = 8
+BRC = false
+SDEC = false
+DDEC = false
+BRSDEC = false
+BRDDEC = false
+
+[CxSAR]
+count = 8
+
+[CxDAR]
+count = 8
+
+[CxLLR]
+count = 8
+UB2 = false
+UT3 = false

@@ -1,0 +1,143 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32WBA65, CMSIS header stm32wba65xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32WBA63 is here, both have the same DEV_ID.
+
+include = ["STM32WBA63"]
+devices = ["STM32WBA65xG", "STM32WBA65xI"]
+imported = true
+incomplete = false
+svd = "STM32WBA65"
+
+[memory.FLASH]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memory.SRAM1]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memory.SRAM2]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memory.SYSTEM]
+dma = ["GPDMA1", "OTG_HS"]
+
+[memory.OTP]
+dma = ["GPDMA1", "OTG_HS"]
+
+# by the manual, not compared with a described chip
+[TIM4]
+block = "tim_v3_32b_u5"
+base = 0x40000800
+features = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "comp2", "adsync"]
+irq = { TIM4 = 72 }
+
+[TIM4.values]
+"TISEL.TI1SEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+"TISEL.TI2SEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+"AF1.ETRSEL" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, HSI = 4, TIM3_ETR = 8 }
+
+# by the manual, not compared with a described chip
+[SPI2]
+block = "spi_v4"
+base = 0x40003800
+features = ["autocr"]
+irq = { SPI2 = 75 }
+
+[SPI2.values]
+"AUTOCR.TRIGSEL" = { GPDMA1_CH0_TC = 0, GPDMA1_CH1_TC = 1, GPDMA1_CH2_TC = 2, GPDMA1_CH3_TC = 3, EXTI4 = 4, EXTI9 = 5, LPTIM1_CH1 = 6, LPTIM2_CH1 = 7, COMP1_OUT = 8, COMP2_OUT = 9, RTC_ALARMA = 10, RTC_WKUP = 11 }
+
+# by the manual, not compared with a described chip
+[USART3]
+block = "usart_v3_u5"
+base = 0x40004800
+features = ["uart", "sync", "smartcard"]
+irq = { USART3 = 79 }
+values = "USART2"
+
+# by the manual, not compared with a described chip
+[I2C2]
+block = "i2c_v2_u5"
+base = 0x40005800
+features = ["wakeup", "smbus", "autocr"]
+irq = { I2C2_EV = 73, I2C2_ER = 74 }
+values = "I2C1"
+
+# by the manual, not compared with a described chip
+[I2C4]
+block = "i2c_v2_u5"
+base = 0x40008400
+features = ["wakeup", "smbus", "autocr"]
+irq = { I2C4_EV = 77, I2C4_ER = 78 }
+values = "I2C1"
+
+# by the manual, not compared with a described chip
+[SPI1]
+values = "SPI2"
+
+# by the manual, not compared with a described chip
+[GPDMA1.values]
+"CxTR2.TRIGSEL" = { TIM4_TRGO = 31 }
+
+[GPDMA1.requests]
+SPI2_RX = 52
+SPI2_TX = 53
+I2C2_RX = 54
+I2C2_TX = 55
+I2C2_EVC = 56
+I2C4_RX = 57
+I2C4_TX = 58
+I2C4_EVC = 59
+TIM4_CH1 = 60
+TIM4_CH2 = 61
+TIM4_CH3 = 62
+TIM4_CH4 = 63
+TIM4_UP = 64
+USART3_RX = 65
+USART3_TX = 66
+
+# by the manual, not compared with a described chip
+[GPIOD]
+block = "gpio_v2_u5"
+base = 0x42020C00
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, not compared with a described chip
+[GPIOE]
+block = "gpio_v2_u5"
+base = 0x42021000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0x00003FFF, SECCFGR = 0x0000007F }
+
+# by the manual, not compared with a described chip
+[GPIOG]
+block = "gpio_v2_u5"
+base = 0x42021800
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFF0, SECCFGR = 0x0000FFFC }
+
+# by the manual, not compared with a described chip
+[OTG_HS]
+block = "otg_hs_wba"
+base = 0x42040000
+features = ["phyc"]
+irq = { OTG_HS = 76 }
+
+# by the manual, not compared with a described chip
+[VREFBUF]
+block = "vrefbuf_u5"
+base = 0x46007400
+
+# by the manual, not compared with a described chip
+[PWR]
+features = ["smps", "pa", "port_d", "port_eg"]
+
+[pins]
+missing = []

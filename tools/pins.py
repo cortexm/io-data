@@ -88,6 +88,8 @@ _COMPARED = {
     'wb15': 'DS13258 and DS13259', 'wb35': 'DS11929 and DS13047',
     # TSC_G3_IO1 at PA15 is only in the table of pins of DS11929
     'wb55': 'DS11929 and DS13047 (only WB50)',
+    # DS14801 (WBA5M) has no numbers. TSC_G4_IO4 at PA2 of WBA50 isn't in DS14688
+    'wba2': 'DS15003', 'wba5': 'DS14127 and DS14688', 'wba6': 'DS14736',
     # I2C1_SDA at PA15 in DS14084 is an error, others have I2C2_SDA
     'wl': 'DS13105, DS13293 and DS14084'}
 
@@ -98,7 +100,8 @@ _TABLE_NAMES = {
     'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
     'c091xx': 'c091', 'h5(4-5)3x': 'h54x', 'h72': 'h723', 'h7a2': 'h7a3',
     'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
-    'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55'}
+    'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55',
+    'wbax': 'wba5'}
 _PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
 _NUMBER = re.compile(r'GPIO_AF(\d+)')
 # F1 has fields of AFIO instead of numbers: macros of the HAL driver and our constants
@@ -132,6 +135,9 @@ _NAMES = {
     'UCPD1_DB2': ('UCPD1_DBCC2',),
     # U5, clock of SAI, MDF and ADF, it is a signal of RCC (RM0456 table 112)
     'AUDIOCLK': ('RCC_AUDIOCLK',),
+    # WBA, PTACONV drives them (RM0493 10.3)
+    **{f'PTA_{name}': (f'PTACONV_{name}',) for name in (
+        'ACTIVE', 'GRANT', 'PRIORITY', 'STATUS')},
     # WL, the supply of TCXO is turned on by RCC, others are for debugging of the radio
     'VDDTCXO': ('RCC_VDDTCXO',),
     **{f'{owner}-{name}': (f'{owner}_{name}',) for owner, names in (

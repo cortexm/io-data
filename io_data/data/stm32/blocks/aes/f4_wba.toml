@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32wba25xx.h of STMicroelectronics (Apache-2.0), changed: see
+# aes_f4.
+#
+# AES of STM32WBA2: aes_f4_u5 without the key shared by SAES, which these MCUs don't have, and
+# without SR.CCF, the flag is only in ISR.
+#
+# WBA5 and WBA6 have aes_f4_u5. Their headers have SR.CCF, RM0493 25.8.2 and RM0515 26.9.2 have
+# the bit reserved.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["aes_f4_u5"]
+ref = "RM0521 24.9"
+
+[variants]
+# only in imported chips
+wba2 = []
+
+[CR]
+KMOD = false
+
+[SR]
+CCF = false
+BUSY = { description = "Encryption in payload phase of GCM" }

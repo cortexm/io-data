@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32wba25xx.h of STMicroelectronics (Apache-2.0), changed: see
+# iwdg_v2.
+#
+# IWDG of STM32WBA2: iwdg_v3_u0 with SR.EWIF at bit 15, both by the manual and by the header.
+# WBA5 and WBA6 have it at bit 14 and use iwdg_v3_u0.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["iwdg_v3_u0"]
+ref = "RM0521 32.7"
+
+[variants]
+# only in imported chips
+wba2 = []
+
+[SR.EWIF]
+bits = { lsb = 15 }

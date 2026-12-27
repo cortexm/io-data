@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see ramcfg_v1_u3b5.
+#
+# RAMCFG of all STM32WBA with SRAM1 and SRAM2. Headers have also the one of the radio RAM (SRAM6)
+# at 0x140, the manuals don't describe it.
+#
+# Only SRAM2 has parity, it is turned on by the option bit SRAM2_PE and by PEIE or PENMI, so there
+# is no PCE and no key for it. Wait states depend on the frequency and on the voltage range.
+#
+# By RM0493 Rev 7 (WBA5), RM0515 Rev 5 (WBA6) and RM0521 Rev 3 (WBA2), not measured.
+
+include = ["ramcfg_v1_u3b5"]
+# wpr2: SRAM2 has 64 KB (WBA5, WBA6), not only 32 KB (WBA2)
+features = ["wpr2"]
+ref = "RM0493 6.6, RM0515 6.6, RM0521 6.6"
+MxPARKEYR = false
+
+# bits of pages 56 to 62 have names shifted by one there
+[[original]]
+header = ["stm32wba5*", "stm32wba6*"]
+missing = ["M2WPR2.P56WP"]
+name = { "M2WPR2.P57WP" = "P56WP", "M2WPR2.P58WP" = "P57WP", "M2WPR2.P59WP" = "P58WP", "M2WPR2.P60WP" = "P59WP", "M2WPR2.P61WP" = "P60WP", "M2WPR2.P62WP" = "P61WP" }
+
+[variants]
+# only in imported chips
+wba5 = ["wpr2"]
+wba2 = []
+
+[MxCR]
+count = 2
+reset_value = 0x00010000
+reset_mask = 0xFFFFFFFF
+PCE = false
+ALE = { description = "Address of error is stored in PEAR, only in SRAM2" }
+WSC = { bits = { lsb = 16, width = 3 }, description = "Wait states" }
+
+[MxIER]
+count = 1
+PEIE = { bits = { lsb = 1 } }
+
+[MxISR]
+count = 2
+PED = { description = "Parity error, only in SRAM2" }
+
+[MxPEAR]
+count = 1
+PEA = { bits = { width = 16 }, description = "Offset of the word in SRAM2" }
+BYTE = { bits = { lsb = 28, width = 4 }, description = "Bytes with the error, one bit for each" }
+
+[MxPEAR.ID]
+description = "Master of the bus. WBA2 doesn't have the port 1 of DMA"
+bits = { lsb = 24, width = 4 }
+values = { CPU = 2, DEBUGGER = 3, DMA_PORT0 = 6, DMA_PORT1 = 7 }
+
+[MxICR]
+count = 1
+
+[M2WPR2]
+feature = "wpr2"
+
+[MxERKEYR]
+count = 2

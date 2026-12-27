@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see pka_v1 and pka_v1_u5.
+#
+# PKA of all STM32WBA: `pka_v1_u5` with the flag of the limited mode.
+#
+# Headers of WBA5 and WBA6 don't have SR.LMF, headers of WBA2 and all manuals have it.
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3, not measured.
+
+include = ["pka_v1_u5"]
+ref = "RM0493 28.7, RM0515 29.8, RM0521 27.8"
+original = []
+
+[variants]
+# only in imported chips
+wba = []
+
+[SR]
+LMF = { bits = { lsb = 1 }, description = "Only verification of ECDSA is available, valid after CR.EN is set" }

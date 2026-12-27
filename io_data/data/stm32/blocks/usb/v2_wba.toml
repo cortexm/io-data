@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32wba25xx.h of STMicroelectronics (Apache-2.0), changed: see
+# usb_v2.
+#
+# USB of STM32WBA25: usb_v2_u5 without detection of the contact of data lines (BCDR.DCDEN and
+# DCDET), both the manual and the header have these bits reserved.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["usb_v2_u5"]
+ref = "RM0521 40.6"
+
+[variants]
+# only in imported chips
+wba25 = []
+
+[BCDR]
+DCDEN = false
+DCDET = false

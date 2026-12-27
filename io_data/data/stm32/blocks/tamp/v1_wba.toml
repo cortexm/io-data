@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see tamp_v1 and tamp_v1_u5.
+#
+# TAMP of STM32WBA5 and WBA6: `tamp_v1_u5` with six inputs, without the monitor of the backup domain
+# (internal tampers 1 and 2). What is erased by a tamper is selected in RPCFGR. WBA2 has its own block.
+#
+# WBA50 has only inputs 1 to 3 by its header, WBA52 has no TAMP_IN6 and TAMP_OUT3 (RM0493 table 350).
+# WBA50 doesn't have TrustZone, its header has no SECCFGR, PRIVCFGR, SMISR and RPCFGR.
+#
+# The manuals have names POM instead of NOERASE, ours are the ones of older series.
+#
+# By RM0493 Rev 7 and RM0515 Rev 5, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0493 37.6, RM0515 38.6"
+ERCFGR = false
+
+[[original]]
+ref = "RM0493 37.6.2, 37.6.3, RM0515 38.6.2, 38.6.3"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+# RPCFGR has only one field there, with all bits
+[[original]]
+header = ["stm32wba*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+missing = ["ATCR1.ATOSEL4", "RPCFGR.RPCFG?"]
+extra = ["RPCFGR.RPCFG"]
+
+[variants]
+# only in imported chips
+wba5 = []
+
+[CR1]
+TAMPxE = { bits = { count = 6 } }
+ITAMP1E = false
+ITAMP2E = false
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 6 } }
+TAMPxTRG = { bits = { count = 6 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { lsb = 2, count = 11, first = 3 } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 6 } }
+
+[ATCR2]
+ATOSEL = { bits = { count = 6 }, values = { OUT7 = false, OUT8 = false } }
+
+[IER]
+TAMPxIE = { bits = { count = 6 } }
+ITAMPxIE = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SR]
+TAMPxF = { bits = { count = 6 } }
+ITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[MISR]
+TAMPxMF = { bits = { count = 6 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SMISR]
+TAMPxMF = { bits = { count = 6 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SCR]
+CTAMPxF = { bits = { count = 6 } }
+CITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+# RM0493 table 344, RM0515 table 358. Backup registers are always erased
+[RPCFGR]
+description = "What is erased or blocked by a tamper (device secrets)"
+address_offset = 0x54
+RPCFG1 = { bits = { lsb = 1 }, description = "SRAM2" }
+RPCFG2 = { bits = { lsb = 2 }, description = "Root key RHUK" }
+RPCFG3 = { bits = { lsb = 3 }, description = "ICACHE" }
+RPCFG4 = { bits = { lsb = 4 }, description = "SAES, AES and HASH" }
+RPCFG5 = { bits = { lsb = 5 }, description = "RAM of PKA" }

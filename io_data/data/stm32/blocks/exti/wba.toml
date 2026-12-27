@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see exti_u5.
+#
+# EXTI of all STM32WBA: `exti_u5` with less lines. Peripherals which wake up the MCU by themselves (I2C,
+# USART, LPTIM, ...) have no line here.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 COMP1, 18 COMP2, 19 and 20 are signals 6 and 7 of the radio.
+#
+# Which pins exist depends on the MCU: ports A, B, C and H are in all of them, port D only in WBA62,
+# WBA64 and WBA65, ports E and G only in WBA62 and WBA65. Port H has only PH3. WBA20 has no lines 10
+# and 11, WBA25 no line 0, WBA50 no lines 10 and 11.
+#
+# Headers contradict the manuals: WBA6 has lines 19 and 20 only in its interrupts, not in registers.
+# WBA2 has them in registers, RM0521 doesn't (table 143). Header of WBA50 has no line 16, but bit 18.
+# WBA50 and WBA20 don't have TrustZone, their headers have no SECCFGR1, PRIVCFGR1 and LOCKR.
+#
+# By RM0493 Rev 7 (lines by table 138), RM0515 Rev 5 (table 141) and RM0521 Rev 3 (table 143), not
+# measured.
+
+include = ["exti_u5"]
+# comp1: line 17, not WBA50, WBA52 and WBA2
+# comp2: line 18, not WBA50, WBA52, WBA64 and WBA2
+# radio: lines 19 and 20, only WBA6
+features = ["comp1", "comp2", "radio"]
+ref = "RM0493 19.6, RM0515 19.6, RM0521 18.6"
+original = []
+
+[variants]
+# only in imported chips, wba52 is also for WBA50 and WBA2
+wba52 = []
+wba54 = ["comp1", "comp2"]
+wba62 = ["comp1", "comp2", "radio"]
+wba64 = ["comp1", "radio"]
+
+[RTSR1]
+RT = { bits = { count = 17, skip = [] } }
+RT17 = { bits = { lsb = 17 }, feature = "comp1", description = "Rising edge of line 17" }
+RTx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[FTSR1]
+FT = { bits = { count = 17, skip = [] } }
+FT17 = { bits = { lsb = 17 }, feature = "comp1", description = "Falling edge of line 17" }
+FTx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[SWIER1]
+SWI = { bits = { count = 17, skip = [] } }
+SWI17 = { bits = { lsb = 17 }, feature = "comp1", description = "Event of line 17" }
+SWIx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[RPR1]
+RPIF = { bits = { count = 17, skip = [] } }
+RPIF17 = { bits = { lsb = 17 }, feature = "comp1", description = "Rising edge of line 17" }
+RPIFx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[FPR1]
+FPIF = { bits = { count = 17, skip = [] } }
+FPIF17 = { bits = { lsb = 17 }, feature = "comp1", description = "Falling edge of line 17" }
+FPIFx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[SECCFGR1]
+SEC = { bits = { count = 17, skip = [] } }
+SEC17 = { bits = { lsb = 17 }, feature = "comp1", description = "Line 17 is secure" }
+SECx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 17, skip = [] } }
+PRIV17 = { bits = { lsb = 17 }, feature = "comp1", description = "Line 17 is privileged" }
+PRIVx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[EXTICR1]
+EXTI = { values = { PF = false, PI = false, PJ = false } }
+
+[EXTICR2]
+EXTI = { values = { PF = false, PH = false, PI = false, PJ = false } }
+
+[EXTICR3]
+EXTI = { values = { PE = false, PF = false, PH = false, PI = false, PJ = false } }
+
+[EXTICR4]
+EXTI = { values = { PE = false, PF = false, PH = false, PI = false, PJ = false } }
+
+[IMR1]
+IM = { bits = { count = 17, skip = [] } }
+IM17 = { bits = { lsb = 17 }, feature = "comp1", description = "Interrupt of line 17" }
+IMx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }
+
+[EMR1]
+EM = { bits = { count = 17, skip = [] } }
+EM17 = { bits = { lsb = 17 }, feature = "comp1", description = "Event of line 17" }
+EMx = { bits = { lsb = 19, count = 2, first = 19 }, feature = "radio" }

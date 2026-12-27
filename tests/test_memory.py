@@ -492,7 +492,7 @@ class TestData(unittest.TestCase):
         path = pathlib.Path(__file__).resolve().parent.parent / 'docs/ram.toml'
         ram = tomllib.loads(path.read_text())['ram']
         for chip in self.chips:
-            line = chip.name[:9]
+            line = _device.line(chip.name)
             sizes = _matrix._RAM_BY_MANUAL.get(line, {})
             if isinstance(sizes, dict):
                 sizes = ram[line] | sizes
@@ -565,6 +565,11 @@ class TestData(unittest.TestCase):
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
                     for channel in range(8)]),
+                # RM0493 table 127 and RM0521 table 132
+                ('STM32WBA55', 'USART1_TX', [
+                    ('GPDMA1', channel, 12) for channel in range(8)]),
+                ('STM32WBA25', 'USART1_TX', [
+                    ('LPDMA1', channel, 12) for channel in range(8)]),
                 # RM0487 table 124
                 ('STM32U385', 'USART1_TX', [
                     ('GPDMA1', channel, 25) for channel in range(12)]),

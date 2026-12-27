@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see adc_g0.
+#
+# ADC4 of all STM32WBA, 12 bits, it works also in Stop modes: as `adc_g0_u5`, with 14 channels and without
+# the protection of VREF+. Its clock is selected only in RCC. CCR is 0x308 after it (adc_common_wba).
+#
+# Channel 0 is VREFINT, 12 the voltage of the core and 13 the temperature sensor. Pins are channels 1
+# to 10: WBA52 and WBA54 don't have 5, WBA2 doesn't have 10 (RM0493 figure 76, RM0521 figure 86).
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3, not measured.
+
+include = ["adc_g0"]
+# tim1: triggers of TIM1, which WBA2 doesn't have
+features = ["tim1"]
+ref = "RM0493 21.7, RM0515 21.7, RM0521 22.7"
+
+# channels 14 to 17 are reserved in manuals, headers of WBA2 have all of them as one field
+[[original]]
+header = ["stm32wba*"]
+extra = ["SMPR.SMPSEL1[4-7]", "SMPR.SMPSEL", "CHSELR.CHSEL1[4-7]", "CHSELR.CHSEL", "CHSELR*.SQ_ALL", "CHSELR.SQ_ALL"]
+bits = { "AWD?CR.AWD?CH" = { width = 18 } }
+
+[variants]
+# only in imported chips
+wba5 = ["tim1"]
+wba2 = []
+
+[ISR]
+LDORDY = { bits = { lsb = 12 }, description = "Voltage regulator is ready" }
+CCRDY = false
+
+[IER]
+LDORDYIE = { bits = { lsb = 12 }, description = "Interrupt by LDORDY" }
+CCRDYIE = false
+
+[CR]
+ADVREGEN = { description = "Voltage regulator, changed only when ADC is disabled" }
+
+[CFGR1]
+RES = { bits = { lsb = 2 } }
+SCANDIR = { bits = { lsb = 4 } }
+AUTOFF = false
+CHSELRMOD = { description = "Meaning of CHSELR" }
+
+# RM0493 table 150, RM0515 table 154, RM0521 table 167
+[CFGR1.EXTSEL.values]
+TIM1_TRGO2 = { value = 0, feature = "tim1" }
+TIM1_CC4 = { value = 1, feature = "tim1" }
+TIM3_TRGO = false
+TIM4_TRGO = false
+TIM6_TRGO = false
+TIM15_TRGO = false
+EXTI11 = false
+LPTIM1_CH1 = 5
+EXTI15 = 7
+
+[CFGR2]
+CKMODE = false
+LFTRIG = { description = "Low frequency of triggers, 0 is reserved by the manuals" }
+
+[SMPR]
+SMPSEL = { bits = { count = 14 } }
+
+[CHSELR]
+description = "Converted channels, 0 is VREFINT, 12 core voltage and 13 temperature sensor"
+CHSEL = { bits = { count = 14 } }
+
+[CHSELR_SEQ]
+original = [{ ref = "RM0493 21.7.10, RM0515 21.7.10, RM0521 22.7.10", name = "CHSELR" }]
+
+[PWRR]
+description = "Power modes, written only when ADC is disabled"
+address_offset = 0x44
+AUTOFF = { bits = { lsb = 0 }, description = "ADC is powered off between conversions" }
+DPD = { bits = { lsb = 1 }, description = "Deep power down when ADC isn't used, also turns off the regulator with AUTOFF" }
+
+[AWD2CR]
+AWD2CH = { bits = { width = 14 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 14 } }
+
+[CALFACT]
+description = "Calibration factor, written only when ADC is enabled and doesn't convert"
+address_offset = 0xC4

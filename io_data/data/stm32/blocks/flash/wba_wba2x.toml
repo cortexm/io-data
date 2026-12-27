@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA2 of STMicroelectronics (Apache-2.0),
+# changed: see flash_wba.
+#
+# FLASH of all STM32WBA2: `flash_wba` with 128 pages of 4 KB, only 64 bits of data are written at
+# once. An operation can be aborted (OPA, OPBRK), the hidden area can be extended, and keys OEM have
+# 128 bits at other addresses.
+#
+# HDPEN and both fields of SECHDPCR are values of 8 bits, only one of them opens the area. The
+# manual says that TZEN and security are in all WBA2, the header of WBA20 doesn't have them.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["flash_wba"]
+ref = "RM0521 7.9"
+original = []
+
+[variants]
+# only in imported chips
+wba2 = []
+
+[NSSR]
+OPBRK = { bits = { lsb = 26 }, write_action = "oneToClear", description = "Operation was aborted, clearing it clears also OPSR" }
+
+[SECSR]
+OPBRK = { bits = { lsb = 26 }, write_action = "oneToClear", description = "Operation was aborted, clearing it clears also OPSR" }
+
+[ECCR]
+ADDR_ECC = { bits = { width = 19 } }
+
+[OPSR]
+reset_mask = 0x00380000
+ADDR_OP = { bits = { width = 19 } }
+ET_OP = { bits = { lsb = 23, width = 6 }, description = "Time of the erase in units of 500 us, or number of written double-words of the burst" }
+
+[NSCR2]
+OPA = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Abort the operation" }
+
+[SECCR2]
+OPA = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Abort the operation" }
+
+[OPTR]
+WWDG_SW = false
+
+[SECWMR2]
+HDPEN = { bits = { lsb = 24, width = 8 }, description = "Hidden area is enabled by any other value", values = { DISABLED = 0xB4 } }
+
+[OEM1KEYR1]
+description = "Key OEM1 for RDP, bits 31 to 0"
+address_offset = 0x110
+
+[OEM1KEYR2]
+description = "Key OEM1 for RDP, bits 63 to 32"
+address_offset = 0x114
+
+[OEM1KEYR3]
+description = "Key OEM1 for RDP, bits 95 to 64"
+address_offset = 0x118
+access = "write-only"
+OEM1KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEM1KEYR4]
+description = "Key OEM1 for RDP, bits 127 to 96"
+address_offset = 0x11C
+access = "write-only"
+OEM1KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEM2KEYR1]
+description = "Key OEM2 for RDP, bits 31 to 0"
+address_offset = 0x120
+
+[OEM2KEYR2]
+description = "Key OEM2 for RDP, bits 63 to 32"
+address_offset = 0x124
+
+[OEM2KEYR3]
+description = "Key OEM2 for RDP, bits 95 to 64"
+address_offset = 0x128
+access = "write-only"
+OEM2KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEM2KEYR4]
+description = "Key OEM2 for RDP, bits 127 to 96"
+address_offset = 0x12C
+access = "write-only"
+OEM2KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEMKEYSR]
+description = "CRC of keys OEM"
+address_offset = 0x130
+access = "read-only"
+reset_mask = 0xFF00FF00
+OEM1KEYCRC = { bits = { lsb = 0, width = 8 } }
+OEM2KEYCRC = { bits = { lsb = 16, width = 8 } }
+
+[SECHDPCR]
+description = "Closing of hidden areas, until reset"
+reset_value = 0x00A300A3
+HDP_ACCDIS = { bits = { lsb = 0, width = 8 }, description = "Hidden area is closed by any other value", original = [], values = { OPEN = 0xA3 } }
+HDPEXT_ACCDIS = { bits = { lsb = 16, width = 8 }, description = "Extension of the hidden area. Any other value closes both areas and HDP_PEXT", values = { OPEN = 0xA3, CLOSED = { value = 0x5C, description = "Both areas are closed, HDP_PEXT can be increased" } } }
+
+[SECHDPEXTR]
+description = "Extension of the hidden area"
+address_offset = 0xC8
+HDP_PEXT = { bits = { lsb = 0, width = 7 }, description = "Number of pages after the hidden area" }

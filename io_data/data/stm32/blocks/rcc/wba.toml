@@ -1,0 +1,577 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA5 and WBA6 of STMicroelectronics (Apache-2.0),
+# changed: names and reset values fixed, constants and descriptions are ours.
+#
+# RCC of all STM32WBA5 and WBA6, WBA2 has `rcc_wba_wba2x`. Fields which control a peripheral or a
+# memory are linked to it, so each chip has only the ones of its own peripherals. The radio isn't
+# described, its bits (RADIOEN, ...) are always there.
+#
+# HSI is HSI16 and HSE is HSE32 in manuals, always with 32 MHz. PLL1_P, PLL1_Q and PLL1_R are
+# pll1pclk, pll1qclk and pll1rclk. HCLK5 of the radio and PTACONV (AHB5) has its own divider in
+# CFGR4, all other AHB have the one in CFGR2.
+#
+# SMENR registers are 0xFFFFFFFF in the manual, with reserved bits, too. BDCR1 and BDCR2 are in the
+# backup domain, a system reset doesn't change them.
+#
+# WBA50 doesn't have TrustZone, its header has no SECCFGR and PRIVCFGR.
+#
+# By RM0493 Rev 7 and RM0515 Rev 5, not measured.
+
+description = "Reset and clock control"
+# lsi2: oscillator LSI2, not WBA50 and WBA52 (their headers have it, RM0493 not)
+# audio: audio synchronization, not WBA50 and WBA52
+features = ["lsi2", "audio"]
+ref = "RM0493 12.8, RM0515 12.8"
+
+[variants]
+# only in imported chips
+wba52 = []
+wba55 = ["lsi2", "audio"]
+
+[CR]
+description = "Control register of clock sources"
+address_offset = 0x000
+reset_value = 0x00000500
+HSION = { bits = { lsb = 8 } }
+HSIKERON = { bits = { lsb = 9 }, description = "HSI is on also in Stop mode, for peripherals" }
+HSIRDY = { bits = { lsb = 10 }, access = "read-only" }
+HSEON = { bits = { lsb = 16 }, description = "HSE is requested by the core, the radio has its own request" }
+HSERDY = { bits = { lsb = 17 }, access = "read-only" }
+HSECSSON = { bits = { lsb = 19 }, write_action = "oneToSet", description = "Clock security system of HSE, turned off only by reset" }
+HSEPRE = { bits = { lsb = 20 }, description = "Divider of HSE for system clock and PLL1", values = { DIV1 = 0, DIV2 = 1 } }
+PLL1ON = { bits = { lsb = 24 } }
+PLL1RDY = { bits = { lsb = 25 }, access = "read-only" }
+
+# calibration is programmed in factory
+[ICSCR3]
+description = "Calibration of HSI"
+address_offset = 0x010
+reset_value = 0x00100000
+reset_mask = 0xFFFFF000
+HSICAL = { bits = { lsb = 0, width = 12 }, access = "read-only", description = "Calibration of HSI, with HSITRIM added" }
+HSITRIM = { bits = { lsb = 16, width = 5 }, description = "Added to the calibration, 16 is the middle" }
+
+[CFGR1]
+description = "Clock configuration"
+address_offset = 0x01C
+SW = { bits = { lsb = 0, width = 2 }, description = "Selected system clock, HSE is after HSEPRE", values = { HSI = 0, HSE = 2, PLL1_R = 3 } }
+SWS = { bits = { lsb = 2, width = 2 }, access = "read-only", description = "Used system clock", values = { HSI = 0, HSE = 2, PLL1_R = 3 } }
+MCOSEL = { bits = { lsb = 24, width = 4 }, description = "Clock on pin MCO", values = { NONE = 0, SYSCLK = 1, HSI = 3, HSE = 4, PLL1_R = 5, LSI = 6, LSE = 7, PLL1_P = 8, PLL1_Q = 9, HCLK5 = 10 } }
+MCOPRE = { bits = { lsb = 28, width = 3 }, description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4 } }
+
+[CFGR2]
+description = "Dividers of AHB1, AHB2, AHB4, APB1 and APB2"
+address_offset = 0x020
+HPRE = { bits = { lsb = 0, width = 3 }, description = "Divider of AHB clock", values = { DIV1 = 0, DIV2 = 4, DIV4 = 5, DIV8 = 6, DIV16 = 7 } }
+PPRE1 = { bits = { lsb = 4, width = 3 }, description = "Divider of APB1 clock", values = { DIV1 = 0, DIV2 = 4, DIV4 = 5, DIV8 = 6, DIV16 = 7 } }
+PPRE2 = { bits = { lsb = 8, width = 3 }, description = "Divider of APB2 clock", values = { DIV1 = 0, DIV2 = 4, DIV4 = 5, DIV8 = 6, DIV16 = 7 } }
+
+[CFGR3]
+description = "Divider of APB7"
+address_offset = 0x024
+PPRE7 = { bits = { lsb = 4, width = 3 }, description = "Divider of APB7 clock", values = { DIV1 = 0, DIV2 = 4, DIV4 = 5, DIV8 = 6, DIV16 = 7 } }
+
+[PLL1CFGR]
+description = "Configuration of PLL1"
+address_offset = 0x028
+PLL1SRC = { bits = { lsb = 0, width = 2 }, description = "Input, HSE is after HSEPRE", values = { NONE = 0, HSI = 2, HSE = 3 } }
+PLL1RGE = { bits = { lsb = 2, width = 2 }, description = "Input frequency", values = { MHZ4_8 = 0, MHZ8_16 = 3 } }
+PLL1FRACEN = { bits = { lsb = 4 }, description = "Change from 0 to 1 loads PLL1FRACN" }
+PLL1M = { bits = { lsb = 8, width = 3 }, description = "Input divider - 1" }
+PLL1PEN = { bits = { lsb = 16 } }
+PLL1QEN = { bits = { lsb = 17 } }
+PLL1REN = { bits = { lsb = 18 } }
+PLL1RCLKPRE = { bits = { lsb = 20 }, description = "PLL1_R is divided before system clock, for smaller steps of the frequency" }
+PLL1RCLKPRESTEP = { bits = { lsb = 21 }, description = "Steps of the change by PLL1RCLKPRE", values = { STEPS2 = 0, STEPS3 = 1 } }
+PLL1RCLKPRERDY = { bits = { lsb = 22 }, access = "read-only", description = "PLL1_R isn't divided any more" }
+
+[PLL1DIVR]
+description = "Multiplier and dividers of PLL1, all are value - 1"
+address_offset = 0x034
+reset_value = 0x01010280
+PLL1N = { bits = { lsb = 0, width = 9 }, description = "Multiplier, 4 to 512" }
+PLL1P = { bits = { lsb = 9, width = 7 } }
+PLL1Q = { bits = { lsb = 16, width = 7 } }
+PLL1R = { bits = { lsb = 24, width = 7 } }
+
+[PLL1FRACR]
+description = "Fraction of multiplier of PLL1"
+address_offset = 0x038
+PLL1FRACN = { bits = { lsb = 3, width = 13 } }
+
+[CIER]
+description = "Clock interrupt enable"
+address_offset = 0x050
+LSI1RDYIE = { bits = { lsb = 0 } }
+LSERDYIE = { bits = { lsb = 1 } }
+HSIRDYIE = { bits = { lsb = 3 } }
+HSERDYIE = { bits = { lsb = 4 } }
+PLL1RDYIE = { bits = { lsb = 6 } }
+LSI2RDYIE = { bits = { lsb = 16 }, feature = "lsi2" }
+
+[CIFR]
+description = "Clock interrupt flags"
+address_offset = 0x054
+access = "read-only"
+LSI1RDYF = { bits = { lsb = 0 } }
+LSERDYF = { bits = { lsb = 1 } }
+HSIRDYF = { bits = { lsb = 3 } }
+HSERDYF = { bits = { lsb = 4 } }
+PLL1RDYF = { bits = { lsb = 6 } }
+HSECSSF = { bits = { lsb = 10 }, description = "Failure of HSE, connected to NMI" }
+LSI2RDYF = { bits = { lsb = 16 }, feature = "lsi2" }
+
+[CICR]
+description = "Clear flags of CIFR"
+address_offset = 0x058
+access = "write-only"
+LSI1RDYC = { bits = { lsb = 0 } }
+LSERDYC = { bits = { lsb = 1 } }
+HSIRDYC = { bits = { lsb = 3 } }
+HSERDYC = { bits = { lsb = 4 } }
+PLL1RDYC = { bits = { lsb = 6 } }
+HSECSSC = { bits = { lsb = 10 } }
+LSI2RDYC = { bits = { lsb = 16 }, feature = "lsi2" }
+
+[AHB1RSTR]
+description = "Reset of peripherals on AHB1"
+address_offset = 0x060
+role = "reset"
+GPDMA1RST = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+CRCRST = { bits = { lsb = 12 }, peripheral = "CRC" }
+TSCRST = { bits = { lsb = 16 }, peripheral = "TSC" }
+
+[AHB2RSTR]
+description = "Reset of peripherals on AHB2"
+address_offset = 0x064
+role = "reset"
+GPIOARST = { bits = { lsb = 0 }, peripheral = "GPIOA" }
+GPIOBRST = { bits = { lsb = 1 }, peripheral = "GPIOB" }
+GPIOCRST = { bits = { lsb = 2 }, peripheral = "GPIOC" }
+GPIODRST = { bits = { lsb = 3 }, peripheral = "GPIOD" }
+GPIOERST = { bits = { lsb = 4 }, peripheral = "GPIOE" }
+GPIOGRST = { bits = { lsb = 6 }, peripheral = "GPIOG" }
+GPIOHRST = { bits = { lsb = 7 }, peripheral = "GPIOH" }
+OTGRST = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+AESRST = { bits = { lsb = 16 }, peripheral = "AES" }
+HASHRST = { bits = { lsb = 17 }, peripheral = "HASH" }
+RNGRST = { bits = { lsb = 18 }, peripheral = "RNG" }
+SAESRST = { bits = { lsb = 19 }, peripheral = "SAES" }
+HSEMRST = { bits = { lsb = 20 }, peripheral = "HSEM" }
+PKARST = { bits = { lsb = 21 }, peripheral = "PKA" }
+
+[AHB4RSTR]
+description = "Reset of peripherals on AHB4"
+address_offset = 0x06C
+role = "reset"
+ADC4RST = { bits = { lsb = 5 }, peripheral = ["ADC4", "ADC4_COMMON"] }
+
+[AHB5RSTR]
+description = "Reset of the radio and PTACONV"
+address_offset = 0x070
+role = "reset"
+RADIORST = { bits = { lsb = 0 } }
+PTACONVRST = { bits = { lsb = 1 }, peripheral = "PTACONV" }
+
+[APB1RSTR1]
+description = "Reset of peripherals on APB1"
+address_offset = 0x074
+role = "reset"
+TIM2RST = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3RST = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4RST = { bits = { lsb = 2 }, peripheral = "TIM4" }
+SPI2RST = { bits = { lsb = 14 }, peripheral = "SPI2" }
+USART2RST = { bits = { lsb = 17 }, peripheral = "USART2" }
+USART3RST = { bits = { lsb = 18 }, peripheral = "USART3" }
+I2C1RST = { bits = { lsb = 21 }, peripheral = "I2C1" }
+I2C2RST = { bits = { lsb = 22 }, peripheral = "I2C2" }
+
+[APB1RSTR2]
+description = "Reset of more peripherals on APB1"
+address_offset = 0x078
+role = "reset"
+I2C4RST = { bits = { lsb = 1 }, peripheral = "I2C4" }
+LPTIM2RST = { bits = { lsb = 5 }, peripheral = "LPTIM2" }
+
+[APB2RSTR]
+description = "Reset of peripherals on APB2"
+address_offset = 0x07C
+role = "reset"
+TIM1RST = { bits = { lsb = 11 }, peripheral = "TIM1" }
+SPI1RST = { bits = { lsb = 12 }, peripheral = "SPI1" }
+USART1RST = { bits = { lsb = 14 }, peripheral = "USART1" }
+TIM16RST = { bits = { lsb = 17 }, peripheral = "TIM16" }
+TIM17RST = { bits = { lsb = 18 }, peripheral = "TIM17" }
+SAI1RST = { bits = { lsb = 21 }, peripheral = "SAI1" }
+
+[APB7RSTR]
+description = "Reset of peripherals on APB7"
+address_offset = 0x080
+role = "reset"
+SYSCFGRST = { bits = { lsb = 1 }, peripheral = "SYSCFG" }
+SPI3RST = { bits = { lsb = 5 }, peripheral = "SPI3" }
+LPUART1RST = { bits = { lsb = 6 }, peripheral = "LPUART1" }
+I2C3RST = { bits = { lsb = 7 }, peripheral = "I2C3" }
+LPTIM1RST = { bits = { lsb = 11 }, peripheral = "LPTIM1" }
+COMPRST = { bits = { lsb = 15 }, peripheral = "COMP" }
+VREFRST = { bits = { lsb = 20 }, peripheral = "VREFBUF" }
+
+[AHB1ENR]
+description = "Clock enable of peripherals on AHB1"
+address_offset = 0x088
+role = "enable"
+reset_value = 0x80000100
+GPDMA1EN = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+FLASHEN = { bits = { lsb = 8 }, peripheral = "FLASH" }
+CRCEN = { bits = { lsb = 12 }, peripheral = "CRC" }
+TSCEN = { bits = { lsb = 16 }, peripheral = "TSC" }
+RAMCFGEN = { bits = { lsb = 17 }, peripheral = "RAMCFG" }
+GTZC1EN = { bits = { lsb = 24 }, peripheral = ["GTZC_TZSC", "GTZC_TZIC", "GTZC_MPCBB1", "GTZC_MPCBB2", "GTZC_MPCBB6"] }
+SRAM1EN = { bits = { lsb = 31 }, memory = "SRAM1" }
+
+[AHB2ENR]
+description = "Clock enable of peripherals on AHB2"
+address_offset = 0x08C
+role = "enable"
+reset_value = 0x40000000
+GPIOAEN = { bits = { lsb = 0 }, peripheral = "GPIOA" }
+GPIOBEN = { bits = { lsb = 1 }, peripheral = "GPIOB" }
+GPIOCEN = { bits = { lsb = 2 }, peripheral = "GPIOC" }
+GPIODEN = { bits = { lsb = 3 }, peripheral = "GPIOD" }
+GPIOEEN = { bits = { lsb = 4 }, peripheral = "GPIOE" }
+GPIOGEN = { bits = { lsb = 6 }, peripheral = "GPIOG" }
+GPIOHEN = { bits = { lsb = 7 }, peripheral = "GPIOH" }
+OTGEN = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+OTGHSPHYEN = { bits = { lsb = 15 }, peripheral = "OTG_HS", description = "Clock of PHY" }
+AESEN = { bits = { lsb = 16 }, peripheral = "AES" }
+HASHEN = { bits = { lsb = 17 }, peripheral = "HASH" }
+RNGEN = { bits = { lsb = 18 }, peripheral = "RNG" }
+SAESEN = { bits = { lsb = 19 }, peripheral = "SAES" }
+HSEMEN = { bits = { lsb = 20 }, peripheral = "HSEM" }
+PKAEN = { bits = { lsb = 21 }, peripheral = "PKA" }
+SRAM2EN = { bits = { lsb = 30 }, memory = "SRAM2" }
+
+[AHB4ENR]
+description = "Clock enable of peripherals on AHB4"
+address_offset = 0x094
+role = "enable"
+PWREN = { bits = { lsb = 2 }, peripheral = "PWR" }
+ADC4EN = { bits = { lsb = 5 }, peripheral = ["ADC4", "ADC4_COMMON"] }
+
+[AHB5ENR]
+description = "Clock enable of the radio and PTACONV"
+address_offset = 0x098
+role = "enable"
+RADIOEN = { bits = { lsb = 0 }, description = "Clock of the bus of the radio, its registers can be used after RADIOENR.RADIOCLKRDY" }
+PTACONVEN = { bits = { lsb = 1 }, peripheral = "PTACONV" }
+
+[APB1ENR1]
+description = "Clock enable of peripherals on APB1"
+address_offset = 0x09C
+role = "enable"
+TIM2EN = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3EN = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4EN = { bits = { lsb = 2 }, peripheral = "TIM4" }
+WWDGEN = { bits = { lsb = 11 }, peripheral = "WWDG", write_action = "oneToSet", description = "Cleared only by reset, set also by hardware when option WWDG_SW is 0" }
+SPI2EN = { bits = { lsb = 14 }, peripheral = "SPI2" }
+USART2EN = { bits = { lsb = 17 }, peripheral = "USART2" }
+USART3EN = { bits = { lsb = 18 }, peripheral = "USART3" }
+I2C1EN = { bits = { lsb = 21 }, peripheral = "I2C1" }
+I2C2EN = { bits = { lsb = 22 }, peripheral = "I2C2" }
+
+[APB1ENR2]
+description = "Clock enable of more peripherals on APB1"
+address_offset = 0x0A0
+role = "enable"
+I2C4EN = { bits = { lsb = 1 }, peripheral = "I2C4" }
+LPTIM2EN = { bits = { lsb = 5 }, peripheral = "LPTIM2" }
+
+[APB2ENR]
+description = "Clock enable of peripherals on APB2"
+address_offset = 0x0A4
+role = "enable"
+TIM1EN = { bits = { lsb = 11 }, peripheral = "TIM1" }
+SPI1EN = { bits = { lsb = 12 }, peripheral = "SPI1" }
+USART1EN = { bits = { lsb = 14 }, peripheral = "USART1" }
+TIM16EN = { bits = { lsb = 17 }, peripheral = "TIM16" }
+TIM17EN = { bits = { lsb = 18 }, peripheral = "TIM17" }
+SAI1EN = { bits = { lsb = 21 }, peripheral = "SAI1" }
+
+[APB7ENR]
+description = "Clock enable of peripherals on APB7"
+address_offset = 0x0A8
+role = "enable"
+SYSCFGEN = { bits = { lsb = 1 }, peripheral = "SYSCFG" }
+SPI3EN = { bits = { lsb = 5 }, peripheral = "SPI3" }
+LPUART1EN = { bits = { lsb = 6 }, peripheral = "LPUART1" }
+I2C3EN = { bits = { lsb = 7 }, peripheral = "I2C3" }
+LPTIM1EN = { bits = { lsb = 11 }, peripheral = "LPTIM1" }
+COMPEN = { bits = { lsb = 15 }, peripheral = "COMP" }
+VREFEN = { bits = { lsb = 20 }, peripheral = "VREFBUF" }
+RTCAPBEN = { bits = { lsb = 21 }, peripheral = ["RTC", "TAMP"], description = "Clock of registers of RTC and TAMP" }
+
+[AHB1SMENR]
+description = "Clock enable of peripherals on AHB1 in Sleep and Stop modes"
+address_offset = 0x0B0
+reset_value = 0xFFFFFFFF
+GPDMA1SMEN = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+FLASHSMEN = { bits = { lsb = 8 }, peripheral = "FLASH" }
+CRCSMEN = { bits = { lsb = 12 }, peripheral = "CRC" }
+TSCSMEN = { bits = { lsb = 16 }, peripheral = "TSC" }
+RAMCFGSMEN = { bits = { lsb = 17 }, peripheral = "RAMCFG" }
+GTZC1SMEN = { bits = { lsb = 24 }, peripheral = ["GTZC_TZSC", "GTZC_TZIC", "GTZC_MPCBB1", "GTZC_MPCBB2", "GTZC_MPCBB6"] }
+ICACHESMEN = { bits = { lsb = 29 }, peripheral = "ICACHE" }
+SRAM1SMEN = { bits = { lsb = 31 }, memory = "SRAM1" }
+
+[AHB2SMENR]
+description = "Clock enable of peripherals on AHB2 in Sleep and Stop modes"
+address_offset = 0x0B4
+reset_value = 0xFFFFFFFF
+GPIOASMEN = { bits = { lsb = 0 }, peripheral = "GPIOA" }
+GPIOBSMEN = { bits = { lsb = 1 }, peripheral = "GPIOB" }
+GPIOCSMEN = { bits = { lsb = 2 }, peripheral = "GPIOC" }
+GPIODSMEN = { bits = { lsb = 3 }, peripheral = "GPIOD" }
+GPIOESMEN = { bits = { lsb = 4 }, peripheral = "GPIOE" }
+GPIOGSMEN = { bits = { lsb = 6 }, peripheral = "GPIOG" }
+GPIOHSMEN = { bits = { lsb = 7 }, peripheral = "GPIOH" }
+OTGSMEN = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+OTGHSPHYSMEN = { bits = { lsb = 15 }, peripheral = "OTG_HS" }
+AESSMEN = { bits = { lsb = 16 }, peripheral = "AES" }
+HASHSMEN = { bits = { lsb = 17 }, peripheral = "HASH" }
+RNGSMEN = { bits = { lsb = 18 }, peripheral = "RNG" }
+SAESSMEN = { bits = { lsb = 19 }, peripheral = "SAES" }
+PKASMEN = { bits = { lsb = 21 }, peripheral = "PKA" }
+SRAM2SMEN = { bits = { lsb = 30 }, memory = "SRAM2" }
+
+[AHB4SMENR]
+description = "Clock enable of peripherals on AHB4 in Sleep and Stop modes"
+address_offset = 0x0BC
+reset_value = 0xFFFFFFFF
+PWRSMEN = { bits = { lsb = 2 }, peripheral = "PWR" }
+ADC4SMEN = { bits = { lsb = 5 }, peripheral = ["ADC4", "ADC4_COMMON"] }
+
+[AHB5SMENR]
+description = "Clock enable of the radio and PTACONV in Sleep and Stop modes"
+address_offset = 0x0C0
+reset_value = 0xFFFFFFFF
+RADIOSMEN = { bits = { lsb = 0 }, description = "Only when the radio is active" }
+PTACONVSMEN = { bits = { lsb = 1 }, peripheral = "PTACONV" }
+
+[APB1SMENR1]
+description = "Clock enable of peripherals on APB1 in Sleep and Stop modes"
+address_offset = 0x0C4
+reset_value = 0xFFFFFFFF
+TIM2SMEN = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3SMEN = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4SMEN = { bits = { lsb = 2 }, peripheral = "TIM4" }
+WWDGSMEN = { bits = { lsb = 11 }, peripheral = "WWDG" }
+SPI2SMEN = { bits = { lsb = 14 }, peripheral = "SPI2" }
+USART2SMEN = { bits = { lsb = 17 }, peripheral = "USART2" }
+USART3SMEN = { bits = { lsb = 18 }, peripheral = "USART3" }
+I2C1SMEN = { bits = { lsb = 21 }, peripheral = "I2C1" }
+I2C2SMEN = { bits = { lsb = 22 }, peripheral = "I2C2" }
+
+[APB1SMENR2]
+description = "Clock enable of more peripherals on APB1 in Sleep and Stop modes"
+address_offset = 0x0C8
+reset_value = 0xFFFFFFFF
+I2C4SMEN = { bits = { lsb = 1 }, peripheral = "I2C4" }
+LPTIM2SMEN = { bits = { lsb = 5 }, peripheral = "LPTIM2" }
+
+[APB2SMENR]
+description = "Clock enable of peripherals on APB2 in Sleep and Stop modes"
+address_offset = 0x0CC
+reset_value = 0xFFFFFFFF
+TIM1SMEN = { bits = { lsb = 11 }, peripheral = "TIM1" }
+SPI1SMEN = { bits = { lsb = 12 }, peripheral = "SPI1" }
+USART1SMEN = { bits = { lsb = 14 }, peripheral = "USART1" }
+TIM16SMEN = { bits = { lsb = 17 }, peripheral = "TIM16" }
+TIM17SMEN = { bits = { lsb = 18 }, peripheral = "TIM17" }
+SAI1SMEN = { bits = { lsb = 21 }, peripheral = "SAI1" }
+
+[APB7SMENR]
+description = "Clock enable of peripherals on APB7 in Sleep and Stop modes"
+address_offset = 0x0D0
+reset_value = 0xFFFFFFFF
+SYSCFGSMEN = { bits = { lsb = 1 }, peripheral = "SYSCFG" }
+SPI3SMEN = { bits = { lsb = 5 }, peripheral = "SPI3" }
+LPUART1SMEN = { bits = { lsb = 6 }, peripheral = "LPUART1" }
+I2C3SMEN = { bits = { lsb = 7 }, peripheral = "I2C3" }
+LPTIM1SMEN = { bits = { lsb = 11 }, peripheral = "LPTIM1" }
+COMPSMEN = { bits = { lsb = 15 }, peripheral = "COMP" }
+VREFSMEN = { bits = { lsb = 20 }, peripheral = "VREFBUF" }
+RTCAPBSMEN = { bits = { lsb = 21 }, peripheral = ["RTC", "TAMP"] }
+
+[CCIPR1]
+description = "Kernel clocks of peripherals"
+address_offset = 0x0E0
+USART1SEL = { bits = { lsb = 0, width = 2 }, peripheral = "USART1", values = { PCLK2 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+USART2SEL = { bits = { lsb = 2, width = 2 }, peripheral = "USART2", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+USART3SEL = { bits = { lsb = 4, width = 2 }, peripheral = "USART3", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+I2C1SEL = { bits = { lsb = 10, width = 2 }, peripheral = "I2C1", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+I2C2SEL = { bits = { lsb = 12, width = 2 }, peripheral = "I2C2", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+I2C4SEL = { bits = { lsb = 14, width = 2 }, peripheral = "I2C4", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+SPI2SEL = { bits = { lsb = 16, width = 2 }, peripheral = "SPI2", values = { PCLK1 = 0, SYSCLK = 1, HSI = 2 } }
+LPTIM2SEL = { bits = { lsb = 18, width = 2 }, peripheral = "LPTIM2", values = { PCLK1 = 0, LSI = 1, HSI = 2, LSE = 3 } }
+SPI1SEL = { bits = { lsb = 20, width = 2 }, peripheral = "SPI1", values = { PCLK2 = 0, SYSCLK = 1, HSI = 2 } }
+SYSTICKSEL = { bits = { lsb = 22, width = 2 }, description = "External clock of SysTick", values = { HCLK_DIV8 = 0, LSI = 1, LSE = 2 } }
+TIMICSEL = { bits = { lsb = 31 }, description = "Divided oscillator for input capture of TIM16, TIM17 and LPTIM2", values = { OFF = 0, HSI_DIV256 = 1 } }
+
+[CCIPR2]
+description = "Kernel clocks of more peripherals"
+address_offset = 0x0E4
+SAI1SEL = { bits = { lsb = 5, width = 3 }, peripheral = "SAI1", values = { PLL1_P = 0, PLL1_Q = 1, SYSCLK = 2, AUDIOCLK = 3, HSI = 4 } }
+RNGSEL = { bits = { lsb = 12, width = 2 }, peripheral = "RNG", values = { LSE = 0, LSI = 1, HSI = 2, PLL1_Q_DIV2 = 3 } }
+OTGHSSEL = { bits = { lsb = 28, width = 2 }, peripheral = "OTG_HS", description = "Clock of PHY", values = { HSE = 0, PLL1_P = 1, HSE_DIV2 = 2, PLL1_P_DIV2 = 3 } }
+ASSEL = { bits = { lsb = 30 }, feature = "audio", description = "Clock of audio synchronization", values = { PLL1_P = 0, PLL1_Q = 1 } }
+
+[CCIPR3]
+description = "Kernel clocks of peripherals on APB7 and AHB4"
+address_offset = 0x0E8
+LPUART1SEL = { bits = { lsb = 0, width = 2 }, peripheral = "LPUART1", values = { PCLK7 = 0, SYSCLK = 1, HSI = 2, LSE = 3 } }
+SPI3SEL = { bits = { lsb = 3, width = 2 }, peripheral = "SPI3", values = { PCLK7 = 0, SYSCLK = 1, HSI = 2 } }
+I2C3SEL = { bits = { lsb = 6, width = 2 }, peripheral = "I2C3", values = { PCLK7 = 0, SYSCLK = 1, HSI = 2 } }
+LPTIM1SEL = { bits = { lsb = 10, width = 2 }, peripheral = "LPTIM1", values = { PCLK7 = 0, LSI = 1, HSI = 2, LSE = 3 } }
+ADCSEL = { bits = { lsb = 12, width = 3 }, peripheral = "ADC4", values = { HCLK = 0, SYSCLK = 1, PLL1_P = 2, HSE = 3, HSI = 4 } }
+
+# LSETRIM is loaded from the factory value. LSCOxxx, LSETRIM, RADIOSTSEL and LSI1xxx are reset only
+# by power on, not by BDRST
+[BDCR1]
+description = "Control of the backup domain and of LSI"
+address_offset = 0x0F0
+reset_value = 0x00000008
+reset_mask = 0xFFFF9FFF
+LSEON = { bits = { lsb = 0 } }
+LSERDY = { bits = { lsb = 1 }, access = "read-only" }
+LSEBYP = { bits = { lsb = 2 }, description = "External clock is used instead of crystal" }
+LSEDRV = { bits = { lsb = 3, width = 2 }, description = "Drive of LSE", values = { MEDIUM_LOW = 1, MEDIUM_HIGH = 2, HIGH = 3 } }
+LSECSSON = { bits = { lsb = 5 }, description = "Clock security system of LSE, cannot be turned off until a failure" }
+LSECSSD = { bits = { lsb = 6 }, access = "read-only", description = "Failure of LSE" }
+LSESYSEN = { bits = { lsb = 7 }, description = "LSE for the radio, MCO, LSCO and peripherals except of RTC and TAMP" }
+RTCSEL = { bits = { lsb = 8, width = 2 }, description = "Clock of RTC and TAMP", values = { NONE = 0, LSE = 1, LSI = 2, HSE_DIV32 = 3 } }
+LSESYSRDY = { bits = { lsb = 11 }, access = "read-only" }
+LSEGFON = { bits = { lsb = 12 }, description = "Glitch filter of LSE" }
+LSETRIM = { bits = { lsb = 13, width = 2 }, description = "Resistance of the current source of LSE", values = { R5_4 = 0, R1 = 1, R3_4 = 2, R2_3 = 3 } }
+BDRST = { bits = { lsb = 16 }, description = "Reset of the backup domain" }
+RADIOSTSEL = { bits = { lsb = 18, width = 2 }, description = "Clock of the sleep timer of the radio", values = { NONE = 0, LSE = 1, LSI = 2, HSE_DIV1000 = 3 } }
+LSCOEN = { bits = { lsb = 24 }, description = "Low speed clock on pin LSCO" }
+LSCOSEL = { bits = { lsb = 25 }, description = "Clock on pin LSCO", values = { LSI = 0, LSE = 1 } }
+LSI1ON = { bits = { lsb = 26 } }
+LSI1RDY = { bits = { lsb = 27 }, access = "read-only" }
+LSI1PREDIV = { bits = { lsb = 28 }, description = "Divider of LSI1, can be changed only when it is off", values = { DIV1 = 0, DIV128 = 1 } }
+LSI2ON = { bits = { lsb = 29 }, feature = "lsi2" }
+LSI2RDY = { bits = { lsb = 30 }, access = "read-only", feature = "lsi2" }
+
+[CSR]
+description = "Flags of reset"
+address_offset = 0x0F4
+reset_value = 0x0C000000
+RMVF = { bits = { lsb = 23 }, description = "Clear all flags of reset" }
+OBLRSTF = { bits = { lsb = 25 }, access = "read-only", description = "Loading of option bytes" }
+PINRSTF = { bits = { lsb = 26 }, access = "read-only", description = "Pin NRST" }
+BORRSTF = { bits = { lsb = 27 }, access = "read-only", description = "Brownout or power on" }
+SFTRSTF = { bits = { lsb = 28 }, access = "read-only", description = "Software" }
+IWDGRSTF = { bits = { lsb = 29 }, access = "read-only" }
+WWDGRSTF = { bits = { lsb = 30 }, access = "read-only", peripheral = "WWDG" }
+LPWRRSTF = { bits = { lsb = 31 }, access = "read-only", description = "Forbidden entry to Stop or Standby mode" }
+
+[BDCR2]
+description = "Configuration of LSI2"
+address_offset = 0x0F8
+feature = "lsi2"
+LSI2MODE = { bits = { lsb = 0, width = 3 }, description = "Power and accuracy", values = { NOMINAL = 0, LOW_POWER = 1, ULTRA_LOW_POWER = 2 } }
+LSI2CFG = { bits = { lsb = 4, width = 4 }, description = "Temperature at which the frequency is the most stable: 80 °C for 0, 50 °C for 1, 20 °C for 2" }
+
+[SECCFGR]
+description = "Parts of RCC only for secure access"
+address_offset = 0x110
+HSISEC = { bits = { lsb = 0 } }
+HSESEC = { bits = { lsb = 1 }, description = "HSE and its clock security system" }
+LSISEC = { bits = { lsb = 3 } }
+LSESEC = { bits = { lsb = 4 } }
+SYSCLKSEC = { bits = { lsb = 5 }, description = "Selection of system clock and of MCO" }
+PRESCSEC = { bits = { lsb = 6 }, description = "Dividers of AHB and APB" }
+PLL1SEC = { bits = { lsb = 7 } }
+RMVFSEC = { bits = { lsb = 12 }, description = "CSR.RMVF" }
+
+[PRIVCFGR]
+description = "Parts of RCC only for privileged access"
+address_offset = 0x114
+SPRIV = { bits = { lsb = 0 }, description = "Secure part of RCC" }
+NSPRIV = { bits = { lsb = 1 }, description = "Other part of RCC" }
+
+# counter which measures the audio clock between events of the radio, CEN = 0 resets all of it
+[ASCR]
+description = "Control of audio synchronization"
+address_offset = 0x1C0
+feature = "audio"
+reset_value = 0x00004000
+CEN = { bits = { lsb = 0 }, description = "Enable the counter and its clock" }
+PSC = { bits = { lsb = 8, width = 7 }, description = "Divider of the clock - 1" }
+CPS = { bits = { lsb = 16, width = 7 }, description = "Capture each n + 1 periods of the counter" }
+
+[ASIER]
+description = "Interrupts of audio synchronization"
+address_offset = 0x1C4
+feature = "audio"
+CAIE = { bits = { lsb = 0 }, description = "Capture" }
+COIE = { bits = { lsb = 1 }, description = "Compare" }
+CAEIE = { bits = { lsb = 2 }, description = "Error of capture" }
+
+[ASSR]
+description = "Flags of audio synchronization, only of enabled interrupts"
+address_offset = 0x1C8
+feature = "audio"
+write_action = "zeroToClear"
+CAF = { bits = { lsb = 0 }, description = "Capture" }
+COF = { bits = { lsb = 1 }, description = "Compare" }
+CAEF = { bits = { lsb = 2 }, description = "Error of capture" }
+
+[ASCNTR]
+description = "Counter of audio synchronization"
+address_offset = 0x1CC
+feature = "audio"
+access = "read-only"
+CNT = { bits = { lsb = 0, width = 20 } }
+
+[ASARR]
+description = "Period of the counter of audio synchronization"
+address_offset = 0x1D0
+feature = "audio"
+reset_value = 0x00080000
+AR = { bits = { lsb = 0, width = 20 } }
+
+[ASCAR]
+description = "Captured value of audio synchronization"
+address_offset = 0x1D4
+feature = "audio"
+access = "read-only"
+CA = { bits = { lsb = 0, width = 27 }, description = "Counter in bits 19 to 0, number of its periods in bits 26 to 20" }
+
+[ASCOR]
+description = "Compare value of audio synchronization"
+address_offset = 0x1D8
+feature = "audio"
+CO = { bits = { lsb = 0, width = 20 } }
+
+[CFGR4]
+description = "Divider of AHB5 (HCLK5)"
+address_offset = 0x200
+reset_value = 0x00000010
+HPRE5 = { bits = { lsb = 0, width = 3 }, description = "Divider when system clock is PLL1_R", values = { DIV1 = 0, DIV2 = 4, DIV3 = 5, DIV4 = 6, DIV6 = 7 } }
+HDIV5 = { bits = { lsb = 4 }, description = "Divider when system clock is HSI or HSE", values = { DIV1 = 0, DIV2 = 1 } }
+
+[RADIOENR]
+description = "Clocks of the radio"
+address_offset = 0x208
+BBCLKEN = { bits = { lsb = 1 }, description = "Clock of the baseband, it needs HSE" }
+STRADIOCLKON = { bits = { lsb = 16 }, write_action = "zeroToClear", description = "Clock of the bus and HSE were turned on by the sleep timer of the radio" }
+RADIOCLKRDY = { bits = { lsb = 17 }, access = "read-only", description = "Registers of the radio can be used" }
+
+# reset only by power on
+[ECSCR1]
+description = "Trimming of HSE"
+address_offset = 0x210
+reset_value = 0x00200000
+HSETRIM = { bits = { lsb = 16, width = 6 }, description = "Capacitors of the crystal" }

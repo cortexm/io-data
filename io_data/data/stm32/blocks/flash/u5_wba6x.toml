@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA6 of STMicroelectronics (Apache-2.0),
+# changed: see flash_u5.
+#
+# FLASH of all STM32WBA6: `flash_u5` with two banks of 128 pages of 8 KB (64 pages with 1 MB), with
+# NSCR1, NSCR2, SECCR1 and SECCR2 instead of NSCR and SECCR, and with other options. WBA5 has only one
+# bank (`flash_wba`).
+#
+# By RM0515 Rev 5, not measured.
+
+include = ["flash_u5"]
+ref = "RM0515 7.9"
+NSCR = false
+SECCR = false
+original = []
+
+[variants]
+# only in imported chips
+wba6 = []
+
+[ACR]
+reset_value = 0x00000001
+
+[NSKEYR]
+description = "Unlocks NSCR1 and NSCR2: 0x45670123, 0xCDEF89AB"
+
+[SECKEYR]
+description = "Unlocks SECCR1 and SECCR2: 0x45670123, 0xCDEF89AB"
+
+[PDKEY1R]
+PDKEY1 = false
+PDKEY = { bits = { lsb = 0, width = 32 } }
+
+[PDKEY2R]
+PDKEY2 = false
+PDKEY = { bits = { lsb = 0, width = 32 } }
+
+[NSCR1]
+description = "Control, non-secure"
+address_offset = 0x28
+reset_value = 0xC0000000
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of a page" }
+MER1 = { bits = { lsb = 2 }, description = "Erase of bank 1" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+BKER = { bits = { lsb = 11 }, description = "Bank of the page to erase", values = { BANK1 = 0, BANK2 = 1 } }
+BWR = { bits = { lsb = 14 }, description = "Burst programming" }
+MER2 = { bits = { lsb = 15 }, description = "Erase of bank 2" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of options" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load options, it resets the MCU" }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Options are locked" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "NSCR1 and NSCR2 are locked" }
+
+[SECCR1]
+description = "Control, secure"
+address_offset = 0x2C
+reset_value = 0x80000000
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of a page" }
+MER1 = { bits = { lsb = 2 }, description = "Erase of bank 1" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+BKER = { bits = { lsb = 11 }, description = "Bank of the page to erase", values = { BANK1 = 0, BANK2 = 1 } }
+BWR = { bits = { lsb = 14 }, description = "Burst programming" }
+MER2 = { bits = { lsb = 15 }, description = "Erase of bank 2" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+INV = { bits = { lsb = 29 }, description = "Security of flash is inverted" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "SECCR1 and SECCR2 are locked" }
+
+[ECCR]
+ADDR_ECC = { bits = { width = 20 } }
+
+[OPSR]
+reset_mask = 0x1F900000
+ADDR_OP = { bits = { width = 20 } }
+
+[NSCR2]
+description = "Suspending of non-secure operations"
+address_offset = 0x38
+PS1 = { bits = { lsb = 0 }, description = "Suspend programming of bank 1" }
+ES1 = { bits = { lsb = 1 }, description = "Suspend erase of bank 1" }
+PS2 = { bits = { lsb = 16 }, description = "Suspend programming of bank 2" }
+ES2 = { bits = { lsb = 17 }, description = "Suspend erase of bank 2" }
+
+[SECCR2]
+description = "Suspending of secure operations"
+address_offset = 0x3C
+PS1 = { bits = { lsb = 0 }, description = "Suspend programming of bank 1" }
+ES1 = { bits = { lsb = 1 }, description = "Suspend erase of bank 1" }
+PS2 = { bits = { lsb = 16 }, description = "Suspend programming of bank 2" }
+ES2 = { bits = { lsb = 17 }, description = "Suspend erase of bank 2" }
+
+[OPTR]
+NRST_SHDW = false
+SRAM_RST = false
+BKPRAM_ECC = false
+SRAM3_ECC = false
+SRAM2_ECC = false
+PA15_PUPEN = false
+SRAM1_RST = { bits = { lsb = 15 }, description = "SRAM1 after system reset", values = { ERASED = 0, KEPT = 1 } }
+SRAM2_PE = { bits = { lsb = 24 }, description = "Parity of SRAM2", values = { ENABLED = 0, DISABLED = 1 } }
+IO_VDD_HSLV = { description = "Fast pins with low VDD can be enabled, higher VDD could damage them" }
+IO_VDDIO2_HSLV = { description = "Fast pins with low VDDIO2 can be enabled, higher VDDIO2 could damage them. Only WBA62 and WBA65" }
+
+[SECWM1R1]
+SECWM1_PSTRT = { bits = { width = 7 } }
+SECWM1_PEND = { bits = { width = 7 } }
+
+[SECWM1R2]
+HDP1_PEND = { bits = { width = 7 } }
+
+[WRP1AR]
+WRP1A_PSTRT = { bits = { width = 7 } }
+WRP1A_PEND = { bits = { width = 7 } }
+
+[WRP1BR]
+WRP1B_PSTRT = { bits = { width = 7 } }
+WRP1B_PEND = { bits = { width = 7 } }
+
+[SECWM2R1]
+SECWM2_PSTRT = { bits = { width = 7 } }
+SECWM2_PEND = { bits = { width = 7 } }
+
+[SECWM2R2]
+HDP2_PEND = { bits = { width = 7 } }
+
+[WRP2AR]
+WRP2A_PSTRT = { bits = { width = 7 } }
+WRP2A_PEND = { bits = { width = 7 } }
+
+[WRP2BR]
+WRP2B_PSTRT = { bits = { width = 7 } }
+WRP2B_PEND = { bits = { width = 7 } }
+
+[SECBB1Rx]
+count = 4
+SEC1BB = false
+SECBB = { bits = { lsb = 0, count = 32 } }
+
+[SECBB2Rx]
+count = 4
+SEC2BB = false
+SECBB = { bits = { lsb = 0, count = 32 } }
+
+[PRIVBB1Rx]
+count = 4
+PRIV1BB = false
+PRIVBB = { bits = { lsb = 0, count = 32 } }
+
+[PRIVBB2Rx]
+count = 4
+PRIV2BB = false
+PRIVBB = { bits = { lsb = 0, count = 32 } }

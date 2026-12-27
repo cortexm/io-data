@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see syscfg_u5.
+#
+# SYSCFG of all STM32WBA: `syscfg_u5` with other pins with fast mode plus, WBA5 and WBA2 have only
+# one compensation cell. WBA2 has a register of interrupts which abort an operation of flash.
+#
+# Manual and headers have the cell of VDDIO2 and PHY of OTG_HS in all WBA6, although WBA63 and WBA64
+# don't have VDDIO2, and WBA63 doesn't have OTG_HS.
+#
+# WBA50 and WBA20 don't have TrustZone, their headers have no SECCFGR, CSLCKR and RSSCMDR.
+#
+# Reset values are the ones of WBA5 and WBA2. WBA6 has 0x0000000A in CCCSR and 0x00007878 in CCCR, it
+# is in its chips.
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3, not measured.
+
+include = ["syscfg_u5"]
+# vddio2: compensation cell of VDDIO2, only WBA6
+# otg_hs: PHY of OTG_HS, only WBA6
+# abort: abort of operations of flash and inverted signals of the radio, only WBA2
+features = ["vddio2", "otg_hs", "abort"]
+ref = "RM0493 15.3, RM0515 15.3, RM0521 14.3"
+original = []
+
+[variants]
+# only in imported chips
+wba5 = []
+wba6 = ["vddio2", "otg_hs"]
+wba2 = ["abort"]
+
+[CFGR1]
+PB6_FMP = false
+PB7_FMP = false
+PB8_FMP = false
+PB9_FMP = false
+ENDCAP = false
+SRAMCACHED = false
+PA6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PA6 without I2C" }
+PA7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PA7 without I2C" }
+PA15_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PA15 without I2C" }
+PB3_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB3 without I2C" }
+RF_EXTPABYP1_INV = { bits = { lsb = 30 }, feature = "abort", description = "Signal RF_EXTPABYP1 of the radio is inverted" }
+RF_EXTPABYP2_INV = { bits = { lsb = 31 }, feature = "abort", description = "Signal RF_EXTPABYP2 of the radio is inverted" }
+
+[CSLCKR]
+original = [{ ref = "RM0521 14.3.5", name = "CSLOCKR" }]
+
+[CFGR2]
+SPL = { description = "Parity error of SRAM2" }
+
+[MESR]
+MCLR = { description = "SRAM2, ICACHE and PKA were erased after power on or tamper" }
+
+[CCCSR]
+reset_value = 0x00000002
+EN2 = { feature = "vddio2" }
+CS2 = { feature = "vddio2" }
+RDY2 = { feature = "vddio2" }
+EN3 = false
+CS3 = false
+RDY3 = false
+
+[CCVR]
+NCV2 = { feature = "vddio2" }
+PCV2 = { feature = "vddio2" }
+NCV3 = false
+PCV3 = false
+
+[CCCR]
+reset_value = 0x00000078
+NCC2 = { feature = "vddio2" }
+PCC2 = { feature = "vddio2" }
+NCC3 = false
+PCC3 = false
+
+[FAIER]
+description = "Interrupts which abort an operation of flash (FLASH.NSSR.OPBRK)"
+address_offset = 0x110
+feature = "abort"
+PVD = { bits = { lsb = 0 } }
+EXTI = { bits = { lsb = 1, count = 4, first = 2 } }
+LPDMA_CH = { bits = { lsb = 5, count = 4 }, description = "Channel x of LPDMA1" }
+I2C1_EV = { bits = { lsb = 9 }, peripheral = "I2C1" }
+USART1 = { bits = { lsb = 11 } }
+LPUART1 = { bits = { lsb = 13 } }
+I2C3_EV = { bits = { lsb = 14 } }
+SAI1 = { bits = { lsb = 15 }, peripheral = "SAI1" }
+SPI3 = { bits = { lsb = 16 } }
+RADIO = { bits = { lsb = 18 } }
+WKUP = { bits = { lsb = 19 }, description = "Wake up by pins, non-secure" }
+WKUP_S = { bits = { lsb = 20 }, description = "Wake up by pins, secure" }
+USB = { bits = { lsb = 24 }, peripheral = "USB" }

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: see adc_common_g0.
+#
+# Common register of ADC4 of all STM32WBA: as `adc_common_wb15`, without the voltage of battery. Its base
+# in headers is 0x300 after ADC4, so the register is at 8.
+#
+# By RM0493 Rev 7, RM0515 Rev 5 and RM0521 Rev 3, not measured.
+
+include = ["adc_common_g0"]
+ref = "RM0493 21.7.17, RM0515 21.7.17, RM0521 22.7.17"
+
+[[original]]
+ref = "RM0493 21.7.17, RM0515 21.7.17, RM0521 22.7.17"
+name = { "CCR.TSEN" = "VSENSESEL" }
+
+[variants]
+# only in imported chips
+wba = []
+
+[CCR]
+address_offset = 0x08
+TSEN = { description = "Temperature sensor" }
+VBATEN = false

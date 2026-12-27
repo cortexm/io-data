@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA2 of STMicroelectronics (Apache-2.0),
+# changed: see rcc_wba.
+#
+# RCC of all STM32WBA2: `rcc_wba` with LPDMA1, USB, XSPI1 and OTFDEC1, with gates of LSI and LSE for
+# Stop 3 mode, a key for LSI1PREDIV and more trimming of HSE. LSI2 and BDCR1.LSEEXT are only in WBA26,
+# WBA27 and WBA28 (RM0521 12.8.39), which have no headers yet.
+#
+# WBA20 isn't in RM0521, its header has the audio synchronization, but no SAI1.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["rcc_wba"]
+ref = "RM0521 12.8"
+original = []
+
+[variants]
+# only in imported chips
+wba2 = ["audio"]
+
+[AHB1RSTR]
+GPDMA1RST = false
+LPDMA1RST = { bits = { lsb = 0 }, peripheral = "LPDMA1" }
+
+[AHB2RSTR]
+OTFDEC1RST = { bits = { lsb = 23 }, peripheral = "OTFDEC1" }
+XSPI1RST = { bits = { lsb = 29 }, peripheral = "XSPI1" }
+
+[APB2RSTR]
+USBRST = { bits = { lsb = 24 }, peripheral = "USB" }
+
+[AHB1ENR]
+GPDMA1EN = false
+LPDMA1EN = { bits = { lsb = 0 }, peripheral = "LPDMA1" }
+
+[AHB2ENR]
+OTFDEC1EN = { bits = { lsb = 23 }, peripheral = "OTFDEC1" }
+XSPI1EN = { bits = { lsb = 29 }, peripheral = "XSPI1" }
+
+[APB2ENR]
+USBEN = { bits = { lsb = 24 }, peripheral = "USB" }
+
+[AHB1SMENR]
+GPDMA1SMEN = false
+LPDMA1SMEN = { bits = { lsb = 0 }, peripheral = "LPDMA1" }
+
+[AHB2SMENR]
+OTFDEC1SMEN = { bits = { lsb = 23 }, peripheral = "OTFDEC1" }
+XSPI1SMEN = { bits = { lsb = 29 }, peripheral = "XSPI1" }
+
+[APB2SMENR]
+USBSMEN = { bits = { lsb = 24 }, peripheral = "USB" }
+
+[CCIPR1.SYSTICKSEL.values]
+HSI_DIV4 = 3
+
+# only LSETRIM and BDRST are reset only by power on
+[BDCR1]
+reset_mask = 0x7FFF9FFF
+LSIGATEEN = { bits = { lsb = 20 }, description = "Turn off LSI for peripherals, before Stop 3 mode" }
+LSEGATEEN = { bits = { lsb = 21 }, description = "Turn off LSE for peripherals, before Stop 3 mode" }
+LSIGATED = { bits = { lsb = 22 }, access = "read-only", description = "LSI is turned off for peripherals" }
+LSEGATED = { bits = { lsb = 23 }, access = "read-only", description = "LSE is turned off for peripherals" }
+LSICLK = { bits = { lsb = 31 }, access = "read-only", description = "Current level of the clock LSI" }
+
+[ASCR]
+CPS = { original = [{ ref = "RM0521 12.8.44", name = "TPS" }] }
+
+[ASIER]
+ARIE = { bits = { lsb = 3 }, description = "Reload of the counter" }
+
+[ASSR]
+ARF = { bits = { lsb = 3 }, description = "Reload of the counter" }
+
+# reset only by power on
+[ECSCR1]
+reset_value = 0x14A08000
+HSELDOTRIM = { bits = { lsb = 8, width = 4 }, description = "Voltage of LDO of HSE, only with HSELDOSEL" }
+HSELDOSEL = { bits = { lsb = 14 }, description = "Trimming of LDO of HSE is by", values = { RADIO = 0, HSELDOTRIM = 1 } }
+XORDYTRIM = { bits = { lsb = 15 }, description = "Clocks before the oscillator is ready", values = { CYCLES_512 = 0, CYCLES_1024 = 1 } }
+HSESFSEN = { bits = { lsb = 23 }, description = "Fast start of HSE" }
+HSERDYTRIM = { bits = { lsb = 24, width = 7 }, description = "Delay of HSERDY in units of 8 us, at least 20" }
+
+[LSIKEYR]
+description = "Key for BDCR1.LSI1PREDIV"
+address_offset = 0x220
+KEY = { bits = { lsb = 0, width = 8 }, description = "LSI1PREDIV can be written also when LSI1 is on", values = { UNLOCK = 0x4D } }

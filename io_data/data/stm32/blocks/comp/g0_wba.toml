@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files, CMSIS headers and drivers of STM32WBA of STMicroelectronics (Apache-2.0 and
+# BSD-3-Clause), changed: see comp_g0 and comp_g0_u5.
+#
+# Comparators of STM32WBA54, WBA55 and WBA6: `comp_g0_u5` with only one input of each kind. Others don't
+# have them. WBA64 has only COMP1 (RM0515 table 167).
+#
+# Pins of inputs are by the LL driver of ST and agree with STM32_open_pin_data.
+#
+# By RM0493 Rev 7 and RM0515 Rev 5, not measured.
+
+include = ["comp_g0_u5"]
+# comp2: the second comparator and the window mode, not WBA64
+features = ["comp2"]
+ref = "RM0493 22.6, RM0515 23.7"
+
+[[original]]
+ref = "RM0493 22.6, RM0515 23.7"
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+header = ["stm32wba*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+svd = ["STM32WBA*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[variants]
+# only in imported chips
+wba54 = ["comp2"]
+wba64 = []
+
+# RM0493 table 161
+[COMP1_CSR.INMSEL.values]
+DAC1 = false
+DAC2 = false
+INM1 = { value = 6, description = "PA1" }
+INM2 = false
+
+# RM0493 table 160
+[COMP1_CSR.INPSEL.values]
+INP1 = { value = 0, description = "PA2" }
+INP2 = false
+INP3 = false
+INP4 = false
+INP5 = false
+INP6 = false
+
+# RM0493 table 163
+[COMP2_CSR.INMSEL.values]
+DAC1 = false
+DAC2 = false
+INM1 = { value = 6, description = "PB9" }
+INM2 = false
+
+# RM0493 table 162
+[COMP2_CSR.INPSEL.values]
+INP1 = { value = 0, description = "PA0" }
+INP2 = false
+
+# RM0493 table 165
+[COMP2_CSR.BLANKING.values]
+TIM8_OC5 = false
+TIM15_OC1 = false

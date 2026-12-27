@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA6 of STMicroelectronics (Apache-2.0),
+# changed: see gpdma_v1.
+#
+# GPDMA1 of STM32WBA6: gpdma_v1_wba with 7 bits of REQSEL.
+#
+# By RM0515 Rev 5, not measured.
+
+include = ["gpdma_v1_wba"]
+ref = "RM0515 17.8"
+
+[variants]
+# only in imported chips
+wba6 = []
+
+[CxTR2]
+REQSEL = { bits = { width = 7 } }

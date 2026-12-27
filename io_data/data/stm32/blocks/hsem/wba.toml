@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0),
+# changed: arrays, names fixed, constants and descriptions are ours.
+#
+# HSEM of STM32WBA5 and WBA6, WBA2 doesn't have it. 16 semaphores with LOCKID (the bus master)
+# and with security. IER to MISR are for the interrupt HSEM, SIER to SMISR for HSEM_S. CR and KEYR
+# are at other addresses than in `hsem_h7`.
+#
+# Semaphores with SECCFGR.SEC or PRIVCFGR.PRIV can be used only by secure or privileged software.
+# WBA50 doesn't have TrustZone, its header has nothing of security (SEC, PRIV, SxxR, xxxCFGR).
+#
+# By RM0493 Rev 7 and RM0515 Rev 5 (the same chapter), not measured.
+
+description = "Hardware semaphores"
+features = []
+ref = "RM0493 13.4, RM0515 13.4"
+
+[[original]]
+header = ["stm32wba*"]
+name = { "SIER.SISE*" = "ISE*", "SICR.SISC*" = "ISC*", "SISR.SISF*" = "ISF*", "SMISR.SMISF*" = "MISF*" }
+missing = ["RLR*.LOCKID"]
+mask = ["RLR*.LOCKID"]
+
+[variants]
+# only in imported chips
+wba5 = []
+
+[Rx]
+description = "Semaphore. Locked in 2 steps: write and read back"
+address_offset = 0x00
+count = 16
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, chosen by software" }
+LOCKID = { bits = { lsb = 8, width = 4 }, description = "Bus master", values = { CPU = 2 } }
+SEC = { bits = { lsb = 12 }, description = "Locked by secure software" }
+PRIV = { bits = { lsb = 13 }, description = "Locked by privileged software" }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[RLRx]
+description = "Semaphore, the same as Rx. Reading locks it when it is free"
+address_offset = 0x80
+count = 16
+access = "read-only"
+read_action = "modify"
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, 0 when locked by reading" }
+LOCKID = { bits = { lsb = 8, width = 4 }, description = "Bus master", values = { CPU = 2 } }
+SEC = { bits = { lsb = 12 }, description = "Locked by secure software" }
+PRIV = { bits = { lsb = 13 }, description = "Locked by privileged software" }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[IER]
+description = "Interrupts by free semaphore"
+address_offset = 0x100
+ISE = { bits = { lsb = 0, count = 16 }, description = "Enable" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x104
+access = "write-only"
+ISC = { bits = { lsb = 0, count = 16 } }
+
+[ISR]
+description = "Flags"
+address_offset = 0x108
+access = "read-only"
+ISF = { bits = { lsb = 0, count = 16 }, description = "Semaphore was freed" }
+
+[MISR]
+description = "Flags of enabled interrupts"
+address_offset = 0x10C
+access = "read-only"
+MISF = { bits = { lsb = 0, count = 16 }, description = "Semaphore was freed" }
+
+[SIER]
+description = "Secure interrupts by free semaphore"
+address_offset = 0x180
+SISE = { bits = { lsb = 0, count = 16 }, description = "Enable" }
+
+[SICR]
+description = "Clear flags of secure interrupts, by writing 1"
+address_offset = 0x184
+access = "write-only"
+SISC = { bits = { lsb = 0, count = 16 } }
+
+[SISR]
+description = "Flags of secure interrupts"
+address_offset = 0x188
+access = "read-only"
+SISF = { bits = { lsb = 0, count = 16 }, description = "Semaphore was freed" }
+
+[SMISR]
+description = "Flags of enabled secure interrupts"
+address_offset = 0x18C
+access = "read-only"
+original = [{ ref = "RM0493 13.4.10", name = "MSISR" }]
+SMISF = { bits = { lsb = 0, count = 16 }, description = "Semaphore was freed" }
+
+[SECCFGR]
+description = "Semaphores only for secure software"
+address_offset = 0x200
+SEC = { bits = { lsb = 0, count = 16 } }
+
+[PRIVCFGR]
+description = "Semaphores only for privileged software"
+address_offset = 0x210
+PRIV = { bits = { lsb = 0, count = 16 } }
+
+[CR]
+description = "Free all semaphores of one bus master"
+address_offset = 0x230
+access = "write-only"
+LOCKID = { bits = { lsb = 8, width = 4 }, description = "Bus master", values = { CPU = 2 } }
+SEC = { bits = { lsb = 12 }, description = "The ones locked by secure software" }
+PRIV = { bits = { lsb = 13 }, description = "The ones locked by privileged software" }
+KEY = { bits = { lsb = 16, width = 16 }, description = "Must be equal to KEYR.KEY" }
+
+[KEYR]
+description = "Key for CR"
+address_offset = 0x234
+KEY = { bits = { lsb = 16, width = 16 } }

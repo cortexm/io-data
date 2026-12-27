@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA6 of STMicroelectronics (Apache-2.0),
+# changed: see pwr_wba.
+#
+# PWR of all STM32WBA6: `pwr_wba` with Stop 2 mode, pages of the bigger SRAM1, more ports, VDDIO2 and
+# with power of OTG_HS. SRAM1 has pages 1 to 7 of 64 KB, pages 5 to 7 have one bit.
+#
+# By RM0515 Rev 5, not measured.
+
+include = ["pwr_wba"]
+# port_d: port D, not WBA63
+# port_eg: ports E and G, and VDDIO2, not WBA63 and WBA64
+features = ["smps", "pa", "port_d", "port_eg"]
+ref = "RM0515 11.10"
+original = []
+
+[variants]
+# only in imported chips
+wba62 = ["port_d", "port_eg"]
+wba63 = ["smps", "pa"]
+wba64 = ["port_d"]
+wba65 = ["smps", "pa", "port_d", "port_eg"]
+
+[CR1]
+R1RSB1 = false
+R1RSB567 = { bits = { lsb = 11 }, memory = "SRAM1", description = "Pages 5 to 7 of SRAM1 keep their content in Standby mode" }
+R1RSB = { bits = { lsb = 12, count = 4, first = 1 }, memory = "SRAM1", description = "Page of SRAM1 keeps its content in Standby mode" }
+
+# RM0515 has 2 as reserved here, but STOP2 is in its table of modes (11.7), in DBGMCU.SCR and in HAL
+[CR1.LPMS.values]
+STOP2 = 2
+
+[CR2]
+SRAM1PDS1 = false
+SRAM1PDS = { bits = { lsb = 0, count = 4, first = 1 }, memory = "SRAM1", description = "Page of SRAM1 is off, its content is lost" }
+SRAM1PDS567 = { bits = { lsb = 6 }, memory = "SRAM1", description = "Pages 5 to 7 of SRAM1 are off, their content is lost" }
+ICRAMPDS = { description = "RAM of ICACHE is off", original = [{ ref = "RM0515 11.10.2", missing = true }] }
+PRAMPDS = { bits = { lsb = 11 }, peripheral = "OTG_HS", description = "RAM of OTG_HS is off" }
+PKARAMPDS = { bits = { lsb = 12 }, peripheral = "PKA", description = "RAM of PKA is off, in Stop 2 mode it is always" }
+
+# reset only by power on, except of REGSEL
+[CR3]
+reset_value = 0x00001540
+DIVCLP = { bits = { lsb = 4, width = 3 }, description = "Clock of the low-power regulator is divided by 2^DIVCLP" }
+SELREP = { bits = { lsb = 8, width = 6 }, description = "Strength of the low-power regulator, 2 bits for each mode: 1:0 Standby, 3:2 Stop 2, 5:4 Stop 1. It is 50 % * (n + 1)" }
+
+[VOSR]
+reset_value = 0x40009000
+VDD11USBRDY = { bits = { lsb = 12 }, access = "read-only", peripheral = "OTG_HS", description = "Switch of VDD11USB is in the requested state" }
+USBBOOSTRDY = { bits = { lsb = 13 }, access = "read-only", peripheral = "OTG_HS", description = "Booster of OTG_HS is ready" }
+USBPWREN = { bits = { lsb = 19 }, peripheral = "OTG_HS", description = "Power of OTG_HS, only in range 1" }
+USBBOOSTEN = { bits = { lsb = 20 }, peripheral = "OTG_HS", description = "Booster of OTG_HS, it must be ready before its clock" }
+VDD11USBDIS = { bits = { lsb = 21 }, peripheral = "OTG_HS", description = "Supply VDD11USB is off" }
+VDD11USBSWDLY = { bits = { lsb = 22, width = 10 }, peripheral = "OTG_HS", description = "Delay of the switch of VDD11USB in clocks of HCLK" }
+
+[SVMCR]
+USV = { bits = { lsb = 28 }, peripheral = "OTG_HS", description = "VDDUSB is valid, needed by OTG_HS" }
+IO2SV = { bits = { lsb = 29 }, feature = "port_eg", description = "VDDIO2 is valid, needed by PG2 to PG15" }
+
+[SR]
+STOP2F = { bits = { lsb = 3 }, access = "read-only", description = "MCU was in Stop 2 mode, some peripherals lost their registers" }
+
+[IORETENRC]
+EN = { bits = { lsb = 0, count = 16, first = 0 } }
+
+[IORETRC]
+RET = { bits = { lsb = 0, count = 16, first = 0 } }
+
+[IORETENRD]
+description = "Pins of port D keep their state in Standby mode and after it"
+address_offset = 0x68
+feature = "port_d"
+EN = { bits = { lsb = 0, count = 16 } }
+
+[IORETRD]
+description = "Pins of port D which are held after Standby mode"
+address_offset = 0x6C
+feature = "port_d"
+write_action = "zeroToClear"
+RET = { bits = { lsb = 0, count = 16 } }
+
+[IORETENRE]
+description = "Pins of port E keep their state in Standby mode and after it"
+address_offset = 0x70
+feature = "port_eg"
+EN = { bits = { lsb = 0, count = 7 } }
+
+[IORETRE]
+description = "Pins of port E which are held after Standby mode"
+address_offset = 0x74
+feature = "port_eg"
+write_action = "zeroToClear"
+RET = { bits = { lsb = 0, count = 7 } }
+
+[IORETENRG]
+description = "Pins of port G keep their state in Standby mode and after it"
+address_offset = 0x80
+feature = "port_eg"
+EN = { bits = { lsb = 2, count = 14, first = 2 } }
+
+[IORETRG]
+description = "Pins of port G which are held after Standby mode"
+address_offset = 0x84
+feature = "port_eg"
+write_action = "zeroToClear"
+RET = { bits = { lsb = 2, count = 14, first = 2 } }
+
+[S2RETR]
+description = "Outputs of PTACONV keep their state in Stop 2 mode and after it"
+address_offset = 0x104
+PTASREN = { bits = { lsb = 0 }, description = "Hold outputs" }
+PTASR = { bits = { lsb = 16 }, write_action = "zeroToClear", description = "Outputs are held" }

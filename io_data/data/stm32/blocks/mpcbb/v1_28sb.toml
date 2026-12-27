@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32WBA of STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# mpcbb_v1 for 448 KB of SRAM, 28 super-blocks: GTZC_MPCBB1 (SRAM1) of STM32WBA6. MCUs with 1 MB of
+# FLASH have only 192 KB, so only the first 12 of them are used.
+#
+# By RM0515 Rev 5 (5.8 and table 27), not measured.
+
+include = ["mpcbb_v1"]
+ref = "RM0515 5.8"
+
+[variants]
+# only in imported chips
+priv = ["priv"]
+
+[CFGLOCKR1]
+SPLCK = { bits = { count = 28 } }
+
+[SECCFGRx]
+count = 28
+
+[PRIVCFGRx]
+count = 28

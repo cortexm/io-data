@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32WBA2 of STMicroelectronics (Apache-2.0),
+# changed: see tamp_v1 and tamp_v1_u5.
+#
+# TAMP of STM32WBA2: as `tamp_v1_wba`, but with four inputs and without the boot key and the root key
+# (WBA2 has no SAES).
+#
+# WBA20 doesn't have TrustZone, its header has no SECCFGR and SMISR.
+#
+# The manual has names POM instead of NOERASE, ours are the ones of older series.
+#
+# By RM0521 Rev 3, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0521 34.6"
+ERCFGR = false
+
+[[original]]
+ref = "RM0521 34.6.2, 34.6.3"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+# RPCFGR is ERCFGR there, bits 5 to 3 are one field
+[[original]]
+header = ["stm32wba2*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "RPCFGR" = "ERCFGR", "RPCFGR.RPCFG1" = "ERCFG" }
+missing = ["RPCFGR.RPCFG[345]"]
+extra = ["RPCFGR.ERCFG_3_1"]
+
+[variants]
+# only in imported chips
+wba2 = []
+
+[CR1]
+TAMPxE = { bits = { count = 4 } }
+ITAMP1E = false
+ITAMP2E = false
+ITAMP9E = { description = "Fault of AES, PKA or RNG" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 4 } }
+TAMPxTRG = { bits = { count = 4 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { lsb = 2, count = 11, first = 3 } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 4 } }
+
+[ATCR2]
+ATOSEL = { bits = { count = 4 }, values = { OUT5 = false, OUT6 = false, OUT7 = false, OUT8 = false } }
+
+[SECCFGR]
+BHKLOCK = false
+
+[IER]
+TAMPxIE = { bits = { count = 4 } }
+ITAMPxIE = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SR]
+TAMPxF = { bits = { count = 4 } }
+ITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[MISR]
+TAMPxMF = { bits = { count = 4 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SMISR]
+TAMPxMF = { bits = { count = 4 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SCR]
+CTAMPxF = { bits = { count = 4 } }
+CITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+# RM0521 table 312. Backup registers are always erased
+[RPCFGR]
+description = "What is erased or blocked by a tamper (device secrets)"
+address_offset = 0x54
+RPCFG1 = { bits = { lsb = 1 }, description = "SRAM2" }
+RPCFG3 = { bits = { lsb = 3 }, description = "ICACHE" }
+RPCFG4 = { bits = { lsb = 4 }, description = "AES, HASH and OTFDEC" }
+RPCFG5 = { bits = { lsb = 5 }, description = "RAM of PKA" }
