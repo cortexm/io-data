@@ -1470,4 +1470,11 @@ not compared):
 - Who can release is in settings of the repository (ruleset of tags, reviewers of the
   environment), not in the workflow: it is taken from the tagged commit. Actions in
   `publish.yml` are pinned to commits.
+- TODO when somebody else gets access to the repository:
+  - role *Write*, not *Admin*, which can change all these rules. Base permissions of
+    members of the organization at most *Read*
+  - second ruleset of `main`: pull request with one approval, dismissed by new commits,
+    and passed `test (3.13)` and `test (3.15)`
+  - environment `pypi`: *Prevent self-review*, when there are at least two reviewers
+  - PyPI: a role in the project only for who really needs it, publishing doesn't
 - Code, comments and documentation in English.
