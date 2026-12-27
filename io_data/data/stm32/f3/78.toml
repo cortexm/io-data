@@ -12,7 +12,7 @@
 #
 # Included, but with other notes:
 #     EXTI: as STM32F407.EXTI, differences: 12 in SVD, 20 in header
-#     not in the header: IMR.MR18 EMR.MR18 RTSR.TR18 FTSR.TR18 SWIER.SWIER18 PR.PR18
+#     not in the header: IMR.IM18 EMR.EM18 RTSR.RT18 FTSR.FT18 SWIER.SWI18 PR.PIF18
 
 include = ["STM32F373"]
 devices = ["STM32F378xC"]

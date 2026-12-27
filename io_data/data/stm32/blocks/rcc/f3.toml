@@ -9,7 +9,8 @@
 # instead of MCOF), HSI as input of PLL without a divider (PLLSRC with 2 bits) and
 # PLL as clock of more timers (CFGR3.TIMxSW).
 #
-# Names, bits and constants are verified in RM0316 Rev 10.
+# Names, bits and constants are verified in RM0316 Rev 10. MCOSEL and LPWRRSTF are MCO and
+# LPWRSTF there, ours are the same as in L1 and L4.
 
 description = "Reset and clock control"
 features = []
@@ -34,15 +35,15 @@ reset_value = { BDCR = 0 }
 "AHBENR.GPIO?EN" = "IOP*EN"
 "APB1ENR.UART?EN" = "USART*EN"
 "APB1ENR.DAC1EN" = "DACEN"
-"CSR.LPWRSTF" = "LPWRRSTF"
 "AHBRSTR.GPIO?RST" = "IOP*RST"
+"CFGR.MCOSEL" = "MCO"
 
 [[original]]
 header = ["stm32f303xc"]
 extra = ["BDCR.LSE", "CFGR3.I2CSW", "CFGR3.TIMSW"]
 
 [original.name]
-"CSR.LPWRSTF" = "LPWRRSTF"
+"CFGR.MCOSEL" = "MCO"
 "CFGR2.ADC12PRES" = "ADCPRE12"
 "CFGR2.ADC34PRES" = "ADCPRE34"
 
@@ -79,7 +80,7 @@ PLLXTPRE = { bits = { lsb = 17 }, description = "The same bit as bit 0 of CFGR2.
 PLLMUL = { bits = { lsb = 18, width = 4 }, description = "Multiplier of PLL, for at most 72 MHz, changed only when PLL is off", values = { MUL2 = 0, MUL3 = 1, MUL4 = 2, MUL5 = 3, MUL6 = 4, MUL7 = 5, MUL8 = 6, MUL9 = 7, MUL10 = 8, MUL11 = 9, MUL12 = 10, MUL13 = 11, MUL14 = 12, MUL15 = 13, MUL16 = 14 } }
 USBPRE = { bits = { lsb = 22 }, description = "Clock of USB from PLL, it must be 48 MHz", values = { DIV1_5 = 0, DIV1 = 1 } }
 I2SSRC = { bits = { lsb = 23 }, description = "Clock of I2S", values = { SYSCLK = 0, CKIN = { value = 1, description = "Pin I2S_CKIN" } } }
-MCO = { bits = { lsb = 24, width = 3 }, description = "Clock on pin MCO", values = { NONE = 0, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL_DIV2 = 7 } }
+MCOSEL = { bits = { lsb = 24, width = 3 }, description = "Clock on pin MCO", values = { NONE = 0, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL_DIV2 = 7 } }
 MCOF = { bits = { lsb = 28 }, access = "read-only", description = "The new clock of MCO is used, cleared by a change of MCO" }
 
 [CIR]
@@ -234,7 +235,7 @@ PORRSTF = { bits = { lsb = 27 }, access = "read-only", description = "Reset by p
 SFTRSTF = { bits = { lsb = 28 }, access = "read-only", description = "Reset by software" }
 IWDGRSTF = { bits = { lsb = 29 }, access = "read-only", description = "Reset by IWDG" }
 WWDGRSTF = { bits = { lsb = 30 }, access = "read-only", description = "Reset by WWDG" }
-LPWRSTF = { bits = { lsb = 31 }, access = "read-only", description = "Reset by not allowed low-power mode" }
+LPWRRSTF = { bits = { lsb = 31 }, access = "read-only", description = "Reset by not allowed low-power mode" }
 
 [AHBRSTR]
 description = "Reset of peripherals on AHB"

@@ -12,8 +12,6 @@
 include = ["dac_l4"]
 ref = "RM0365 16.9, RM0366 13.9"
 original = []
-# another name
-SWTRGR = false
 CCR = false
 MCR = false
 SHSR1 = false
@@ -38,17 +36,14 @@ CEN = false
 EN = { bits = { count = 1 } }
 BOFF = { bits = { lsb = 1, count = 1, step = 16, first = 1 }, description = "Output without buffer" }
 TEN = { bits = { count = 1 } }
-TSEL = { bits = { count = 1 }, description = "Source of trigger, 7 is SWTRIGR" }
+TSEL = { bits = { count = 1 }, description = "Source of trigger, 7 is SWTRGR" }
 WAVE = { bits = { count = 1 } }
 MAMP = { bits = { count = 1 } }
 DMAEN = { bits = { count = 1 } }
 DMAUDRIE = { bits = { count = 1 } }
 
-[SWTRIGR]
-description = "Software trigger"
-address_offset = 0x04
-access = "write-only"
-SWTRIG = { bits = { lsb = 0, count = 1, first = 1 }, description = "Trigger, cleared by hardware" }
+[SWTRGR]
+SWTRIG = { bits = { count = 1 } }
 
 [SR]
 CAL_FLAG = false

@@ -46,13 +46,13 @@ interrupts and unused macros. They are only counted, the rest is printed:
     extra = ["CR.CRE"]
     mask = ["OCOLR.GREEN_2"]
     bits = { "PMR1.MR25" = { lsb = 24 } }
-    name = { "MACQTXFCR" = "MACTFCR", "IMR*.MR*" = "IM*" }
+    name = { "MACQTXFCR" = "MACTFCR", "IMR*.IM*" = "MR*" }
     access = ["STIM*"]
 
 All of them are patterns of our REGISTER or REGISTER.FIELD, only `extra` and
 `mask` have names of the header behind our register. In `name` each `*` of the
-new name is the text of the next `*` or `?` in the last part of the pattern (IM5
-for IMR1.MR5). It can be also a list, when the header has more names. Names are
+new name is the text of the next `*` or `?` in the last part of the pattern (MR5
+for IMR1.IM5). It can be also a list, when the header has more names. Names are
 in upper case, item of an array in the header has its index at the end
 (DIEPTXF8). At a chip or a core the peripheral is before the register, for
 `extra` also the one from the header, when we don't have it (TPIU.*). Interrupts

@@ -4,7 +4,7 @@
 # names and access fixed, constants and descriptions are ours.
 #
 # PWR of STM32F07x and F09x, similar to pwr_f3. Smaller F0 have only some pins WKUP. In
-# F0x8 with external supply of the core PVD doesn't exist and VREFINTRDY is useful.
+# F0x8 with external supply of the core PVD doesn't exist and VREFINTRDYF is useful.
 #
 # Names, bits and constants are verified in RM0091 Rev 10. Levels of PVD are typical
 # ones of the rising edge by DS9826 Rev 6 table 27 (STM32F072), the falling edge is
@@ -13,9 +13,10 @@
 description = "Power control"
 features = []
 ref = "RM0091 5.4"
+# VREFINTRDYF is the name in headers and in other series
 original = [
-    { svd = ["STM32F0x2"], access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" } },
-    { header = ["stm32f072xb"], name = { "CSR.VREFINTRDY" = "VREFINTRDYF" } },
+    { svd = ["STM32F0x2"], access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" }, name = { "CSR.VREFINTRDYF" = "VREFINTRDY" } },
+    { ref = "RM0091 5.4.2", name = { "CSR.VREFINTRDYF" = "VREFINTRDY" } },
 ]
 
 [variants]
@@ -40,5 +41,5 @@ reset_mask = 0xFFFFFFF4
 WUF = { bits = { lsb = 0 }, access = "read-only", description = "Wake up by pin WKUP or RTC" }
 SBF = { bits = { lsb = 1 }, access = "read-only", description = "MCU was in Standby mode" }
 PVDO = { bits = { lsb = 2 }, access = "read-only", description = "VDD is below the level of PVD" }
-VREFINTRDY = { bits = { lsb = 3 }, access = "read-only", description = "Internal reference voltage is ready" }
+VREFINTRDYF = { bits = { lsb = 3 }, access = "read-only", description = "Internal reference voltage is ready" }
 EWUP = { bits = { lsb = 8, count = 8, first = 1 }, description = "Pin WKUP wakes up from Standby mode" }

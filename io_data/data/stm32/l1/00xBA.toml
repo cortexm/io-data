@@ -212,7 +212,7 @@ block = "syscfg_l1"
 base = 0x40010000
 
 # as STM32L152xE.EXTI, differences: 8 in header
-# not in the header: IMR.MR23 EMR.MR23 RTSR.TR23 FTSR.TR23 SWIER.SWIER23 PR.PR23
+# not in the header: IMR.IM23 EMR.EM23 RTSR.RT23 FTSR.FT23 SWIER.SWI23 PR.PIF23
 [EXTI]
 block = "exti_l1"
 base = 0x40010400

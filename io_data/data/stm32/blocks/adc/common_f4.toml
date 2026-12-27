@@ -11,6 +11,12 @@
 description = "Common registers of analog to digital converters"
 features = []
 ref = "RM0090 13.13.15"
+# VBATEN is the name in F0, F3 and H7
+original = [
+    { svd = ["STM32F407"], name = { "CCR.VBATEN" = "VBATE" } },
+    { header = ["stm32f407xx"], name = { "CCR.VBATEN" = "VBATE" } },
+    { ref = "RM0090 13.13.16", name = { "CCR.VBATEN" = "VBATE" } },
+]
 
 [variants]
 f4 = []
@@ -33,7 +39,7 @@ DELAY = { bits = { lsb = 8, width = 4 }, description = "Delay between sampling i
 DDS = { bits = { lsb = 13 }, description = "DMA requests also after the last transfer of DMA, in multi mode" }
 DMA = { bits = { lsb = 14, width = 2 }, description = "DMA in multi mode", values = { DISABLED = 0, MODE1 = { value = 1, description = "Half words one by one" }, MODE2 = { value = 2, description = "Pairs of half words" }, MODE3 = { value = 3, description = "Pairs of bytes" } } }
 ADCPRE = { bits = { lsb = 16, width = 2 }, description = "Divider of APB2 clock", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
-VBATE = { bits = { lsb = 22 }, description = "VBAT channel" }
+VBATEN = { bits = { lsb = 22 }, description = "VBAT channel" }
 TSVREFE = { bits = { lsb = 23 }, description = "Temperature sensor and internal reference channels" }
 
 [CCR.MULTI]

@@ -13,7 +13,7 @@
 # SWIER has only 23 lines in the manual, but bit 23 can be written (trial write, DEV_ID
 # 0x437, REV_ID 0x1000), so our data have it, too.
 #
-# Names and bits are verified in RM0038 Rev 18.
+# Bits are verified in RM0038 Rev 18, names of fields are other ones there, see exti_f4.
 
 include = ["exti_f4"]
 ref = "RM0038 10.3"
@@ -23,29 +23,37 @@ ref = "RM0038 10.3"
 svd = ["STM32L152"]
 missing = ["*.*[1-9]", "*.*[12]0"]
 width = { "*.*0" = 23 }
-name = { "?MR.MR0" = "MR", "?TSR.TR0" = "TR", "SWIER.SWIER0" = "SWIER", "PR.PR0" = "PR" }
+name = { "?MR.?M0" = "MR", "?TSR.?T0" = "TR", "SWIER.SWI0" = "SWIER", "PR.PIF0" = "PR" }
 
 [[original]]
 header = ["stm32l152xe"]
 extra = ["IMR.IM"]
 
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
 [variants]
 l1xxe = []
 
 [IMR]
-MR = { bits = { count = 24 } }
+IM = { bits = { count = 24 } }
 
 [EMR]
-MR = { bits = { count = 24 } }
+EM = { bits = { count = 24 } }
 
 [RTSR]
-TR = { bits = { count = 24 } }
+RT = { bits = { count = 24 } }
 
 [FTSR]
-TR = { bits = { count = 24 } }
+FT = { bits = { count = 24 } }
 
 [SWIER]
-SWIER = { bits = { count = 24 } }
+SWI = { bits = { count = 24 } }
 
 [PR]
-PR = { bits = { count = 24 } }
+PIF = { bits = { count = 24 } }

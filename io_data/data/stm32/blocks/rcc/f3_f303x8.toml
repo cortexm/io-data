@@ -26,7 +26,7 @@ MCOF = false
 MCOPRE = { bits = { lsb = 28, width = 3 }, description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
 PLLNODIV = { bits = { lsb = 31 }, description = "PLL isn't divided by 2 for MCO" }
 
-[CFGR.MCO.values]
+[CFGR.MCOSEL.values]
 PLL_DIV2 = false
 PLL = { value = 7, description = "Divided by 2 without PLLNODIV" }
 

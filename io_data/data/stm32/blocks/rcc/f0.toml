@@ -21,26 +21,33 @@ ref = "RM0091 6.4, RM0360 7.4"
 
 [[original]]
 svd = ["STM32F0x[012]"]
-missing = ["AHBENR.IOPEEN", "AHBRSTR.IOPERST", "CSR.V18PWRRSTF"]
-width = { "CFGR.MCO" = 3, "CR2.HSI48CAL" = 1 }
+missing = ["AHBENR.GPIOEEN", "AHBRSTR.GPIOERST", "CSR.V18PWRRSTF"]
+width = { "CFGR.MCOSEL" = 3, "CR2.HSI48CAL" = 1 }
 access = { "CSR.*RSTF" = "read-write" }
 reset_value = { BDCR = 0, CSR = 0x0C000000 }
 
 [original.name]
 "CIR.HSI14RDYIE" = "HSI14RDYE"
 "AHBENR.DMAEN" = "DMA1EN"
+"AHBENR.GPIO?EN" = "IOP*EN"
+"AHBRSTR.GPIO?RST" = "IOP*RST"
 "APB2ENR.SYSCFGCOMPEN" = "SYSCFGEN"
 "APB1ENR.USBEN" = "USBRST"
+"CFGR.MCOSEL" = "MCO"
 
-# the manual of F030 has other names than RM0091
+# names of GPIO bits and MCOSEL are the ones of other series
+[[original]]
+ref = "RM0091 6.4"
+name = { "AHBENR.GPIO?EN" = "IOP*EN", "AHBRSTR.GPIO?RST" = "IOP*RST", "CFGR.MCOSEL" = "MCO" }
+
 [[original]]
 ref = "RM0360 7.4"
-name = { "AHBENR.IOP?EN" = "GPIO*EN", "AHBRSTR.IOP?RST" = "GPIO*RST", "APB2ENR.SYSCFGCOMPEN" = "SYSCFGEN" }
+name = { "APB2ENR.SYSCFGCOMPEN" = "SYSCFGEN", "CFGR.MCOSEL" = "MCO" }
 
 # bits of features, and of USB and CEC, which F030 doesn't have
 [[original]]
 svd = ["STM32F0x[01]"]
-missing = ["AHBENR.IOPDEN", "APB2ENR.USART6EN", "APB2RSTR.USART6RST"]
+missing = ["AHBENR.GPIODEN", "APB2ENR.USART6EN", "APB2RSTR.USART6RST"]
 extra = [
     "CFGR.MCOPRE", "CFGR.PLLNODIV", "CIR.HSI48RDY*", "CR2.HSI48*", "APB1ENR.USBRST",
     "APB1RSTR.USBRST", "CFGR3.CECSW", "CFGR3.USBSW", "CFGR3.USART2SW"]
@@ -65,7 +72,7 @@ extra = ["AHBENR.GPIODEN", "AHBRSTR.GPIODRST"]
 header = ["stm32f0*"]
 missing = ["CFGR3.ADCSW"]
 extra = ["CFGR.USBPRE"]
-name = { "AHBENR.IOP?EN" = "GPIO*EN", "AHBRSTR.IOP?RST" = "GPIO*RST" }
+name = { "CFGR.MCOSEL" = "MCO" }
 
 [variants]
 f07x = ["hsi48", "pll_hsi", "mco_div", "usart2sw"]
@@ -103,7 +110,7 @@ ADCPRE = { bits = { lsb = 14 }, description = "Obsolete, clock of ADC is selecte
 PLLSRC = { bits = { lsb = 15, width = 2 }, description = "Input of PLL, changed only when PLL is off", values = { HSI_DIV2 = 0, HSI_PREDIV = { value = 1, feature = "pll_hsi", description = "HSI divided by CFGR2.PREDIV" }, HSE_PREDIV = { value = 2, description = "HSE divided by CFGR2.PREDIV" }, HSI48_PREDIV = { value = 3, feature = "hsi48", description = "HSI48 divided by CFGR2.PREDIV" } } }
 PLLXTPRE = { bits = { lsb = 17 }, description = "The same bit as bit 0 of CFGR2.PREDIV", values = { DIV1 = 0, DIV2 = 1 } }
 PLLMUL = { bits = { lsb = 18, width = 4 }, description = "Multiplier of PLL, for 16 to 48 MHz, changed only when PLL is off", values = { MUL2 = 0, MUL3 = 1, MUL4 = 2, MUL5 = 3, MUL6 = 4, MUL7 = 5, MUL8 = 6, MUL9 = 7, MUL10 = 8, MUL11 = 9, MUL12 = 10, MUL13 = 11, MUL14 = 12, MUL15 = 13, MUL16 = 14 } }
-MCO = { bits = { lsb = 24, width = 4 }, description = "Clock on pin MCO", values = { NONE = 0, HSI14 = 1, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL = { value = 7, description = "Divided by PLLNODIV, or by 2 without it" }, HSI48 = { value = 8, feature = "hsi48" } } }
+MCOSEL = { bits = { lsb = 24, width = 4 }, description = "Clock on pin MCO", values = { NONE = 0, HSI14 = 1, LSI = 2, LSE = 3, SYSCLK = 4, HSI = 5, HSE = 6, PLL = { value = 7, description = "Divided by PLLNODIV, or by 2 without it" }, HSI48 = { value = 8, feature = "hsi48" } } }
 MCOPRE = { bits = { lsb = 28, width = 3 }, feature = "mco_div", description = "Divider of MCO", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
 PLLNODIV = { bits = { lsb = 31 }, feature = "mco_div", description = "Divider of PLL for MCO", values = { DIV2 = 0, DIV1 = 1 } }
 
@@ -185,12 +192,12 @@ DMA2EN = { bits = { lsb = 1 }, peripheral = "DMA2" }
 SRAMEN = { bits = { lsb = 2 }, description = "SRAM in Sleep mode" }
 FLITFEN = { bits = { lsb = 4 }, description = "Interface of flash in Sleep mode" }
 CRCEN = { bits = { lsb = 6 }, peripheral = "CRC" }
-IOPAEN = { bits = { lsb = 17 }, peripheral = "GPIOA" }
-IOPBEN = { bits = { lsb = 18 }, peripheral = "GPIOB" }
-IOPCEN = { bits = { lsb = 19 }, peripheral = "GPIOC" }
-IOPDEN = { bits = { lsb = 20 }, peripheral = "GPIOD" }
-IOPEEN = { bits = { lsb = 21 }, peripheral = "GPIOE" }
-IOPFEN = { bits = { lsb = 22 }, peripheral = "GPIOF" }
+GPIOAEN = { bits = { lsb = 17 }, peripheral = "GPIOA" }
+GPIOBEN = { bits = { lsb = 18 }, peripheral = "GPIOB" }
+GPIOCEN = { bits = { lsb = 19 }, peripheral = "GPIOC" }
+GPIODEN = { bits = { lsb = 20 }, peripheral = "GPIOD" }
+GPIOEEN = { bits = { lsb = 21 }, peripheral = "GPIOE" }
+GPIOFEN = { bits = { lsb = 22 }, peripheral = "GPIOF" }
 TSCEN = { bits = { lsb = 24 }, peripheral = "TSC" }
 
 [APB2ENR]
@@ -267,12 +274,12 @@ LPWRRSTF = { bits = { lsb = 31 }, access = "read-only", description = "Reset by 
 description = "Reset of peripherals on AHB"
 address_offset = 0x28
 role = "reset"
-IOPARST = { bits = { lsb = 17 }, peripheral = "GPIOA" }
-IOPBRST = { bits = { lsb = 18 }, peripheral = "GPIOB" }
-IOPCRST = { bits = { lsb = 19 }, peripheral = "GPIOC" }
-IOPDRST = { bits = { lsb = 20 }, peripheral = "GPIOD" }
-IOPERST = { bits = { lsb = 21 }, peripheral = "GPIOE" }
-IOPFRST = { bits = { lsb = 22 }, peripheral = "GPIOF" }
+GPIOARST = { bits = { lsb = 17 }, peripheral = "GPIOA" }
+GPIOBRST = { bits = { lsb = 18 }, peripheral = "GPIOB" }
+GPIOCRST = { bits = { lsb = 19 }, peripheral = "GPIOC" }
+GPIODRST = { bits = { lsb = 20 }, peripheral = "GPIOD" }
+GPIOERST = { bits = { lsb = 21 }, peripheral = "GPIOE" }
+GPIOFRST = { bits = { lsb = 22 }, peripheral = "GPIOF" }
 TSCRST = { bits = { lsb = 24 }, peripheral = "TSC" }
 
 [CFGR2]

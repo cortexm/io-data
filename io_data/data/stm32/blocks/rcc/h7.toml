@@ -11,7 +11,8 @@
 #
 # Names, bits and constants are verified in RM0433 Rev 9. Manuals of H7 differ in
 # a few names: SWP* (RM0433, RM0399) or SWPMI* (RM0468, RM0455), MCO1 or
-# MCO1SEL, FLASHLPEN or FLITFLPEN. The more descriptive one is used here.
+# MCO1SEL, FLASHLPEN or FLITFLPEN. The more descriptive one is used here. CRYP*, HRTIM1*
+# and BKPSRAM* are named as in other series, RM0433 has CRYPT*, HRTIM* and BKPRAM*.
 #
 # C1_* are second addresses of the same registers (verified on STM32H743 with
 # AHB4ENR: write to one of them changes both). Dual core MCUs have also C2_* at
@@ -20,6 +21,14 @@
 description = "Reset and clock control"
 features = []
 ref = "RM0433 8.7"
+
+[[original]]
+svd = ["STM32H743"]
+
+[original.name]
+"*APB2*.HRTIM1*" = "HRTIM*"
+"*AHB4*.BKPSRAM*" = "BKPRAM*"
+"D3AMR.BKPSRAM*" = "BKPRAM*"
 
 # the header has ICSCR (revision Y) only as HSICFGR, and nothing for its half
 # with CSI
@@ -41,6 +50,9 @@ bits = { "CSICFGR.CSICAL" = { width = 8 } }
 "AHB1RSTR.USB2OTGRST" = "USB2OTGFSRST"
 "AHB3LPENR.FLITFLPEN" = "FLASHLPEN"
 "AHB3LPENR.D1DTCM1LPEN" = "DTCM1LPEN"
+"APB2*.HRTIM1*" = "HRTIM*"
+"AHB4*.BKPSRAM*" = "BKPRAM*"
+"D3AMR.BKPSRAM*" = "BKPRAM*"
 
 [variants]
 h743 = []
@@ -399,7 +411,7 @@ description = "Reset of peripherals on AHB2"
 address_offset = 0x84
 role = "reset"
 DCMIRST = { bits = { lsb = 0 }, peripheral = "DCMI", original = [{ svd = ["STM32H743"], name = "CAMITFRST" }] }
-CRYPTRST = { bits = { lsb = 4 }, peripheral = "CRYP" }
+CRYPRST = { bits = { lsb = 4 }, peripheral = "CRYP" }
 HASHRST = { bits = { lsb = 5 }, peripheral = "HASH" }
 RNGRST = { bits = { lsb = 6 }, peripheral = "RNG" }
 SDMMC2RST = { bits = { lsb = 9 }, peripheral = ["SDMMC2", "DLYB_SDMMC2"] }
@@ -487,7 +499,7 @@ SAI1RST = { bits = { lsb = 22 }, peripheral = "SAI1" }
 SAI2RST = { bits = { lsb = 23 }, peripheral = "SAI2" }
 SAI3RST = { bits = { lsb = 24 }, peripheral = "SAI3" }
 DFSDM1RST = { bits = { lsb = 28 }, peripheral = "DFSDM1" }
-HRTIMRST = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
+HRTIM1RST = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
 
 [APB4RSTR]
 description = "Reset of peripherals on APB4"
@@ -527,7 +539,7 @@ RTCAMEN = { bits = { lsb = 16 }, peripheral = "RTC" }
 CRCAMEN = { bits = { lsb = 19 }, peripheral = "CRC" }
 SAI4AMEN = { bits = { lsb = 21 }, peripheral = "SAI4" }
 ADC3AMEN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
-BKPRAMAMEN = { bits = { lsb = 28 } }
+BKPSRAMAMEN = { bits = { lsb = 28 } }
 SRAM4AMEN = { bits = { lsb = 29 } }
 
 [RSR]
@@ -583,7 +595,7 @@ address_offset = 0xDC
 aliases = { C1_AHB2ENR = 0x13C }
 role = "enable"
 DCMIEN = { bits = { lsb = 0 }, peripheral = "DCMI" }
-CRYPTEN = { bits = { lsb = 4 }, peripheral = "CRYP" }
+CRYPEN = { bits = { lsb = 4 }, peripheral = "CRYP" }
 HASHEN = { bits = { lsb = 5 }, peripheral = "HASH" }
 RNGEN = { bits = { lsb = 6 }, peripheral = "RNG" }
 SDMMC2EN = { bits = { lsb = 9 }, peripheral = ["SDMMC2", "DLYB_SDMMC2"] }
@@ -611,7 +623,7 @@ CRCEN = { bits = { lsb = 19 }, peripheral = "CRC" }
 BDMAEN = { bits = { lsb = 21 }, peripheral = ["BDMA", "DMAMUX2"] }
 ADC3EN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
 HSEMEN = { bits = { lsb = 25 }, peripheral = "HSEM" }
-BKPRAMEN = { bits = { lsb = 28 }, memory = "BKPSRAM" }
+BKPSRAMEN = { bits = { lsb = 28 }, memory = "BKPSRAM" }
 
 [APB3ENR]
 description = "Clocks of peripherals on APB3"
@@ -681,7 +693,7 @@ SAI1EN = { bits = { lsb = 22 }, peripheral = "SAI1" }
 SAI2EN = { bits = { lsb = 23 }, peripheral = "SAI2" }
 SAI3EN = { bits = { lsb = 24 }, peripheral = "SAI3" }
 DFSDM1EN = { bits = { lsb = 28 }, peripheral = "DFSDM1" }
-HRTIMEN = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
+HRTIM1EN = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
 
 [APB4ENR]
 description = "Clocks of peripherals on APB4"
@@ -745,7 +757,7 @@ reset_value = 0xE0000271
 aliases = { C1_AHB2LPENR = 0x164 }
 original = [{ svd = ["STM32H743"], reset_value = 0 }]
 DCMILPEN = { bits = { lsb = 0 }, peripheral = "DCMI", original = [{ svd = ["STM32H743"], name = "CAMITFLPEN" }] }
-CRYPTLPEN = { bits = { lsb = 4 }, peripheral = "CRYP" }
+CRYPLPEN = { bits = { lsb = 4 }, peripheral = "CRYP" }
 HASHLPEN = { bits = { lsb = 5 }, peripheral = "HASH" }
 RNGLPEN = { bits = { lsb = 6 }, peripheral = "RNG" }
 SDMMC2LPEN = { bits = { lsb = 9 }, peripheral = ["SDMMC2", "DLYB_SDMMC2"] }
@@ -773,7 +785,7 @@ GPIOKLPEN = { bits = { lsb = 10 }, peripheral = "GPIOK" }
 CRCLPEN = { bits = { lsb = 19 }, peripheral = "CRC" }
 BDMALPEN = { bits = { lsb = 21 }, peripheral = "BDMA" }
 ADC3LPEN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
-BKPRAMLPEN = { bits = { lsb = 28 } }
+BKPSRAMLPEN = { bits = { lsb = 28 } }
 SRAM4LPEN = { bits = { lsb = 29 } }
 
 [APB3LPENR]
@@ -848,7 +860,7 @@ SAI1LPEN = { bits = { lsb = 22 }, peripheral = "SAI1" }
 SAI2LPEN = { bits = { lsb = 23 }, peripheral = "SAI2" }
 SAI3LPEN = { bits = { lsb = 24 }, peripheral = "SAI3" }
 DFSDM1LPEN = { bits = { lsb = 28 }, peripheral = "DFSDM1" }
-HRTIMLPEN = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
+HRTIM1LPEN = { bits = { lsb = 29 }, peripheral = "HRTIM1" }
 
 [APB4LPENR]
 description = "Clocks of peripherals on APB4 in Sleep mode"

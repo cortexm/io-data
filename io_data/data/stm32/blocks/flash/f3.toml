@@ -20,7 +20,7 @@ width = { "OBR.RDPRT" = 1 }
 reset_value = { OBR = 0xFFFFFF02 }
 
 [original.name]
-"SR.WRPRTERR" = "WRPRT"
+"SR.WRPERR" = "WRPRT"
 "CR.OBL_LAUNCH" = "FORCE_OPTLOAD"
 "OBR.RDPRT" = "LEVEL1_PROT"
 "OBR.NBOOT1" = "BOOT1"
@@ -29,7 +29,12 @@ reset_value = { OBR = 0xFFFFFF02 }
 [[original]]
 header = ["stm32f303xc"]
 extra = ["OBR.USER", "OBR.USER_5_3"]
-name = { "SR.WRPRTERR" = "WRPERR", "OBR.WDG_SW" = "IWDG_SW" }
+name = { "OBR.WDG_SW" = "IWDG_SW" }
+
+# the same name as in F4, L1 and L4
+[[original]]
+ref = "RM0316 4.5.4"
+name = { "SR.WRPERR" = "WRPRTERR" }
 
 [variants]
 f303 = []
@@ -61,7 +66,7 @@ address_offset = 0x0C
 write_action = "oneToClear"
 BSY = { bits = { lsb = 0 }, access = "read-only", description = "Operation is running" }
 PGERR = { bits = { lsb = 2 }, description = "Programmed address wasn't erased" }
-WRPRTERR = { bits = { lsb = 4 }, description = "Protected from writing" }
+WRPERR = { bits = { lsb = 4 }, description = "Protected from writing" }
 EOP = { bits = { lsb = 5 }, description = "Operation finished" }
 
 [CR]
@@ -76,7 +81,7 @@ OPTER = { bits = { lsb = 5 }, description = "Erase of option bytes" }
 STRT = { bits = { lsb = 6 }, write_action = "oneToSet", description = "Start erase, cleared by hardware" }
 LOCK = { bits = { lsb = 7 }, write_action = "oneToSet", description = "CR is locked, unlocked by KEYR" }
 OPTWRE = { bits = { lsb = 9 }, description = "Option bytes are unlocked, set by OPTKEYR" }
-ERRIE = { bits = { lsb = 10 }, description = "Interrupt by PGERR and WRPRTERR" }
+ERRIE = { bits = { lsb = 10 }, description = "Interrupt by PGERR and WRPERR" }
 EOPIE = { bits = { lsb = 12 }, description = "Interrupt by EOP" }
 OBL_LAUNCH = { bits = { lsb = 13 }, write_action = "oneToSet", description = "Load option bytes, it resets MCU" }
 

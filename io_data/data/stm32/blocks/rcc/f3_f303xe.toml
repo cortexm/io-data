@@ -33,7 +33,7 @@ description = "Input of PLL, changed only when PLL is off"
 HSE_PREDIV = { value = 2, description = "HSE divided by CFGR2.PREDIV" }
 HSI_PREDIV = { value = 1, description = "HSI divided by CFGR2.PREDIV" }
 
-[CFGR.MCO.values]
+[CFGR.MCOSEL.values]
 PLL_DIV2 = false
 PLL = { value = 7, description = "Divided by 2 without PLLNODIV" }
 

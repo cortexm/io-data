@@ -21,7 +21,7 @@ reset_value = { ACR = 0x30, OBR = 0x03FFFFF2 }
 [original.name]
 "KEYR.FKEY" = "FKEYR"
 "OPTKEYR.OPTKEY" = "OPTKEYR"
-"SR.WRPRTERR" = "WRPRT"
+"SR.WRPERR" = "WRPRT"
 "CR.OBL_LAUNCH" = "FORCE_OPTLOAD"
 "OBR.RAM_PARITY_CHECK" = ["RAM_PARITY_CHECK", "RAM_PARITY_CHECK_"]
 
@@ -35,7 +35,7 @@ bits = { "ACR.LATENCY" = { width = 1 }, "WRPR.WRP" = { width = 16 } }
 [original.name]
 "KEYR.FKEY" = "FKEYR"
 "OPTKEYR.OPTKEY" = "OPTKEYR"
-"SR.WRPRTERR" = "WRPERR"
+"SR.WRPERR" = "WRPRTERR"
 "OBR.WDG_SW" = "IWDG_SW"
 
 [variants]

@@ -14,7 +14,7 @@
 #
 # Names, bits and constants are verified in RM0433 Rev 9. It describes
 # CRCRDERR1 and CRCRDERR2 only in 4.7.10 and not at registers, manuals of other
-# H7 have them at both places.
+# H7 have them at both places. OPTCR.OPTSTRT is OPTSTART there, F4 and L4 have OPTSTRT.
 
 description = "Flash memory interface"
 features = []
@@ -40,6 +40,7 @@ missing = ["CR2.SPSS2"]
 "OPTSR_*.NRST_STDY_D1" = "NRST_STBY_D1"
 "OPTSR_*.IWDG_FZ_*" = "FZ_IWDG_*"
 "BOOT_*.BOOT_ADD?" = "ADD*"
+"OPTCR.OPTSTRT" = "OPTSTART"
 
 [variants]
 h743 = []
@@ -143,7 +144,7 @@ reset_value = 0x00000001
 reset_mask = 0x7FFFFFFF
 original = [{ svd = ["STM32H743"], reset_value = 0 }]
 OPTLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Register is locked, cleared by OPTKEYR" }
-OPTSTART = { bits = { lsb = 1 }, access = "write-only", description = "Start programming of option bytes", original = [{ svd = ["STM32H743"], access = "read-write" }] }
+OPTSTRT = { bits = { lsb = 1 }, access = "write-only", description = "Start programming of option bytes", original = [{ svd = ["STM32H743"], name = "OPTSTART", access = "read-write" }] }
 MER = { bits = { lsb = 4 }, access = "write-only", description = "Erase of both banks", original = [{ svd = ["STM32H743"], access = "read-write" }] }
 OPTCHANGEERRIE = { bits = { lsb = 30 }, description = "Interrupt by OPTCHANGEERR" }
 SWAP_BANK = { bits = { lsb = 31 }, access = "read-only", description = "Banks are swapped", original = [{ svd = ["STM32H743"], access = "read-write" }] }

@@ -1,5 +1,6 @@
 import dataclasses
 import pathlib
+import re
 import tempfile
 import tomllib
 import unittest
@@ -944,6 +945,25 @@ P2RST = { bits = { lsb = 2 }, peripheral = "P2" }
                     'P1', register, field, 'missing', 0, None)), intended)
 
 
+# Names of ST which we don't use, because the same bit has another one in newer manuals:
+# kind of the block, pattern of REGISTER.FIELD
+OLD_NAMES = (
+    ('exti', r'(CPU)?[IE]MR\d?\.MR\d+'),
+    ('exti', r'[RF]TSR\d?\.TR\d+'),
+    ('exti', r'SWIER\d?\.SWIER\d+'),
+    ('exti', r'(CPU)?PR\d?\.PR\d+'),
+    ('rcc', r'\w+\.IOP[A-K](EN|RST|LPEN|SMEN)'),
+    ('rcc', r'\w+\.(CRYPT|HRTIM|HRTIMER1|BKPRAM)(EN|RST|LPEN|AMEN)'),
+    ('rcc', r'CFGR\.MCO'),
+    ('rcc', r'\w+\.LPWRSTF'),
+    ('adc', r'CCR\.(VBATE|CH17SEL|CH18SEL)'),
+    ('dac', r'SWTRIGR\..*'),
+    ('flash', r'\w+\.(WRPRTERR|WRPRT|OPTSTART)'),
+    ('pwr', r'\w+\.VREFINTRDY'),
+    ('opamp', r'\w+\.(OPAMPX?EN|USER_TRIM|OUTCAL)'),
+)
+
+
 class TestData(unittest.TestCase):
     """Validation of all data in the package"""
 
@@ -986,6 +1006,23 @@ class TestData(unittest.TestCase):
                     for element in register.elements()}
                 self.assertIn(f'BKP{backup - 1}R', registers)
                 self.assertNotIn(f'BKP{backup}R', registers)
+
+    def test_names_in_all_series(self):
+        """The same bit has one name, no block has the old one of ST"""
+        data = _reader.Data()
+        for vendor, name in data.block_names():
+            names = {
+                f'{element.name}.{field_name}'
+                for register in data.block(vendor, name).registers
+                for element in register.elements()
+                for field in register.fields
+                for field_name, _ in field.expand()}
+            for kind, pattern in OLD_NAMES:
+                if name.split('_')[0] == kind:
+                    with self.subTest(block=name, pattern=pattern):
+                        self.assertEqual(
+                            [item for item in sorted(names)
+                             if re.fullmatch(pattern, item)], [])
 
     def test_chips(self):
         data = _reader.Data()

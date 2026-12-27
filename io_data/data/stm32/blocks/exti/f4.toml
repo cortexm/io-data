@@ -10,12 +10,35 @@
 #   18  wake up of OTG_FS        22  wake up timer of RTC
 #   19  wake up of ETH
 #
-# Names and bits are verified in RM0090 Rev 23.
+# Bits are verified in RM0090 Rev 23. Its names of fields are MR (in both masks), TR (in
+# both edges), SWIER and PR, ours are the ones of newer manuals (L4, G4).
 
 description = "Extended interrupts and events controller"
 features = []
 ref = "RM0090 12.3"
-original = [{ header = ["stm32f407xx"], extra = ["IMR.IM"] }]
+
+[[original]]
+svd = ["STM32F407"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32f407xx"]
+extra = ["IMR.IM"]
+
+[original.name]
+"IMR.IM*" = "MR*"
+"EMR.EM*" = "MR*"
+"RTSR.RT*" = "TR*"
+"FTSR.FT*" = "TR*"
+"SWIER.SWI*" = "SWIER*"
+"PR.PIF*" = "PR*"
 
 [variants]
 f4 = []
@@ -23,31 +46,31 @@ f4 = []
 [IMR]
 description = "Interrupts of lines"
 address_offset = 0x00
-MR = { bits = { lsb = 0, count = 23 } }
+IM = { bits = { lsb = 0, count = 23 } }
 
 [EMR]
 description = "Events of lines"
 address_offset = 0x04
-MR = { bits = { lsb = 0, count = 23 } }
+EM = { bits = { lsb = 0, count = 23 } }
 
 [RTSR]
 description = "Rising edge of lines"
 address_offset = 0x08
-TR = { bits = { lsb = 0, count = 23 } }
+RT = { bits = { lsb = 0, count = 23 } }
 
 [FTSR]
 description = "Falling edge of lines"
 address_offset = 0x0C
-TR = { bits = { lsb = 0, count = 23 } }
+FT = { bits = { lsb = 0, count = 23 } }
 
 [SWIER]
 description = "Software trigger of lines, by writing 1, cleared together with PR"
 address_offset = 0x10
-SWIER = { bits = { lsb = 0, count = 23 } }
+SWI = { bits = { lsb = 0, count = 23 } }
 
 # undefined after reset by the manual, measured value is 0
 [PR]
 description = "Pending lines, cleared by writing 1"
 address_offset = 0x14
 write_action = "oneToClear"
-PR = { bits = { lsb = 0, count = 23 } }
+PIF = { bits = { lsb = 0, count = 23 } }

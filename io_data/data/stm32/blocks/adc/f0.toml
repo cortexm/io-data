@@ -9,6 +9,9 @@
 # Names, bits and constants are verified in RM0091 Rev 10 and RM0360 Rev 5. Both of them
 # have triggers by TIM2 and TIM15 for all F0, also for the ones without these timers.
 #
+# The watchdog is AWD in both manuals, AWD1 is the name in newer ones and in other series with
+# this generation of ADC (F3, L4, H7).
+#
 # Features:
 #   vbat: channel 18, not in F030 and F070
 
@@ -22,17 +25,19 @@ svd = ["STM32F0x[012]"]
 extra = ["CFGR2.JITOFF_D4", "CHSELR.CHSEL18"]
 width = { "CFGR2.CKMODE" = 1 }
 reset_value = { CFGR2 = 0x8000, TR = 0x0FFF }
-name = { "CFGR1.WAIT" = "AUTDLY", "CFGR2.CKMODE" = "JITOFF_D2", "SMPR.SMP" = "SMPR" }
+
+[original.name]
+"ISR.AWD1" = "AWD"
+"IER.AWD1IE" = "AWDIE"
+"CFGR1.AWD1*" = "AWD*"
+"CFGR1.WAIT" = "AUTDLY"
+"CFGR2.CKMODE" = "JITOFF_D2"
+"SMPR.SMP" = "SMPR"
 
 [[original]]
 header = ["stm32f0*"]
 extra = ["CHSELR.CHSEL18"]
-
-[original.name]
-"ISR.AWD" = "AWD1"
-"IER.AWDIE" = "AWD1IE"
-"CFGR1.AWD*" = "AWD1*"
-"TR.?T" = "*T1"
+name = { "TR.?T" = "*T1" }
 
 [variants]
 f0 = ["vbat"]
@@ -47,7 +52,7 @@ EOSMP = { bits = { lsb = 1 }, description = "End of sampling" }
 EOC = { bits = { lsb = 2 }, description = "End of conversion, also cleared by reading DR" }
 EOS = { bits = { lsb = 3 }, description = "End of sequence" }
 OVR = { bits = { lsb = 4 }, description = "Overrun" }
-AWD = { bits = { lsb = 7 }, description = "Analog watchdog" }
+AWD1 = { bits = { lsb = 7 }, description = "Analog watchdog" }
 
 [IER]
 description = "Interrupts"
@@ -57,7 +62,7 @@ EOSMPIE = { bits = { lsb = 1 }, description = "Interrupt by EOSMP" }
 EOCIE = { bits = { lsb = 2 }, description = "Interrupt by EOC" }
 EOSIE = { bits = { lsb = 3 }, description = "Interrupt by EOS" }
 OVRIE = { bits = { lsb = 4 }, description = "Interrupt by OVR" }
-AWDIE = { bits = { lsb = 7 }, description = "Interrupt by AWD" }
+AWD1IE = { bits = { lsb = 7 }, description = "Interrupt by AWD1" }
 
 [CR]
 description = "Control. Bits are set by software and cleared by hardware"
@@ -84,9 +89,9 @@ CONT = { bits = { lsb = 13 }, description = "Continuous mode" }
 WAIT = { bits = { lsb = 14 }, description = "Next conversion waits for reading of data" }
 AUTOFF = { bits = { lsb = 15 }, description = "ADC is powered off between conversions" }
 DISCEN = { bits = { lsb = 16 }, description = "Discontinuous mode, each trigger is only for one channel" }
-AWDSGL = { bits = { lsb = 22 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = { value = 1, description = "Only AWDCH" } } }
-AWDEN = { bits = { lsb = 23 }, description = "Analog watchdog" }
-AWDCH = { bits = { lsb = 26, width = 5 }, description = "Channel guarded by watchdog" }
+AWD1SGL = { bits = { lsb = 22 }, description = "Channels guarded by watchdog", values = { ALL = 0, SINGLE = { value = 1, description = "Only AWD1CH" } } }
+AWD1EN = { bits = { lsb = 23 }, description = "Analog watchdog" }
+AWD1CH = { bits = { lsb = 26, width = 5 }, description = "Channel guarded by watchdog" }
 
 [CFGR2]
 description = "Configuration 2, written only when ADC is disabled"

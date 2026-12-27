@@ -4,7 +4,7 @@
 # (Apache-2.0), changed: see pwr_f0.
 #
 # PWR of STM32F03x and STM32F030: pwr_f0 with less pins WKUP. Features:
-#   pvd: PVD and VREFINTRDY, not in F030 (RM0360 6.4)
+#   pvd: PVD and VREFINTRDYF, not in F030 (RM0360 6.4)
 #   wkup: pins WKUP4 to WKUP7, only in F030xC and F070xB, other ones have only WKUP1 and
 #     WKUP2
 #
@@ -19,10 +19,7 @@ ref = "RM0091 5.4, RM0360 6.4"
 svd = ["STM32F0x[01]"]
 extra = ["CSR.EWUP[3-8]"]
 access = { "CR.CWUF" = "read-write", "CR.CSBF" = "read-write" }
-
-[[original]]
-header = ["stm32f03*"]
-name = { "CSR.VREFINTRDY" = "VREFINTRDYF" }
+name = { "CSR.VREFINTRDYF" = "VREFINTRDY" }
 
 [variants]
 f03x = ["pvd"]
@@ -37,7 +34,7 @@ PLS = { feature = "pvd" }
 
 [CSR]
 PVDO = { feature = "pvd" }
-VREFINTRDY = { feature = "pvd" }
+VREFINTRDYF = { feature = "pvd" }
 EWUP = { bits = { count = 2 } }
 EWUP4 = { bits = { lsb = 11 }, feature = "wkup", description = "Pin WKUP4 wakes up from Standby mode" }
 EWUP5 = { bits = { lsb = 12 }, feature = "wkup", description = "Pin WKUP5 wakes up from Standby mode" }

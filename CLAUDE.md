@@ -660,15 +660,15 @@ rules for more registers and fields, never at a register or a field:
 # exti_h7
 [[original]]
 header = ["stm32h743xx"]
-missing = ["CPUEMR1.MR19"]
+missing = ["CPUEMR1.EM19"]
 extra = ["CPUEMR3.EM81"]
 bits = { "D3PMR1.MR25" = { lsb = 24 } }
-name = { "CPUIMR?.MR*" = "IM*", "CPUEMR?.MR*" = "EM*" }
+name = { "RTSR?.RT*" = "TR*", "FTSR?.FT*" = "TR*" }
 ```
 
 - Keys are patterns of our `REGISTER` or `REGISTER.FIELD`, only `extra` and
   `mask` have the name from the header. `*` in the new name is the text of the
-  next `*` or `?` in the last part of the pattern: `MR5` is `IM5`. The new name
+  next `*` or `?` in the last part of the pattern: `RT5` is `TR5`. The new name
   can be a list.
 - `mask` are fields with a wrong mask in the header, `[23]` in a pattern is one
   of these characters.
@@ -725,6 +725,22 @@ Open questions:
   (`GPDMA1_CH0`). Interrupt shared by more peripherals keeps all of them in its name
   (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
   is in `_irq_name()` of the importer, a test checks all chips.
+- The same bit has one name in all series, too, although manuals of older ones have another
+  one. It is the name of newer manuals, or the one which most series have:
+  - EXTI: `IMR.IM5`, `EMR.EM5`, `RTSR.RT5`, `FTSR.FT5`, `SWIER.SWI5`, `PR.PIF5` (`MR5`, `TR5`,
+    `SWIER5` and `PR5` in F3, F4, L1 and H7). Only masks `D3PMR.MR5` of H7 keep their name.
+  - RCC: `GPIOAEN` (`IOPAEN`), `CRYPEN` (`CRYPTEN`), `HRTIM1EN` (`HRTIMEN`), `BKPSRAMEN`
+    (`BKPRAMEN`), `MCOSEL` (`MCO`), `LPWRRSTF` (`LPWRSTF`), the same for `RST` and `LPEN`
+  - ADC: `TSEN` and `VBATEN` (`CH17SEL`, `CH18SEL`, `VBATE`), and `AWD1` in F0 (`AWD`)
+  - `DAC.SWTRGR` (`SWTRIGR`), `FLASH.OPTSTRT` (`OPTSTART`), `FLASH.WRPERR` (`WRPRTERR`),
+    `PWR.VREFINTRDYF` (`VREFINTRDY`), COMP `POLARITY` and `VALUE` (`COMPxPOL`, `COMPxOUT`),
+    OPAMP `OPAEN`, `USERTRIM` and `CALOUT` (`OPAMPxEN`, `USER_TRIM`, `OUTCAL`)
+
+  The other name is in `original`. It is only for the same bit: another generation of a
+  peripheral keeps its names (`AWD` and `TSVREFE` in ADC of F4, L1 and F373, SPI, USART), and
+  so do bits with another meaning or number of outputs (`MCO1`). When a new block has
+  another name, it is renamed by this rule, `OLD_NAMES` in `tests/test_reader.py` are the
+  ones which no block can have.
 - Core, FPU, MPU and TrustZone come from the pack description (`.pdsc`:
   `Dcore`, `Dfpu`, `Dmpu`, `Dtz`), not from `<cpu>` in SVD, which is wrong in
   some files (C0 and G0 say CM0 instead of CM0+).
@@ -967,9 +983,9 @@ CMSIS headers against our reviewed data of H743:
   149 (`WKUP`) had no peripheral.
 - Header of F407 has a wrong position of `ETH.PTPTSSR.TSSO` and `TSTTR` (bits 4
   and 5, they are at 0 and 1), and no `PTPPPSCR`.
-- All differences have notes: 1 069 of H743 (773 are only names), 195 of F407, 575 of
-  L476, 383 of F303xC, 264 of L152xE, 365 of F072, 277 of F031 and 282, 284 and 350 of
-  F030x6, x8 and xC. Most names follow a few rules (`MR*` is `IM*`, no number of the bank
+- All differences have notes: 1 018 of H743 (722 are only names), 350 of F407, 572 of
+  L476, 564 of F303xC, 419 of L152xE, 349 of F072, 264 of F031 and 270, 270 and 336 of
+  F030x6, x8 and xC. Most names follow a few rules (`RT*` is `TR*`, no number of the bank
   in FLASH), so notes at blocks and at the chip are enough for all of them.
 
 COMP, OPAMP, CEC, CRS and JPEG are not in the table either. `tools/draft.py` and

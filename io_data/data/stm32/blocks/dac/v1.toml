@@ -12,9 +12,12 @@
 
 include = ["dac_l4"]
 ref = "RM0090 14.5, RM0316 16.10, RM0038 13.5, RM0091 14.10"
-original = []
-# another name
-SWTRGR = false
+# the register of software triggers has another name in all sources, ours is of newer DAC
+original = [
+    { svd = ["STM32F0x2", "STM32F303", "STM32F407", "STM32L152"], name = { SWTRGR = "SWTRIGR" } },
+    { header = ["stm32f072xb", "stm32f303xc", "stm32f407xx", "stm32l152xe"], name = { SWTRGR = "SWTRIGR" } },
+    { ref = "RM0090 14.5.2", name = { SWTRGR = "SWTRIGR" } },
+]
 CCR = false
 MCR = false
 SHSR1 = false
@@ -28,13 +31,7 @@ f0_f3_f4_l1 = []
 [CR]
 CEN = false
 BOFF = { bits = { lsb = 1, count = 2, step = 16, first = 1 }, description = "Output without buffer" }
-TSEL = { description = "Source of trigger, 7 is SWTRIGR" }
-
-[SWTRIGR]
-description = "Software trigger"
-address_offset = 0x04
-access = "write-only"
-SWTRIG = { bits = { lsb = 0, count = 2, first = 1 }, description = "Trigger, cleared by hardware" }
+TSEL = { description = "Source of trigger, 7 is SWTRGR" }
 
 [SR]
 CAL_FLAG = false
