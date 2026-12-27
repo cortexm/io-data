@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L552 and STM32L562 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# GTZC_MPCBB1 of STM32L552 and STM32L562: mpcbb_v1 for SRAM1 with 24 super-blocks, only with
+# security. A block has 256 bytes, a super-block 8 KB.
+#
+# RM0438 has older names: LCK (GLOCK), LCKVTR1.LCKSB (CFGLOCKR1.SPLCK) and VCTRx.B (SECCFGRx.SEC),
+# where numbers of blocks go on through all registers.
+#
+# Everything is only for secure access, others read 0.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["mpcbb_v1"]
+ref = "RM0438 5.6"
+
+# registers for 32 super-blocks, fields of VCTR1 are B32 to B63 there, and so on
+[[original]]
+svd = ["STM32L5*"]
+prefix = "MPCBB1_"
+extra = ["MPCBB1_LCKVTR2", "MPCBB1_VCTR*", "CFGLOCKR1.LCKSB*"]
+
+[original.name]
+"CR.GLOCK" = "LCK"
+"CFGLOCKR1" = "MPCBB1_LCKVTR1"
+"CFGLOCKR1.SPLCK*" = "LCKSB*"
+"SECCFGR*" = "MPCBB1_VCTR*"
+"SECCFGR0.SEC*" = "B*"
+
+[[original]]
+header = ["stm32l5*"]
+extra = ["LCKVTR2", "CFGLOCKR1.LCKSB*"]
+
+[original.name]
+"CR.GLOCK" = "LCK"
+"CFGLOCKR1" = "LCKVTR1"
+"CFGLOCKR1.SPLCK*" = "LCKSB*"
+"SECCFGR*" = "VCTR"
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CFGLOCKR1]
+SPLCK = { bits = { count = 24 } }
+
+[SECCFGRx]
+count = 24
+
+[PRIVCFGRx]
+count = 24

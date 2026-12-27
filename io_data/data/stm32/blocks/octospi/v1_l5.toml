@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4S9 and STM32L562 of STMicroelectronics (Apache-2.0), changed:
+# see octospi_v1.
+#
+# OCTOSPI1 of STM32L552 and STM32L562: octospi_v1 with only 3 bits of CSHT and without
+# DCR3.MAXTRAN (there is only one OCTOSPI, no OCTOSPIM).
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["octospi_v1"]
+ref = "RM0438 20.3, 20.7"
+
+[[original]]
+svd = ["STM32L5*"]
+name = { "CR.DMM" = "DQM" }
+width = { "DCR1.MTYP" = 2 }
+access = { SR = "read-write" }
+
+[variants]
+# only in imported chips
+l5 = ["refresh"]
+
+[DCR1]
+CSHT = { bits = { width = 3 } }

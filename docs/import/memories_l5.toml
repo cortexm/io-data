@@ -1,0 +1,119 @@
+# Memories and values of the vendor of STM32L552 and L562, see memories.toml for the format.
+#
+# Addresses `secure` are for the secure state of TrustZone. FLASH has two banks as after delivery
+# (option bit DBANK), with one bank it has 128 sectors of 4 KB and 16 bytes are programmed at
+# once. Both SRAM are also in the code region. The secure bootloader (RSS, 10 KB) isn't here,
+# tables 30 to 33 of the manual have two different addresses of it.
+#
+# Both DMA can read FLASH by figure 1 and by 14.2, the text of 2.1.4 doesn't have it.
+
+[[memories]]
+chips = ["STM32L552"]
+base = "STM32L476"
+ref = "RM0438 2.1 (figure 1), 2.3.2, 2.4, 6.3.1 (tables 30 to 33), 6.3.7"
+calibration = "DS12737 tables 14 and 15"
+SYSTEM = { base = 0x0BF90000, size = "32K", banks = false, dma = ["DMA1", "DMA2", "SDMMC1"] }
+OTP = { base = 0x0BFA0000, size = 512, dma = ["DMA1", "DMA2", "SDMMC1"] }
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 128, size = "2K" }]
+program = [8]
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.SRAM2]
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB, only by 8 and 16 bits"
+base = 0x4000D800
+secure = 0x5000D800
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0438 2.3.2 (table 4), 50.4.1"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+ref = "RM0438 2.3.2 (table 4), 49.3.6"
+
+# TS_CAL2 is at 110 °C in the LL driver
+[memories.factory]
+UID = { address = 0x0BFA0590, ref = "RM0438 53.1" }
+FLASH_SIZE = { address = 0x0BFA05E0, ref = "RM0438 53.2" }
+VREFINT_CAL = { address = 0x0BFA05AA }
+TS_CAL1 = { address = 0x0BFA05A8 }
+TS_CAL2 = { address = 0x0BFA05CA, temperature = 130 }
+
+[[memories]]
+chips = ["STM32L562"]
+base = "STM32L476"
+ref = "RM0438 2.1 (figure 1), 2.3.2, 2.4, 6.3.1 (tables 30 to 33), 6.3.7"
+calibration = "DS12736 tables 14 and 15"
+SYSTEM = { base = 0x0BF90000, size = "32K", banks = false, dma = ["DMA1", "DMA2", "SDMMC1"] }
+OTP = { base = 0x0BFA0000, size = 512, dma = ["DMA1", "DMA2", "SDMMC1"] }
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { E = "512K" }
+sectors = [{ count = 128, size = "2K" }]
+program = [8]
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.SRAM2]
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["DMA1", "DMA2", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB, only by 8 and 16 bits"
+base = 0x4000D800
+secure = 0x5000D800
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0438 2.3.2 (table 4), 50.4.1"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+ref = "RM0438 2.3.2 (table 4), 49.3.6"
+
+[memories.factory]
+UID = { address = 0x0BFA0590, ref = "RM0438 53.1" }
+FLASH_SIZE = { address = 0x0BFA05E0, ref = "RM0438 53.2" }
+VREFINT_CAL = { address = 0x0BFA05AA }
+TS_CAL1 = { address = 0x0BFA05A8 }
+TS_CAL2 = { address = 0x0BFA05CA, temperature = 130 }

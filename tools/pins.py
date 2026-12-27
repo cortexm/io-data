@@ -67,7 +67,7 @@ _COMPARED = {
     'f746': 'DS10915, DS10916 and DS12535', 'f76x': 'DS11243 and DS11532',
     # SAI1_D1 at PC1 isn't in DS13315, others have it
     'h723': 'DS13311, DS13312, DS13313, DS13314 and DS13315',
-    'h747': 'DS12110, DS12117 and DS12556',
+    'h747': 'DS12110, DS12117, DS12556, DS12919, DS12923, DS12930 and DS12931',
     # datasheets count inputs of SPDIFRX from 0. FMC at PG12 to PG15 and USART10_CK at PG15
     # are only in their tables of pins, not in the ones of alternate functions
     'h7a3': 'DS13139, DS13195 and DS13196',
@@ -75,6 +75,7 @@ _COMPARED = {
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
     'l4p': 'DS12902 and DS12903', 'l4rx': 'DS12023 and DS12024',
+    'l55x': 'DS12736 and DS12737',
     # DS13252 (WB5M) and DS14096 (WB1M) have no numbers
     'wb15': 'DS13258 and DS13259', 'wb35': 'DS11929 and DS13047',
     # TSC_G3_IO1 at PA15 is only in the table of pins of DS11929
@@ -165,7 +166,7 @@ _PIN_NAMES_BY_MANUAL = {
 _ANALOG = re.compile(
     r'(SD)?ADC\d*_\w+|COMP\d_IN[PM]\w*|DAC\d?_OUT\d|OPAMP\d_V\w+'
     r'|RCC_(OSC\w+|CK_IN|LSCO|VDDTCXO)|PWR_(WKUP\d?|PVD_IN)|RTC_(TAMP\d|TS|AF\d)'
-    r'|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d')
+    r'|TAMP_OUT\d|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d')
 # functions which have a number only in some silicons, or only at some pins
 _SOMETIMES_ANALOG = re.compile(
     r'USB_D[PM]|USB1_OTG_HS_D[PM]|SWPMI1_IO|RTC_OUT\d?')
@@ -182,8 +183,8 @@ _WITHOUT_EVENTOUT = {
     # DS10002, DS8576 and DS8669 tables of alternate functions
     'l1': ('PH0', 'PH1', 'PH2')}
 
-# L4+ has them at the same pins as L476 (DS12023, DS12903), CubeMX has only the ones with
-# a comparator
+# L4+ and L5 have them at the same pins as L476 (DS12023, DS12903, DS12737), CubeMX has only
+# the ones with a comparator
 _BREAK_INPUTS = {
     ('PA6', 'TIM1_BKIN'): 1, ('PA6', 'TIM8_BKIN'): 3, ('PA11', 'TIM1_BKIN2'): 2,
     ('PB6', 'TIM8_BKIN2'): 3, ('PB7', 'TIM8_BKIN'): 3, ('PB12', 'TIM1_BKIN'): 1,
@@ -241,7 +242,14 @@ _FUNCTIONS_BY_MANUAL = {
     'l4p': {
         ('PA12', 'OCTOSPIM_P2_NCS'): 6, ('PB2', 'RTC_OUT2'): 0,
         **_BREAK_INPUTS},
-    'l4rx': _BREAK_INPUTS}
+    'l4rx': _BREAK_INPUTS,
+    # DS12737 and DS12736 tables 22 and 23
+    'l55x': {
+        ('PB5', 'UART5_CTS'): 8, ('PB7', 'UART4_CTS'): 8,
+        ('PC2', 'TSC_G3_IO1'): 9, ('PC3', 'TSC_G1_IO4'): 9, **_BREAK_INPUTS}}
+# the same, but only in MCUs with two cores. State of Cortex-M4 of H745, DS12923 table 10
+_FUNCTIONS_OF_TWO_CORES = {
+    'h747': {('PC4', 'PWR_C2DSLEEP'): 0, ('PC5', 'PWR_C2SLEEP'): 0}}
 
 
 def _version(mcu):
@@ -460,8 +468,10 @@ def functions(mcu, peripherals):
         for name, pin in result.items():
             if name not in without:
                 pin['EVENTOUT'] = 15
-    for (name, function), number in _FUNCTIONS_BY_MANUAL.get(
-            table, {}).items():
+    by_manual = _FUNCTIONS_BY_MANUAL.get(table, {})
+    if mcu.core:
+        by_manual = by_manual | _FUNCTIONS_OF_TWO_CORES.get(table, {})
+    for (name, function), number in by_manual.items():
         if name in result:
             result[name][function] = number
     for name, pin in result.items():

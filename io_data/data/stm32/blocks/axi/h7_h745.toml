@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H745_CM7 of STMicroelectronics (Apache-2.0),
+# changed: see axi_h7.
+#
+# AXI interconnect of STM32H745, H747, H755 and H757 (two cores): axi_h7 with one more
+# initiator. ART (cache of Cortex-M4) has two ports:
+#   INI: 1 D2 AHB (data of Cortex-M4 and masters of domain 2), 2 Cortex-M7, 3 SDMMC1, 4 MDMA,
+#        5 DMA2D, 6 LTDC, 7 ART (instructions of Cortex-M4)
+#   TARG: 1 AHB3 and D3 AHB, 2 D2 AHB, 3 and 4 flash, 5 FMC, 6 QUADSPI, 7 AXI SRAM
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["axi_h7"]
+ref = "RM0399 2.2.4"
+
+[[original]]
+svd = ["STM32H7[45][57]_CM[47]"]
+prefix = "AXI_"
+reset_value = 4
+address_offset = { TARG7_FN_MOD_ISS_BM = 0x800C }
+missing = ["INI7_*"]
+
+# TARG7_FN_MOD_LB doesn't exist on STM32H743 (trial write), and it isn't in RM0399 either
+[[original]]
+header = ["stm32h7[45][57]xx"]
+missing = ["INI7_*"]
+extra = ["AXI_PERIPH_ID_[567]", "AXI_TARG7_FN_MOD_LB"]
+
+[variants]
+# only in imported chips
+h745 = []
+
+[INIx_READ_QOS]
+count = 7
+
+[INIx_WRITE_QOS]
+count = 7
+
+[INIx_FN_MOD]
+count = 7

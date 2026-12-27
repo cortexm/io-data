@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB55_CM4 and STM32H745_CM7 and from CMSIS headers of STM32WB and
+# STM32H7 of STMicroelectronics (Apache-2.0), changed: see hsem_wb.
+#
+# HSEM of STM32H745, H747, H755 and H757 (two cores): as hsem_wb, only numbers of cores differ.
+# CPU1 is Cortex-M7, CPU2 is Cortex-M4. HSEM of H743 (`hsem_h7`) has registers of only one core
+# and RM0433 calls COREID by its older name MASTERID.
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["hsem_wb"]
+features = []
+ref = "RM0399 11.4"
+
+# one field for all semaphores
+[[original]]
+svd = ["STM32H7[45][57]_CM[47]"]
+prefix = "HSEM_"
+name = { "C?IER.ISE0" = "ISEM", "C?ICR.ISC0" = "ISCM", "C?ISR.ISF0" = "ISFM", "C?MISR.MISF0" = "MISFM" }
+width = { "C?IER.ISE0" = 32, "C?ICR.ISC0" = 32, "C?ISR.ISF0" = 32, "C?MISR.MISF0" = 32 }
+missing = ["C?*.*[1-9]", "C?*.*[123]0"]
+
+[variants]
+# only in imported chips
+h745 = []
+
+[Rx]
+COREID = { values = { CPU1 = 3, CPU2 = 1 } }
+
+[RLRx]
+COREID = { values = { CPU1 = 3, CPU2 = 1 } }
+
+[CR]
+COREID = { values = { CPU1 = 3, CPU2 = 1 } }

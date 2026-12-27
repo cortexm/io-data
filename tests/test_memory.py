@@ -3,6 +3,7 @@
 import contextlib
 import io
 import pathlib
+import re
 import tempfile
 import tomllib
 import unittest
@@ -495,6 +496,9 @@ class TestData(unittest.TestCase):
             sizes = _matrix._RAM_BY_MANUAL.get(line, {})
             if isinstance(sizes, dict):
                 sizes = ram[line] | sizes
+            elif re.fullmatch(r'STM32H7[45][57]_CM4', chip.name):
+                # TCM are only in Cortex-M7 (RM0399 table 6)
+                sizes -= 64 + 128
             for code in self._codes(chip):
                 with self.subTest(chip.name, code=code):
                     memories = chip.memories(
@@ -552,6 +556,10 @@ class TestData(unittest.TestCase):
                 ('STM32L476', 'USART2_TX', [('DMA1', 7, 2)]),
                 ('STM32F303xC', 'USART1_TX', [('DMA1', 4, None)]),
                 ('STM32L152xE', 'USART2_RX', [('DMA1', 6, None)]),
+                # RM0438 table 101
+                ('STM32L552', 'DFSDM1_FLT3', [
+                    *(('DMA1', channel, 89) for channel in range(1, 9)),
+                    *(('DMA2', channel, 89) for channel in range(1, 9))]),
                 # RM0455 17.3.1, the DMA behind DMAMUX2 has another name than in H743
                 ('STM32H7A3xx', 'LPUART1_TX', [
                     ('BDMA2', channel, 10) for channel in range(8)])):

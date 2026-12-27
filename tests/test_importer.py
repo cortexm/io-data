@@ -680,12 +680,16 @@ class TestRules(unittest.TestCase):
             series.add_rules('BLOCKS', {key: None})
 
     def test_irqs(self):
-        """Interrupts which headers don't have are in the imported chips"""
+        """Interrupts which headers don't have are in the imported chips
+
+        The ones with False aren't there, only headers have them.
+        """
         data = _reader.Data()
         for (chip, name), irqs in importer._IRQS_BY_MANUAL.items():
             with self.subTest(chip=chip, name=name):
-                self.assertLessEqual(
-                    irqs.items(), data.chip(chip).peripherals[name].irq.items())
+                ours = data.chip(chip).peripherals[name].irq
+                self.assertEqual(
+                    {irq: ours.get(irq, False) for irq in irqs}, irqs)
 
 
 class TestRequests(unittest.TestCase):

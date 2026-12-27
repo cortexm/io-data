@@ -1,0 +1,21 @@
+# DMA requests of STM32H745, H747, H755 and H757, see dma_requests.toml for the format. Both
+# cores share all DMA.
+#
+# DMAMUX1 and DMAMUX2 are the same as in H743, CRYP and HASH are only in H755 and H757, DSI only
+# in H747 and H757. Requests 30 and 31 of MDMA are only in the table of interconnections
+# (chapter 14), the one of MDMA (table 110) ends with 29.
+[[requests]]
+chips = ["STM32H745_CM*", "STM32H747_CM*", "STM32H755_CM*", "STM32H757_CM*"]
+base = "STM32H743"
+ref = "RM0399 14.3 (table 106), 15.3.9 (table 110), 18.3.2, 18.3.3"
+
+[requests.DMAMUX1]
+CRYP_IN = 76
+CRYP_OUT = 77
+HASH_IN = 78
+
+[requests.MDMA]
+DSI_TE = 27
+DSI_ER = 28
+SDMMC1_BUFFEND = 30
+SDMMC1_CMDEND = 31

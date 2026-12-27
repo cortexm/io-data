@@ -118,6 +118,25 @@ class TestData(unittest.TestCase):
             [name for name, chip in self.chips.items()
              if not chip.dev_id and not name.endswith('_CM0P')], [])
 
+    def test_second_core(self):
+        """Each core has its own bits of clocks and its own watchdog"""
+        for name, clock, irq in (
+                # RM0453 7.4.20 and 7.4.38, WWDG isn't connected to Cortex-M0+
+                ('STM32WL55_CM4', {0x58000060: 1 << 14}, {'WWDG': 0}),
+                ('STM32WL55_CM0P', {0x58000160: 1 << 14}, {})):
+            with self.subTest(name):
+                chip = self.chips[name]
+                self.assertEqual(chip.linked('USART1'), clock)
+                self.assertEqual(chip.peripherals['WWDG'].irq, irq)
+        for name, freeze, peripheral in (
+                # RM0399 63.5.8, table 151
+                ('STM32H745_CM7', 0x5C00103C, 'WWDG1'),
+                ('STM32H745_CM4', 0x5C001040, 'WWDG2')):
+            with self.subTest(name):
+                chip = self.chips[name]
+                self.assertEqual(chip.linked('TIM2', 'freeze'), {freeze: 1})
+                self.assertEqual(chip.peripherals[peripheral].irq, {peripheral: 0})
+
     def test_freeze(self):
         """Watchdogs and timers can be stopped when the core is halted"""
         without = collections.defaultdict(list)

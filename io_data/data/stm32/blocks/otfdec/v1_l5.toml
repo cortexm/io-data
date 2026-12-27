@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H735 and STM32L562 of STMicroelectronics (Apache-2.0), changed:
+# see otfdec_v1.
+#
+# OTFDEC1 of STM32L562: otfdec_v1 with encryption (CR) and privileged access. MODE has no
+# constants for only instructions and only data, the manual has them reserved.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["otfdec_v1"]
+ref = "RM0438 31.6"
+
+# the manual has names of fields with a prefix
+[[original]]
+ref = "RM0438 31.6.3 to 31.6.11"
+name = { "R?CFGR.VERSION" = "REG_VERSION", "R?*ADDR.*" = "REG_*", "R?NONCER?.NONCE" = "REG_NONCE", "R?KEYR?.KEY" = "REG_KEY" }
+
+[[original]]
+svd = ["STM32L562"]
+missing = ["PRIVCFGR"]
+name = { "R?*R*.*" = ["REGX_*", "REGX_*_"] }
+
+# registers of a region are more members of one type
+[[original]]
+header = ["stm32l562xx"]
+extra = [
+    "R?CFGR.KEYR?", "R?CFGR.NONCER?", "R?CFGR.START_ADDR", "R?CFGR.END_ADDR"]
+
+[original.name]
+"R?CFGR" = "REG_CONFIGR"
+"R?STARTADDR" = "REG_START_ADDR"
+"R?ENDADDR" = "REG_END_ADDR"
+"R?NONCER0" = "REG_NONCER0"
+"R?NONCER1" = "REG_NONCER1"
+"R?KEYR0" = "REG_KEYR0"
+"R?KEYR1" = "REG_KEYR1"
+"R?KEYR2" = "REG_KEYR2"
+"R?KEYR3" = "REG_KEYR3"
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+ENC = { bits = { lsb = 0 }, description = "Encryption of written data, they are then read encrypted. OCTOSPI can't be used" }
+
+[PRIVCFGR]
+description = "Privileged access"
+address_offset = 0x10
+PRIV = { bits = { lsb = 0 }, description = "All other registers are only for privileged access" }
+
+[RxCFGR.MODE.values]
+INSTRUCTION = false
+DATA = false

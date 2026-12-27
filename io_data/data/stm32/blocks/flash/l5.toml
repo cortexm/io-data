@@ -1,0 +1,290 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L562 and from CMSIS headers of STM32L5 of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# FLASH of STM32L552 and STM32L562. Non-secure and secure software have own registers (NSxx and
+# SECxx), the secure ones are only for secure access. Caches are in ICACHE. One or two banks are
+# selected by the option DBANK (512 KB) or DB256K (256 KB). A page has 2 KB, with one bank and
+# 128 bits of data 4 KB.
+#
+# Reset values of registers with options are production values from the manual, they are loaded
+# from option bytes, so they are not in the mask.
+#
+# SVD has remains of PCROP (SECRDERR, SECRDERRIE, PCROPxEN, PCROPx_PSTRT) and NSSR.OPTVERR, which
+# are neither in the manual nor in headers.
+#
+# By RM0438 Rev 8, not measured.
+
+description = "Flash memory interface"
+features = []
+ref = "RM0438 6.9"
+
+[[original]]
+svd = ["STM32L5*"]
+extra = [
+    "NSSR.OPTVERR", "SECSR.SECRDERR", "SECCR.SECRDERRIE", "SECWM?R2.PCROP?EN",
+    "SECWM?R2.PCROP?_PSTRT"]
+
+# only bits which have a pattern in the manual, the rest is by the option bytes
+[original.reset_value]
+OPTR = 0
+"NSBOOTADD?R" = 0x0000000F
+SECBOOTADD0R = 0
+"SECWM?R1" = 0xFF00FF00
+"SECWM?R2" = 0x0F000F00
+"WRP??R" = 0xFF00FF00
+
+[variants]
+# only in imported chips
+l5 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x00
+LATENCY = { bits = { lsb = 0, width = 4 }, description = "Number of wait states, by HCLK and the voltage range" }
+RUN_PD = { bits = { lsb = 13 }, description = "Power-down in Run and Low-power run modes, unlocked by PDKEYR, only when code runs from RAM" }
+SLEEP_PD = { bits = { lsb = 14 }, description = "Power-down in Sleep and Low-power sleep modes" }
+LVEN = { bits = { lsb = 15 }, description = "Low voltage of the core, unlocked by LVEKEYR, needed with an external SMPS" }
+
+[PDKEYR]
+description = "Unlocks ACR.RUN_PD: 0x04152637, 0xFAFBFCFD"
+address_offset = 0x04
+access = "write-only"
+PDKEYR = { bits = { lsb = 0, width = 32 } }
+
+[NSKEYR]
+description = "Unlocks NSCR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x08
+access = "write-only"
+NSKEYR = { bits = { lsb = 0, width = 32 } }
+
+[SECKEYR]
+description = "Unlocks SECCR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x0C
+access = "write-only"
+SECKEYR = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlocks options: 0x08192A3B, 0x4C5D6E7F"
+address_offset = 0x10
+access = "write-only"
+OPTKEYR = { bits = { lsb = 0, width = 32 } }
+
+[LVEKEYR]
+description = "Unlocks ACR.LVEN: 0xF4F5F6F7, 0x0A1B2C3D"
+address_offset = 0x14
+access = "write-only"
+LVEKEYR = { bits = { lsb = 0, width = 32 } }
+
+[NSSR]
+description = "Status, non-secure"
+address_offset = 0x20
+NSEOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with NSEOPIE" }
+NSOPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with NSERRIE" }
+NSPROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Programmed place was not erased" }
+NSWRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Place is protected from writing" }
+NSPGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment of programmed data" }
+NSSIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Wrong size of programmed data" }
+NSPGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence of programming" }
+OPTWERR = { bits = { lsb = 13 }, write_action = "oneToClear", description = "Options have an invalid combination" }
+NSBSY = { bits = { lsb = 16 }, access = "read-only", description = "Secure or non-secure operation is running" }
+
+[SECSR]
+description = "Status, secure"
+address_offset = 0x24
+SECEOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with SECEOPIE" }
+SECOPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with SECERRIE" }
+SECPROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Programmed place was not erased" }
+SECWRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Place is protected from writing" }
+SECPGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment of programmed data" }
+SECSIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Wrong size of programmed data" }
+SECPGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence of programming" }
+SECBSY = { bits = { lsb = 16 }, access = "read-only", description = "Secure or non-secure operation is running" }
+
+# OBL_LAUNCH has rc_w1 in the manual, but its text says that writing 1 sets it
+[NSCR]
+description = "Control, non-secure"
+address_offset = 0x28
+reset_value = 0xC0000000
+NSPG = { bits = { lsb = 0 }, description = "Programming" }
+NSPER = { bits = { lsb = 1 }, description = "Erase of a page" }
+NSMER1 = { bits = { lsb = 2 }, description = "Erase of bank 1" }
+NSPNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+NSBKER = { bits = { lsb = 11 }, description = "Bank of the page to erase, only with two banks", values = { BANK1 = 0, BANK2 = 1 } }
+NSMER2 = { bits = { lsb = 15 }, description = "Erase of bank 2" }
+NSSTRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of options" }
+NSEOPIE = { bits = { lsb = 24 }, description = "Interrupt by NSEOP" }
+NSERRIE = { bits = { lsb = 25 }, description = "Interrupt by NSOPERR" }
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load options, it resets the MCU" }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Options are locked" }
+NSLOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "NSCR is locked" }
+
+[SECCR]
+description = "Control, secure"
+address_offset = 0x2C
+reset_value = 0x80000000
+SECPG = { bits = { lsb = 0 }, description = "Programming" }
+SECPER = { bits = { lsb = 1 }, description = "Erase of a page" }
+SECMER1 = { bits = { lsb = 2 }, description = "Erase of bank 1" }
+SECPNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+SECBKER = { bits = { lsb = 11 }, description = "Bank of the page to erase, only with two banks", values = { BANK1 = 0, BANK2 = 1 } }
+SECMER2 = { bits = { lsb = 15 }, description = "Erase of bank 2" }
+SECSTRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+SECEOPIE = { bits = { lsb = 24 }, description = "Interrupt by SECEOP" }
+SECERRIE = { bits = { lsb = 25 }, description = "Interrupt by SECOPERR" }
+SECINV = { bits = { lsb = 29 }, description = "Security of flash is inverted" }
+SECLOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "SECCR is locked" }
+
+[ECCR]
+description = "Errors found by ECC"
+address_offset = 0x30
+ADDR_ECC = { bits = { lsb = 0, width = 19 }, access = "read-only", description = "Address of the error" }
+BK_ECC = { bits = { lsb = 21 }, access = "read-only", description = "Bank of the error", values = { BANK1 = 0, BANK2 = 1 } }
+SYSF_ECC = { bits = { lsb = 22 }, access = "read-only", description = "Error is in system memory" }
+ECCIE = { bits = { lsb = 24 }, description = "Interrupt by ECCC and ECCC2" }
+ECCC2 = { bits = { lsb = 28 }, write_action = "oneToClear", description = "Error of one bit in bits 127:64, corrected, only with one bank" }
+ECCD2 = { bits = { lsb = 29 }, write_action = "oneToClear", description = "Error of two bits in bits 127:64, NMI, only with one bank" }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "Error of one bit, corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Error of two bits, NMI" }
+
+[OPTR]
+description = "User options"
+address_offset = 0x40
+reset_value = 0x7FEFF8AA
+reset_mask = 0
+RDP = { bits = { lsb = 0, width = 8 }, description = "Protection from reading, all other values are level 1", values = { LEVEL0 = { value = 0xAA, description = "No protection" }, LEVEL0_5 = { value = 0x55, description = "Only non-secure debugging, with TZEN" }, LEVEL2 = { value = 0xCC, description = "No debugging, it can't be changed back" } } }
+BOR_LEV = { bits = { lsb = 8, width = 3 }, description = "Level of brown-out reset", values = { MV1700 = 0, MV2000 = 1, MV2200 = 2, MV2500 = 3, MV2800 = 4 } }
+NRST_STOP = { bits = { lsb = 12 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 13 }, description = "No reset when Standby mode is entered" }
+NRST_SHDW = { bits = { lsb = 14 }, description = "No reset when Shutdown mode is entered" }
+IWDG_SW = { bits = { lsb = 16 }, description = "What starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+IWDG_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+WWDG_SW = { bits = { lsb = 19 }, description = "What starts WWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+SWAP_BANK = { bits = { lsb = 20 }, description = "Addresses of banks are exchanged, only with two banks" }
+DB256K = { bits = { lsb = 21 }, description = "Two banks in MCUs with 256 KB" }
+DBANK = { bits = { lsb = 22 }, description = "Banks in MCUs with 512 KB", values = { SINGLE = { value = 0, description = "128 bits of data" }, DUAL = { value = 1, description = "64 bits of data" } } }
+SRAM2_PE = { bits = { lsb = 24 }, description = "Parity of SRAM2", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM2_RST = { bits = { lsb = 25 }, description = "SRAM2 after system reset", values = { ERASED = 0, KEPT = 1 } }
+NSWBOOT0 = { bits = { lsb = 26 }, description = "BOOT0 is taken from", values = { NBOOT0 = 0, PIN = 1 } }
+NBOOT0 = { bits = { lsb = 27 }, description = "Inverted BOOT0" }
+PA15_PUPEN = { bits = { lsb = 28 }, description = "Pin PA15 after reset", values = { DEAD_BATTERY = { value = 0, description = "Pull-down of UCPD1" }, TDI = { value = 1, description = "Pull-up of JTDI" } } }
+TZEN = { bits = { lsb = 31 }, description = "TrustZone is enabled" }
+
+# registers with addresses of boot have w in the manual, but HAL drivers read them
+[NSBOOTADD0R]
+description = "Non-secure address of boot, when BOOT0 is 0"
+address_offset = 0x44
+reset_value = 0x0800007F
+reset_mask = 0
+access = "write-only"
+NSBOOTADD0 = { bits = { lsb = 7, width = 25 }, description = "Address in units of 128 bytes" }
+
+[NSBOOTADD1R]
+description = "Non-secure address of boot, when BOOT0 is 1"
+address_offset = 0x48
+reset_value = 0x0BF9007F
+reset_mask = 0
+access = "write-only"
+NSBOOTADD1 = { bits = { lsb = 7, width = 25 }, description = "Address in units of 128 bytes" }
+
+[SECBOOTADD0R]
+description = "Secure address of boot"
+address_offset = 0x4C
+reset_value = 0x0C00007C
+reset_mask = 0
+BOOT_LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Always boot from SECBOOTADD0, can't be cleared" }
+SECBOOTADD0 = { bits = { lsb = 7, width = 25 }, access = "write-only", description = "Address in units of 128 bytes" }
+
+[SECWM1R1]
+description = "Secure area 1, in bank 1 or in the only bank"
+address_offset = 0x50
+reset_value = 0xFFFFFF80
+reset_mask = 0
+SECWM1_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+SECWM1_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[SECWM1R2]
+description = "Hidden part of the secure area 1"
+address_offset = 0x54
+reset_value = 0x7F807F80
+reset_mask = 0
+HDP1_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+HDP1EN = { bits = { lsb = 31 }, description = "Enable the hidden area" }
+
+[WRP1AR]
+description = "Area 1A protected from writing"
+address_offset = 0x58
+reset_value = 0xFF80FFFF
+reset_mask = 0
+WRP1A_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1A_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP1BR]
+description = "Area 1B protected from writing"
+address_offset = 0x5C
+reset_value = 0xFF80FFFF
+reset_mask = 0
+WRP1B_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1B_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[SECWM2R1]
+description = "Secure area 2, in bank 2 or in the only bank"
+address_offset = 0x60
+reset_value = 0xFFFFFF80
+reset_mask = 0
+SECWM2_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+SECWM2_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[SECWM2R2]
+description = "Hidden part of the secure area 2"
+address_offset = 0x64
+reset_value = 0x7F807F80
+reset_mask = 0
+HDP2_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+HDP2EN = { bits = { lsb = 31 }, description = "Enable the hidden area" }
+
+[WRP2AR]
+description = "Area 2A protected from writing"
+address_offset = 0x68
+reset_value = 0xFF80FFFF
+reset_mask = 0
+WRP2A_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP2A_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP2BR]
+description = "Area 2B protected from writing"
+address_offset = 0x6C
+reset_value = 0xFF80FFFF
+reset_mask = 0
+WRP2B_PSTRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP2B_PEND = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[SECBB1Rx]
+description = "Secure pages of bank 1, until reset, one bit for a page"
+address_offset = 0x80
+count = 4
+first = 1
+SECBB1 = { bits = { lsb = 0, width = 32 } }
+
+[SECBB2Rx]
+description = "Secure pages of bank 2, until reset, only with two banks"
+address_offset = 0xA0
+count = 4
+first = 1
+SECBB2 = { bits = { lsb = 0, width = 32 } }
+
+[SECHDPCR]
+description = "Closing of hidden areas, until reset"
+address_offset = 0xC0
+write_action = "oneToSet"
+HDP1_ACCDIS = { bits = { lsb = 0 }, description = "Area 1 can't be accessed" }
+HDP2_ACCDIS = { bits = { lsb = 1 }, description = "Area 2 can't be accessed" }
+
+[PRIVCFGR]
+description = "Privileged access"
+address_offset = 0xC4
+PRIV = { bits = { lsb = 0 }, description = "All registers are only for privileged access, cleared only by it" }

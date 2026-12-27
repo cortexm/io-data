@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L552 and STM32L562 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# ICACHE: cache of instructions (and of data in the code region) for Cortex-M33. It is the same in
+# L5, U5, U3 and H5 (RM0456, RM0487 and RM0481 have the same registers), only its size and number of
+# ways are different. Without `remap` it doesn't have regions, only H503 (RM0492).
+#
+# Changed only when it is disabled: WAYSEL, and BASEADDR and REMAPADDR of regions. It is necessary
+# to invalidate it after a change of flash or of a remapped memory.
+#
+# By RM0438 Rev 8, not measured.
+
+description = "Instruction cache"
+# remap: regions of external memories and SRAM remapped to the code region
+features = ["remap"]
+ref = "RM0438 7.7"
+
+[[original]]
+svd = ["STM32L5*"]
+prefix = "ICACHE_"
+access = { "CR.CACHEINV" = "read-write" }
+
+[variants]
+# only in imported chips
+full = ["remap"]
+h503 = []
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+reset_value = 0x00000004
+EN = { bits = { lsb = 0 } }
+CACHEINV = { bits = { lsb = 1 }, access = "write-only", description = "Invalidate the whole cache, by writing 1. BUSYF is 1 until it is finished" }
+WAYSEL = { bits = { lsb = 2 }, description = "Associativity, changed only when the cache is disabled", values = { DIRECT = { value = 0, description = "1 way, with lower consumption" }, N_WAYS = 1 } }
+HITMEN = { bits = { lsb = 16 }, description = "Count hits" }
+MISSMEN = { bits = { lsb = 17 }, description = "Count misses" }
+HITMRST = { bits = { lsb = 18 }, description = "Counter of hits is held in reset" }
+MISSMRST = { bits = { lsb = 19 }, description = "Counter of misses is held in reset" }
+
+[SR]
+description = "Status register"
+address_offset = 0x004
+reset_value = 0x00000001
+access = "read-only"
+BUSYF = { bits = { lsb = 0 }, description = "Invalidation is running" }
+BSYENDF = { bits = { lsb = 1 }, description = "Invalidation is finished" }
+ERRF = { bits = { lsb = 2 }, description = "Error, by writing to a cacheable address" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x008
+BSYENDIE = { bits = { lsb = 1 } }
+ERRIE = { bits = { lsb = 2 } }
+
+[FCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x00C
+access = "write-only"
+CBSYENDF = { bits = { lsb = 1 } }
+CERRF = { bits = { lsb = 2 } }
+
+[HMONR]
+description = "Number of hits, it stops at the maximum"
+address_offset = 0x010
+access = "read-only"
+HITMON = { bits = { lsb = 0, width = 32 } }
+
+[MMONR]
+description = "Number of misses, it stops at the maximum"
+address_offset = 0x014
+access = "read-only"
+MISSMON = { bits = { lsb = 0, width = 16 } }
+
+# a region must be aligned to its size, lower bits of both addresses are ignored
+[CRRx]
+description = "Remapped region"
+address_offset = 0x020
+count = 4
+reset_value = 0x00000200
+feature = "remap"
+BASEADDR = { bits = { lsb = 0, width = 8 }, description = "Bits 28:21 of the address in the code region" }
+RSIZE = { bits = { lsb = 9, width = 3 }, description = "Size of the region", values = { MB2 = 1, MB4 = 2, MB8 = 3, MB16 = 4, MB32 = 5, MB64 = 6, MB128 = 7 } }
+REN = { bits = { lsb = 15 }, description = "Enable the region" }
+REMAPADDR = { bits = { lsb = 16, width = 11 }, description = "Bits 31:21 of the address of the memory" }
+MSTSEL = { bits = { lsb = 28 }, description = "Bus master", values = { MASTER1 = { value = 0, description = "Fast bus, for internal memories" }, MASTER2 = { value = 1, description = "Slow bus, for external memories" } } }
+HBURST = { bits = { lsb = 31 }, description = "Type of bursts, WRAP isn't for memories which don't support it", values = { WRAP = 0, INCR = 1 } }

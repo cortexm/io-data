@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32L562 of STMicroelectronics (Apache-2.0), changed:
+# see adc_l4.
+#
+# ADC of STM32L552 and STM32L562: adc_l4 with data for DFSDM, but without SMPR1.SMPPLUS of
+# adc_l4_l49x (RM0438 table 164).
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["adc_l4"]
+ref = "RM0438 21.3, 21.7"
+
+[[original]]
+header = ["stm32l5*"]
+extra = ["SMPR1.SMPPLUS"]
+
+[original.name]
+"OFR?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"]
+"OFR?.OFFSET_CH" = ["OFFSET1_CH", "OFFSET2_CH", "OFFSET3_CH", "OFFSET4_CH"]
+"OFR?.OFFSET_EN" = ["OFFSET1_EN", "OFFSET2_EN", "OFFSET3_EN", "OFFSET4_EN"]
+
+[[original]]
+svd = ["STM32L5*"]
+missing = ["CFGR.DFSDMCFG"]
+extra = ["DIFSEL.DIFSEL_*"]
+width = { "DIFSEL.DIFSEL" = 1 }
+reset_value = { CR = 0, CFGR = 0, TR2 = 0x0FFF0000, TR3 = 0x0FFF0000 }
+access = { "DIFSEL.DIFSEL" = "read-only" }
+
+[original.name]
+"CFGR.AWD1CH" = "AWDCH1CH"
+"CFGR2.TROVS" = "TOVS"
+"OFR?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"]
+"OFR?.OFFSET_CH" = ["OFFSET1_CH", "OFFSET2_CH", "OFFSET3_CH", "OFFSET4_CH"]
+"OFR?.OFFSET_EN" = ["OFFSET1_EN", "OFFSET2_EN", "OFFSET3_EN", "OFFSET4_EN"]
+"DIFSEL.DIFSEL" = "DIFSEL_0"
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CFGR]
+DFSDMCFG = { bits = { lsb = 2 }, description = "Data go to DFSDM, only without DMAEN" }

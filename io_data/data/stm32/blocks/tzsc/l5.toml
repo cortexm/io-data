@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L552 and STM32L562 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: names fixed, constants and descriptions are ours.
+#
+# GTZC_TZSC of STM32L552 and STM32L562: which peripherals and external memories can be accessed
+# only by secure or privileged software. SRAM has its own block (mpcbb_v1_l5).
+#
+# Security (SECCFGRx) is written only by secure software and it works only with TZEN. PRIVCFGRx is
+# written by privileged software and it works also without TZEN. Everybody can read both of them.
+# Access only by words.
+#
+# Names with REG are registers of a peripheral which has also its own memory. FMC and OCTOSPI1
+# have addresses of external memories in MPCWMx.
+#
+# By RM0438 Rev 8, not measured.
+
+description = "Security of peripherals and external memories"
+# crypto: AES and PKA, only STM32L562
+features = ["crypto"]
+ref = "RM0438 5.5"
+
+# headers have the other name of MPCWMx registers, too
+[[original]]
+svd = ["STM32L5*"]
+prefix = "TZSC_"
+extra = ["*.AES*", "*.PKA*", "*.OTFDEC1*"]
+
+[original.name]
+"MPCWM?ANSR" = "TZSC_MPCWM*_NSWMR1"
+"MPCWM?BNSR" = "TZSC_MPCWM*_NSWMR2"
+"MPCWM3ANSR.NSWM1*" = "NSWM2*"
+"*.DAC1*" = "DAC*"
+"*.ICACHE_REG*" = "ICACHE*"
+"*.FMC_REG*" = "FSMC_REG*"
+
+[[original]]
+header = ["stm32l5*"]
+missing = ["PRIVCFGR1.SPI3PRIV"]
+name = { "MPCWM?ANSR" = "MPCWM*_NSWMR1", "MPCWM?BNSR" = "MPCWM*_NSWMR2" }
+
+[variants]
+# only in imported chips
+l552 = []
+l562 = ["crypto"]
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+LCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Configuration is locked until reset" }
+
+[SECCFGR1]
+description = "Peripherals only for secure access"
+address_offset = 0x010
+TIM2SEC = { bits = { lsb = 0 } }
+TIM3SEC = { bits = { lsb = 1 } }
+TIM4SEC = { bits = { lsb = 2 } }
+TIM5SEC = { bits = { lsb = 3 } }
+TIM6SEC = { bits = { lsb = 4 } }
+TIM7SEC = { bits = { lsb = 5 } }
+WWDGSEC = { bits = { lsb = 6 } }
+IWDGSEC = { bits = { lsb = 7 } }
+SPI2SEC = { bits = { lsb = 8 } }
+SPI3SEC = { bits = { lsb = 9 } }
+USART2SEC = { bits = { lsb = 10 } }
+USART3SEC = { bits = { lsb = 11 } }
+UART4SEC = { bits = { lsb = 12 } }
+UART5SEC = { bits = { lsb = 13 } }
+I2C1SEC = { bits = { lsb = 14 } }
+I2C2SEC = { bits = { lsb = 15 } }
+I2C3SEC = { bits = { lsb = 16 } }
+CRSSEC = { bits = { lsb = 17 } }
+DAC1SEC = { bits = { lsb = 18 } }
+OPAMPSEC = { bits = { lsb = 19 } }
+LPTIM1SEC = { bits = { lsb = 20 } }
+LPUART1SEC = { bits = { lsb = 21 } }
+I2C4SEC = { bits = { lsb = 22 } }
+LPTIM2SEC = { bits = { lsb = 23 } }
+LPTIM3SEC = { bits = { lsb = 24 } }
+FDCAN1SEC = { bits = { lsb = 25 } }
+USBFSSEC = { bits = { lsb = 26 } }
+UCPD1SEC = { bits = { lsb = 27 } }
+VREFBUFSEC = { bits = { lsb = 28 } }
+COMPSEC = { bits = { lsb = 29 } }
+TIM1SEC = { bits = { lsb = 30 } }
+SPI1SEC = { bits = { lsb = 31 } }
+
+[SECCFGR2]
+description = "Peripherals only for secure access"
+address_offset = 0x014
+TIM8SEC = { bits = { lsb = 0 } }
+USART1SEC = { bits = { lsb = 1 } }
+TIM15SEC = { bits = { lsb = 2 } }
+TIM16SEC = { bits = { lsb = 3 } }
+TIM17SEC = { bits = { lsb = 4 } }
+SAI1SEC = { bits = { lsb = 5 } }
+SAI2SEC = { bits = { lsb = 6 } }
+DFSDM1SEC = { bits = { lsb = 7 } }
+CRCSEC = { bits = { lsb = 8 } }
+TSCSEC = { bits = { lsb = 9 } }
+ICACHE_REGSEC = { bits = { lsb = 10 } }
+ADCSEC = { bits = { lsb = 11 } }
+AESSEC = { bits = { lsb = 12 }, feature = "crypto" }
+HASHSEC = { bits = { lsb = 13 } }
+RNGSEC = { bits = { lsb = 14 } }
+PKASEC = { bits = { lsb = 15 }, feature = "crypto" }
+SDMMC1SEC = { bits = { lsb = 16 } }
+FMC_REGSEC = { bits = { lsb = 17 } }
+OCTOSPI1_REGSEC = { bits = { lsb = 18 } }
+
+[PRIVCFGR1]
+description = "Peripherals only for privileged access"
+address_offset = 0x020
+TIM2PRIV = { bits = { lsb = 0 } }
+TIM3PRIV = { bits = { lsb = 1 } }
+TIM4PRIV = { bits = { lsb = 2 } }
+TIM5PRIV = { bits = { lsb = 3 } }
+TIM6PRIV = { bits = { lsb = 4 } }
+TIM7PRIV = { bits = { lsb = 5 } }
+WWDGPRIV = { bits = { lsb = 6 } }
+IWDGPRIV = { bits = { lsb = 7 } }
+SPI2PRIV = { bits = { lsb = 8 } }
+SPI3PRIV = { bits = { lsb = 9 } }
+USART2PRIV = { bits = { lsb = 10 } }
+USART3PRIV = { bits = { lsb = 11 } }
+UART4PRIV = { bits = { lsb = 12 } }
+UART5PRIV = { bits = { lsb = 13 } }
+I2C1PRIV = { bits = { lsb = 14 } }
+I2C2PRIV = { bits = { lsb = 15 } }
+I2C3PRIV = { bits = { lsb = 16 } }
+CRSPRIV = { bits = { lsb = 17 } }
+DAC1PRIV = { bits = { lsb = 18 } }
+OPAMPPRIV = { bits = { lsb = 19 } }
+LPTIM1PRIV = { bits = { lsb = 20 } }
+LPUART1PRIV = { bits = { lsb = 21 } }
+I2C4PRIV = { bits = { lsb = 22 } }
+LPTIM2PRIV = { bits = { lsb = 23 } }
+LPTIM3PRIV = { bits = { lsb = 24 } }
+FDCAN1PRIV = { bits = { lsb = 25 } }
+USBFSPRIV = { bits = { lsb = 26 } }
+UCPD1PRIV = { bits = { lsb = 27 } }
+VREFBUFPRIV = { bits = { lsb = 28 } }
+COMPPRIV = { bits = { lsb = 29 } }
+TIM1PRIV = { bits = { lsb = 30 } }
+SPI1PRIV = { bits = { lsb = 31 } }
+
+[PRIVCFGR2]
+description = "Peripherals only for privileged access"
+address_offset = 0x024
+TIM8PRIV = { bits = { lsb = 0 } }
+USART1PRIV = { bits = { lsb = 1 } }
+TIM15PRIV = { bits = { lsb = 2 } }
+TIM16PRIV = { bits = { lsb = 3 } }
+TIM17PRIV = { bits = { lsb = 4 } }
+SAI1PRIV = { bits = { lsb = 5 } }
+SAI2PRIV = { bits = { lsb = 6 } }
+DFSDM1PRIV = { bits = { lsb = 7 } }
+CRCPRIV = { bits = { lsb = 8 } }
+TSCPRIV = { bits = { lsb = 9 } }
+ICACHE_REGPRIV = { bits = { lsb = 10 } }
+ADCPRIV = { bits = { lsb = 11 } }
+AESPRIV = { bits = { lsb = 12 }, feature = "crypto" }
+HASHPRIV = { bits = { lsb = 13 } }
+RNGPRIV = { bits = { lsb = 14 } }
+PKAPRIV = { bits = { lsb = 15 }, feature = "crypto" }
+SDMMC1PRIV = { bits = { lsb = 16 } }
+FMC_REGPRIV = { bits = { lsb = 17 } }
+OCTOSPI1_REGPRIV = { bits = { lsb = 18 } }
+
+# 1 is OCTOSPI1, 2 are NOR flash and SRAM of FMC (bank 1), 3 is NAND flash of FMC (bank 3).
+# After reset nothing is accessible with TZEN, the whole memory (0x08000000) without it
+[MPCWMxANSR]
+description = "First area of an external memory which isn't secure"
+address_offset = 0x030
+count = 3
+first = 1
+step = 8
+reset_mask = 0xF7FFFFFF
+NSWM1STRT = { bits = { lsb = 0, width = 11 }, description = "Offset of the area, in blocks of 128 KB" }
+NSWM1LGTH = { bits = { lsb = 16, width = 12 }, description = "Size of the area, in blocks of 128 KB" }
+
+[MPCWMxBNSR]
+description = "Second area of an external memory which isn't secure"
+address_offset = 0x034
+count = 2
+first = 1
+step = 8
+reset_mask = 0xF7FFFFFF
+NSWM2STRT = { bits = { lsb = 0, width = 11 }, description = "Offset of the area, in blocks of 128 KB" }
+NSWM2LGTH = { bits = { lsb = 16, width = 12 }, description = "Size of the area, in blocks of 128 KB" }

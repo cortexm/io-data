@@ -8,8 +8,6 @@
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
 #
-# Interrupts without a peripheral: WWDG ECC
-#
 # Only what differs from STM32H7B0xx is here, both have the same DEV_ID.
 #
 # Included, but with other notes:

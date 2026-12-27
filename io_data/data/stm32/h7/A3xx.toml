@@ -7,8 +7,6 @@
 #
 # Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
 # something here must change imported to "changed", then it isn't written again.
-#
-# Interrupts without a peripheral: WWDG ECC
 
 devices = ["STM32H7A3xG", "STM32H7A3xI"]
 imported = true

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H745_CM4 and STM32H745_CM7 of STMicroelectronics
+# (Apache-2.0), changed: see pwr_h7.
+#
+# PWR of STM32H745, H747, H755 and H757 (two cores): pwr_h7 with SMPS in CR3, and with
+# CPU1CR (Cortex-M7) and CPU2CR (Cortex-M4) instead of CPUCR. A domain enters Standby mode
+# only when both cores allow it.
+#
+# Which settings of the supply can be combined is in table 33 of RM0399. The lower byte of CR3
+# can be written only once after power on, a wrong combination locks it, too.
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["pwr_h7"]
+features = []
+ref = "RM0399 7.8"
+CPUCR = false
+
+# WKUPC is one field in the manual
+[[original]]
+header = ["stm32h7[45][57]xx"]
+missing = ["WKUPCR.WKUPC"]
+extra = ["WKUPCR.WKUPC[1-6]"]
+name = { "CR1.PVDE" = "PVDEN", "CR3.SDEN" = "SMPSEN", "CR3.SDEXTHP" = "SMPSEXTHP", "CR3.SDLEVEL" = "SMPSLEVEL", "CR3.SDEXTRDY" = "SMPSEXTRDY" }
+
+[variants]
+# only in imported chips
+h745 = []
+
+[CR3]
+# revision V, revision Y has 0x00000006
+reset_value = 0x00000046
+ref = "RM0399 7.8.4"
+SCUEN = false
+SDEN = { bits = { lsb = 2 }, description = "SMPS step-down converter" }
+SDEXTHP = { bits = { lsb = 3 }, description = "SMPS is always on and in the main mode, for external use" }
+SDLEVEL = { bits = { lsb = 4, width = 2 }, description = "Output voltage of SMPS when it supplies LDO or an external circuit", values = { RESET = 0, MV1800 = 1, MV2500 = 2 } }
+SDEXTRDY = { bits = { lsb = 16 }, access = "read-only", description = "External supply from SMPS is ready" }
+
+[CPU1CR]
+description = "Low power modes by CPU1 (Cortex-M7)"
+address_offset = 0x10
+PDDS_D1 = { bits = { lsb = 0 }, description = "Domain 1 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D2 = { bits = { lsb = 1 }, description = "Domain 2 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D3 = { bits = { lsb = 2 }, description = "Domain 3 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+HOLD2F = { bits = { lsb = 4 }, access = "read-only", description = "CPU1 was woken up by a source of CPU2, which is on hold" }
+STOPF = { bits = { lsb = 5 }, access = "read-only", description = "System was in Stop mode" }
+SBF = { bits = { lsb = 6 }, access = "read-only", description = "System was in Standby mode" }
+SBF_D1 = { bits = { lsb = 7 }, access = "read-only", description = "Domain 1 was in Standby mode" }
+SBF_D2 = { bits = { lsb = 8 }, access = "read-only", description = "Domain 2 was in Standby mode" }
+CSSF = { bits = { lsb = 9 }, description = "Clear flags STOPF, HOLD2F and SBF* of this register" }
+HOLD2 = { bits = { lsb = 10 }, description = "CPU2 stays on hold after wake up from Stop mode" }
+RUN_D3 = { bits = { lsb = 11 }, description = "Domain 3 runs also when cores are in deep sleep" }
+
+[CPU2CR]
+description = "Low power modes by CPU2 (Cortex-M4)"
+address_offset = 0x14
+PDDS_D1 = { bits = { lsb = 0 }, description = "Domain 1 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D2 = { bits = { lsb = 1 }, description = "Domain 2 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+PDDS_D3 = { bits = { lsb = 2 }, description = "Domain 3 in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+HOLD1F = { bits = { lsb = 4 }, access = "read-only", description = "CPU2 was woken up by a source of CPU1, which is on hold" }
+STOPF = { bits = { lsb = 5 }, access = "read-only", description = "System was in Stop mode" }
+SBF = { bits = { lsb = 6 }, access = "read-only", description = "System was in Standby mode" }
+SBF_D1 = { bits = { lsb = 7 }, access = "read-only", description = "Domain 1 was in Standby mode" }
+SBF_D2 = { bits = { lsb = 8 }, access = "read-only", description = "Domain 2 was in Standby mode" }
+CSSF = { bits = { lsb = 9 }, description = "Clear flags STOPF, HOLD1F and SBF* of this register" }
+HOLD1 = { bits = { lsb = 10 }, description = "CPU1 stays on hold after wake up from Stop mode" }
+RUN_D3 = { bits = { lsb = 11 }, description = "Domain 3 runs also when cores are in deep sleep" }

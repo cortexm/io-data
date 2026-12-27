@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L552 and CMSIS header stm32l552xx of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM15 of STM32L552 and L562: tim_v2_2ch_break with a bidirectional break input.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["tim_v2_2ch_break"]
+ref = "RM0438 35.5"
+
+# one type is shared by all timers
+[[original]]
+header = ["stm32l5*"]
+extra = ["SMCR.TS_4_3", "BDTR.BK2*"]
+name = { "OR2.BKDFBKE" = "BKDF1BK0E" }
+
+# CCR2 is at a wrong address
+[[original]]
+svd = ["STM32L5*"]
+missing = ["CCMR1_OUTPUT.OC2FE"]
+extra = ["DIER.CC2DE"]
+address_offset = { CCR2 = 0x28 }
+reset_value = { ARR = 0, OR2 = 0 }
+width = { "CR2.MMS" = 2 }
+
+[original.name]
+"SMCR.SMS_3" = "SMS_BIT3"
+"CCMR1_OUTPUT.OC?M_3" = "OC*M_BIT3"
+"OR2.BKDFBKE" = "BKDF1BK0E"
+
+[variants]
+# only in imported chips
+l5 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "or"]
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }

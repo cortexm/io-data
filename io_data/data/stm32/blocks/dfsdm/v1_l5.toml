@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L562 of STMicroelectronics (Apache-2.0), changed:
+# see dfsdm_v1.
+#
+# DFSDM1 of STM32L552 and STM32L562: dfsdm_v1_l4_l4r (skipping of samples) with only 4
+# channels, it has 4 filters. Fields with channels are narrower.
+#
+# The manual has 0x00FF0000 as the reset value of FLTxISR, but only 4 bits of CKABF. Our value
+# is with these 4 bits, only in filter 0 as in STM32H743, it is only a guess.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["dfsdm_v1_l4_l4r"]
+ref = "RM0438 26.7, 26.8"
+
+# registers for 8 channels, FLT1AWHTR has the address of FLT1AWLTR and three more bytes
+[[original]]
+svd = ["STM32L5*"]
+missing = ["FLT1AWHTR"]
+extra = ["CH[4-7]*", "FLT1AWHTR"]
+reset_value = { "FLT?ISR" = 0x00FF0000 }
+access = { "CH?WDATR" = "read-write", "FLT?ICR" = "read-write", "FLT?AWCFR" = "read-write" }
+
+[original.width]
+"FLT?CR1.JEXTSEL" = 3
+"FLT?CR1.RCH" = 3
+"FLT?CR2.EXCH" = 8
+"FLT?CR2.AWDCH" = 8
+"FLT?ISR.CKABF" = 8
+"FLT?ISR.SCDF" = 8
+"FLT?ICR.CLRCKABF" = 8
+"FLT?ICR.CLRSCDF" = 8
+"FLT?JCHGR.JCHG" = 8
+"FLT?JDATAR.JDATACH" = 3
+"FLT?RDATAR.RDATACH" = 3
+"FLT?AWSR.AW?TF" = 8
+"FLT?AWCFR.CLRAW?TF" = 8
+"FLT?EXMAX.EXMAXCH" = 3
+"FLT?EXMIN.EXMINCH" = 3
+
+# fields for 8 channels
+[[original]]
+header = ["stm32l5*"]
+name = { "CH?WDATR" = "CHWDATAR" }
+
+[original.bits]
+"FLT?CR1.RCH" = { width = 3 }
+"FLT?CR2.EXCH" = { width = 8 }
+"FLT?CR2.AWDCH" = { width = 8 }
+"FLT?ISR.CKABF" = { width = 8 }
+"FLT?ISR.SCDF" = { width = 8 }
+"FLT?ICR.CLRCKABF" = { width = 8 }
+"FLT?ICR.CLRSCDF" = { width = 8 }
+"FLT?JCHGR.JCHG" = { width = 8 }
+"FLT?JDATAR.JDATACH" = { width = 3 }
+"FLT?RDATAR.RDATACH" = { width = 3 }
+"FLT?AWSR.AW?TF" = { width = 8 }
+"FLT?AWCFR.CLRAW?TF" = { width = 8 }
+"FLT?EXMAX.EXMAXCH" = { width = 3 }
+"FLT?EXMIN.EXMINCH" = { width = 3 }
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CHxCFGR1]
+count = 4
+
+[CHxCFGR2]
+count = 4
+
+[CHxAWSCDR]
+count = 4
+
+[CHxWDATR]
+count = 4
+
+[CHxDATINR]
+count = 4
+
+[CHxDLYR]
+count = 4
+
+[FLTxCR1]
+RCH = { bits = { width = 2 } }
+
+[FLTxCR2]
+EXCH = { bits = { width = 4 } }
+AWDCH = { bits = { width = 4 } }
+
+[FLTxISR]
+reset_value = [0x000F0000, 0x00000000, 0x00000000, 0x00000000]
+unverified = true
+CKABF = { bits = { width = 4 } }
+SCDF = { bits = { width = 4 } }
+
+[FLTxICR]
+CLRCKABF = { bits = { width = 4 } }
+CLRSCDF = { bits = { width = 4 } }
+
+[FLTxJCHGR]
+JCHG = { bits = { width = 4 } }
+
+[FLTxJDATAR]
+JDATACH = { bits = { width = 2 } }
+
+[FLTxRDATAR]
+RDATACH = { bits = { width = 2 } }
+
+[FLTxAWSR]
+AWLTF = { bits = { width = 4 } }
+AWHTF = { bits = { width = 4 } }
+
+[FLTxAWCFR]
+CLRAWLTF = { bits = { width = 4 } }
+CLRAWHTF = { bits = { width = 4 } }
+
+[FLTxEXMAX]
+EXMAXCH = { bits = { width = 2 } }
+
+[FLTxEXMIN]
+EXMINCH = { bits = { width = 2 } }

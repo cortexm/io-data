@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 204 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H7 (with one core), L0, L1, L4, L4+, U0, WB and WL are imported
+limits of clocks, by manuals and datasheets (not measured). Other 214 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, WB and WL are imported
 automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
 requests, memories and vendor values, and most of them of clocks only the limit of the core (C0,
-F1, G4, H7, U0, WB and WL have all limits). All 214 chips have pins and their alternate
-functions, by `STM32_open_pin_data`, 27 of 67 tables are compared with datasheets.
+F1, G4, H7, L5, U0, WB and WL have all limits). All 224 chips have pins and their alternate
+functions, by `STM32_open_pin_data`, 28 of 68 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -1116,7 +1116,55 @@ WL (WLE4, WLE5 by RM0461, WL54, WL55 and WL5M by RM0453) is complete, all are th
   clock of WWDG.
 - DS14084 (WL5M) has `I2C1_SDA` at PA15, other datasheets and CubeMX have `I2C2_SDA` (ours).
 
-H745, H747, H755 and H757 have two cores, they are not imported yet.
+L5 (L552 and L562) is complete, by RM0438, both are the same silicon (DEV_ID 0x472). It is the first
+series with TrustZone: addresses are the non-secure ones, the chip has `secure_offset`, memories their
+own `secure`, and `X_NS` and `X_S` of headers are one peripheral `X`. New blocks have suffix `_l5`, GTZC
+is divided to `GTZC_TZSC`, `GTZC_TZIC` and `GTZC_MPCBB1` as in headers. Blocks were compared with the
+manual, headers and SVD, pins with DS12736 and DS12737. What is doubtful:
+
+- Revision of the core: r0p0 by the macro in headers, r0p1 by its comment, r0p2 by references of the
+  manual. `SCB.CPUID` is `unverified`.
+- `DFSDM1.FLTxISR` after reset is `unverified`, the manual has the value for 8 channels.
+- `RCC.AHB2SECSR` has bits of ADC, AES, HASH, RNG and PKA only in headers, `RCC.CIER.LSECSSIE` and
+  `AHB1RSTR.GTZCRST` are only in SVD, `DBGMCU.APB1FZR1.DBG_FDCAN1_STOP` only in headers. Our data don't
+  have them.
+- `PWR.SR1` after reset is 0x00A00000 in the text, 0 in the register map and SVD (ours). `TAMP.SMCR` is
+  0x80000000 in the manual, 0 in SVD.
+- `WWDG.CFR.WDGTB` has 2 bits at 7 in the manual (ours), 3 bits at 11 in headers.
+- `FLASH.SECCR.SECINV` is `rs` in the manual, it has no `write_action`, because it inverts the state.
+- `EXTI.IMR2` has the bit of the reserved line 39 set after reset. SVD has `SECCFGR2` and `PRIVCFGR2`
+  exchanged.
+- GTZC_MPCBB2 has 24 registers of blocks in the manual, SRAM2 needs only 8 (ours).
+- `UCPD1.CFGR3`, `CR.CCxVCONNEN` and `DBATTEN` are only in headers. Triggers 4 to 8 of DFSDM only in HAL.
+- `TS_CAL2` is at 130 °C in datasheets (ours), at 110 °C in the LL driver.
+- FLASH is described with two banks (`DBANK`), as after delivery. The secure bootloader isn't in memories,
+  the manual has two addresses of it.
+- `UART4_CTS` and `UART5_CTS` have no number in CubeMX, `TSC_G3_IO1` and `TSC_G1_IO4` aren't there at all.
+
+H745, H747, H755 and H757 (two cores, 8 chips `_CM7` and `_CM4`) are complete, by RM0399 and their
+datasheets. It is the silicon of H743 (DEV_ID 0x450) with Cortex-M4 added, so most blocks are the same,
+new ones have suffix `_h745`. Both cores see all peripherals at the same addresses. What differs are
+interrupts (`WWDG1` or `WWDG2` is 0, `HSEM0` or `HSEM1`), TCM (only Cortex-M7) and linked bits:
+
+- RCC has registers of both cores at 0x130 and 0x190 (`C1_*`, `C2_*`), and at 0xD0 the ones of the core
+  which reads them (RM0399 9.7.1). `role` is only at the last ones, with the names of H743. Whether they
+  can be used through an access port of the bus isn't known.
+- DBGMCU has registers for each core, blocks `dbgmcu_h7_h745_cm7` and `_cm4` differ only in `role`.
+- `SYSCLK` of `_CM4` is the clock of the whole MCU, the core runs from `HCLK`. SCALE0 is only with LDO.
+
+What is doubtful:
+
+- `EXTI.CxIMR3` after reset has bit 25 as measured on H743, RM0399 has it 0. Events 79, 80, 82 and 84 have
+  the opposite cores in table 154 and in the table of interconnections.
+- `FLASH.CRCCR.ALL_BANK` is at bit 22 in RM0399, ours is at bit 7 by a trial write on H743. Halves of
+  `SYSCFG.UR3` are the other way in RM0399, too.
+- `SYSCFG.SR0` after reset is 1 in RM0399, but its only bit is 16. Neither headers nor SVD have it.
+- `DBGMCU.APB2FZ2` is at 0x48 in the text, at 0x50 in the register map, header and SVD (ours).
+- `HSEM.COREID` has 4 bits in RM0399, 8 bits in headers. `HOLD_CORE` (148) is for the other core in the text
+  than in table 151.
+- The system memory is reserved for Cortex-M4 (table 6), but headers have the unique ID and calibrations,
+  which are in it, for both cores. Chips `_CM4` have the values, not the memory.
+- CTI of Cortex-M4 (table 660) isn't in our core table.
 
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
@@ -1150,8 +1198,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 110 chips were compared with tables of alternate functions in 54 datasheets, the header
-of each table says with which ones. The other 40 of 67 tables weren't (C0, F042, F1, F303x8,
+Pins of 120 chips were compared with tables of alternate functions in 60 datasheets, the header
+of each table says with which ones. The other 40 of 68 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

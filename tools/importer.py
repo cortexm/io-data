@@ -1550,18 +1550,23 @@ _IRQ_OWNERS_BY_MANUAL = {
     # RM0440 14.3 (table 100)
     ('g4', 'TIM6_DAC'): ('DAC1', 'DAC3'),
     ('g4', 'TIM7_DAC'): ('DAC2', 'DAC4')}
-# interrupts which headers don't have: {(chip, peripheral): {name: number}}
+# interrupts which headers don't have: {(chip, peripheral): {name: number}}, False is for the
+# ones which only headers have
 _IRQS_BY_MANUAL = {}
 # DMA of a multiplexer, when the reference has another one: {(chip, peripheral): names}
 _OUTPUTS_BY_MANUAL = {}
+# addresses of peripherals which headers have elsewhere, or only as a number without any type:
+# {(chip, peripheral): address}
+_BASES_BY_MANUAL = {}
 # rules of other series are in their own modules
 for _name, _table in (
         ('BLOCKS', _BLOCKS_WITHOUT_REFERENCE), ('RESET_VALUES', _RESET_VALUES_BY_MANUAL),
         ('VALUES', _VALUES_BY_MANUAL), ('CORES', _CORES), ('CLOCKS', _CLOCK_TABLES),
         ('IRQ_OWNERS', _IRQ_OWNERS_BY_MANUAL), ('IRQ_NAMES', _IRQ_NAMES),
         ('IRQS', _IRQS_BY_MANUAL), ('OUTPUTS', _OUTPUTS_BY_MANUAL),
-        ('HEADER_NAMES', _HEADER_NAMES), ('MISSING', _MISSING_PERIPHERALS),
-        ('DEV_IDS', _DEV_ID_BY_MANUAL), ('NEWER_SVD', _NEWER_SVD)):
+        ('HEADER_NAMES', _HEADER_NAMES), ('BASES', _BASES_BY_MANUAL),
+        ('MISSING', _MISSING_PERIPHERALS), ('DEV_IDS', _DEV_ID_BY_MANUAL),
+        ('NEWER_SVD', _NEWER_SVD)):
     _series.add_rules(_name, _table)
 
 
@@ -2239,6 +2244,10 @@ def _instances(mcu, references):
             if our_name in mcu.versions and other not in mcu.versions:
                 other = our_name
             bases[base] = other, stem, others + names
+    for (chip, name), base in _BASES_BY_MANUAL.items():
+        if chip == mcu.name:
+            old = next((key for key, item in bases.items() if item[0] == name), None)
+            bases[base] = bases.pop(old, (name, name, []))
     ends = _ends(bases, {
         base: max((
             _extent(reference.chip.peripherals[name])
@@ -2629,9 +2638,18 @@ def propose(mcu, references):
         best.reset_value = _reset_values(mcu, best)
         result.append(best)
     unknown = _assign_irq(mcu, result, references)
+    by_manual = {}
     for item in result:
-        item.irq.update(_IRQS_BY_MANUAL.get((mcu.name, item.instance.name), {}))
-    return result, unknown
+        rules = _IRQS_BY_MANUAL.get((mcu.name, item.instance.name), {})
+        by_manual |= rules
+        item.irq = {
+            name: number for name, number in (item.irq | rules).items()
+            if number is not False}
+    numbers = {name.upper(): number for number, name in mcu.header.interrupts.items()}
+    return result, [
+        name for name in unknown
+        if name not in by_manual and numbers[name] not in [
+            number for number in by_manual.values() if number is not False]]
 
 
 @functools.cache
@@ -3045,8 +3063,9 @@ def chip_table(mcu, proposals, references):
             mcu.name, item,
             item.reference and data.chip_table(item.reference.chip.name),
             names, remaps, done)
-        if offset and not mcu.header.secure.keys() & set(
-                item.instance.header_names):
+        # GPU2D of U5 has no instance in the header, only both addresses
+        header_names = item.instance.header_names
+        if offset and header_names and not mcu.header.secure.keys() & set(header_names):
             table['secure'] = False
         result[item.instance.name] = table
     # block and features are enough to say which functions of pins exist

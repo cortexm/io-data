@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L562 and from CMSIS headers stm32l562xx, stm32u585xx and
+# stm32h563xx of STMicroelectronics (Apache-2.0), changed: names, constants and descriptions are
+# ours.
+#
+# MPCBB of GTZC: which blocks of one SRAM can be accessed only by secure (and privileged) software.
+# A super-block has 32 blocks and one register SECCFGRx. A block has 512 bytes, only in L5 256 bytes.
+#
+# This one is for 32 super-blocks. SRAM of another size has its own block, which includes this one
+# and changes numbers of SPLCK, SECCFGRx and PRIVCFGRx. L5 doesn't have `priv`.
+#
+# Security must be enabled (TZEN), otherwise nothing is secure and SECCFGRx is 0 after reset.
+#
+# Names are by newer manuals (RM0456 5.8, RM0481 5.8, RM0487 5.4), L5 has other ones, see
+# mpcbb_v1_l5.
+#
+# By RM0456 Rev 7 and RM0438 Rev 8, not measured.
+
+description = "Protection of SRAM by blocks"
+# priv: privileged access
+features = ["priv"]
+ref = "RM0456 5.8, RM0438 5.6"
+
+[variants]
+# only in imported chips
+priv = ["priv"]
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+GLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "This register is locked until reset" }
+INVSECSTATE = { bits = { lsb = 30 }, description = "Clock of SRAM in RCC is secure also when no block is secure" }
+SRWILADIS = { bits = { lsb = 31 }, description = "Secure software can read and write also blocks which aren't secure, without an error" }
+
+[CFGLOCKR1]
+description = "Lock of super-blocks"
+address_offset = 0x010
+write_action = "oneToSet"
+SPLCK = { bits = { lsb = 0, count = 32 }, description = "Configuration of the super-block is locked until reset" }
+
+# 0 when TZEN is 0
+[SECCFGRx]
+description = "Security of blocks in the super-block"
+address_offset = 0x100
+count = 32
+reset_value = 0xFFFFFFFF
+reset_mask = 0
+SEC = { bits = { lsb = 0, count = 32 }, description = "Block is secure" }
+
+# 0 when TZEN is 0
+[PRIVCFGRx]
+description = "Privileged access to blocks in the super-block"
+address_offset = 0x200
+count = 32
+reset_value = 0xFFFFFFFF
+reset_mask = 0
+feature = "priv"
+PRIV = { bits = { lsb = 0, count = 32 }, description = "Block is only for privileged access" }

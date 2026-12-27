@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H745_CM4 and STM32H745_CM7 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_h7.
+#
+# SYSCFG of STM32H745, H747, H755 and H757 (two cores): syscfg_h7 with SR0, UR1 and copies of
+# option bytes of the second core.
+#
+# UR3: RM0399 13.3.16 has BCM7_ADD1 in the high half and BCM4_ADD0 in the low one, headers have
+# them the other way and so do our data. It was measured on STM32H743, which has the same
+# silicon: 0x08101FF0 with default option bytes, 0x1FF0 is BCM7_ADD1 and 0x0810 is BCM4_ADD0.
+#
+# Overdrive (PWRCR.ODEN) works only with LDO, not with SMPS (datasheets, table 13).
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["syscfg_h7"]
+features = []
+ref = "RM0399 13.3"
+
+[[original]]
+header = ["stm32h7[45][57]xx"]
+missing = ["SR0"]
+
+[original.name]
+"PMCR.I2C?FMP" = "I2C*_FMP"
+"PMCR.PB?FMP" = "I2C_PB*_FMP"
+"PMCR.BOOSTE" = "BOOSTEN"
+"PMCR.EPIS" = "EPIS_SEL"
+"UR*.ME?AD_?" = "ME*AD_BANK*"
+"UR*.WRPN_?" = "WRPN_BANK*"
+"UR*.?A_*_?" = "*A*_BANK*"
+"UR17.IO_HSLV" = "IOHSLV"
+
+[variants]
+# only in imported chips
+h745 = []
+
+[CFGR]
+CM4L = { bits = { lsb = 0 }, description = "Lockup of Cortex-M4" }
+CM7L = { description = "Lockup of Cortex-M7" }
+
+[SR0]
+description = "Cores of the MCU"
+address_offset = 0x100
+access = "read-only"
+# RM0399 has 0x00000001, but the bit is 16 in its description, figure and register map
+reset_value = 0x00010000
+reset_mask = 0xFFFFFFFE
+CM4PRESENT = { bits = { lsb = 16 }, description = "Cortex-M4 is present" }
+
+[PKGR.PKG]
+description = "H7X5 are H745 and H755, H7X7 are H747 and H757"
+
+[PKGR.PKG.values]
+LQFP100 = false
+TQFP144 = false
+TQFP176_UFBGA176 = false
+LQFP208_TFBGA240 = false
+UFBGA169_LQFP176_H7X7 = 2
+LQFP144_H7X5 = 3
+LQFP176_H7X5 = 6
+UFBGA176_H7X5 = 7
+LQFP208_H7X7 = 9
+LQFP208_H7X5 = 10
+
+[UR1]
+description = "Cores which run after reset"
+address_offset = 0x304
+reset_mask = 0xFFFEFFFE
+BCM4 = { bits = { lsb = 0 }, description = "Clock of Cortex-M4" }
+BCM7 = { bits = { lsb = 16 }, description = "Clock of Cortex-M7" }
+
+[UR2]
+description = "Brownout level and boot address 0 of Cortex-M7"
+BOOT_ADD0 = false
+BCM7_ADD0 = { bits = { lsb = 16, width = 16 }, description = "High half of boot address when BOOT0 is low" }
+
+[UR3]
+description = "Boot address 1 of Cortex-M7 and boot address 0 of Cortex-M4"
+ref = "RM0399 13.3.16"
+BOOT_ADD1 = false
+BCM7_ADD1 = { bits = { lsb = 0, width = 16 }, description = "High half of boot address of Cortex-M7 when BOOT0 is high" }
+BCM4_ADD0 = { bits = { lsb = 16, width = 16 }, description = "High half of boot address of Cortex-M4 when BOOT0 is low" }
+
+[UR4]
+description = "Boot address 1 of Cortex-M4, protected area of bank 1"
+access = "read-write"
+reset_mask = 0xFFFE0000
+BCM4_ADD1 = { bits = { lsb = 0, width = 16 }, description = "High half of boot address of Cortex-M4 when BOOT0 is high" }
+MEPAD_1 = { access = "read-only" }
+
+[UR12]
+description = "Secure mode, independent watchdog"
+IWDG2M = { bits = { lsb = 0 }, description = "Start of IWDG2", values = { HARDWARE = 0, SOFTWARE = 1 } }
+
+[UR14]
+description = "Reset by Stop and Standby mode"
+D2SBRST = { bits = { lsb = 16 }, description = "Domain 2 enters Standby without reset" }
+
+[UR15]
+description = "Independent watchdogs in Standby mode, reset by Stop mode"
+access = "read-write"
+D2STPRST = { bits = { lsb = 0 }, description = "Domain 2 enters Stop without reset" }
+FZIWDGSTB = { access = "read-only" }

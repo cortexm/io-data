@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32G474 and STM32L562 and from CMSIS headers of STM32L5 of
+# STMicroelectronics (Apache-2.0), changed: see bdma_v1.
+#
+# DMA1 and DMA2 of STM32L552 and STM32L562: bdma_v1_g4 (8 channels) with double buffer mode, 18
+# bits of the number of data and with secure and privileged channels. Requests are selected by
+# DMAMUX.
+#
+# Settings of a secure channel can't be read by other software, also its flags read as 0. The same
+# is valid for a privileged channel.
+#
+# By RM0438 Rev 8 (table 96), not measured.
+
+include = ["bdma_v1_g4"]
+ref = "RM0438 14.6"
+# it is CM0ARx here
+CMARx = false
+
+[[original]]
+svd = ["STM32L5*"]
+extra = ["CSELR"]
+name = { "IFCR.C*" = "*" }
+
+[variants]
+# only in imported chips
+l5 = []
+
+# changed only when the channel is disabled
+[CCRx]
+DBM = { bits = { lsb = 15 }, description = "Double buffer mode, only with CIRC and without MEM2MEM" }
+CT = { bits = { lsb = 16 }, description = "Current memory in double buffer mode", values = { MEMORY0 = 0, MEMORY1 = 1 } }
+SECM = { bits = { lsb = 17 }, description = "Channel is secure, written only by secure access" }
+SSEC = { bits = { lsb = 18 }, description = "Source is accessed as secure, only in a secure channel" }
+DSEC = { bits = { lsb = 19 }, description = "Destination is accessed as secure, only in a secure channel" }
+PRIV = { bits = { lsb = 20 }, description = "Channel is privileged, written only by privileged access" }
+
+[CNDTRx]
+NDT = { bits = { width = 18 } }
+
+[CM0ARx]
+description = "Address of memory 0"
+address_offset = 0x14
+count = 8
+first = 1
+step = 0x14
+MA = { bits = { lsb = 0, width = 32 } }
+
+[CM1ARx]
+description = "Address of memory 1, only for double buffer mode"
+address_offset = 0x18
+count = 8
+first = 1
+step = 0x14
+MA = { bits = { lsb = 0, width = 32 } }

@@ -1,0 +1,42 @@
+# Memories and values of the vendor of STM32H745, H747, H755 and H757, one group for each core,
+# see memories.toml for the format.
+#
+# Everything is as in H743, but SRAM1 to SRAM3 are also at 0x10000000. RM0399 2.4 says that all
+# masters can use this alias, it is there for the buses of Cortex-M4. ETH and USB can't access
+# the backup SRAM (table 2).
+
+[[memories]]
+chips = ["STM32H745_CM7", "STM32H747_CM7", "STM32H755_CM7", "STM32H757_CM7"]
+base = "STM32H743"
+ref = "RM0399 2.1 (table 2), 2.3.2 (table 6), 2.4, 4.3.8"
+calibration = "DS12919, DS12923, DS12930, DS12931"
+SRAM1 = { aliases = [0x10000000] }
+SRAM2 = { aliases = [0x10020000] }
+SRAM3 = { aliases = [0x10040000] }
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA", "SDMMC2"] }
+FDCANRAM = { ref = "RM0399 2.3.2 (table 7), 59.4.3" }
+
+[memories.factory]
+UID = { ref = "RM0399 64.1" }
+FLASH_SIZE = { ref = "RM0399 64.2" }
+
+# TCM belong to Cortex-M7, only MDMA can access them, too. The system memory is reserved for
+# Cortex-M4 in table 6, although headers have the unique ID and calibrations, which are in it,
+# for both cores.
+[[memories]]
+chips = ["STM32H745_CM4", "STM32H747_CM4", "STM32H755_CM4", "STM32H757_CM4"]
+base = "STM32H743"
+ref = "RM0399 2.1 (table 2), 2.3.2 (table 6), 2.4, 4.3.8"
+calibration = "DS12919, DS12923, DS12930, DS12931"
+ITCM = false
+DTCM = false
+SYSTEM = false
+SRAM1 = { aliases = [0x10000000] }
+SRAM2 = { aliases = [0x10020000] }
+SRAM3 = { aliases = [0x10040000] }
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA", "SDMMC2"] }
+FDCANRAM = { ref = "RM0399 2.3.2 (table 7), 59.4.3" }
+
+[memories.factory]
+UID = { ref = "RM0399 64.1" }
+FLASH_SIZE = { ref = "RM0399 64.2" }

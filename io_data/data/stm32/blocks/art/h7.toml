@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H745_CM4 and STM32H745_CM7 of STMicroelectronics (Apache-2.0),
+# changed: descriptions are ours.
+#
+# ART accelerator of STM32H745, H747, H755 and H757: cache of instructions of Cortex-M4 which
+# are in memories of domain 1 (FLASH, AXI SRAM, QUADSPI and FMC). It is another peripheral than
+# caches of FLASH in F4 or L4, which are called ART, too. Only one page of 1 MB is cached. The
+# cache turns itself off when something in the page is written or when a load fails.
+#
+# By RM0399 Rev 5, not measured.
+
+description = "Cache of instructions of Cortex-M4"
+ref = "RM0399 6.4"
+
+[variants]
+# only in imported chips
+h745 = []
+
+# reserved bit 2 is set after reset
+[CTR]
+description = "Control register"
+address_offset = 0x00
+reset_value = 0x00000004
+EN = { bits = { lsb = 0 }, description = "Enable the cache" }
+PCACHEADDR = { bits = { lsb = 8, width = 12 }, description = "Cached page, bits 31:20 of its address. Only 32 bit writes change it, better with EN = 0" }

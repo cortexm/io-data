@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32L562 and from CMSIS headers of STM32L5 of
+# STMicroelectronics (Apache-2.0), changed: see comp_l4.
+#
+# Comparators of STM32L552 and STM32L562: as comp_l4, with the third input of COMP1 and with
+# more signals for blanking. INPSEL of COMP2 has only one bit, headers have one type for both.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["comp_l4"]
+ref = "RM0438 24.6"
+
+[[original]]
+svd = ["STM32L5*"]
+name = { "COMP1_CSR.*" = "COMP1_*", "COMP2_CSR.*" = "COMP2_*" }
+width = { "COMP1_CSR.INPSEL" = 1 }
+access = { "COMP?_CSR.LOCK" = "write-only" }
+
+[variants]
+# only in imported chips
+l5 = []
+
+[COMP1_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP1_CSR.INPSEL.values]
+INP3 = { value = 2, description = "PA2" }
+
+[COMP1_CSR.BLANKING.values]
+TIM3_OC3 = 4
+
+[COMP2_CSR.BLANKING.values]
+TIM3_OC4 = 1
+TIM8_OC5 = 2

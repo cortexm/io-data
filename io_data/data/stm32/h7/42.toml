@@ -1085,3 +1085,4 @@ reset_value = { IDC = 0x00000450 }
 
 [pins]
 table = "h747"
+missing = ["PWR_C2DSLEEP", "PWR_C2SLEEP"]

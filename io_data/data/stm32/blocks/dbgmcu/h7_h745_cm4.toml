@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H745_CM4 of STMicroelectronics (Apache-2.0), changed: see
+# dbgmcu_h7_h745.
+#
+# DBGMCU in chips of Cortex-M4 (CPU2) of STM32H745, H747, H755 and H757: Chip.linked() finds bits
+# which stop peripherals when CPU2 is halted.
+
+include = ["dbgmcu_h7_h745"]
+
+[variants]
+# only in imported chips
+h745_cm4 = []
+
+[APB3FZ2]
+role = "freeze"
+
+[APB1LFZ2]
+role = "freeze"
+
+[APB2FZ2]
+role = "freeze"
+
+[APB4FZ2]
+role = "freeze"

@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32L552 and CMSIS header stm32l552xx of
+# STMicroelectronics (Apache-2.0), changed: see sai_h7.
+#
+# SAI1 and SAI2 of STM32L552 and L562: sai_h7_h7a3 with two clocks of PDM. PDM is only in
+# SAI1, with pins for data 1 to 3 (RM0438 table 370).
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["sai_h7_h7a3"]
+ref = "RM0438 47.6"
+
+[[original]]
+ref = "RM0438 47.6.2"
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[[original]]
+header = ["stm32l5*"]
+extra = ["PDMCR.CKEN[34]", "?CLRFR.CFREQ"]
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[[original]]
+svd = ["STM32L5*"]
+missing = ["?CR1.MCKEN"]
+extra = ["PDMCR", "PDMDLY"]
+width = { "?CR1.MCKDIV" = 4 }
+reset_value = { "?SR" = 0 }
+access = { "?SR" = "read-write", "?CLRFR" = "read-write", "?CR2.FFLUSH" = "read-write" }
+
+[original.name]
+"?CR1.OUTDRIV" = "OUTDRI"
+"?CR1.SAIEN" = ["SAIAEN", "SAIBEN"]
+"?CR1.NOMCK" = "NODIV"
+"?CR1.MCKDIV" = "MCJDIV"
+"?CR2.FFLUSH" = "FFLUS"
+"?CR2.MUTECNT" = "MUTECN"
+"?IM.*IE" = "*"
+"?CLRFR.C*" = "*"
+
+[variants]
+# only in imported chips
+l5 = ["pdm"]
+
+[PDMCR]
+CKEN = { bits = { count = 2 }, description = "Output of clock CKx" }

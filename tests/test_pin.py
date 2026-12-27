@@ -346,6 +346,8 @@ class TestData(unittest.TestCase):
                 # DS12110 table 10
                 ('STM32H743', 'PC3', 'PWR_CSLEEP', 0),
                 ('STM32H743', 'PG12', 'SPDIFRX_IN2', 8),
+                # DS12923 table 10, only with two cores
+                ('STM32H745_CM7', 'PC4', 'PWR_C2DSLEEP', 0),
                 # DS13195 table 14, CubeMX counts these inputs in two ways
                 ('STM32H7A3xx', 'PG12', 'SPDIFRX_IN2', 8),
                 # DS13313 table 8, CubeMX has another name of the signal
@@ -356,6 +358,9 @@ class TestData(unittest.TestCase):
                 ('STM32WL55_CM0P', 'PB12', 'TIM1_BKIN', (1, 3)),
                 # DS10198 table 18
                 ('STM32L476', 'PB12', 'SWPMI1_IO', 12),
+                # DS12737 tables 22 and 23, CubeMX doesn't have them
+                ('STM32L552', 'PC2', 'TSC_G3_IO1', 9), ('STM32L552', 'PA6', 'TIM1_BKIN', 1),
+                ('STM32L562', 'PB5', 'UART5_CTS', 8),
                 # DS10002 table 9
                 ('STM32L152xE', 'PF6', 'TIM5_ETR', 2),
                 # DS9773 table 16

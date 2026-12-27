@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H745_CM4 and STM32H745_CM7 of STMicroelectronics
+# (Apache-2.0), changed: see flash_h7.
+#
+# FLASH of STM32H745, H747, H755 and H757 (two cores): flash_h7 with boot addresses, option bits
+# and the watchdog of the second core. BOOT7_* are for Cortex-M7, BOOT4_* for Cortex-M4. The
+# registers and the interrupt are shared, HSEM can be used to not change them by both cores at
+# once.
+#
+# RM0399 and headers have CRCCR.ALL_BANK at bit 22, here it stays at bit 7 as in flash_h7: it was
+# found by a trial write on STM32H743, which has the same silicon.
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["flash_h7"]
+features = []
+ref = "RM0399 4.9"
+BOOT_CURR = false
+BOOT_PRGR = false
+
+# The header has one set of fields for both banks, without numbers
+[[original]]
+header = ["stm32h7[45][57]xx"]
+missing = ["CR2.SPSS2"]
+
+[original.bits]
+"CRCCR?.ALL_BANK" = { lsb = 22 }
+"CRC?ADD?R.CRC_*_ADDR" = { lsb = 0, width = 32 }
+
+[original.name]
+"[CS]R[12].*[12]" = "*"
+"CCR[12].*[12]" = "*"
+"PRAR_*.*[12]" = "*"
+"SCAR_*.*[12]" = "*"
+"WPSN_*.*[12]" = "*"
+"ECC_FA?R.*[12]" = "*"
+"OPTSR_*.NRST_STDY_D1" = "NRST_STBY_D1"
+"OPTSR_*.IWDG_FZ_*" = "FZ_IWDG_*"
+"OPTSR_*.BOOT_CM?" = "BCM*"
+"BOOT?_CURR" = "BOOT*_CUR"
+"BOOT?_PRGR" = "BOOT*_PRG"
+"BOOT?_*.BOOT_CM?_ADD?" = "BCM*_ADD*"
+"OPTCR.OPTSTRT" = "OPTSTART"
+
+[variants]
+# only in imported chips
+h745 = []
+
+[OPTSR_CUR]
+IWDG2_SW = { bits = { lsb = 5 }, description = "Start of IWDG2", values = { HARDWARE = 0, SOFTWARE = 1 } }
+BOOT_CM4 = { bits = { lsb = 22 }, description = "Cortex-M4 runs after reset" }
+BOOT_CM7 = { bits = { lsb = 23 }, description = "Cortex-M7 runs after reset" }
+NRST_STOP_D2 = { bits = { lsb = 24 }, description = "Domain 2 enters Stop without reset" }
+NRST_STBY_D2 = { bits = { lsb = 25 }, description = "Domain 2 enters Standby without reset" }
+
+[OPTSR_PRG]
+IWDG2_SW = { bits = { lsb = 5 }, description = "Start of IWDG2", values = { HARDWARE = 0, SOFTWARE = 1 } }
+BOOT_CM4 = { bits = { lsb = 22 }, description = "Cortex-M4 runs after reset" }
+BOOT_CM7 = { bits = { lsb = 23 }, description = "Cortex-M7 runs after reset" }
+NRST_STOP_D2 = { bits = { lsb = 24 }, description = "Domain 2 enters Stop without reset" }
+NRST_STBY_D2 = { bits = { lsb = 25 }, description = "Domain 2 enters Standby without reset" }
+
+[BOOT7_CURR]
+description = "Used boot addresses of Cortex-M7"
+address_offset = 0x40
+aliases = { BOOT7_CURR_ = 0x140 }
+access = "read-only"
+reset_mask = 0
+BOOT_CM7_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_CM7_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }
+
+[BOOT7_PRGR]
+description = "Boot addresses of Cortex-M7 to be programmed"
+address_offset = 0x44
+aliases = { BOOT7_PRGR_ = 0x144 }
+reset_mask = 0
+BOOT_CM7_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_CM7_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }
+
+[BOOT4_CURR]
+description = "Used boot addresses of Cortex-M4"
+address_offset = 0x48
+aliases = { BOOT4_CURR_ = 0x148 }
+access = "read-only"
+reset_mask = 0
+BOOT_CM4_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_CM4_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }
+
+[BOOT4_PRGR]
+description = "Boot addresses of Cortex-M4 to be programmed"
+address_offset = 0x4C
+aliases = { BOOT4_PRGR_ = 0x14C }
+reset_mask = 0
+BOOT_CM4_ADD0 = { bits = { lsb = 0, width = 16 }, description = "High half of address when BOOT0 is low" }
+BOOT_CM4_ADD1 = { bits = { lsb = 16, width = 16 }, description = "High half of address when BOOT0 is high" }

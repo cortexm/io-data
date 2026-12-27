@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L552 and STM32L562 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# GTZC_MPCBB2 of STM32L552 and STM32L562: mpcbb_v1_l5 for SRAM2 with 8 super-blocks (64 KB).
+#
+# By RM0438 Rev 8 (5.6.3 and table 25), not measured. Its 5.6.4 has 24 registers of blocks for both
+# SRAM, but SRAM2 has only 256 blocks.
+
+include = ["mpcbb_v1_l5"]
+
+# registers for 32 super-blocks, fields of VCTR1 are B32 to B63 there, and so on
+[[original]]
+svd = ["STM32L5*"]
+prefix = "MPCBB2_"
+extra = ["MPCBB2_LCKVTR2", "MPCBB2_VCTR*", "CFGLOCKR1.LCKSB*"]
+
+[original.name]
+"CR.GLOCK" = "LCK"
+"CFGLOCKR1" = "MPCBB2_LCKVTR1"
+"CFGLOCKR1.SPLCK*" = "LCKSB*"
+"SECCFGR*" = "MPCBB2_VCTR*"
+"SECCFGR0.SEC*" = "B*"
+
+[[original]]
+header = ["stm32l5*"]
+extra = ["LCKVTR2", "CFGLOCKR1.LCKSB*"]
+
+[original.name]
+"CR.GLOCK" = "LCK"
+"CFGLOCKR1" = "LCKVTR1"
+"CFGLOCKR1.SPLCK*" = "LCKSB*"
+"SECCFGR*" = "VCTR"
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CFGLOCKR1]
+SPLCK = { bits = { count = 8 } }
+
+[SECCFGRx]
+count = 8
+
+[PRIVCFGRx]
+count = 8

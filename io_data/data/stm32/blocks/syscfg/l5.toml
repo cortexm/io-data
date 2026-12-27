@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L562 and from CMSIS headers of STM32L5 of STMicroelectronics
+# (Apache-2.0), changed: arrays, access fixed, constants and descriptions are ours.
+#
+# SYSCFG of STM32L552 and STM32L562. Registers are similar to syscfg_l4, but at other
+# addresses, and with locks of the core for both security states. There is no MEMRMP, sources of
+# EXTI lines are in EXTI. VREFBUF is at 0x100 and COMP at 0x200 from its base.
+#
+# FPUIMR, CNSLCKR and CSLCKR are only for privileged access. SECCFGR, CSLCKR and RSSCMDR are only
+# for secure access, they read as 0 when TrustZone is off.
+#
+# By RM0438 Rev 8, not measured.
+
+description = "System configuration"
+features = []
+ref = "RM0438 12.3"
+
+[[original]]
+svd = ["STM32L5*"]
+width = { "RSSCMDR.RSSCMD" = 8 }
+access = { "CFGR2.*" = "write-only", "SWPR*" = "write-only" }
+
+[variants]
+# only in imported chips
+l5 = []
+
+[SECCFGR]
+description = "Registers written only by secure access"
+address_offset = 0x00
+SYSCFGSEC = { bits = { lsb = 0 }, description = "Clock of SYSCFG in RCC" }
+CLASSBSEC = { bits = { lsb = 1 }, description = "CFGR2" }
+SRAM2SEC = { bits = { lsb = 2 }, description = "SKR, SCSR, SWPR and SWPR2" }
+FPUSEC = { bits = { lsb = 3 }, description = "FPUIMR" }
+
+# access depends on security of I2C, ADC and pins
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x04
+BOOSTEN = { bits = { lsb = 8 }, description = "Analog switches are supplied by a booster, for low VDDA" }
+ANASWVDD = { bits = { lsb = 9 }, description = "Supply of analog switches", values = { VDDA = { value = 0, description = "Or the booster" }, VDD = 1 } }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 20 }, description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 21 }, description = "Fast mode plus of pins of I2C2" }
+I2C3_FMP = { bits = { lsb = 22 }, description = "Fast mode plus of pins of I2C3" }
+I2C4_FMP = { bits = { lsb = 23 }, description = "Fast mode plus of pins of I2C4" }
+
+[FPUIMR]
+description = "Interrupts of FPU"
+address_offset = 0x08
+reset_value = 0x0000001F
+FPU_IE = { bits = { lsb = 0, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+[CNSLCKR]
+description = "Locks of the non-secure state of the core, until reset"
+address_offset = 0x0C
+write_action = "oneToSet"
+LOCKNSVTOR = { bits = { lsb = 0 }, description = "VTOR" }
+LOCKNSMPU = { bits = { lsb = 1 }, description = "MPU" }
+
+[CSLCKR]
+description = "Locks of the secure state of the core, until reset"
+address_offset = 0x10
+write_action = "oneToSet"
+original = [{ ref = "RM0438 12.3.5, not in its table 92", name = "CSLOCKR" }, { svd = ["STM32L5*"], name = "CSLOCKR" }]
+LOCKSVTAIRCR = { bits = { lsb = 0 }, description = "VTOR, and AIRCR.PRIS and BFHFNMINS" }
+LOCKSMPU = { bits = { lsb = 1 }, description = "MPU" }
+LOCKSAU = { bits = { lsb = 2 }, description = "SAU" }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x14
+CLL = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SPL = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM2" }
+PVDL = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, write_action = "oneToSet", description = "ECC error of flash" }
+SPF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM2 was detected" }
+
+[SCSR]
+description = "Erase of SRAM2"
+address_offset = 0x18
+SRAM2ER = { bits = { lsb = 0 }, description = "Start erasing, locked by SKR, cleared by hardware" }
+SRAM2BSY = { bits = { lsb = 1 }, access = "read-only", description = "Erasing is running" }
+
+[SKR]
+description = "Key for SCSR.SRAM2ER: 0xCA, 0x53"
+address_offset = 0x1C
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 8 } }
+
+[SWPR]
+description = "Protection of SRAM2 from writing, only reset disables it"
+address_offset = 0x20
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32 }, description = "Page of 1 KB" }
+
+[SWPR2]
+description = "Protection of SRAM2 from writing, only reset disables it"
+address_offset = 0x24
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 32 }, description = "Page of 1 KB" }
+
+# reset only by power on
+[RSSCMDR]
+description = "Command for the secure firmware of ST in system memory"
+address_offset = 0x2C
+RSSCMD = { bits = { lsb = 0, width = 16 } }

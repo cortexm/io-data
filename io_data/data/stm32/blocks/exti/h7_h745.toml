@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H745_CM4 and STM32H745_CM7 of STMicroelectronics
+# (Apache-2.0), changed: see exti_h7, masks and pending bits of both cores are arrays.
+#
+# EXTI of STM32H745, H747, H755 and H757 (two cores): exti_h7 with masks and pending bits for
+# each core. C1 is Cortex-M7 (CPU1), C2 is Cortex-M4 (CPU2). Edges and software triggers are
+# shared.
+#
+# Events which only one core can use (RM0399 table 154), all others are for both:
+# - C1: 77 (HSEM), 79 (SEV of CPU2) and 84 (reset by WWDG2)
+# - C2: 78 (HSEM), 80 (SEV of CPU1) and 82 (reset by WWDG1)
+# The other core has these bits, too, but they do nothing. Event 46 is DSI, only in H747 and
+# H757.
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["exti_h7"]
+features = []
+ref = "RM0399 21.6"
+CPUIMR1 = false
+CPUEMR1 = false
+CPUPR1 = false
+CPUIMR2 = false
+CPUEMR2 = false
+CPUPR2 = false
+CPUIMR3 = false
+CPUEMR3 = false
+CPUPR3 = false
+
+[[original]]
+svd = ["STM32H7[45][57]_CM[47]"]
+
+[original.name]
+"C?IMR?.IM*" = "MR*"
+"C?EMR?.EM*" = "MR*"
+"RTSR?.RT*" = "TR*"
+"FTSR?.FT*" = "TR*"
+"SWIER?.SWI*" = "SWIER*"
+"C?PR?.PIF*" = "PR*"
+
+# MR25 is bit 25 by a trial write on STM32H743, which has the same silicon
+[[original]]
+header = ["stm32h7[45][57]xx"]
+extra = ["D3PCR3L", "SWIER3.SWI_3_1"]
+bits = { "D3PMR1.MR25" = { lsb = 24 } }
+name = { "RTSR?.RT*" = "TR*", "FTSR?.FT*" = "TR*", "SWIER?.SWI*" = "SWIER*", "C?PR?.PIF*" = "PR*" }
+
+[variants]
+# only in imported chips
+h745 = []
+
+[CxIMR1]
+description = "Interrupt mask of one core, events 0 to 31"
+address_offset = 0x80
+count = 2
+step = 0x40
+first = 1
+reset_value = 0xFFC00000
+IM = { bits = { lsb = 0, count = 32 } }
+
+[CxEMR1]
+description = "Event mask of one core, events 0 to 31"
+address_offset = 0x84
+count = 2
+step = 0x40
+first = 1
+EM = { bits = { lsb = 0, count = 32 } }
+
+[CxPR1]
+description = "Pending bits of one core, events 0 to 31, cleared by writing 1"
+address_offset = 0x88
+count = 2
+step = 0x40
+first = 1
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 22 } }
+
+[CxIMR2]
+description = "Interrupt mask of one core, events 32 to 63"
+address_offset = 0x90
+count = 2
+step = 0x40
+first = 1
+# reserved bit 13 is also set
+reset_value = 0xFFF5FFFF
+IM = { bits = { lsb = 0, count = 32, first = 32, skip = [45] } }
+
+[CxEMR2]
+description = "Event mask of one core, events 32 to 63"
+address_offset = 0x94
+count = 2
+step = 0x40
+first = 1
+EM = { bits = { lsb = 0, count = 32, first = 32, skip = [45] } }
+
+[CxPR2]
+description = "Pending bits of one core, events 32 to 63, cleared by writing 1"
+address_offset = 0x98
+count = 2
+step = 0x40
+first = 1
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 17, count = 3, first = 49, skip = [50] } }
+
+[CxIMR3]
+description = "Interrupt mask of one core, events 64 to 95"
+address_offset = 0xA0
+count = 2
+step = 0x40
+first = 1
+# Reserved bits 17, 19 and 25 are also set. RM0399 has 0x018BFFFF, without bit 25, and RM0433
+# too, but bit 25 is set on STM32H743 (measured), which has the same silicon.
+reset_value = 0x038BFFFF
+IM = { bits = { lsb = 0, count = 25, first = 64, skip = [81, 83] } }
+
+[CxEMR3]
+description = "Event mask of one core, events 64 to 95"
+address_offset = 0xA4
+count = 2
+step = 0x40
+first = 1
+EM = { bits = { lsb = 0, count = 25, first = 64, skip = [81, 83] } }
+
+[CxPR3]
+description = "Pending bits of one core, events 64 to 95, cleared by writing 1"
+address_offset = 0xA8
+count = 2
+step = 0x40
+first = 1
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 18, count = 5, first = 82, skip = [83] } }

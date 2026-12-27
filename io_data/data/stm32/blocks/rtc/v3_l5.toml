@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412 and STM32L562 and from CMSIS headers of STM32L5 of
+# STMicroelectronics (Apache-2.0), changed: see rtc_v3.
+#
+# RTC of STM32L552 and STM32L562: rtc_v3 with registers for secure and privileged access.
+# Interrupt of secure parts is another one and has its own flags (SMISR). When TrustZone is
+# off (option bit TZEN), SMCR can't be written and has no effect.
+#
+# ICSR.ALRAWF and ALRBWF are only in SVD, the manual and headers have them reserved.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["rtc_v3"]
+ref = "RM0438 41.6"
+
+[[original]]
+svd = ["STM32L5*"]
+extra = ["ICSR.ALRAWF", "ICSR.ALRBWF"]
+access = { "ICSR.SHPF" = "read-write", "CR.ADD1H" = "read-write", "CR.SUB1H" = "read-write" }
+
+[variants]
+# only in imported chips
+l5 = []
+
+# written only by privileged access
+[PRIVCR]
+description = "What can be changed only by privileged access"
+address_offset = 0x1C
+ALRAPRIV = { bits = { lsb = 0 }, description = "Alarm A" }
+ALRBPRIV = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTPRIV = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSPRIV = { bits = { lsb = 3 }, description = "Timestamp" }
+CALPRIV = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITPRIV = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+PRIV = { bits = { lsb = 15 }, description = "All registers" }
+
+# written only by secure access
+[SMCR]
+description = "What can be changed also by non-secure access, 0 is only by secure one"
+address_offset = 0x20
+reset_value = 0x0000E00F
+ALRADPROT = { bits = { lsb = 0 }, description = "Alarm A isn't protected" }
+ALRBDPROT = { bits = { lsb = 1 }, description = "Alarm B isn't protected" }
+WUTDPROT = { bits = { lsb = 2 }, description = "Wake-up timer isn't protected" }
+TSDPROT = { bits = { lsb = 3 }, description = "Timestamp isn't protected" }
+CALDPROT = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock aren't protected" }
+INITDPROT = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers aren't protected" }
+DECPROT = { bits = { lsb = 15 }, description = "Only what is selected by other bits is protected" }
+
+[MISR]
+description = "Flags with enabled non-secure interrupt"
+
+[SMISR]
+description = "Flags with enabled secure interrupt"
+address_offset = 0x58
+access = "read-only"
+ALRAMF = { bits = { lsb = 0 }, description = "Alarm A" }
+ALRBMF = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTMF = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSMF = { bits = { lsb = 3 }, description = "Timestamp" }
+TSOVMF = { bits = { lsb = 4 }, description = "Overflow of timestamp" }
+ITSMF = { bits = { lsb = 5 }, description = "Timestamp by internal event" }

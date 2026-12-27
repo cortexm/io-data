@@ -251,6 +251,8 @@ TS_CAL2 = { address = 0x1FF1E840, size = 2, temperature = 130, vdda = 3300, ref 
 
 [pins]
 table = "h747"
+# states of Cortex-M4, only in MCUs with two cores
+missing = ["PWR_C2DSLEEP", "PWR_C2SLEEP"]
 ref = "DS12110 table 10"
 
 # CRYP and HASH are only in H750 and H753, although some of their bits work also

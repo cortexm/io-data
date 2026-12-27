@@ -1,0 +1,292 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L552 and STM32L562 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# GTZC_TZIC of STM32L552 and STM32L562: interrupt by an illegal access to a secure peripheral or
+# memory. It is only for secure software, and only with TZEN.
+#
+# Names with REG are registers of a peripheral which has also its own memory, the ones with MEM are
+# external memories. FLASH and SRAM are memories.
+#
+# By RM0438 Rev 8, not measured.
+
+description = "Interrupts by illegal access"
+# crypto: AES, PKA and OTFDEC1, only STM32L562
+features = ["crypto"]
+ref = "RM0438 5.7"
+
+[[original]]
+svd = ["STM32L5*"]
+extra = ["*.AES*", "*.PKA*", "*.OTFDEC1*"]
+access = { "SR?" = "read-write", "FCR?" = "read-write" }
+
+[original.name]
+"*.DAC1*" = "DAC*"
+"*.ICACHE_REG*" = "ICACHE*"
+"*.FMC_REG*" = "FSMC_REG*"
+"*.FMC_MEM*" = "MPCWM1*"
+"*.OCTOSPI1_MEM*" = "MPCWM2*"
+"*.SRAM?*" = "MPCBB**"
+
+[[original]]
+header = ["stm32l5*"]
+missing = ["FCR3.SRAM1FC"]
+name = { "FCR3.SRAM2FC" = "MPCBB2FC" }
+
+[variants]
+# only in imported chips
+l552 = []
+l562 = ["crypto"]
+
+[IER1]
+description = "Interrupt enable"
+address_offset = 0x000
+TIM2IE = { bits = { lsb = 0 } }
+TIM3IE = { bits = { lsb = 1 } }
+TIM4IE = { bits = { lsb = 2 } }
+TIM5IE = { bits = { lsb = 3 } }
+TIM6IE = { bits = { lsb = 4 } }
+TIM7IE = { bits = { lsb = 5 } }
+WWDGIE = { bits = { lsb = 6 } }
+IWDGIE = { bits = { lsb = 7 } }
+SPI2IE = { bits = { lsb = 8 } }
+SPI3IE = { bits = { lsb = 9 } }
+USART2IE = { bits = { lsb = 10 } }
+USART3IE = { bits = { lsb = 11 } }
+UART4IE = { bits = { lsb = 12 } }
+UART5IE = { bits = { lsb = 13 } }
+I2C1IE = { bits = { lsb = 14 } }
+I2C2IE = { bits = { lsb = 15 } }
+I2C3IE = { bits = { lsb = 16 } }
+CRSIE = { bits = { lsb = 17 } }
+DAC1IE = { bits = { lsb = 18 } }
+OPAMPIE = { bits = { lsb = 19 } }
+LPTIM1IE = { bits = { lsb = 20 } }
+LPUART1IE = { bits = { lsb = 21 } }
+I2C4IE = { bits = { lsb = 22 } }
+LPTIM2IE = { bits = { lsb = 23 } }
+LPTIM3IE = { bits = { lsb = 24 } }
+FDCAN1IE = { bits = { lsb = 25 } }
+USBFSIE = { bits = { lsb = 26 } }
+UCPD1IE = { bits = { lsb = 27 } }
+VREFBUFIE = { bits = { lsb = 28 } }
+COMPIE = { bits = { lsb = 29 } }
+TIM1IE = { bits = { lsb = 30 } }
+SPI1IE = { bits = { lsb = 31 } }
+
+[IER2]
+description = "Interrupt enable"
+address_offset = 0x004
+TIM8IE = { bits = { lsb = 0 } }
+USART1IE = { bits = { lsb = 1 } }
+TIM15IE = { bits = { lsb = 2 } }
+TIM16IE = { bits = { lsb = 3 } }
+TIM17IE = { bits = { lsb = 4 } }
+SAI1IE = { bits = { lsb = 5 } }
+SAI2IE = { bits = { lsb = 6 } }
+DFSDM1IE = { bits = { lsb = 7 } }
+CRCIE = { bits = { lsb = 8 } }
+TSCIE = { bits = { lsb = 9 } }
+ICACHE_REGIE = { bits = { lsb = 10 } }
+ADCIE = { bits = { lsb = 11 } }
+AESIE = { bits = { lsb = 12 }, feature = "crypto" }
+HASHIE = { bits = { lsb = 13 } }
+RNGIE = { bits = { lsb = 14 } }
+PKAIE = { bits = { lsb = 15 }, feature = "crypto" }
+SDMMC1IE = { bits = { lsb = 16 } }
+FMC_REGIE = { bits = { lsb = 17 } }
+OCTOSPI1_REGIE = { bits = { lsb = 18 } }
+RTCIE = { bits = { lsb = 19 } }
+PWRIE = { bits = { lsb = 20 } }
+SYSCFGIE = { bits = { lsb = 21 } }
+DMA1IE = { bits = { lsb = 22 } }
+DMA2IE = { bits = { lsb = 23 } }
+DMAMUX1IE = { bits = { lsb = 24 } }
+RCCIE = { bits = { lsb = 25 } }
+FLASHIE = { bits = { lsb = 26 }, description = "Flash memory" }
+FLASH_REGIE = { bits = { lsb = 27 } }
+EXTIIE = { bits = { lsb = 28 } }
+OTFDEC1IE = { bits = { lsb = 29 }, feature = "crypto" }
+
+[IER3]
+description = "Interrupt enable"
+address_offset = 0x008
+TZSCIE = { bits = { lsb = 0 } }
+TZICIE = { bits = { lsb = 1 } }
+FMC_MEMIE = { bits = { lsb = 2 } }
+OCTOSPI1_MEMIE = { bits = { lsb = 3 } }
+SRAM1IE = { bits = { lsb = 4 } }
+MPCBB1_REGIE = { bits = { lsb = 5 } }
+SRAM2IE = { bits = { lsb = 6 } }
+MPCBB2_REGIE = { bits = { lsb = 7 } }
+
+[SR1]
+description = "Flags of illegal access"
+address_offset = 0x010
+access = "read-only"
+TIM2F = { bits = { lsb = 0 } }
+TIM3F = { bits = { lsb = 1 } }
+TIM4F = { bits = { lsb = 2 } }
+TIM5F = { bits = { lsb = 3 } }
+TIM6F = { bits = { lsb = 4 } }
+TIM7F = { bits = { lsb = 5 } }
+WWDGF = { bits = { lsb = 6 } }
+IWDGF = { bits = { lsb = 7 } }
+SPI2F = { bits = { lsb = 8 } }
+SPI3F = { bits = { lsb = 9 } }
+USART2F = { bits = { lsb = 10 } }
+USART3F = { bits = { lsb = 11 } }
+UART4F = { bits = { lsb = 12 } }
+UART5F = { bits = { lsb = 13 } }
+I2C1F = { bits = { lsb = 14 } }
+I2C2F = { bits = { lsb = 15 } }
+I2C3F = { bits = { lsb = 16 } }
+CRSF = { bits = { lsb = 17 } }
+DAC1F = { bits = { lsb = 18 } }
+OPAMPF = { bits = { lsb = 19 } }
+LPTIM1F = { bits = { lsb = 20 } }
+LPUART1F = { bits = { lsb = 21 } }
+I2C4F = { bits = { lsb = 22 } }
+LPTIM2F = { bits = { lsb = 23 } }
+LPTIM3F = { bits = { lsb = 24 } }
+FDCAN1F = { bits = { lsb = 25 } }
+USBFSF = { bits = { lsb = 26 } }
+UCPD1F = { bits = { lsb = 27 } }
+VREFBUFF = { bits = { lsb = 28 } }
+COMPF = { bits = { lsb = 29 } }
+TIM1F = { bits = { lsb = 30 } }
+SPI1F = { bits = { lsb = 31 } }
+
+[SR2]
+description = "Flags of illegal access"
+address_offset = 0x014
+access = "read-only"
+TIM8F = { bits = { lsb = 0 } }
+USART1F = { bits = { lsb = 1 } }
+TIM15F = { bits = { lsb = 2 } }
+TIM16F = { bits = { lsb = 3 } }
+TIM17F = { bits = { lsb = 4 } }
+SAI1F = { bits = { lsb = 5 } }
+SAI2F = { bits = { lsb = 6 } }
+DFSDM1F = { bits = { lsb = 7 } }
+CRCF = { bits = { lsb = 8 } }
+TSCF = { bits = { lsb = 9 } }
+ICACHE_REGF = { bits = { lsb = 10 } }
+ADCF = { bits = { lsb = 11 } }
+AESF = { bits = { lsb = 12 }, feature = "crypto" }
+HASHF = { bits = { lsb = 13 } }
+RNGF = { bits = { lsb = 14 } }
+PKAF = { bits = { lsb = 15 }, feature = "crypto" }
+SDMMC1F = { bits = { lsb = 16 } }
+FMC_REGF = { bits = { lsb = 17 } }
+OCTOSPI1_REGF = { bits = { lsb = 18 } }
+RTCF = { bits = { lsb = 19 } }
+PWRF = { bits = { lsb = 20 } }
+SYSCFGF = { bits = { lsb = 21 } }
+DMA1F = { bits = { lsb = 22 } }
+DMA2F = { bits = { lsb = 23 } }
+DMAMUX1F = { bits = { lsb = 24 } }
+RCCF = { bits = { lsb = 25 } }
+FLASHF = { bits = { lsb = 26 }, description = "Flash memory" }
+FLASH_REGF = { bits = { lsb = 27 } }
+EXTIF = { bits = { lsb = 28 } }
+OTFDEC1F = { bits = { lsb = 29 }, feature = "crypto" }
+
+[SR3]
+description = "Flags of illegal access"
+address_offset = 0x018
+access = "read-only"
+TZSCF = { bits = { lsb = 0 } }
+TZICF = { bits = { lsb = 1 } }
+FMC_MEMF = { bits = { lsb = 2 } }
+OCTOSPI1_MEMF = { bits = { lsb = 3 } }
+SRAM1F = { bits = { lsb = 4 } }
+MPCBB1_REGF = { bits = { lsb = 5 } }
+SRAM2F = { bits = { lsb = 6 } }
+MPCBB2_REGF = { bits = { lsb = 7 } }
+
+[FCR1]
+description = "Clear flags, by writing 1"
+address_offset = 0x020
+access = "write-only"
+TIM2FC = { bits = { lsb = 0 } }
+TIM3FC = { bits = { lsb = 1 } }
+TIM4FC = { bits = { lsb = 2 } }
+TIM5FC = { bits = { lsb = 3 } }
+TIM6FC = { bits = { lsb = 4 } }
+TIM7FC = { bits = { lsb = 5 } }
+WWDGFC = { bits = { lsb = 6 } }
+IWDGFC = { bits = { lsb = 7 } }
+SPI2FC = { bits = { lsb = 8 } }
+SPI3FC = { bits = { lsb = 9 } }
+USART2FC = { bits = { lsb = 10 } }
+USART3FC = { bits = { lsb = 11 } }
+UART4FC = { bits = { lsb = 12 } }
+UART5FC = { bits = { lsb = 13 } }
+I2C1FC = { bits = { lsb = 14 } }
+I2C2FC = { bits = { lsb = 15 } }
+I2C3FC = { bits = { lsb = 16 } }
+CRSFC = { bits = { lsb = 17 } }
+DAC1FC = { bits = { lsb = 18 } }
+OPAMPFC = { bits = { lsb = 19 } }
+LPTIM1FC = { bits = { lsb = 20 } }
+LPUART1FC = { bits = { lsb = 21 } }
+I2C4FC = { bits = { lsb = 22 } }
+LPTIM2FC = { bits = { lsb = 23 } }
+LPTIM3FC = { bits = { lsb = 24 } }
+FDCAN1FC = { bits = { lsb = 25 } }
+USBFSFC = { bits = { lsb = 26 } }
+UCPD1FC = { bits = { lsb = 27 } }
+VREFBUFFC = { bits = { lsb = 28 } }
+COMPFC = { bits = { lsb = 29 } }
+TIM1FC = { bits = { lsb = 30 } }
+SPI1FC = { bits = { lsb = 31 } }
+
+[FCR2]
+description = "Clear flags, by writing 1"
+address_offset = 0x024
+access = "write-only"
+TIM8FC = { bits = { lsb = 0 } }
+USART1FC = { bits = { lsb = 1 } }
+TIM15FC = { bits = { lsb = 2 } }
+TIM16FC = { bits = { lsb = 3 } }
+TIM17FC = { bits = { lsb = 4 } }
+SAI1FC = { bits = { lsb = 5 } }
+SAI2FC = { bits = { lsb = 6 } }
+DFSDM1FC = { bits = { lsb = 7 } }
+CRCFC = { bits = { lsb = 8 } }
+TSCFC = { bits = { lsb = 9 } }
+ICACHE_REGFC = { bits = { lsb = 10 } }
+ADCFC = { bits = { lsb = 11 } }
+AESFC = { bits = { lsb = 12 }, feature = "crypto" }
+HASHFC = { bits = { lsb = 13 } }
+RNGFC = { bits = { lsb = 14 } }
+PKAFC = { bits = { lsb = 15 }, feature = "crypto" }
+SDMMC1FC = { bits = { lsb = 16 } }
+FMC_REGFC = { bits = { lsb = 17 } }
+OCTOSPI1_REGFC = { bits = { lsb = 18 } }
+RTCFC = { bits = { lsb = 19 } }
+PWRFC = { bits = { lsb = 20 } }
+SYSCFGFC = { bits = { lsb = 21 } }
+DMA1FC = { bits = { lsb = 22 } }
+DMA2FC = { bits = { lsb = 23 } }
+DMAMUX1FC = { bits = { lsb = 24 } }
+RCCFC = { bits = { lsb = 25 } }
+FLASHFC = { bits = { lsb = 26 }, description = "Flash memory" }
+FLASH_REGFC = { bits = { lsb = 27 } }
+EXTIFC = { bits = { lsb = 28 } }
+OTFDEC1FC = { bits = { lsb = 29 }, feature = "crypto" }
+
+[FCR3]
+description = "Clear flags, by writing 1"
+address_offset = 0x028
+access = "write-only"
+TZSCFC = { bits = { lsb = 0 } }
+TZICFC = { bits = { lsb = 1 } }
+FMC_MEMFC = { bits = { lsb = 2 } }
+OCTOSPI1_MEMFC = { bits = { lsb = 3 } }
+SRAM1FC = { bits = { lsb = 4 } }
+MPCBB1_REGFC = { bits = { lsb = 5 } }
+SRAM2FC = { bits = { lsb = 6 } }
+MPCBB2_REGFC = { bits = { lsb = 7 } }

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H745_CM7 of STMicroelectronics (Apache-2.0),
+# changed: see sai_h7.
+#
+# SAI1 to SAI4 of STM32H745, H747, H755 and H757: sai_h7 with MCKEN. RM0433 doesn't have it, and
+# it can't be written on revision Y of STM32H743, which has the same silicon. So probably only
+# newer revisions have it.
+#
+# By RM0399 Rev 5, not measured.
+
+include = ["sai_h7"]
+ref = "RM0399 54.6"
+
+[[original]]
+svd = ["STM32H7[45][57]_CM[47]"]
+prefix = "SAI_"
+
+[[original]]
+header = ["stm32h7[45][57]xx"]
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[[original]]
+ref = "RM0399 54.6.2"
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[variants]
+# only in imported chips
+h745 = ["pdm"]
+
+[xCR1]
+NOMCK = { description = "Without the fixed ratio of master clock and frame, it depends on FRL" }
+MCKEN = { bits = { lsb = 27 }, description = "Master clock is generated also without SAIEN" }

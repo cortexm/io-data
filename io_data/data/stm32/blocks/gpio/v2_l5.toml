@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32L562 and from CMSIS headers of STM32L5 of
+# STMicroelectronics (Apache-2.0), changed: see gpio_v2.
+#
+# Port of STM32L552 and STM32L562: gpio_v2 with BRR, LCKR, AFRL and AFRH in all ports, and with
+# SECCFGR. Bits of a secure pin in all registers read as 0 and ignore writes of non-secure access.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["gpio_v2"]
+ref = "RM0438 11.6"
+
+[[original]]
+svd = ["STM32L5*"]
+access = { SECCFGR = "write-only" }
+reset_value = { SECCFGR = 0 }
+
+[original.name]
+"MODER.MODE*" = "MODER*"
+"OSPEEDR.OSPEED*" = "OSPEEDR*"
+"PUPDR.PUPD*" = "PUPDR*"
+"IDR.ID*" = "IDR*"
+"ODR.OD*" = "ODR*"
+
+[variants]
+# only in imported chips
+l5 = ["brr", "lckr", "afr"]
+
+# written only by secure access, without TrustZone it has no effect
+[SECCFGR]
+description = "Pins only for secure access"
+address_offset = 0x30
+# a port with less pins has its own value
+reset_value = 0x0000FFFF
+SEC = { bits = { lsb = 0, count = 16 }, description = "Pin x is secure" }

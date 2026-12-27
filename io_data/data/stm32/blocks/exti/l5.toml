@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L562 and from CMSIS headers of STM32L5 of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and one address fixed, constants and descriptions are
+# ours.
+#
+# EXTI of STM32L552 and STM32L562, the same generation as exti_g0, with other lines and with
+# registers for secure and privileged access. Lines without RTSR and FTSR are direct, their
+# flag is in the peripheral.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 RTC, 18 RTC secure, 19 TAMP, 20 TAMP secure, 21 COMP1,
+# 22 COMP2, 23 to 25 I2C1 to I2C3, 26 to 28 USART1 to USART3, 29 UART4, 30 UART5, 31 LPUART1,
+# 32 LPTIM1, 33 LPTIM2, 34 USB, 35 to 38 monitors of VDDUSB, VDDIO2, VDDA and VDDA, 40 I2C4,
+# 41 UCPD1, 42 LPTIM3. Line 39 is reserved, but it has SEC39, PRIV39 and its bit of IMR2 is set
+# after reset.
+#
+# Bits of a secure line read as 0 and ignore writes of non-secure access, the same is valid for a
+# privileged line.
+#
+# By RM0438 Rev 8 (lines by table 112), not measured.
+
+description = "Extended interrupts and events"
+features = []
+ref = "RM0438 17.6"
+
+# SECCFGR2 and PRIVCFGR2 have exchanged addresses there
+[[original]]
+svd = ["STM32L5*"]
+
+[original.name]
+"SECCFGR2" = "PRIVCFGR2"
+"SECCFGR2.SEC*" = "PRIV*"
+"PRIVCFGR2" = "SECCFGR2"
+"PRIVCFGR2.PRIV*" = "SEC*"
+"EXTICR?.EXTI*" = ["EXTI0_7", "EXTI8_15", "EXTI16_23", "EXTI24_31"]
+"LOCKR" = "LOCKRG"
+
+# edges of lines which are direct in the manual, ports are only by 3 bits
+[[original]]
+header = ["stm32l5*"]
+extra = [
+    "?TSR1.?T2[3-9]", "?TSR1.?T3[01]", "SWIER1.SWI2[3-9]", "SWIER1.SWI3[01]",
+    "?PR1.?PIF2[3-9]", "?PR1.?PIF3[01]", "?TSR2.?T3[2-49]", "?TSR2.?T4[0-2]",
+    "SWIER2.SWI3[2-49]", "SWIER2.SWI4[0-2]", "?PR2.?PIF3[2-49]", "?PR2.?PIF4[0-2]"]
+bits = { "EXTICR?.EXTI*" = { width = 3 } }
+
+[variants]
+# only in imported chips
+l5 = []
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Rising edge of line x" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Falling edge of line x" }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Event of line x" }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Rising edge of line x" }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Falling edge of line x" }
+
+# written only by secure access, locked by LOCKR
+[SECCFGR1]
+description = "Lines only for secure access"
+address_offset = 0x14
+SEC = { bits = { lsb = 0, count = 32 }, description = "Line x is secure" }
+
+# written only by privileged access, locked by LOCKR
+[PRIVCFGR1]
+description = "Lines only for privileged access"
+address_offset = 0x18
+PRIV = { bits = { lsb = 0, count = 32 }, description = "Line x is privileged" }
+
+[RTSR2]
+description = "Rising edge of lines, part 2"
+address_offset = 0x20
+RT = { bits = { lsb = 3, count = 4, first = 35 }, description = "Rising edge of line x" }
+
+[FTSR2]
+description = "Falling edge of lines, part 2"
+address_offset = 0x24
+FT = { bits = { lsb = 3, count = 4, first = 35 }, description = "Falling edge of line x" }
+
+[SWIER2]
+description = "Rising edge by software, part 2, cleared by hardware"
+address_offset = 0x28
+SWI = { bits = { lsb = 3, count = 4, first = 35 }, description = "Event of line x" }
+
+[RPR2]
+description = "Pending rising edges, part 2, cleared by writing 1"
+address_offset = 0x2C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 3, count = 4, first = 35 }, description = "Rising edge of line x" }
+
+[FPR2]
+description = "Pending falling edges, part 2, cleared by writing 1"
+address_offset = 0x30
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 3, count = 4, first = 35 }, description = "Falling edge of line x" }
+
+# SVD has addresses of SECCFGR2 and PRIVCFGR2 exchanged, the manual and headers agree
+[SECCFGR2]
+description = "Lines only for secure access, part 2"
+address_offset = 0x34
+SEC = { bits = { lsb = 0, count = 11, first = 32 }, description = "Line x is secure" }
+
+[PRIVCFGR2]
+description = "Lines only for privileged access, part 2"
+address_offset = 0x38
+PRIV = { bits = { lsb = 0, count = 11, first = 32 }, description = "Line x is privileged" }
+
+# port H has only pins 0, 1 and 3
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[LOCKR]
+description = "Lock of SECCFGR and PRIVCFGR, only by secure access"
+address_offset = 0x70
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Locked until reset" }
+
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+reset_value = 0xFF9E0000
+IM = { bits = { lsb = 0, count = 32 }, description = "Interrupt of line x" }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 32 }, description = "Event of line x" }
+
+[IMR2]
+description = "Interrupts of lines, also wake up, part 2"
+address_offset = 0x90
+reset_value = 0x00000787
+IM = { bits = { lsb = 0, count = 11, first = 32, skip = [39] }, description = "Interrupt of line x" }
+
+[EMR2]
+description = "Events of lines, also wake up, part 2"
+address_offset = 0x94
+EM = { bits = { lsb = 0, count = 11, first = 32, skip = [39] }, description = "Event of line x" }

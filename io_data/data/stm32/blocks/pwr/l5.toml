@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32L562 and from CMSIS headers of STM32L5 of
+# STMicroelectronics (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L552 and STM32L562: pwr_l4 with three voltage ranges, with an SMPS converter and
+# with registers for secure and privileged access. The internal SMPS and the external one are
+# only in some packages (table of ordering codes in datasheets), bits are in all MCUs.
+#
+# SR1 has 0x00A00000 after reset in the text of the manual, these bits are reserved there. The
+# register map and SVD have 0. SMPSHPRDY, EXTSMPSRDY and SMPSBYPRDY depend on the package and on
+# the state of regulators, so they are not in the mask.
+#
+# The manual and SVD have all 16 bits in PUCRH and PDCRH, headers only 4. Pins PH0, PH1 and PH3
+# exist.
+#
+# By RM0438 Rev 8, not measured.
+
+include = ["pwr_l4"]
+ref = "RM0438 8.6"
+# one array for all ports, bits which L4 doesn't have (PU14 of port A, ...) exist here
+PUCRA = false
+PDCRA = false
+PDCRB = false
+PUCRH = false
+PDCRH = false
+
+[[original]]
+ref = "RM0438 8.6.3, 8.6.4"
+name = { "CR3.UCPD1_*" = "UCPD_*", "CR4.WP?" = "WUPP*" }
+
+[[original]]
+svd = ["STM32L5*"]
+name = { "CR3.UCPD1_*" = "UCPD_*", "CR4.WP?" = "WUPP*" }
+
+[[original]]
+header = ["stm32l5*"]
+extra = ["SECCFGR.WUPSEC"]
+name = { "CR3.UCPD1_*" = "UCPD_*", "CR4.WP?" = "WUPP*" }
+missing = ["PUCRH.PU[4-9]", "PUCRH.PU1?", "PDCRH.PD[4-9]", "PDCRH.PD1?"]
+
+[variants]
+# only in imported chips
+l5 = []
+
+[CR1]
+reset_value = 0x00000400
+# RANGE0 is the highest performance here, constants of pwr_l4 stay valid
+VOS = { values = { RANGE0 = { value = 0, description = "The highest performance" }, RANGE1 = { value = 1, description = "At most 80 MHz" }, RANGE2 = { value = 2, description = "Low power, at most 26 MHz" } } }
+
+[CR3]
+reset_value = 0x00000000
+EIWUL = false
+RRS = { bits = { width = 2 }, original = [], description = "What of SRAM2 is powered in Standby mode", values = { OFF = 0, FULL = 1, KB4 = { value = 2, description = "Only the last 4 KB" } } }
+ULPMEN = { bits = { lsb = 11 }, description = "BOR and PVD are only sampled in Stop 2 and Standby modes" }
+UCPD1_STDBY = { bits = { lsb = 13 }, description = "Configuration of UCPD1 is kept in Standby mode, set just before it" }
+UCPD1_DBDIS = { bits = { lsb = 14 }, description = "Pull-downs of a dead battery at pins CC1 and CC2 are disabled" }
+
+[CR4]
+SMPSBYP = { bits = { lsb = 12 }, description = "SMPS is in bypass" }
+EXTSMPSEN = { bits = { lsb = 13 }, description = "Core is supplied by an external SMPS, set when its switch is closed" }
+SMPSFSTEN = { bits = { lsb = 14 }, description = "Fast start of SMPS" }
+SMPSLPEN = { bits = { lsb = 15 }, description = "Low-power mode of SMPS, VOS can't be changed with it" }
+
+[SR1]
+reset_mask = 0xFFFF4FFF
+WUFI = false
+SMPSBYPRDY = { bits = { lsb = 12 }, description = "SMPS is in bypass" }
+EXTSMPSRDY = { bits = { lsb = 13 }, description = "Switch of an external SMPS can be closed" }
+SMPSHPRDY = { bits = { lsb = 15 }, description = "SMPS is in high-power mode" }
+
+[SR2]
+reset_value = 0x00000000
+original = []
+
+[PUCRx]
+description = "Pull-ups of ports A to H, used when CR3.APC is set. PDCRx has priority"
+address_offset = 0x20
+count = 8
+first = "A"
+
+[PDCRx]
+description = "Pull-downs of ports A to H, used when CR3.APC is set"
+address_offset = 0x24
+count = 8
+first = "A"
+
+# written only by secure access
+[SECCFGR]
+description = "What is only for secure access"
+address_offset = 0x78
+WUPxSEC = { bits = { lsb = 0, count = 5, first = 1 }, description = "Bits of pin WKUPx in CR3 and CR4" }
+LPMSEC = { bits = { lsb = 8 }, description = "Low-power modes and flags of wake up" }
+VDMSEC = { bits = { lsb = 9 }, description = "Monitoring of voltages, regulators and SMPS" }
+VBSEC = { bits = { lsb = 10 }, description = "Charging of battery and CR1.DBP" }
+APCSEC = { bits = { lsb = 11 }, description = "CR3.APC" }
+
+[PRIVCFGR]
+description = "Privileged access"
+address_offset = 0x80
+PRIV = { bits = { lsb = 0 }, description = "All registers are only for privileged access, cleared only by it" }
