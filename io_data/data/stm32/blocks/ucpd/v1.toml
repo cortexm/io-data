@@ -1,0 +1,170 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, access, constants and descriptions are ours.
+#
+# USB Type-C and Power Delivery interface. Trims of resistors (CFGR3) and switches of VCONN
+# are only in SVD, neither the manual nor headers have them.
+#
+# When UCPDEN is cleared, all other registers are reset. CFGRx and RX_ORDEXTRx are written
+# only when it is 0, other ones only when it is 1. ANAMODE, ANASUBMODE, CCENABLE, DBATTEN and
+# RDCH are used only after SYSCFG.CFGR1.UCPDx_STROBE is written.
+#
+# By RM0444 Rev 6, not measured.
+
+description = "USB Type-C and Power Delivery interface"
+features = []
+ref = "RM0444 38.8"
+
+[[original]]
+svd = ["STM32G0*"]
+extra = ["CFGR3", "CFGR3.*", "CR.CC1VCONNEN", "CR.CC2VCONNEN"]
+
+[variants]
+# only in imported chips
+g0 = []
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x00
+HBITCLKDIV = { bits = { lsb = 0, width = 6 }, description = "Divider for the clock of a half bit - 1, 26 is usual" }
+IFRGAP = { bits = { lsb = 6, width = 5 }, description = "Divider for the gap between frames - 1, at least 1, 14 is usual" }
+TRANSWIN = { bits = { lsb = 11, width = 5 }, description = "Transition window in half bits - 1, at least 1, 9 is usual" }
+PSC_UCPDCLK = { bits = { lsb = 17, width = 3 }, description = "Divider of kernel clock, output should be 6 to 9 MHz", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4 } }
+RXORDSETEN = { bits = { lsb = 20, width = 9 }, description = "Detected ordered sets, one bit for each of them: SOP, SOP', SOP'', hard reset, cable reset, SOP'_Debug, SOP''_Debug, RX_ORDEXT1 and RX_ORDEXT2" }
+TXDMAEN = { bits = { lsb = 29 }, description = "DMA requests of transmitter" }
+RXDMAEN = { bits = { lsb = 30 }, description = "DMA requests of receiver" }
+UCPDEN = { bits = { lsb = 31 }, description = "Enable" }
+
+[CFGR2]
+description = "Configuration 2, filter of receiver"
+address_offset = 0x04
+RXFILTDIS = { bits = { lsb = 0 }, description = "Disable the filter" }
+RXFILT2N3 = { bits = { lsb = 1 }, description = "Number of samples of the filter", values = { SAMPLES3 = 0, SAMPLES2 = 1 } }
+FORCECLK = { bits = { lsb = 2 }, description = "Kernel clock is always requested" }
+WUPEN = { bits = { lsb = 3 }, description = "Wake up from Stop mode" }
+
+[CR]
+description = "Control"
+address_offset = 0x0C
+TXMODE = { bits = { lsb = 0, width = 2 }, description = "What is sent by TXSEND", values = { PACKET = 0, CABLE_RESET = 1, BIST = { value = 2, description = "BIST carrier mode 2, it ends when UCPDEN is cleared" } } }
+TXSEND = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Send, cleared by hardware when it starts" }
+TXHRST = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Send hard reset, cleared by hardware when it starts" }
+RXMODE = { bits = { lsb = 4 }, description = "Mode of receiver", values = { NORMAL = 0, BIST = { value = 1, description = "Data are not in RXDR" } } }
+PHYRXEN = { bits = { lsb = 5 }, description = "Receiver of the line PHYCCSEL" }
+PHYCCSEL = { bits = { lsb = 6 }, description = "Line for communication", values = { CC1 = 0, CC2 = 1 } }
+ANASUBMODE = { bits = { lsb = 7, width = 2 }, description = "Current of pull-ups as a source, 3 for all sinks", values = { DISABLED = 0, DEFAULT_USB = 1, A1_5 = 2, A3_0 = 3 } }
+ANAMODE = { bits = { lsb = 9 }, description = "Resistors of lines", values = { SOURCE = { value = 0, description = "Pull-up Rp" }, SINK = { value = 1, description = "Pull-down Rd" } } }
+CCENABLE = { bits = { lsb = 10, width = 2 }, description = "Lines with resistors", values = { NONE = 0, CC1 = 1, CC2 = 2, BOTH = 3 } }
+DBATTEN = { bits = { lsb = 15 }, description = "Pull-downs also without power, dead battery" }
+FRSRXEN = { bits = { lsb = 16 }, description = "Detection of fast role swap at the line PHYCCSEL" }
+FRSTX = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Send fast role swap, cleared by hardware" }
+RDCH = { bits = { lsb = 18 }, description = "Discharge of VCONN at the line PHYCCSEL" }
+CC1TCDIS = { bits = { lsb = 20 }, description = "Disable the detector of CC1" }
+CC2TCDIS = { bits = { lsb = 21 }, description = "Disable the detector of CC2" }
+
+[IMR]
+description = "Interrupts"
+address_offset = 0x10
+TXISIE = { bits = { lsb = 0 }, description = "Interrupt by TXIS" }
+TXMSGDISCIE = { bits = { lsb = 1 }, description = "Interrupt by TXMSGDISC" }
+TXMSGSENTIE = { bits = { lsb = 2 }, description = "Interrupt by TXMSGSENT" }
+TXMSGABTIE = { bits = { lsb = 3 }, description = "Interrupt by TXMSGABT" }
+HRSTDISCIE = { bits = { lsb = 4 }, description = "Interrupt by HRSTDISC" }
+HRSTSENTIE = { bits = { lsb = 5 }, description = "Interrupt by HRSTSENT" }
+TXUNDIE = { bits = { lsb = 6 }, description = "Interrupt by TXUND" }
+RXNEIE = { bits = { lsb = 8 }, description = "Interrupt by RXNE" }
+RXORDDETIE = { bits = { lsb = 9 }, description = "Interrupt by RXORDDET" }
+RXHRSTDETIE = { bits = { lsb = 10 }, description = "Interrupt by RXHRSTDET" }
+RXOVRIE = { bits = { lsb = 11 }, description = "Interrupt by RXOVR" }
+RXMSGENDIE = { bits = { lsb = 12 }, description = "Interrupt by RXMSGEND" }
+TYPECEVT1IE = { bits = { lsb = 14 }, description = "Interrupt by TYPECEVT1" }
+TYPECEVT2IE = { bits = { lsb = 15 }, description = "Interrupt by TYPECEVT2" }
+FRSEVTIE = { bits = { lsb = 20 }, description = "Interrupt by FRSEVT", original = [{ svd = ["STM32G0*"], access = "read-only" }] }
+
+[SR]
+description = "Flags"
+address_offset = 0x14
+access = "read-only"
+TXIS = { bits = { lsb = 0 }, description = "TXDR is empty and more data are needed" }
+TXMSGDISC = { bits = { lsb = 1 }, description = "Message was not sent, line wasn't idle" }
+TXMSGSENT = { bits = { lsb = 2 }, description = "Message was sent" }
+TXMSGABT = { bits = { lsb = 3 }, description = "Message was aborted by hard reset" }
+HRSTDISC = { bits = { lsb = 4 }, description = "Hard reset was not sent" }
+HRSTSENT = { bits = { lsb = 5 }, description = "Hard reset was sent" }
+TXUND = { bits = { lsb = 6 }, description = "Underrun" }
+RXNE = { bits = { lsb = 8 }, description = "RXDR has data" }
+RXORDDET = { bits = { lsb = 9 }, description = "Ordered set was detected, it is in RX_ORDSETR" }
+RXHRSTDET = { bits = { lsb = 10 }, description = "Hard reset was received" }
+RXOVR = { bits = { lsb = 11 }, description = "Overrun" }
+RXMSGEND = { bits = { lsb = 12 }, description = "Message was received" }
+RXERR = { bits = { lsb = 13 }, description = "Received message is wrong, valid with RXMSGEND" }
+TYPECEVT1 = { bits = { lsb = 14 }, description = "Voltage of CC1 was changed" }
+TYPECEVT2 = { bits = { lsb = 15 }, description = "Voltage of CC2 was changed" }
+TYPEC_VSTATE_CC1 = { bits = { lsb = 16, width = 2 }, description = "Voltage of CC1, levels depend on ANAMODE and ANASUBMODE", values = { LOWEST = 0, LOW = 1, HIGH = 2, HIGHEST = 3 } }
+TYPEC_VSTATE_CC2 = { bits = { lsb = 18, width = 2 }, description = "Voltage of CC2, levels depend on ANAMODE and ANASUBMODE", values = { LOWEST = 0, LOW = 1, HIGH = 2, HIGHEST = 3 } }
+FRSEVT = { bits = { lsb = 20 }, description = "Fast role swap was received" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x18
+access = "write-only"
+TXMSGDISCCF = { bits = { lsb = 1 } }
+TXMSGSENTCF = { bits = { lsb = 2 } }
+TXMSGABTCF = { bits = { lsb = 3 } }
+HRSTDISCCF = { bits = { lsb = 4 } }
+HRSTSENTCF = { bits = { lsb = 5 } }
+TXUNDCF = { bits = { lsb = 6 } }
+RXORDDETCF = { bits = { lsb = 9 } }
+RXHRSTDETCF = { bits = { lsb = 10 } }
+RXOVRCF = { bits = { lsb = 11 } }
+RXMSGENDCF = { bits = { lsb = 12 } }
+TYPECEVT1CF = { bits = { lsb = 14 } }
+TYPECEVT2CF = { bits = { lsb = 15 } }
+FRSEVTCF = { bits = { lsb = 20 } }
+
+[TX_ORDSETR]
+description = "Sent ordered set"
+address_offset = 0x1C
+TXORDSET = { bits = { lsb = 0, width = 20 }, description = "Four codes by 5 bits, the lowest one is the first" }
+
+[TX_PAYSZR]
+description = "Size of sent message"
+address_offset = 0x20
+TXPAYSZ = { bits = { lsb = 0, width = 10 }, description = "Number of remaining bytes with header, without CRC" }
+
+[TXDR]
+description = "Sent data"
+address_offset = 0x24
+TXDATA = { bits = { lsb = 0, width = 8 } }
+
+[RX_ORDSETR]
+description = "Received ordered set"
+address_offset = 0x28
+access = "read-only"
+RXORDSET = { bits = { lsb = 0, width = 3 }, values = { SOP = 0, SOP1 = { value = 1, description = "SOP'" }, SOP2 = { value = 2, description = "SOP''" }, SOP1_DEBUG = 3, SOP2_DEBUG = 4, CABLE_RESET = 5, EXT1 = 6, EXT2 = 7 } }
+RXSOP3OF4 = { bits = { lsb = 3 }, description = "Only three of four codes were correct" }
+RXSOPKINVALID = { bits = { lsb = 4, width = 3 }, description = "Number of the wrong code, 0 is none" }
+
+[RX_PAYSZR]
+description = "Size of received message"
+address_offset = 0x2C
+access = "read-only"
+RXPAYSZ = { bits = { lsb = 0, width = 10 }, description = "Number of bytes with header, without CRC" }
+
+[RXDR]
+description = "Received data"
+address_offset = 0x30
+access = "read-only"
+read_action = "modify"
+RXDATA = { bits = { lsb = 0, width = 8 } }
+
+[RX_ORDEXTR1]
+description = "Ordered set defined by user 1"
+address_offset = 0x34
+RXSOPX1 = { bits = { lsb = 0, width = 20 }, description = "Four codes by 5 bits, the lowest one is the first" }
+
+[RX_ORDEXTR2]
+description = "Ordered set defined by user 2"
+address_offset = 0x38
+RXSOPX2 = { bits = { lsb = 0, width = 20 }, description = "Four codes by 5 bits, the lowest one is the first" }

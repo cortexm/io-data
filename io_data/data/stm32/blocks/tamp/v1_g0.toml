@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# Tamper detection and backup registers of STM32G0. There are only 5 backup registers, and
+# they can't be erased by software. Internal tampers have numbers from 3.
+#
+# TAMP3 is only in G0Bx and G0C1 by headers, the manual doesn't say it. SVD doesn't have it.
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+description = "Tamper detection and backup registers"
+include = ["tamp_v1"]
+# tamp3: the third input
+features = ["tamp3"]
+ref = "RM0444 31.6"
+
+[variants]
+# only in imported chips
+g0 = []
+g0b = ["tamp3"]
+
+[CR1]
+TAMP3E = { bits = { lsb = 2 }, feature = "tamp3", description = "Enable, after the input is configured" }
+ITAMP3E = { bits = { lsb = 18 }, description = "Frequency of LSE" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Frequency of HSE" }
+ITAMP5E = { bits = { lsb = 20 }, description = "Overflow of calendar" }
+ITAMP6E = { bits = { lsb = 21 }, description = "Readout by the manufacturer" }
+
+[CR2]
+BKERASE = false
+TAMP3NOERASE = { bits = { lsb = 2 }, feature = "tamp3", description = "Backup registers are not erased", original = [{ ref = "RM0444 31.6.2", name = "TAMP3NOER" }] }
+TAMP3MSK = { bits = { lsb = 18 }, feature = "tamp3", description = "Flag is masked, event is only a trigger" }
+TAMP3TRG = { bits = { lsb = 26 }, feature = "tamp3", description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+
+[IER]
+TAMP3IE = { bits = { lsb = 2 }, feature = "tamp3" }
+ITAMPxIE = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[SR]
+TAMP3F = { bits = { lsb = 2 }, feature = "tamp3" }
+ITAMPxF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[MISR]
+TAMP3MF = { bits = { lsb = 2 }, feature = "tamp3" }
+ITAMPxMF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[SCR]
+CTAMP3F = { bits = { lsb = 2 }, feature = "tamp3" }
+CITAMPxF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[BKPxR]
+count = 5

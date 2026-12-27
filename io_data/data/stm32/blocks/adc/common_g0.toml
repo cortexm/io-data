@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# Common register of ADC of STM32G0, 0x308 after ADC1. LFMEN is only in headers, the manual
+# has the bit reserved.
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+description = "Common registers of ADC"
+include = ["adc_common_l0"]
+features = []
+ref = "RM0444 15.12.16"
+
+[[original]]
+header = ["stm32g0*"]
+extra = ["CCR.LFMEN"]
+
+[variants]
+# only in imported chips
+g0 = []
+
+[CCR]
+LFMEN = false
+VLCDEN = false
+TSEN = { feature = [], description = "Temperature sensor, without it channel 12 is DAC1_OUT1" }
+VBATEN = { bits = { lsb = 24 }, description = "Voltage of battery, without it channel 14 is DAC1_OUT2" }

@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: prefix of names removed, constants and descriptions are ours.
+#
+# FDCAN with fixed layout of the message RAM: 28 standard and 8 extended filters, 3 elements
+# in both RX FIFO, in TX event FIFO and in TX buffers, 0x350 bytes for each instance.
+# fdcan_h7 has a configurable RAM, other bits of flags and no RXGFC. Elements in the message
+# RAM are not described.
+#
+# CKDIV is only in FDCAN1 and it is for all instances. Headers have it as another peripheral
+# (FDCAN_CONFIG).
+#
+# By RM0444 Rev 6, not measured.
+
+description = "CAN FD controller"
+# ckdiv: divider of clock, only the first instance
+features = ["ckdiv"]
+ref = "RM0444 36.4"
+
+[[original]]
+svd = ["STM32G0*"]
+prefix = "FDCAN_"
+
+[variants]
+# only in imported chips
+g0 = ["ckdiv"]
+
+[CREL]
+description = "Release of the core"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x32141218
+DAY = { bits = { lsb = 0, width = 8 }, description = "Day, BCD" }
+MON = { bits = { lsb = 8, width = 8 }, description = "Month, BCD" }
+YEAR = { bits = { lsb = 16, width = 4 }, description = "Last digit of year" }
+SUBSTEP = { bits = { lsb = 20, width = 4 }, description = "Sub-step of release" }
+STEP = { bits = { lsb = 24, width = 4 }, description = "Step of release" }
+REL = { bits = { lsb = 28, width = 4 }, description = "Release" }
+
+[ENDN]
+description = "Test of endianness"
+address_offset = 0x04
+access = "read-only"
+reset_value = 0x87654321
+ETV = { bits = { lsb = 0, width = 32 }, description = "Always 0x87654321" }
+
+[DBTP]
+description = "Timing of data phase, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x0C
+reset_value = 0x00000A33
+DSJW = { bits = { lsb = 0, width = 4 }, description = "Synchronization jump width - 1" }
+DTSEG2 = { bits = { lsb = 4, width = 4 }, description = "Time after sample point - 1" }
+DTSEG1 = { bits = { lsb = 8, width = 5 }, description = "Time before sample point - 1" }
+DBRP = { bits = { lsb = 16, width = 5 }, description = "Divider of clock - 1" }
+TDC = { bits = { lsb = 23 }, description = "Compensation of transceiver delay" }
+
+[TEST]
+description = "Test, writable only with CCCR.TEST"
+address_offset = 0x10
+# RX is state of the pin
+reset_mask = 0xFFFFFF7F
+LBCK = { bits = { lsb = 4 }, description = "Loop back" }
+TX = { bits = { lsb = 5, width = 2 }, description = "Control of transmit pin", values = { CORE = 0, SAMPLE_POINT = 1, DOMINANT = 2, RECESSIVE = 3 } }
+RX = { bits = { lsb = 7 }, access = "read-only", description = "State of receive pin", values = { DOMINANT = 0, RECESSIVE = 1 } }
+
+[RWD]
+description = "Watchdog of message RAM"
+address_offset = 0x14
+WDC = { bits = { lsb = 0, width = 8 }, description = "Start value, 0 is disabled" }
+WDV = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "Counter" }
+
+[CCCR]
+description = "Control"
+address_offset = 0x18
+reset_value = 0x00000001
+INIT = { bits = { lsb = 0 }, description = "Initialization, no communication" }
+CCE = { bits = { lsb = 1 }, description = "Configuration can be changed, only with INIT" }
+ASM = { bits = { lsb = 2 }, description = "Restricted operation" }
+CSA = { bits = { lsb = 3 }, access = "read-only", description = "Clock can be stopped" }
+CSR = { bits = { lsb = 4 }, description = "Request to stop clock" }
+MON = { bits = { lsb = 5 }, description = "Bus monitoring" }
+DAR = { bits = { lsb = 6 }, description = "No automatic retransmission" }
+TEST = { bits = { lsb = 7 }, description = "Enable register TEST" }
+FDOE = { bits = { lsb = 8 }, description = "FD operation" }
+BRSE = { bits = { lsb = 9 }, description = "Bit rate switching" }
+PXHD = { bits = { lsb = 12 }, description = "No handling of protocol exception" }
+EFBI = { bits = { lsb = 13 }, description = "Edge filter during bus integration" }
+TXP = { bits = { lsb = 14 }, description = "Pause of 2 bits after each transmitted frame" }
+NISO = { bits = { lsb = 15 }, description = "Format of FD frame", values = { ISO = 0, BOSCH = 1 } }
+
+[NBTP]
+description = "Nominal timing, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x1C
+reset_value = 0x06000A03
+NTSEG2 = { bits = { lsb = 0, width = 7 }, description = "Time after sample point - 1" }
+NTSEG1 = { bits = { lsb = 8, width = 8 }, description = "Time before sample point - 1" }
+NBRP = { bits = { lsb = 16, width = 9 }, description = "Divider of clock - 1" }
+NSJW = { bits = { lsb = 25, width = 7 }, description = "Synchronization jump width - 1" }
+
+[TSCC]
+description = "Configuration of timestamp"
+address_offset = 0x20
+TSS = { bits = { lsb = 0, width = 2 }, description = "Source of timestamp", values = { ZERO = 0, INTERNAL = 1, EXTERNAL = { value = 2, description = "Counter of TIM3" } } }
+TCP = { bits = { lsb = 16, width = 4 }, description = "Divider of timestamp and timeout counters - 1" }
+
+[TSCV]
+description = "Timestamp, writing resets it"
+address_offset = 0x24
+TSC = { bits = { lsb = 0, width = 16 }, description = "Counter in bit times" }
+
+[TOCC]
+description = "Configuration of timeout"
+address_offset = 0x28
+reset_value = 0xFFFF0000
+ETOC = { bits = { lsb = 0 }, description = "Enable" }
+TOS = { bits = { lsb = 1, width = 2 }, description = "What controls the counter", values = { CONTINUOUS = 0, TX_EVENT_FIFO = 1, RX_FIFO0 = 2, RX_FIFO1 = 3 } }
+TOP = { bits = { lsb = 16, width = 16 }, description = "Start value of counter" }
+
+[TOCV]
+description = "Timeout, writing starts it again"
+address_offset = 0x2C
+reset_value = 0x0000FFFF
+TOC = { bits = { lsb = 0, width = 16 }, description = "Counter in bit times, runs down" }
+
+[ECR]
+description = "Counters of errors, reading clears CEL"
+address_offset = 0x40
+access = "read-only"
+read_action = "modify"
+TEC = { bits = { lsb = 0, width = 8 }, description = "Transmit errors" }
+REC = { bits = { lsb = 8, width = 7 }, description = "Receive errors" }
+RP = { bits = { lsb = 15 }, description = "Receive errors reached 128" }
+CEL = { bits = { lsb = 16, width = 8 }, description = "All protocol errors, cleared by reading" }
+
+[PSR]
+description = "Status, reading changes LEC, DLEC, RESI, RBRS, REDL and PXE"
+address_offset = 0x44
+access = "read-only"
+read_action = "modify"
+reset_value = 0x00000707
+LEC = { bits = { lsb = 0, width = 3 }, description = "Last error, reading sets NO_CHANGE", values = { NONE = 0, STUFF = 1, FORM = 2, ACK = 3, BIT1 = 4, BIT0 = 5, CRC = 6, NO_CHANGE = 7 } }
+ACT = { bits = { lsb = 3, width = 2 }, description = "Activity", values = { SYNCHRONIZING = 0, IDLE = 1, RECEIVER = 2, TRANSMITTER = 3 } }
+EP = { bits = { lsb = 5 }, description = "Error passive" }
+EW = { bits = { lsb = 6 }, description = "One of error counters reached 96" }
+BO = { bits = { lsb = 7 }, description = "Bus off" }
+DLEC = { bits = { lsb = 8, width = 3 }, description = "Last error in data phase, reading sets NO_CHANGE", values = { NONE = 0, STUFF = 1, FORM = 2, ACK = 3, BIT1 = 4, BIT0 = 5, CRC = 6, NO_CHANGE = 7 } }
+RESI = { bits = { lsb = 11 }, description = "ESI of last received FD message, cleared by reading" }
+RBRS = { bits = { lsb = 12 }, description = "BRS of last received FD message, cleared by reading" }
+REDL = { bits = { lsb = 13 }, description = "FD message received, cleared by reading" }
+PXE = { bits = { lsb = 14 }, description = "Protocol exception, cleared by reading" }
+TDCV = { bits = { lsb = 16, width = 7 }, description = "Position of secondary sample point" }
+
+[TDCR]
+description = "Compensation of transmitter delay, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x48
+TDCF = { bits = { lsb = 0, width = 7 }, description = "Filter window" }
+TDCO = { bits = { lsb = 8, width = 7 }, description = "Offset of secondary sample point" }
+
+[IR]
+description = "Flags, cleared by writing 1"
+address_offset = 0x50
+write_action = "oneToClear"
+RF0N = { bits = { lsb = 0 }, description = "New message in RX FIFO 0" }
+RF0F = { bits = { lsb = 1 }, description = "RX FIFO 0 is full" }
+RF0L = { bits = { lsb = 2 }, description = "Message for RX FIFO 0 is lost" }
+RF1N = { bits = { lsb = 3 }, description = "New message in RX FIFO 1" }
+RF1F = { bits = { lsb = 4 }, description = "RX FIFO 1 is full" }
+RF1L = { bits = { lsb = 5 }, description = "Message for RX FIFO 1 is lost" }
+HPM = { bits = { lsb = 6 }, description = "High priority message" }
+TC = { bits = { lsb = 7 }, description = "Transmission completed" }
+TCF = { bits = { lsb = 8 }, description = "Cancellation of transmission finished" }
+TFE = { bits = { lsb = 9 }, description = "TX FIFO is empty" }
+TEFN = { bits = { lsb = 10 }, description = "New element in TX event FIFO" }
+TEFF = { bits = { lsb = 11 }, description = "TX event FIFO is full" }
+TEFL = { bits = { lsb = 12 }, description = "Element of TX event FIFO is lost" }
+TSW = { bits = { lsb = 13 }, description = "Timestamp overflow" }
+MRAF = { bits = { lsb = 14 }, description = "Failed access to message RAM" }
+TOO = { bits = { lsb = 15 }, description = "Timeout" }
+ELO = { bits = { lsb = 16 }, description = "Overflow of ECR.CEL" }
+EP = { bits = { lsb = 17 }, description = "Error passive changed" }
+EW = { bits = { lsb = 18 }, description = "Error warning changed" }
+BO = { bits = { lsb = 19 }, description = "Bus off changed" }
+WDI = { bits = { lsb = 20 }, description = "Watchdog of message RAM" }
+PEA = { bits = { lsb = 21 }, description = "Protocol error in arbitration phase" }
+PED = { bits = { lsb = 22 }, description = "Protocol error in data phase" }
+ARA = { bits = { lsb = 23 }, description = "Access to reserved address" }
+
+[IE]
+description = "Interrupts"
+address_offset = 0x54
+RF0NE = { bits = { lsb = 0 }, description = "Interrupt by RF0N" }
+RF0FE = { bits = { lsb = 1 }, description = "Interrupt by RF0F" }
+RF0LE = { bits = { lsb = 2 }, description = "Interrupt by RF0L" }
+RF1NE = { bits = { lsb = 3 }, description = "Interrupt by RF1N" }
+RF1FE = { bits = { lsb = 4 }, description = "Interrupt by RF1F" }
+RF1LE = { bits = { lsb = 5 }, description = "Interrupt by RF1L" }
+HPME = { bits = { lsb = 6 }, description = "Interrupt by HPM" }
+TCE = { bits = { lsb = 7 }, description = "Interrupt by TC" }
+TCFE = { bits = { lsb = 8 }, description = "Interrupt by TCF" }
+TFEE = { bits = { lsb = 9 }, description = "Interrupt by TFE" }
+TEFNE = { bits = { lsb = 10 }, description = "Interrupt by TEFN" }
+TEFFE = { bits = { lsb = 11 }, description = "Interrupt by TEFF" }
+TEFLE = { bits = { lsb = 12 }, description = "Interrupt by TEFL" }
+TSWE = { bits = { lsb = 13 }, description = "Interrupt by TSW" }
+MRAFE = { bits = { lsb = 14 }, description = "Interrupt by MRAF" }
+TOOE = { bits = { lsb = 15 }, description = "Interrupt by TOO" }
+ELOE = { bits = { lsb = 16 }, description = "Interrupt by ELO" }
+EPE = { bits = { lsb = 17 }, description = "Interrupt by EP" }
+EWE = { bits = { lsb = 18 }, description = "Interrupt by EW" }
+BOE = { bits = { lsb = 19 }, description = "Interrupt by BO" }
+WDIE = { bits = { lsb = 20 }, description = "Interrupt by WDI" }
+PEAE = { bits = { lsb = 21 }, description = "Interrupt by PEA" }
+PEDE = { bits = { lsb = 22 }, description = "Interrupt by PED" }
+ARAE = { bits = { lsb = 23 }, description = "Interrupt by ARA" }
+
+[ILS]
+description = "Interrupt line of each group of flags, 0 or 1"
+address_offset = 0x58
+RXFIFO0 = { bits = { lsb = 0 }, description = "RF0N, RF0F and RF0L" }
+RXFIFO1 = { bits = { lsb = 1 }, description = "RF1N, RF1F and RF1L" }
+SMSG = { bits = { lsb = 2 }, description = "HPM, TC and TCF" }
+TFERR = { bits = { lsb = 3 }, description = "TFE, TEFN, TEFF and TEFL" }
+MISC = { bits = { lsb = 4 }, description = "TSW, MRAF and TOO" }
+BERR = { bits = { lsb = 5 }, description = "ELO and EP" }
+PERR = { bits = { lsb = 6 }, description = "EW, BO, WDI, PEA, PED and ARA" }
+
+[ILE]
+description = "Enable interrupt lines"
+address_offset = 0x5C
+EINT = { bits = { lsb = 0, count = 2 }, description = "Enable the line" }
+
+[RXGFC]
+description = "Global filter, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x80
+RRFE = { bits = { lsb = 0 }, description = "Reject remote frames with extended ID" }
+RRFS = { bits = { lsb = 1 }, description = "Reject remote frames with standard ID" }
+ANFE = { bits = { lsb = 2, width = 2 }, description = "Frames with extended ID which don't match any filter", values = { RX_FIFO0 = 0, RX_FIFO1 = 1, REJECT = 2 } }
+ANFS = { bits = { lsb = 4, width = 2 }, description = "Frames with standard ID which don't match any filter", values = { RX_FIFO0 = 0, RX_FIFO1 = 1, REJECT = 2 } }
+F1OM = { bits = { lsb = 8 }, description = "RX FIFO 1 when it is full", values = { BLOCKING = 0, OVERWRITE = 1 } }
+F0OM = { bits = { lsb = 9 }, description = "RX FIFO 0 when it is full", values = { BLOCKING = 0, OVERWRITE = 1 } }
+LSS = { bits = { lsb = 16, width = 5 }, description = "Number of standard filters, at most 28" }
+LSE = { bits = { lsb = 24, width = 4 }, description = "Number of extended filters, at most 8" }
+
+[XIDAM]
+description = "Mask of extended ID, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0x84
+reset_value = 0x1FFFFFFF
+EIDM = { bits = { lsb = 0, width = 29 } }
+
+[HPMS]
+description = "Last high priority message"
+address_offset = 0x88
+access = "read-only"
+BIDX = { bits = { lsb = 0, width = 3 }, description = "Index of element in FIFO" }
+MSI = { bits = { lsb = 6, width = 2 }, description = "Where the message is", values = { NONE = 0, OVERRUN = 1, RX_FIFO0 = 2, RX_FIFO1 = 3 } }
+FIDX = { bits = { lsb = 8, width = 5 }, description = "Index of matching filter" }
+FLST = { bits = { lsb = 15 }, description = "Which filters", values = { STANDARD = 0, EXTENDED = 1 } }
+
+[RXF0S]
+description = "Status of RX FIFO 0"
+address_offset = 0x90
+access = "read-only"
+F0FL = { bits = { lsb = 0, width = 4 }, description = "Number of elements in FIFO" }
+F0GI = { bits = { lsb = 8, width = 2 }, description = "Get index" }
+F0PI = { bits = { lsb = 16, width = 2 }, description = "Put index" }
+F0F = { bits = { lsb = 24 }, description = "FIFO is full" }
+RF0L = { bits = { lsb = 25 }, description = "Message is lost, copy of IR.RF0L" }
+
+[RXF0A]
+description = "Acknowledge of RX FIFO 0"
+address_offset = 0x94
+F0AI = { bits = { lsb = 0, width = 3 }, description = "Index of the last element read" }
+
+[RXF1S]
+description = "Status of RX FIFO 1"
+address_offset = 0x98
+access = "read-only"
+F1FL = { bits = { lsb = 0, width = 4 }, description = "Number of elements in FIFO" }
+F1GI = { bits = { lsb = 8, width = 2 }, description = "Get index" }
+F1PI = { bits = { lsb = 16, width = 2 }, description = "Put index" }
+F1F = { bits = { lsb = 24 }, description = "FIFO is full" }
+RF1L = { bits = { lsb = 25 }, description = "Message is lost, copy of IR.RF1L" }
+
+[RXF1A]
+description = "Acknowledge of RX FIFO 1"
+address_offset = 0x9C
+F1AI = { bits = { lsb = 0, width = 3 }, description = "Index of the last element read" }
+
+[TXBC]
+description = "Configuration of TX buffers, writable only with CCCR.CCE and CCCR.INIT"
+address_offset = 0xC0
+TFQM = { bits = { lsb = 24 }, description = "Mode", values = { FIFO = 0, QUEUE = 1 } }
+
+[TXFQS]
+description = "Status of TX FIFO or queue"
+address_offset = 0xC4
+access = "read-only"
+reset_value = 0x00000003
+TFFL = { bits = { lsb = 0, width = 3 }, description = "Number of free elements in FIFO" }
+TFGI = { bits = { lsb = 8, width = 2 }, description = "Get index of FIFO" }
+TFQPI = { bits = { lsb = 16, width = 2 }, description = "Put index" }
+TFQF = { bits = { lsb = 21 }, description = "FIFO or queue is full" }
+
+[TXBRP]
+description = "Pending requests for transmission"
+address_offset = 0xC8
+access = "read-only"
+TRP = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer" }
+
+[TXBAR]
+description = "Requests for transmission"
+address_offset = 0xCC
+write_action = "oneToSet"
+AR = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer, writing 0 has no effect" }
+
+[TXBCR]
+description = "Requests for cancellation of transmission"
+address_offset = 0xD0
+write_action = "oneToSet"
+CR = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer, writing 0 has no effect" }
+
+[TXBTO]
+description = "Transmitted buffers"
+address_offset = 0xD4
+access = "read-only"
+TO = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer" }
+
+[TXBCF]
+description = "Buffers with finished cancellation"
+address_offset = 0xD8
+access = "read-only"
+CF = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer" }
+
+[TXBTIE]
+description = "Interrupt IR.TC of each buffer"
+address_offset = 0xDC
+TIE = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer" }
+
+[TXBCIE]
+description = "Interrupt IR.TCF of each buffer"
+address_offset = 0xE0
+CFIE = { bits = { lsb = 0, width = 3 }, description = "Bit for each buffer" }
+
+[TXEFS]
+description = "Status of TX event FIFO"
+address_offset = 0xE4
+access = "read-only"
+EFFL = { bits = { lsb = 0, width = 3 }, description = "Number of elements in FIFO" }
+EFGI = { bits = { lsb = 8, width = 2 }, description = "Get index" }
+EFPI = { bits = { lsb = 16, width = 2 }, description = "Put index" }
+EFF = { bits = { lsb = 24 }, description = "FIFO is full" }
+TEFL = { bits = { lsb = 25 }, description = "Element is lost, copy of IR.TEFL" }
+
+[TXEFA]
+description = "Acknowledge of TX event FIFO"
+address_offset = 0xE8
+EFAI = { bits = { lsb = 0, width = 2 }, description = "Index of the last element read" }
+
+[CKDIV]
+description = "Divider of kernel clock of all instances, writable only with CCCR.CCE"
+address_offset = 0x100
+feature = "ckdiv"
+PDIV = { bits = { lsb = 0, width = 4 }, values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV6 = 3, DIV8 = 4, DIV10 = 5, DIV12 = 6, DIV14 = 7, DIV16 = 8, DIV18 = 9, DIV20 = 10, DIV22 = 11, DIV24 = 12, DIV26 = 13, DIV28 = 14, DIV30 = 15 } }

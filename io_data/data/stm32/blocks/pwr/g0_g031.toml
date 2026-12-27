@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G031 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# PWR of G030, G031, G041, G050, G051 and G061: as pwr_g0_g071, also without pin WKUP5 and
+# with less pins of ports C and D.
+#
+# By RM0444 Rev 6 and RM0454, pins by headers, not measured.
+
+include = ["pwr_g0_g071"]
+features = ["pvd", "vddio2", "usv"]
+original = []
+
+[variants]
+# only in imported chips
+g030 = []
+g031 = ["pvd"]
+
+[CR3.EWUP]
+bits = { skip = [3, 5] }
+
+[CR4.WP]
+bits = { skip = [3, 5] }
+
+[SR1.WUF]
+bits = { skip = [3, 5] }
+
+[SCR.CWUF]
+bits = { skip = [3, 5] }
+
+[PUCRx]
+description = "Pull-ups of ports A and B, used when CR3.APC is set. PDCRx has priority"
+count = 2
+
+[PDCRx]
+description = "Pull-downs of ports A and B, used when CR3.APC is set"
+count = 2
+
+[PUCRC]
+description = "Pull-ups of port C, used when CR3.APC is set. PDCRC has priority"
+address_offset = 0x30
+PU = { bits = { lsb = 6, count = 10, first = 6, skip = [8, 9, 10, 11, 12] } }
+
+[PDCRC]
+description = "Pull-downs of port C, used when CR3.APC is set"
+address_offset = 0x34
+PD = { bits = { lsb = 6, count = 10, first = 6, skip = [8, 9, 10, 11, 12] } }
+
+[PUCRD.PU]
+bits = { count = 4, skip = [] }
+
+[PDCRD.PD]
+bits = { count = 4, skip = [] }

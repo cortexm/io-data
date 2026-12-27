@@ -11,11 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 132 MCUs of F0, F2, F3, F4,
-F7, L0, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
-not reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and
-of clocks only the limit of the core (H7 all limits). All 142 chips have pins and their alternate
-functions, by `STM32_open_pin_data`, a half of the tables is compared with datasheets.
+limits of clocks, by manuals and datasheets (not measured). Other 144 MCUs of F0, F2, F3, F4,
+F7, G0, L0, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by
+`tools/importer.py`, not reviewed, all of them have all peripherals, DMA requests, memories and
+vendor values, and of clocks only the limit of the core (H7 all limits). All 154 chips have pins
+and their alternate functions, by `STM32_open_pin_data`, a half of the tables is compared with
+datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -927,6 +928,27 @@ L0x3, peripherals and bits of the biggest MCU in all of them. What is doubtful:
   there. `STM32_open_pin_data` has 6 KB for one of them.
 - `PB12` of Cat.5 has `LCD_VLCD2` in CubeMX, by RM0367 10.2.2 it is `LCD_VLCD1`.
 
+G0 (12 MCUs) is complete, by RM0444 (G0x1) and RM0454 (G0x0). There are four silicons: G03x and
+G041 (DEV_ID 0x466), G05x and G061 (0x456), G07x and G081 (0x460), G0Bx and G0C1 (0x467). Block
+and features of each peripheral are given by the manual, as in F7. New blocks have suffix `_g0`,
+the ones which are not only for G0 are `fdcan_v1`, `ucpd_v1`, `usb_v2` and `usart_v3_basic`
+(USART without FIFO). G0C1, G031, G0B0 and G070 were compared with their manuals, 7 MCUs with
+headers and 4 with SVD. What is doubtful:
+
+- `EXTI.RTSR2` to `FPR2` of G0B1 and G0C1 are at 0x28 to 0x38 in RM0444 and SVD, at 0x20 to 0x30
+  in headers, and HAL uses these. Our data have the ones of the manual. To be measured.
+- `UCPD.CFGR3` and `CR.CCxVCONNEN` are only in SVD, `CR.DBATTEN` isn't in headers.
+- `USB.CNTR.L1XACT` is only in headers, our data don't have it.
+- `PWR.PUCRD.PU7` and `PDCRD.PD7` of G0Bx and G0C1 are missing in headers, the pin exists.
+- `PWR.CR2.USV` is needed by USB only by HAL drivers.
+- `OR1.OCREF_CLR` of timers has 2 bits only in G0B1 and G0C1 by headers, our data have 2 bits
+  everywhere. The same with widths of page numbers in FLASH, `MCOSEL` and `MCOPRE`.
+- `ITLINE11` of SYSCFG has channels 6 and 7 of DMA1 also in G03x and G041, which have 5 of them.
+- Only MCUs with comparators have their bits in timers, headers have them in all.
+- Number of channels of DMAMUX is by table 54 of RM0444 and by headers.
+- `AF3` of UCPD and `AF5` of SPI1 are in the HAL driver, but not in `STM32_open_pin_data`.
+- CubeMX has `TIM1_BK`, `RTC_TAMP_IN1` and `CRS1_SYNC`, our data have the names of other series.
+
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
 
@@ -974,9 +996,9 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
   doesn't say it.
 
 Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
-of each table says with which ones. 19 of 40 tables have no datasheet here (F042, F303x8, F373,
-small F4, F42x, F446, L0, L100xC, and L4 except of L47x and L4+). Peripheral and number of each function
-were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
+of each table says with which ones. 23 of 44 tables have no datasheet here (F042, F303x8, F373,
+small F4, F42x, F446, G0, L0, L100xC, and L4 except of L47x and L4+). Peripheral and number of each
+function were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
 
 - CubeMX has `EVENTOUT` at PC13 to PC15 and PI8 of F405 to F417, DS8626 doesn't, our data
   neither.

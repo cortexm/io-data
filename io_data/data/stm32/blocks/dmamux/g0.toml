@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: channels as arrays, constants and descriptions are ours.
+#
+# DMAMUX of G0Bx and G0C1, channels 0 to 6 are for DMA1 and 7 to 11 for DMA2. MCUs with
+# only one DMA have dmamux_g0_7ch.
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+description = "DMA request multiplexer"
+include = ["dmamux_h7"]
+ref = "RM0444 11.6"
+original = []
+
+[variants]
+# only in imported chips
+g0b1 = []
+
+[CxCR]
+count = 12
+SYNC_ID = { bits = { width = 5 } }
+
+[CSR]
+SOF = { bits = { count = 12 } }
+
+[CFR]
+CSOF = { bits = { count = 12 } }
+
+[RGxCR]
+count = 4
+SIG_ID = { bits = { width = 5 } }
+
+[RGSR]
+OF = { bits = { count = 4 } }
+
+[RGCFR]
+COF = { bits = { count = 4 } }

@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# Full speed USB device and host (USB_DRD in headers). It isn't compatible with usb_v1:
+# endpoints are also channels of the host, registers have 32 bits, and the table of buffers
+# is always at the beginning of the packet memory, with 32 bits for each buffer. The table
+# is not described here.
+#
+# By RM0444 Rev 6, not measured.
+
+description = "Full speed USB device and host"
+features = []
+ref = "RM0444 37.6"
+
+[variants]
+# only in imported chips
+g0 = []
+
+# Hardware changes these registers, too. A bit which is not to be changed is written as 1
+# (VTxX, ERR_xX, THREE_ERR_xX) or as 0 (STATxX, DTOGxX).
+# SETUP has r in RM0444, but by its text the host writes it.
+[CHEPxR]
+description = "Endpoint or channel of host"
+address_offset = 0x00
+count = 8
+EA = { bits = { lsb = 0, width = 4 }, description = "Address of endpoint" }
+STATTX = { bits = { lsb = 4, width = 2 }, write_action = "oneToToggle", description = "Response to IN, or state of OUT channel, changed by hardware after each packet", values = { DISABLED = 0, STALL = 1, NAK = 2, VALID = 3 } }
+DTOGTX = { bits = { lsb = 6 }, write_action = "oneToToggle", description = "DATA0 or DATA1 of the next transmitted packet, or used buffer" }
+VTTX = { bits = { lsb = 7 }, write_action = "zeroToClear", description = "Packet was transmitted" }
+EPKIND = { bits = { lsb = 8 }, description = "Double buffer of a bulk endpoint, or only an empty OUT packet is accepted by a control one" }
+UTYPE = { bits = { lsb = 9, width = 2 }, description = "Type of endpoint", values = { BULK = 0, CONTROL = 1, ISO = 2, INTERRUPT = 3 } }
+SETUP = { bits = { lsb = 11 }, description = "Received packet is SETUP, or the host sends SETUP" }
+STATRX = { bits = { lsb = 12, width = 2 }, write_action = "oneToToggle", description = "Response to OUT, or state of IN channel, changed by hardware after each packet", values = { DISABLED = 0, STALL = 1, NAK = 2, VALID = 3 } }
+DTOGRX = { bits = { lsb = 14 }, write_action = "oneToToggle", description = "DATA0 or DATA1 of the next received packet, or used buffer" }
+VTRX = { bits = { lsb = 15 }, write_action = "zeroToClear", description = "Packet was received" }
+DEVADDR = { bits = { lsb = 16, width = 7 }, description = "Address of device, only host" }
+NAK = { bits = { lsb = 23 }, write_action = "zeroToClear", description = "Device answered NAK, only host" }
+LS_EP = { bits = { lsb = 24 }, description = "Low speed device behind a hub, only host" }
+ERR_TX = { bits = { lsb = 25 }, write_action = "zeroToClear", description = "Error of OUT or SETUP, only host" }
+ERR_RX = { bits = { lsb = 26 }, write_action = "zeroToClear", description = "Error of IN, only host" }
+THREE_ERR_TX = { bits = { lsb = 27, width = 2 }, write_action = "zeroToClear", description = "Three errors of OUT or SETUP, only host", values = { NONE = 0, TIMEOUT = 1, DATA = 2, PROTOCOL = 3 } }
+THREE_ERR_RX = { bits = { lsb = 29, width = 2 }, write_action = "zeroToClear", description = "Three errors of IN, only host", values = { NONE = 0, TIMEOUT = 1, DATA = 2, PROTOCOL = 3 } }
+
+[CNTR]
+description = "Control and interrupts"
+address_offset = 0x40
+reset_value = 0x00000003
+USBRST = { bits = { lsb = 0 }, description = "Reset of USB as a device, or reset of the bus as a host" }
+PDWN = { bits = { lsb = 1 }, description = "Transceiver is off" }
+SUSPRDY = { bits = { lsb = 2 }, access = "read-only", description = "Suspend is active, cleared by wake up" }
+SUSPEN = { bits = { lsb = 3 }, description = "Suspend, for a device set after ISTR.SUSP" }
+L2RES = { bits = { lsb = 4 }, description = "Signal resume from suspend (L2)" }
+L1RES = { bits = { lsb = 5 }, description = "Signal resume from L1, cleared by hardware" }
+L1REQM = { bits = { lsb = 7 }, description = "Interrupt by ISTR.L1REQ" }
+ESOFM = { bits = { lsb = 8 }, description = "Interrupt by ISTR.ESOF" }
+SOFM = { bits = { lsb = 9 }, description = "Interrupt by ISTR.SOF" }
+RST_DCONM = { bits = { lsb = 10 }, description = "Interrupt by ISTR.RST_DCON" }
+SUSPM = { bits = { lsb = 11 }, description = "Interrupt by ISTR.SUSP" }
+WKUPM = { bits = { lsb = 12 }, description = "Interrupt by ISTR.WKUP" }
+ERRM = { bits = { lsb = 13 }, description = "Interrupt by ISTR.ERR" }
+PMAOVRM = { bits = { lsb = 14 }, description = "Interrupt by ISTR.PMAOVR" }
+CTRM = { bits = { lsb = 15 }, description = "Interrupt by ISTR.CTR" }
+THR512M = { bits = { lsb = 16 }, description = "Interrupt by ISTR.THR512" }
+HOST = { bits = { lsb = 31 }, description = "Mode, set before USB is enabled", values = { DEVICE = 0, HOST = 1 } }
+
+[ISTR]
+description = "Interrupt status, cleared by writing 0"
+address_offset = 0x44
+IDN = { bits = { lsb = 0, width = 4 }, access = "read-only", description = "Number of the endpoint or channel which has CTR" }
+DIR = { bits = { lsb = 4 }, access = "read-only", description = "Direction of CTR", values = { TX = 0, RX = { value = 1, description = "Or both" } } }
+L1REQ = { bits = { lsb = 7 }, write_action = "zeroToClear", description = "Host requested L1 and it was acknowledged" }
+ESOF = { bits = { lsb = 8 }, write_action = "zeroToClear", description = "Expected SOF was not received" }
+SOF = { bits = { lsb = 9 }, write_action = "zeroToClear", description = "Start of frame" }
+RST_DCON = { bits = { lsb = 10 }, write_action = "zeroToClear", description = "Reset by the host, or a device was connected or disconnected" }
+SUSP = { bits = { lsb = 11 }, write_action = "zeroToClear", description = "Nothing was received for 3 ms" }
+WKUP = { bits = { lsb = 12 }, write_action = "zeroToClear", description = "Activity in suspend" }
+ERR = { bits = { lsb = 13 }, write_action = "zeroToClear", description = "Error of the last packet" }
+PMAOVR = { bits = { lsb = 14 }, write_action = "zeroToClear", description = "Packet memory was not ready in time" }
+CTR = { bits = { lsb = 15 }, access = "read-only", description = "Packet was transferred, cleared in CHEPxR" }
+THR512 = { bits = { lsb = 16 }, write_action = "zeroToClear", description = "512 bytes of an isochronous packet were transferred" }
+DCON_STAT = { bits = { lsb = 29 }, access = "read-only", description = "Device is connected, only host" }
+LS_DCON = { bits = { lsb = 30 }, access = "read-only", description = "Low speed device is connected, only host" }
+
+[FNR]
+description = "Number of frame"
+address_offset = 0x48
+access = "read-only"
+# state of pins and the last number aren't defined
+reset_mask = 0xFFFFF000
+FN = { bits = { lsb = 0, width = 11 }, description = "Number from the last SOF" }
+LSOF = { bits = { lsb = 11, width = 2 }, description = "Number of lost SOF" }
+LCK = { bits = { lsb = 13 }, description = "Two SOF were received after reset or resume" }
+RXDM = { bits = { lsb = 14 }, description = "State of pin D-" }
+RXDP = { bits = { lsb = 15 }, description = "State of pin D+" }
+
+[DADDR]
+description = "Address of device"
+address_offset = 0x4C
+ADD = { bits = { lsb = 0, width = 7 }, description = "Address from the host, 0 as a host" }
+EF = { bits = { lsb = 7 }, description = "Enable" }
+
+[LPMCSR]
+description = "Link power management"
+address_offset = 0x54
+LPMEN = { bits = { lsb = 0 }, description = "Enable" }
+LPMACK = { bits = { lsb = 1 }, description = "Answer to a valid LPM token", values = { NYET = 0, ACK = 1 } }
+REMWAKE = { bits = { lsb = 3 }, access = "read-only", description = "Remote wake up from the last acknowledged token" }
+BESL = { bits = { lsb = 4, width = 4 }, access = "read-only", description = "BESL from the last acknowledged token" }
+
+# only one of modes DCD, PD and SD can be enabled
+[BCDR]
+description = "Detection of a charger"
+address_offset = 0x58
+# results of detection depend on pins
+reset_mask = 0xFFFFFF0F
+BCDEN = { bits = { lsb = 0 }, description = "Enable" }
+DCDEN = { bits = { lsb = 1 }, description = "Detection of contact of data lines (DCD)" }
+PDEN = { bits = { lsb = 2 }, description = "Primary detection (PD)" }
+SDEN = { bits = { lsb = 3 }, description = "Secondary detection (SD)" }
+DCDET = { bits = { lsb = 4 }, access = "read-only", description = "Contact of data lines was detected" }
+PDET = { bits = { lsb = 5 }, access = "read-only", description = "Port supports BCD (ACA, CDP or DCP)" }
+SDET = { bits = { lsb = 6 }, access = "read-only", description = "Kind of port", values = { CDP = 0, DCP = 1 } }
+PS2DET = { bits = { lsb = 7 }, access = "read-only", description = "D- is pulled high, PS2 port or a proprietary charger" }
+DPPU_DPD = { bits = { lsb = 15 }, description = "Pull-up of D+ as a device, pull-downs of both lines as a host" }

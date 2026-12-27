@@ -1,0 +1,210 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: names and bits fixed, constants and descriptions are ours.
+#
+# The third generation of EXTI: pending flags are separate for each edge, sources of
+# lines are here and not in SYSCFG. Lines without RTSR and FTSR are direct, their flag is in
+# the peripheral.
+#
+# Lines which are not only for one feature: 0 to 15 are pins, 19 RTC, 21 TAMP, 23 I2C1,
+# 25 USART1 and 31 LSE security system.
+#
+# Reset value of IMR1 has all direct lines, IMR2 only the ones of G0B1 and G0C1.
+#
+# Addresses of RTSR2 to FPR2 are doubtful: they are at 0x28 to 0x38 in the manual and in SVD
+# files, but at 0x20 to 0x30 in headers, and HAL drivers use these.
+#
+# By RM0444 Rev 6 and RM0454, features also by headers, not measured.
+
+description = "Extended interrupts and events"
+# pvd: line 16
+# comp: lines 17 and 18 of COMP1 and COMP2
+# comp3: line 20 of COMP3, 34 of monitor of VDDIO2 and 35 of LPUART2, only G0B1 and G0C1
+# usart2: line 26 of USART2, G07x and bigger
+# usart3: lines 22 of I2C2, 24 of USART3 and 36 of USB, only G0Bx and G0C1
+# lp: lines 28 of LPUART1, 29 of LPTIM1 and 30 of LPTIM2, only G0x1
+# ucpd: lines 27 of CEC, 32 of UCPD1 and 33 of UCPD2, only G071, G081, G0B1 and G0C1
+# imr2: masks of lines 32 and higher
+features = ["pvd", "comp", "comp3", "usart2", "usart3", "lp", "ucpd", "imr2"]
+ref = "RM0444 13.5"
+
+[[original]]
+svd = ["STM32G0*"]
+extra = ["EMR1.EM2[024]"]
+name = { "RTSR2.RT34" = "RT2", "FTSR2.FT34" = "FT2", "SWIER2.SWI34" = "SWI2", "RPR2.RPIF34" = "RPIF2", "FPR2.FPIF34" = "FPIF2" }
+
+[variants]
+# only in imported chips
+g030 = []
+g031 = ["pvd", "lp"]
+g051 = ["pvd", "comp", "lp"]
+g070 = ["usart2"]
+g071 = ["pvd", "comp", "usart2", "lp", "ucpd", "imr2"]
+g0b0 = ["usart2", "usart3", "imr2"]
+g0b1 = ["pvd", "comp", "comp3", "usart2", "usart3", "lp", "ucpd", "imr2"]
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 16 }, description = "Rising edge of line x" }
+RT16 = { bits = { lsb = 16 }, feature = "pvd" }
+RT17 = { bits = { lsb = 17 }, feature = "comp" }
+RT18 = { bits = { lsb = 18 }, feature = "comp" }
+RT20 = { bits = { lsb = 20 }, feature = "comp3" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 16 }, description = "Falling edge of line x" }
+FT16 = { bits = { lsb = 16 }, feature = "pvd" }
+FT17 = { bits = { lsb = 17 }, feature = "comp" }
+FT18 = { bits = { lsb = 18 }, feature = "comp" }
+FT20 = { bits = { lsb = 20 }, feature = "comp3" }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 16 }, description = "Event of line x" }
+SWI16 = { bits = { lsb = 16 }, feature = "pvd" }
+SWI17 = { bits = { lsb = 17 }, feature = "comp" }
+SWI18 = { bits = { lsb = 18 }, feature = "comp" }
+SWI20 = { bits = { lsb = 20 }, feature = "comp3" }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 16 }, description = "Rising edge of line x" }
+RPIF16 = { bits = { lsb = 16 }, feature = "pvd" }
+RPIF17 = { bits = { lsb = 17 }, feature = "comp" }
+RPIF18 = { bits = { lsb = 18 }, feature = "comp" }
+RPIF20 = { bits = { lsb = 20 }, feature = "comp3" }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 16 }, description = "Falling edge of line x" }
+FPIF16 = { bits = { lsb = 16 }, feature = "pvd" }
+FPIF17 = { bits = { lsb = 17 }, feature = "comp" }
+FPIF18 = { bits = { lsb = 18 }, feature = "comp" }
+FPIF20 = { bits = { lsb = 20 }, feature = "comp3" }
+
+[RTSR2]
+description = "Rising edge of lines, part 2"
+address_offset = 0x28
+feature = "comp3"
+RT34 = { bits = { lsb = 2 } }
+
+[FTSR2]
+description = "Falling edge of lines, part 2"
+address_offset = 0x2C
+feature = "comp3"
+FT34 = { bits = { lsb = 2 } }
+
+[SWIER2]
+description = "Rising edge by software, part 2, cleared by hardware"
+address_offset = 0x30
+feature = "comp3"
+SWI34 = { bits = { lsb = 2 } }
+
+[RPR2]
+description = "Pending rising edges, part 2, cleared by writing 1"
+address_offset = 0x34
+feature = "comp3"
+write_action = "oneToClear"
+RPIF34 = { bits = { lsb = 2 } }
+
+[FPR2]
+description = "Pending falling edges, part 2, cleared by writing 1"
+address_offset = 0x38
+feature = "comp3"
+write_action = "oneToClear"
+FPIF34 = { bits = { lsb = 2 } }
+
+# ports which the MCU doesn't have can't be used
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+reset_value = 0xFFF80000
+IM = { bits = { lsb = 0, count = 16 }, description = "Interrupt of line x" }
+IM16 = { bits = { lsb = 16 }, feature = "pvd" }
+IM17 = { bits = { lsb = 17 }, feature = "comp" }
+IM18 = { bits = { lsb = 18 }, feature = "comp" }
+IM19 = { bits = { lsb = 19 } }
+IM20 = { bits = { lsb = 20 }, feature = "comp3" }
+IM21 = { bits = { lsb = 21 } }
+IM22 = { bits = { lsb = 22 }, feature = "usart3" }
+IM23 = { bits = { lsb = 23 } }
+IM24 = { bits = { lsb = 24 }, feature = "usart3" }
+IM25 = { bits = { lsb = 25 } }
+IM26 = { bits = { lsb = 26 }, feature = "usart2" }
+IM27 = { bits = { lsb = 27 }, feature = "ucpd" }
+IM28 = { bits = { lsb = 28 }, feature = "lp" }
+IM29 = { bits = { lsb = 29 }, feature = "lp" }
+IM30 = { bits = { lsb = 30 }, feature = "lp" }
+IM31 = { bits = { lsb = 31 } }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 16 }, description = "Event of line x" }
+EM16 = { bits = { lsb = 16 }, feature = "pvd" }
+EM17 = { bits = { lsb = 17 }, feature = "comp" }
+EM18 = { bits = { lsb = 18 }, feature = "comp" }
+EM19 = { bits = { lsb = 19 } }
+EM20 = { bits = { lsb = 20 }, feature = "comp3" }
+EM21 = { bits = { lsb = 21 } }
+EM22 = { bits = { lsb = 22 }, feature = "usart3" }
+EM23 = { bits = { lsb = 23 } }
+EM24 = { bits = { lsb = 24 }, feature = "usart3" }
+EM25 = { bits = { lsb = 25 } }
+EM26 = { bits = { lsb = 26 }, feature = "usart2" }
+EM27 = { bits = { lsb = 27 }, feature = "ucpd" }
+EM28 = { bits = { lsb = 28 }, feature = "lp" }
+EM29 = { bits = { lsb = 29 }, feature = "lp" }
+EM30 = { bits = { lsb = 30 }, feature = "lp" }
+EM31 = { bits = { lsb = 31 } }
+
+# registers of G0B0 have only line 36, it has them by the feature usart3
+[IMR2]
+description = "Interrupts of lines, also wake up, part 2"
+address_offset = 0x90
+feature = "imr2"
+reset_value = 0x0000001B
+IM32 = { bits = { lsb = 0 }, feature = "ucpd" }
+IM33 = { bits = { lsb = 1 }, feature = "ucpd" }
+IM34 = { bits = { lsb = 2 }, feature = "comp3" }
+IM35 = { bits = { lsb = 3 }, feature = "comp3" }
+IM36 = { bits = { lsb = 4 }, feature = "usart3" }
+
+[EMR2]
+description = "Events of lines, also wake up, part 2"
+address_offset = 0x94
+feature = "imr2"
+EM32 = { bits = { lsb = 0 }, feature = "ucpd" }
+EM33 = { bits = { lsb = 1 }, feature = "ucpd" }
+EM34 = { bits = { lsb = 2 }, feature = "comp3" }
+EM35 = { bits = { lsb = 3 }, feature = "comp3" }
+EM36 = { bits = { lsb = 4 }, feature = "usart3" }

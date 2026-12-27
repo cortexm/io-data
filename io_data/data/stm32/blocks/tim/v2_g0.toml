@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G0C1 of STMicroelectronics (Apache-2.0),
+# changed: see tim_v2.
+#
+# TIM3 and TIM4 of STM32G0: tim_v2 with a comparator as OCREF_CLR. TISEL has only the first
+# three channels. Features of tim_v2 and:
+#   comp: MCU has comparators, headers have OR1 in all of them
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+include = ["tim_v2"]
+ref = "RM0444 22.4, RM0454 16.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp"]
+OR2 = false
+OR3 = false
+
+[variants]
+# only in imported chips
+g0x0 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
+g0x1 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "comp"]
+
+[OR1]
+description = "Options"
+feature = "comp"
+TI1_RMP = false
+OCREF_CLR = { bits = { lsb = 0, width = 2 }, description = "Source of OCREF_CLR, COMP3 is only in G0B1 and G0C1", values = { COMP1_OUT = 0, COMP2_OUT = 1, COMP3_OUT = 2 } }
+
+[TISEL]
+TI4SEL = false

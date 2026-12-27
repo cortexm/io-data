@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 of STMicroelectronics (Apache-2.0), changed: constants
+# and descriptions are ours.
+#
+# RTC of STM32G0. It is the first one of the third generation: flags ALRAWF and ALRBWF
+# are still there, and the wake-up timer isn't cleared by hardware (WUTOCLR). It doesn't
+# have the ultra-low-power calibration (LPCAL).
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+description = "Real-time clock"
+include = ["rtc_v3"]
+ref = "RM0444 30.6"
+original = []
+
+[variants]
+# only in imported chips
+g0 = []
+
+[ICSR]
+ALRAWF = { bits = { lsb = 0 }, access = "read-only", description = "Alarm A can be written" }
+ALRBWF = { bits = { lsb = 1 }, access = "read-only", description = "Alarm B can be written" }
+
+[WUTR]
+WUTOCLR = false
+
+[CALR]
+LPCAL = false

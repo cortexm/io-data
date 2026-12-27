@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: names fixed, constants and descriptions are ours.
+#
+# ADC of STM32G0: as adc_f0, with a voltage regulator, oversampling, a sequencer, three
+# watchdogs and two sampling times. CCR is in adc_common_g0.
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+include = ["adc_f0"]
+features = []
+ref = "RM0444 15.12"
+TR = false
+
+[[original]]
+header = ["stm32g0*"]
+name = { "AWD2CR.AWD2CH" = "AWD2CH*", "AWD3CR.AWD3CH" = "AWD3CH*" }
+
+[variants]
+# only in imported chips
+g0 = []
+
+[ISR]
+AWD2 = { bits = { lsb = 8 }, description = "Analog watchdog 2" }
+AWD3 = { bits = { lsb = 9 }, description = "Analog watchdog 3" }
+EOCAL = { bits = { lsb = 11 }, description = "End of calibration" }
+CCRDY = { bits = { lsb = 13 }, description = "Change of CHSELR, SCANDIR or CHSELRMOD is applied" }
+
+[IER]
+AWD2IE = { bits = { lsb = 8 }, description = "Interrupt by AWD2" }
+AWD3IE = { bits = { lsb = 9 }, description = "Interrupt by AWD3" }
+EOCALIE = { bits = { lsb = 11 }, description = "Interrupt by EOCAL" }
+CCRDYIE = { bits = { lsb = 13 }, description = "Interrupt by CCRDY" }
+
+[CR]
+ADVREGEN = { bits = { lsb = 28 }, description = "Voltage regulator, turned off only by software" }
+
+[CFGR1]
+CHSELRMOD = { bits = { lsb = 21 }, description = "Meaning of CHSELR, wait for CCRDY after its change", values = { BITS = 0, SEQUENCE = 1 } }
+
+[CFGR1.EXTSEL]
+description = "External trigger, only of timers which the MCU has"
+
+[CFGR1.EXTSEL.values]
+TIM1_TRGO = false
+TIM1_TRGO2 = 0
+TIM6_TRGO = 5
+TIM4_TRGO = 6
+EXTI11 = 7
+
+[CFGR2]
+original = []
+OVSE = { bits = { lsb = 0 }, description = "Oversampling" }
+OVSR = { bits = { lsb = 2, width = 3 }, description = "Number of samples", values = { SAMPLES2 = 0, SAMPLES4 = 1, SAMPLES8 = 2, SAMPLES16 = 3, SAMPLES32 = 4, SAMPLES64 = 5, SAMPLES128 = 6, SAMPLES256 = 7 } }
+OVSS = { bits = { lsb = 5, width = 4 }, description = "Shift of the sum to the right, 0 to 8" }
+TOVS = { bits = { lsb = 9 }, description = "Each sample needs a trigger" }
+LFTRIG = { bits = { lsb = 29 }, description = "Low frequency of triggers" }
+
+[CFGR2.CKMODE]
+values = { ADCCLK = { value = 0, description = "Asynchronous, selected in RCC, divided by CCR.PRESC" }, PCLK = { value = 3, description = "Only with duty cycle of 50 %" } }
+
+[SMPR]
+description = "Two sampling times and which channels use them"
+SMP = false
+SMPSEL = { bits = { lsb = 8, count = 19 }, description = "Sampling time of channel x", values = { SMP1 = 0, SMP2 = 1 } }
+
+[SMPR.SMPx]
+description = "Sampling time"
+bits = { lsb = 0, width = 3, count = 2, step = 4, first = 1 }
+values = { CYCLES_1_5 = 0, CYCLES_3_5 = 1, CYCLES_7_5 = 2, CYCLES_12_5 = 3, CYCLES_19_5 = 4, CYCLES_39_5 = 5, CYCLES_79_5 = 6, CYCLES_160_5 = 7 }
+
+[AWD1TR]
+description = "Thresholds of watchdog 1"
+address_offset = 0x20
+reset_value = 0x0FFF0000
+LT1 = { bits = { lsb = 0, width = 12 }, description = "Lower threshold" }
+HT1 = { bits = { lsb = 16, width = 12 }, description = "Higher threshold" }
+
+[AWD2TR]
+description = "Thresholds of watchdog 2"
+address_offset = 0x24
+reset_value = 0x0FFF0000
+LT2 = { bits = { lsb = 0, width = 12 }, description = "Lower threshold" }
+HT2 = { bits = { lsb = 16, width = 12 }, description = "Higher threshold" }
+
+[AWD3TR]
+description = "Thresholds of watchdog 3"
+address_offset = 0x2C
+reset_value = 0x0FFF0000
+LT3 = { bits = { lsb = 0, width = 12 }, description = "Lower threshold" }
+HT3 = { bits = { lsb = 16, width = 12 }, description = "Higher threshold" }
+
+[CHSELR]
+description = "Converted channels, 12 is temperature sensor, 13 VREFINT and 14 VBAT"
+CHSEL = { bits = { count = 19 } }
+CHSEL18 = false
+
+[CHSELR_SEQ]
+description = "Sequence of channels 0 to 14, 15 is its end. Only with CFGR1.CHSELRMOD"
+address_offset = 0x28
+alternative = "CHSELR"
+original = [{ ref = "RM0444 15.12.10", name = "CHSELR" }]
+SQ = { bits = { lsb = 0, width = 4, count = 8, first = 1 }, description = "Channel at position x" }
+
+[AWD2CR]
+description = "Channels of watchdog 2, all of them must be converted"
+address_offset = 0xA0
+AWD2CH = { bits = { lsb = 0, width = 19 }, description = "Bit for each guarded channel" }
+
+[AWD3CR]
+description = "Channels of watchdog 3, all of them must be converted"
+address_offset = 0xA4
+AWD3CH = { bits = { lsb = 0, width = 19 }, description = "Bit for each guarded channel" }
+
+[CALFACT]
+description = "Calibration factor, written only when ADC is enabled and doesn't convert"
+address_offset = 0xB4
+CALFACT = { bits = { lsb = 0, width = 7 } }

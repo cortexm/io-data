@@ -120,7 +120,7 @@ _PIN_NAMES_BY_MANUAL = {
 _ANALOG = re.compile(
     r'(SD)?ADC\d*_\w+|COMP\d_IN[PM]\w*|DAC\d?_OUT\d|OPAMP\d_V\w+'
     r'|RCC_(OSC\w+|CK_IN|LSCO)|PWR_(WKUP\d?|PVD_IN)|RTC_(TAMP\d|TS|AF\d)'
-    r'|VREF_OUT|\w+_VBUS|LCD_VLCD\d')
+    r'|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d')
 # functions which have a number only in some silicons, or only at some pins
 _SOMETIMES_ANALOG = re.compile(r'USB_D[PM]|SWPMI1_IO|RTC_OUT\d?')
 _ANALOG_IN_SERIES = {
@@ -182,6 +182,11 @@ def table_name(mcu):
     return _VERSION.fullmatch(_version(mcu))[1].lower()
 
 
+def _signal(name):
+    """Signal of CubeMX, FRSTX of UCPD has a number of CC only in some of its files"""
+    return re.sub(r'(_FRSTX)\d$', r'\1', name)
+
+
 @functools.cache
 def _numbers(directory, version):
     """Dict {(pin, signal of CubeMX): number}, and the same with comparators
@@ -198,7 +203,7 @@ def _numbers(directory, version):
                 if item.get('Name') != 'GPIO_AF' or not name:
                     continue
                 for value in item.iter(f'{_XMLNS}PossibleValue'):
-                    key = name[0], signal.get('Name')
+                    key = name[0], _signal(signal.get('Name'))
                     result[key] = int(_NUMBER.match(value.text)[1])
                     comparator = re.search(r'_TIM\d+(_COMP\d)$', value.text)
                     if comparator and re.search(r'_BKIN2?$', key[1]):
@@ -213,6 +218,10 @@ def _names(signal, table, peripherals):
         return _NAMES[name]
     name = re.sub(r'^(WKUP\d*)$', r'PWR_\1', name)
     name = re.sub(r'^RCC_MCO_(\d)$', r'RCC_MCO\1', name)
+    # only G0 has them so, RM0444 has BKIN in 21.3 and other series, too
+    name = re.sub(r'^(TIM\d+)_BK(2?)$', r'\1_BKIN\2', name)
+    name = re.sub(r'^RTC_TAMP_IN(\d)$', r'RTC_TAMP\1', name)
+    name = name.replace('CRS1_', 'CRS_')
     name = name.replace('_ext_', 'EXT_').upper()
     # SPDIFRX_IN1 to IN4 in RM0390 and RM0433, inputs from 0 in CubeMX
     match = re.fullmatch(r'SPDIFRX1?_IN(\d)', name)
@@ -259,7 +268,7 @@ def functions(mcu, peripherals):
             # it isn't in lists of packages
             signals = {'EVENTOUT'} if (match[0], 'EVENTOUT') in numbers else set()
             signals.update(
-                signal.get('Name') for signal in item.iter(f'{_XMLNS}Signal'))
+                _signal(signal.get('Name')) for signal in item.iter(f'{_XMLNS}Signal'))
             for signal in sorted(signals):
                 if _SKIPPED.fullmatch(signal):
                     continue

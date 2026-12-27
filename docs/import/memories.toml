@@ -1035,6 +1035,205 @@ VREFINT_CAL = { address = 0x1FF0F44A }
 TS_CAL1 = { address = 0x1FF0F44C }
 TS_CAL2 = { address = 0x1FF0F44E }
 
+# G0. The last 1/9 of SRAM exists only when its parity is turned off (as after delivery).
+# RM0454 has only the first calibration of the temperature sensor.
+[[memories]]
+chips = ["STM32G030"]
+base = "STM32L476"
+ref = "RM0454 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "8K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "8K", banks = false }
+
+[memories.factory]
+UID = { ref = "RM0454 30.1" }
+FLASH_SIZE = { ref = "RM0454 30.2" }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32G050"]
+base = "STM32L476"
+ref = "RM0454 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "8K", banks = false }
+
+[memories.SRAM]
+description = "16 KB when its parity is on"
+base = 0x20000000
+size = "18K"
+access = "rwx"
+dma = ["DMA1"]
+
+[memories.factory]
+UID = { ref = "RM0454 30.1" }
+FLASH_SIZE = { ref = "RM0454 30.2" }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32G070"]
+base = "STM32L476"
+ref = "RM0454 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { B = "128K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "28K", banks = false }
+
+[memories.SRAM]
+description = "32 KB when its parity is on"
+base = 0x20000000
+size = "36K"
+access = "rwx"
+dma = ["DMA1"]
+
+[memories.factory]
+UID = { ref = "RM0454 30.1" }
+FLASH_SIZE = { ref = "RM0454 30.2" }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32G0B0"]
+base = "STM32L476"
+ref = "RM0454 2.1, 2.2, 2.3, 3.3.1 (table 10), 3.3.8, 28.4.5"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { E = "512K" }, sectors = [{ count = 128, size = "2K" }] }
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "28K", banks = false }
+
+[memories.SRAM]
+description = "128 KB when its parity is on"
+base = 0x20000000
+size = "144K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40009800
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.factory]
+UID = { ref = "RM0454 30.1" }
+FLASH_SIZE = { ref = "RM0454 30.2" }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32G031", "STM32G041"]
+base = "STM32L476"
+ref = "RM0444 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { 4 = "16K", 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "8K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "8K", banks = false }
+
+[memories.factory]
+UID = { ref = "RM0444 41.1" }
+FLASH_SIZE = { ref = "RM0444 41.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32G051", "STM32G061"]
+base = "STM32L476"
+ref = "RM0444 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "8K", banks = false }
+
+[memories.SRAM]
+description = "16 KB when its parity is on"
+base = 0x20000000
+size = "18K"
+access = "rwx"
+dma = ["DMA1"]
+
+[memories.factory]
+UID = { ref = "RM0444 41.1" }
+FLASH_SIZE = { ref = "RM0444 41.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32G071", "STM32G081"]
+base = "STM32L476"
+ref = "RM0444 2.1, 2.2, 2.3, 3.3.1 (table 9), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K", B = "128K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "28K", banks = false }
+
+[memories.SRAM]
+description = "32 KB when its parity is on"
+base = 0x20000000
+size = "36K"
+access = "rwx"
+dma = ["DMA1"]
+
+[memories.factory]
+UID = { ref = "RM0444 41.1" }
+FLASH_SIZE = { ref = "RM0444 41.2" }
+TS_CAL2 = { temperature = 130 }
+
+# Banks of FLASH are next to each other. The one with 128 KB has only one bank, the one with
+# 256 KB two of them, or one without the option bit DUAL_BANK.
+[[memories]]
+chips = ["STM32G0B1", "STM32G0C1"]
+base = "STM32L476"
+ref = "RM0444 2.1, 2.2, 2.3, 3.3.1 (tables 10 and 11), 3.3.8"
+calibration = "stm32g0xx_ll_adc.h"
+SRAM1 = false
+SRAM2 = false
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+description = "Main memory, two banks when it has 256 KB or 512 KB"
+size = { B = "128K", C = "256K", E = "512K" }
+banks = false
+
+[memories.SRAM]
+description = "128 KB when its parity is on"
+base = 0x20000000
+size = "144K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40009800
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0444 2.2.2, 37.4.5"
+
+# 212 words for each FDCAN
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000B400
+size = "2K"
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+ref = "RM0444 2.2.2, 36.3.6"
+
+[memories.factory]
+UID = { ref = "RM0444 41.1" }
+FLASH_SIZE = { ref = "RM0444 41.2" }
+TS_CAL2 = { temperature = 130 }
+
 # H7
 
 # RM0433 has only sizes of H743, the ones of H742 are in the datasheet. There is a hole

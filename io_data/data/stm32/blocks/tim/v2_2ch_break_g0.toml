@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G0C1 of STMicroelectronics (Apache-2.0),
+# changed: see tim_v2.
+#
+# TIM15 of STM32G0: tim_v2_2ch_break with a bidirectional break input and without a break
+# by DFSDM. Features are the ones of tim_v2_advanced_g0.
+#
+# By RM0444 Rev 6 and RM0454, not measured.
+
+include = ["tim_v2_2ch_break"]
+ref = "RM0444 25.5, RM0454 19.5"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp", "comp3"]
+
+[variants]
+# only in imported chips
+g0x0 = ["ch1", "ch2", "slave", "ts5", "trgo", "dma", "break", "bkf", "af", "tisel"]
+g051 = ["ch1", "ch2", "slave", "ts5", "trgo", "dma", "break", "bkf", "af", "tisel", "comp"]
+g0b1 = ["ch1", "ch2", "slave", "ts5", "trgo", "dma", "break", "bkf", "af", "tisel", "comp", "comp3"]
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+
+[AF1]
+BKDFBKE = false
+BKCMP1E = { feature = "comp" }
+BKCMP2E = { feature = "comp" }
+BKCMP3E = { bits = { lsb = 3 }, feature = "comp3", description = "Break by COMP3" }
+BKCMP1P = { feature = "comp" }
+BKCMP2P = { feature = "comp" }
+BKCMP3P = { bits = { lsb = 12 }, feature = "comp3", description = "Invert COMP3" }

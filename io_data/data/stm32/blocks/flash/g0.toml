@@ -1,0 +1,237 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
+# (Apache-2.0), changed: names and access fixed, constants and descriptions are ours.
+#
+# FLASH of the whole STM32G0. Page is 2 KB, subpage of PCROP 512 bytes. Fields with numbers
+# of pages are as wide as in the biggest MCU, smaller ones have less bits.
+#
+# Option registers are loaded from flash memory, so their reset values depend on what is
+# programmed there. ECCR2 is ECC2R in headers.
+#
+# By RM0444 Rev 6 and RM0454, features also by headers, not measured.
+
+description = "Interface of flash memory"
+# secure: PCROP, securable area, brownout, modes of NRST and lock of debugger, only G0x1
+# bank2: the second bank, only G0Bx and G0C1
+features = ["secure", "bank2"]
+ref = "RM0444 3.7"
+
+[[original]]
+svd = ["STM32G0*"]
+name = { "ECCR2" = "ECC2R" }
+
+[variants]
+# only in imported chips
+g0x0 = []
+g0x1 = ["secure"]
+g0b0 = ["bank2"]
+g0b1 = ["secure", "bank2"]
+
+# EMPTY is known only after loading of option bytes
+[ACR]
+description = "Access to flash memory"
+address_offset = 0x00
+reset_value = 0x00000600
+reset_mask = 0xFFFAFFFF
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Wait states, 0 to 2" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+ICRST = { bits = { lsb = 11 }, description = "Clear instruction cache, only when it is off" }
+EMPTY = { bits = { lsb = 16 }, description = "The first word of flash memory is erased, system memory is booted" }
+DBG_SWEN = { bits = { lsb = 18 }, feature = "secure", description = "Debugger is enabled, set after reset without SECR.BOOT_LOCK" }
+
+[KEYR]
+description = "Unlock CR by 0x45670123 and 0xCDEF89AB"
+address_offset = 0x08
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock option bytes by 0x08192A3B and 0x4C5D6E7F"
+address_offset = 0x0C
+access = "write-only"
+OPTKEY = { bits = { lsb = 0, width = 32 } }
+
+# option bytes can set OPTVERR
+[SR]
+description = "Status"
+address_offset = 0x10
+reset_mask = 0xFFF07FFF
+EOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with ERRIE" }
+PROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Address wasn't erased" }
+WRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Address is protected" }
+PGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment" }
+SIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Write of 8 or 16 bits" }
+PGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence" }
+MISERR = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Data of fast programming were late" }
+FASTERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Fast programming failed" }
+RDERR = { bits = { lsb = 14 }, feature = "secure", write_action = "oneToClear", description = "Read of address with PCROP" }
+OPTVERR = { bits = { lsb = 15 }, write_action = "oneToClear", description = "Option bytes are wrong" }
+BSY1 = { bits = { lsb = 16 }, access = "read-only", description = "Operation in bank 1" }
+BSY2 = { bits = { lsb = 17 }, feature = "bank2", access = "read-only", description = "Operation in bank 2" }
+CFGBSY = { bits = { lsb = 18 }, access = "read-only", description = "CR can't be written, it causes HardFault" }
+
+[CR]
+description = "Control"
+address_offset = 0x14
+reset_value = 0xC0000000
+PG = { bits = { lsb = 0 }, description = "Programming, by 64 bits" }
+PER = { bits = { lsb = 1 }, description = "Erase of page PNB" }
+MER1 = { bits = { lsb = 2 }, description = "Erase of the whole bank 1" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of page in the bank" }
+BKER = { bits = { lsb = 13 }, feature = "bank2", description = "Bank of page", values = { BANK1 = 0, BANK2 = 1 } }
+MER2 = { bits = { lsb = 15 }, feature = "bank2", description = "Erase of the whole bank 2" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of option bytes" }
+FSTPG = { bits = { lsb = 18 }, description = "Fast programming of 32 double words, only after erase of a whole bank" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+RDERRIE = { bits = { lsb = 26 }, feature = "secure", description = "Interrupt by RDERR" }
+OBL_LAUNCH = { bits = { lsb = 27 }, description = "Load option bytes, causes reset" }
+SEC_PROT = { bits = { lsb = 28 }, feature = "secure", write_action = "oneToSet", description = "Hide securable area of bank 1 until reset" }
+SEC_PROT2 = { bits = { lsb = 29 }, feature = ["secure", "bank2"], write_action = "oneToSet", description = "Hide securable area of bank 2 until reset" }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Option bytes are locked, cleared by OPTKEYR" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CR is locked, cleared by KEYR" }
+
+[ECCR]
+description = "Errors of ECC, in bank 1 when there are two of them"
+address_offset = 0x18
+ADDR_ECC = { bits = { lsb = 0, width = 16 }, access = "read-only", description = "Offset of double word" }
+SYSF_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in system memory" }
+ECCCIE = { bits = { lsb = 24 }, description = "Interrupt by ECCC" }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "One error was corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Two errors, causes NMI" }
+
+[ECCR2]
+description = "Errors of ECC in bank 2"
+address_offset = 0x1C
+feature = "bank2"
+ADDR_ECC = { bits = { lsb = 0, width = 16 }, access = "read-only", description = "Offset of double word" }
+SYSF_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in system memory" }
+ECCCIE = { bits = { lsb = 24 }, description = "Interrupt by ECCC" }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "One error was corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Two errors, causes NMI" }
+
+[OPTR]
+description = "Option bytes of user"
+address_offset = 0x20
+reset_value = 0
+reset_mask = 0
+RDP = { bits = { lsb = 0, width = 8 }, description = "Read protection, other values are level 1", values = { LEVEL0 = 0xAA, LEVEL2 = { value = 0xCC, description = "Can't be changed any more" } } }
+BOR_EN = { bits = { lsb = 8 }, feature = "secure", description = "Brownout reset by BORR_LEV and BORF_LEV" }
+BORR_LEV = { bits = { lsb = 9, width = 2 }, feature = "secure", description = "End of brownout reset", values = { MV2100 = 0, MV2300 = 1, MV2600 = 2, MV2900 = 3 } }
+BORF_LEV = { bits = { lsb = 11, width = 2 }, feature = "secure", description = "Start of brownout reset", values = { MV2000 = 0, MV2200 = 1, MV2500 = 2, MV2800 = 3 } }
+NRST_STOP = { bits = { lsb = 13 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 14 }, description = "No reset when Standby mode is entered" }
+NRST_SHDW = { bits = { lsb = 15 }, feature = "secure", description = "No reset when Shutdown mode is entered" }
+IWDG_SW = { bits = { lsb = 16 }, description = "IWDG is started by software" }
+IWDG_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+WWDG_SW = { bits = { lsb = 19 }, description = "WWDG is started by software" }
+NSWAP_BANK = { bits = { lsb = 20 }, feature = "bank2", description = "Banks aren't swapped" }
+DUAL_BANK = { bits = { lsb = 21 }, feature = "bank2", description = "Two banks, only for 256 KB" }
+RAM_PARITY_CHECK = { bits = { lsb = 22 }, description = "Parity of SRAM is not checked" }
+NBOOT_SEL = { bits = { lsb = 24 }, description = "Source of BOOT0", values = { PIN = 0, NBOOT0 = 1 } }
+NBOOT1 = { bits = { lsb = 25 }, description = "Boot from system memory when it is set, or from SRAM" }
+NBOOT0 = { bits = { lsb = 26 }, description = "Used instead of pin BOOT0" }
+NRST_MODE = { bits = { lsb = 27, width = 2 }, feature = "secure", description = "Function of pin NRST", values = { INPUT = 1, GPIO = 2, BIDIRECTIONAL = 3 } }
+IRHEN = { bits = { lsb = 29 }, feature = "secure", description = "Internal reset holds NRST until it is low" }
+
+[PCROP1ASR]
+description = "Start of area A with PCROP, protected from reading"
+address_offset = 0x24
+feature = "secure"
+reset_mask = 0xFFFFFE00
+PCROP1A_STRT = { bits = { lsb = 0, width = 9 }, description = "The first subpage" }
+
+[PCROP1AER]
+description = "End of area A with PCROP"
+address_offset = 0x28
+feature = "secure"
+reset_mask = 0x7FFFFE00
+PCROP1A_END = { bits = { lsb = 0, width = 9 }, description = "The last subpage" }
+PCROP_RDP = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Areas are erased when RDP is changed from level 1 to 0" }
+
+[WRP1AR]
+description = "Area A protected from writing"
+address_offset = 0x2C
+reset_mask = 0xFF80FF80
+WRP1A_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1A_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP1BR]
+description = "Area B protected from writing"
+address_offset = 0x30
+reset_mask = 0xFF80FF80
+WRP1B_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1B_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[PCROP1BSR]
+description = "Start of area B with PCROP"
+address_offset = 0x34
+feature = "secure"
+reset_mask = 0xFFFFFE00
+PCROP1B_STRT = { bits = { lsb = 0, width = 9 }, description = "The first subpage" }
+
+[PCROP1BER]
+description = "End of area B with PCROP"
+address_offset = 0x38
+feature = "secure"
+reset_mask = 0xFFFFFE00
+PCROP1B_END = { bits = { lsb = 0, width = 9 }, description = "The last subpage" }
+
+[PCROP2ASR]
+description = "Start of area A with PCROP in bank 2"
+address_offset = 0x44
+feature = ["secure", "bank2"]
+reset_mask = 0xFFFFFE00
+PCROP2A_STRT = { bits = { lsb = 0, width = 9 }, description = "The first subpage" }
+
+[PCROP2AER]
+description = "End of area A with PCROP in bank 2"
+address_offset = 0x48
+feature = ["secure", "bank2"]
+reset_mask = 0xFFFFFE00
+PCROP2A_END = { bits = { lsb = 0, width = 9 }, description = "The last subpage" }
+
+[WRP2AR]
+description = "Area A of bank 2 protected from writing"
+address_offset = 0x4C
+feature = "bank2"
+reset_mask = 0xFF80FF80
+WRP2A_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP2A_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP2BR]
+description = "Area B of bank 2 protected from writing"
+address_offset = 0x50
+feature = "bank2"
+reset_mask = 0xFF80FF80
+WRP2B_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP2B_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[PCROP2BSR]
+description = "Start of area B with PCROP in bank 2"
+address_offset = 0x54
+feature = ["secure", "bank2"]
+reset_mask = 0xFFFFFE00
+PCROP2B_STRT = { bits = { lsb = 0, width = 9 }, description = "The first subpage" }
+
+[PCROP2BER]
+description = "End of area B with PCROP in bank 2"
+address_offset = 0x58
+feature = ["secure", "bank2"]
+reset_mask = 0xFFFFFE00
+PCROP2B_END = { bits = { lsb = 0, width = 9 }, description = "The last subpage" }
+
+[SECR]
+description = "Securable area and boot, from option bytes"
+address_offset = 0x80
+feature = "secure"
+reset_value = 0
+reset_mask = 0xF00EFF00
+SEC_SIZE = { bits = { lsb = 0, width = 8 }, description = "Number of securable pages in bank 1" }
+BOOT_LOCK = { bits = { lsb = 16 }, description = "Boot only from main memory. With RDP level 1 the debugger can be locked forever" }
+SEC_SIZE2 = { bits = { lsb = 20, width = 8 }, feature = "bank2", description = "Number of securable pages in bank 2" }

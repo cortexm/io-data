@@ -82,7 +82,7 @@ irq = { RCC_CRS = 4 }
 # as STM32F072.PWR
 [PWR]
 block = "pwr_f0"
-irq = { PVD = 1 }
+irq = { PVD_VDDIO2 = 1 }
 features = []
 
 # as STM32F072.DAC

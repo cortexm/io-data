@@ -544,6 +544,22 @@ class TestNames(unittest.TestCase):
                 for proposal in proposals:
                     self.assertEqual(proposal.irq, {'HASH_RNG': 80})
 
+    def test_irq_with_more_owners_in_header(self):
+        """SVD and the reference have only TIM16, the header TIM16_FDCAN_IT0"""
+        reference = types.SimpleNamespace(chip=types.SimpleNamespace(
+            name='CHIP', all_peripherals={
+                'TIM16': types.SimpleNamespace(name='TIM16', irq={'TIM16': 21})}))
+        mcu = types.SimpleNamespace(
+            header=types.SimpleNamespace(interrupts={21: 'TIM16_FDCAN_IT0'}),
+            svd_interrupts={21: {'TIM16'}})
+        proposals = [
+            types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
+                name=name, header_names=()))
+            for name in ('TIM16', 'FDCAN1', 'FDCAN2')]
+        self.assertEqual(importer._assign_irq(mcu, proposals, [reference]), [])
+        for proposal in proposals:
+            self.assertEqual(proposal.irq, {'TIM16_FDCAN_IT0': 21})
+
     def test_shared_irq_by_header(self):
         """SVD and the reference have only CRS, the header HASH_CRS"""
         reference = types.SimpleNamespace(chip=types.SimpleNamespace(

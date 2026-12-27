@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see usart_v3.
+#
+# USART with the basic feature set by tables in manuals: usart_v3 without FIFO, prescaler,
+# wake up from Stop mode, smartcard, IrDA, LIN, receiver timeout and auto baud rate. SVD
+# files and headers have all USART the same.
+#
+# By RM0444 Rev 6 (tables 183 and 184) and RM0454 (tables 123 and 124), not measured.
+
+include = ["usart_v3"]
+description = "Universal synchronous and asynchronous receiver and transmitter, basic"
+ref = "RM0444 33.4, RM0454 26.4"
+PRESC = false
+
+[variants]
+# only in imported chips
+g0 = ["sync"]
+
+[CR1]
+UESM = false
+OVER8 = { feature = [] }
+FIFOEN = false
+TXFEIE = false
+RXFFIE = false
+
+[CR3]
+ONEBIT = { feature = [] }
+WUS = false
+WUFIE = false
+TXFTIE = false
+RXFTIE = false
+RXFTCFG = false
+TXFTCFG = false
+
+[RQR]
+TXFRQ = false
+
+[ISR]
+WUF = false
+TXFE = false
+RXFF = false
+RXFT = false
+TXFT = false
+
+[ICR]
+TXFECF = false
+WUCF = false

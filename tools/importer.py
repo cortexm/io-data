@@ -103,6 +103,14 @@ _L0_CAT3 = ('10x8', '51', '52', '53', '62', '63')
 _L0_CAT5 = ('10xB', '71', '72', '73', '81', '82', '83')
 _L0 = (*_L0_CAT1, *_L0_CAT2, *_L0_CAT3, *_L0_CAT5)
 _L010 = ('10x4', '10x6', '10x8', '10xB')
+# G0 by RM0454 (without comparators, DAC and others) and RM0444, and by their silicon
+_G0X0 = ('30', '50', '70', 'B0')
+_G0X1 = ('31', '41', '51', '61', '71', '81', 'B1', 'C1')
+_G0 = (*_G0X0, *_G0X1)
+_G03X = ('30', '31', '41')
+_G05X = ('50', '51', '61')
+_G07X = ('70', '71', '81')
+_G0BX = ('B0', 'B1', 'C1')
 # cores of series (or lines) without a described MCU: chip of another series with the
 # same core and what differs from it, number of interrupts and priority bits are from the
 # header
@@ -134,6 +142,11 @@ _CORES = {
         'block': 'cm0plus', 'features': ['mpu'],
         'SCB': {'reset_value': {'CPUID': 0x410CC600}},
         'SYSTICK': {'reset_value': {'CALIB': 0x40000FA0}}}),
+    # 1000 by RM0444 12.2, the rest as in L0
+    'g0': ('STM32F072', {
+        'block': 'cm0plus', 'features': ['mpu'],
+        'SCB': {'reset_value': {'CPUID': 0x410CC600}},
+        'SYSTICK': {'reset_value': {'CALIB': 0x400003E8}}}),
 }
 # codes of FLASH size, ordered by the size, 0 is without FLASH
 _FLASH_CODES = '03468BZCDEYFGHIKJ'
@@ -145,8 +158,8 @@ _PART = re.compile(
     r'(\w+?)_(Channel|Stream|Bank|Block|RequestGen|Filter|Layer|Monitor|Tim[A-F]'
     r'|Common$|D[12]$)\w*', re.I)
 # instances in headers which are not peripherals: option bytes in FLASH
-# HASH_DIGEST is a part of HASH
-_NOT_PERIPHERALS = {'OB', 'HASH_DIGEST'}
+# HASH_DIGEST is a part of HASH and FDCAN_CONFIG of FDCAN1, USB_DRD_PMA_BUFF is a memory
+_NOT_PERIPHERALS = {'OB', 'HASH_DIGEST', 'FDCAN_CONFIG', 'USB_DRD_PMA_BUFF'}
 # peripherals which only the other MCU with the same header has: ETH isn't in tables of
 # features of DS11532 and DS11243 for F768 and F778, nor in STM32_open_pin_data
 _MISSING_PERIPHERALS = {'STM32F768': {'ETH'}, 'STM32F778': {'ETH'}}
@@ -162,7 +175,10 @@ _HEADER_NAMES = {
     # ADC and COMP in the manuals, there is only one of them
     'l0': {
         'ADC1': 'ADC', 'ADC1_COMMON': 'ADC_COMMON', 'COMP1': 'COMP', 'DAC': 'DAC',
-        'DAC1': 'DAC'}}
+        'DAC1': 'DAC'},
+    'g0': {
+        'ADC1': 'ADC1', 'ADC1_COMMON': 'ADC1_COMMON', 'AES1': 'AES', 'COMP1': 'COMP',
+        'DAC': 'DAC1', 'DBG': 'DBGMCU', 'USB_DRD_FS': 'USB'}}
 # peripherals of the core with an interrupt of the vendor
 _CORE_PERIPHERALS = {'FPU'}
 _XMLNS = '{http://dummy.com}'
@@ -202,6 +218,11 @@ _BREAK_F7 = ('ch56', 'break', 'bkf', 'break2', 'sbif')
 # features of TIM2 and TIM3, and of TIM21 and TIM22 of L0
 _TIM_L0 = _TIM_F7
 _TIM21_L0 = ('ch1', 'ch2', 'updown', 'slave', 'etr', 'trgo')
+# features of timers of G0 with one, two and four channels, and what TIM1 has more
+_TIM16_G0 = ('ch1', 'dma', 'break', 'bkf', 'af', 'tisel')
+_TIM15_G0 = (*_TIM16_G0, 'ch2', 'slave', 'ts5', 'trgo')
+_TIM_G0 = (*_TIM_F7, 'ts5', 'occs', 'af', 'tisel')
+_TIM1_G0 = (*_TIM_G0, 'ch56', 'break', 'bkf', 'break2', 'sbif')
 # what sources have wrong: {(chip, peripheral): block}
 _BLOCKS_BY_MANUAL = {
     # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
@@ -608,6 +629,93 @@ _BLOCKS_WITHOUT_REFERENCE = {
            (('21', '41', '62', '63', '81', '82', '83'), {'AES': ('aes_l1', ())}))
        for chip in chips
        for name, (block, features) in names.items()},
+    # RM0444 and RM0454. What instances have is by their tables of implementation, SVD files
+    # and headers have all of them the same.
+    **{(f'STM32G0{chip}', name): (block, features)
+       for chips, names in (
+           (_G0, {
+               'ADC1': ('adc_g0', ()), 'ADC1_COMMON': ('adc_common_g0', ()),
+               'CRC': ('crc_v3', ()), 'DBGMCU': ('dbgmcu_g0', ()),
+               **{f'GPIO{port}': ('gpio_v2', ('brr', 'lckr', 'afr'))
+                  for port in 'ABCDEF'},
+               'I2C1': ('i2c_v2', ('wakeup', 'smbus')), 'I2C2': ('i2c_v2', ()),
+               'IWDG': ('iwdg_v2', ()), 'RTC': ('rtc_v3_g0', ()),
+               'SPI1': ('spi_v2_f7', ('i2s',)), 'SPI2': ('spi_v2_f7', ()),
+               'TAMP': ('tamp_v1_g0', ()), 'TIM1': ('tim_v2_advanced_g0', _TIM1_G0),
+               'TIM3': ('tim_v2_g0', _TIM_G0), 'TIM14': ('tim_v2_1ch', ('ch1', 'tisel')),
+               'TIM16': ('tim_v2_1ch_break_g0', _TIM16_G0),
+               'TIM17': ('tim_v2_1ch_break_g0', _TIM16_G0),
+               'USART1': ('usart_v3', ('uart', 'sync', 'smartcard')),
+               'USART2': ('usart_v3_basic', ('sync',)), 'WWDG': ('wwdg_v2', ())}),
+           (_G03X, {
+               'DMA1': ('bdma_v1_5ch', ()), 'DMAMUX1': ('dmamux_g0_5ch', ())}),
+           ((*_G05X, *_G07X), {'DMAMUX1': ('dmamux_g0_7ch', ())}),
+           ((*_G05X, *_G07X, *_G0BX), {
+               'DMA1': ('bdma_v1', ()), 'TIM6': ('tim_v2_basic', ('trgo', 'dma')),
+               'TIM7': ('tim_v2_basic', ('trgo', 'dma')),
+               'TIM15': ('tim_v2_2ch_break_g0', _TIM15_G0)}),
+           ((*_G07X, *_G0BX), {
+               'USART2': ('usart_v3', ('uart', 'sync', 'smartcard')),
+               'USART3': ('usart_v3_basic', ('sync',)),
+               'USART4': ('usart_v3_basic', ('sync',))}),
+           (_G0BX, {
+               'DBGMCU': ('dbgmcu_g0', ('i2c2',)), 'DMA2': ('bdma_v1_5ch', ()),
+               'DMAMUX1': ('dmamux_g0', ()), 'I2C2': ('i2c_v2', ('wakeup', 'smbus')),
+               'I2C3': ('i2c_v2', ()), 'SPI2': ('spi_v2_f7', ('i2s',)),
+               'SPI3': ('spi_v2_f7', ()), 'TAMP': ('tamp_v1_g0', ('tamp3',)),
+               'TIM4': ('tim_v2_g0', _TIM_G0), 'USB': ('usb_v2', ()),
+               'USART3': ('usart_v3', ('uart', 'sync', 'smartcard')),
+               'USART5': ('usart_v3_basic', ('sync',)),
+               'USART6': ('usart_v3_basic', ('sync',))}),
+           (_G0X1, {
+               'LPTIM1': ('lptim_v1', ('encoder', 'cfgr2', 'rst')),
+               'LPTIM2': ('lptim_v1', ('cfgr2', 'rst')), 'LPUART1': ('lpuart_v3', ()),
+               'TIM2': ('tim_v2_32b_g0', _TIM_G0), 'VREFBUF': ('vrefbuf_l4', ())}),
+           (('51', '61', '71', '81', 'B1', 'C1'), {
+               'COMP': ('comp_g0', ()), 'DAC1': ('dac_h7', ()),
+               'TIM1': ('tim_v2_advanced_g0', (*_TIM1_G0, 'comp')),
+               'TIM2': ('tim_v2_32b_g0', (*_TIM_G0, 'comp')),
+               'TIM3': ('tim_v2_g0', (*_TIM_G0, 'comp')),
+               'TIM15': ('tim_v2_2ch_break_g0', (*_TIM15_G0, 'comp')),
+               'TIM16': ('tim_v2_1ch_break_g0', (*_TIM16_G0, 'comp')),
+               'TIM17': ('tim_v2_1ch_break_g0', (*_TIM16_G0, 'comp'))}),
+           (('71', '81', 'B1', 'C1'), {
+               'CEC': ('cec_v2', ()), 'UCPD1': ('ucpd_v1', ()), 'UCPD2': ('ucpd_v1', ())}),
+           (('41', '61', '81', 'C1'), {
+               'AES': ('aes_f4', ('npblb',)), 'RNG': ('rng_v1', ('ced',))}),
+           (('B1', 'C1'), {
+               'COMP': ('comp_g0', ('comp3',)), 'CRS': ('crs_f0_7bit', ()),
+               'FDCAN1': ('fdcan_v1', ('ckdiv',)), 'FDCAN2': ('fdcan_v1', ()),
+               'LPUART2': ('lpuart_v3', ()),
+               'TIM1': ('tim_v2_advanced_g0', (*_TIM1_G0, 'comp', 'comp3')),
+               'TIM4': ('tim_v2_g0', (*_TIM_G0, 'comp')),
+               'TIM15': ('tim_v2_2ch_break_g0', (*_TIM15_G0, 'comp', 'comp3')),
+               'TIM16': ('tim_v2_1ch_break_g0', (*_TIM16_G0, 'comp', 'comp3')),
+               'TIM17': ('tim_v2_1ch_break_g0', (*_TIM16_G0, 'comp', 'comp3'))}),
+           # features of the same block: RCC, PWR, FLASH, SYSCFG and EXTI
+           *((chips, {
+               'RCC': ('rcc_g0', rcc), 'PWR': (pwr, pwr_features),
+               'FLASH': ('flash_g0', flash), 'SYSCFG': ('syscfg_g0', syscfg),
+               'EXTI': ('exti_g0', exti)})
+             for chips, rcc, pwr, pwr_features, flash, syscfg, exti in (
+                 (('30', '50'), ('i2s1sel',), 'pwr_g0_g031', (), (), ('clamp',), ()),
+                 (('31', '41'), ('pll_q', 'i2s1sel', 'tim1sel'), 'pwr_g0_g031',
+                  ('pvd',), ('secure',), ('pvd', 'clamp'), ('pvd', 'lp')),
+                 (('51', '61'), ('pll_q', 'i2s1sel', 'tim1sel'), 'pwr_g0_g031',
+                  ('pvd',), ('secure',), ('pvd', 'clamp'), ('pvd', 'comp', 'lp')),
+                 (('70',), ('i2s1sel', 'usart2sel'), 'pwr_g0_g071', (), (), (),
+                  ('usart2',)),
+                 (('71', '81'), ('pll_q', 'i2s1sel', 'tim1sel', 'usart2sel'),
+                  'pwr_g0_g071', ('pvd',), ('secure',), ('pvd',),
+                  ('pvd', 'comp', 'usart2', 'lp', 'ucpd', 'imr2')),
+                 (('B0',), ('pll_q', 'mco2', 'usart2sel'), 'pwr_g0', ('usv',),
+                  ('bank2',), ('clamp',), ('usart2', 'usart3', 'imr2')),
+                 (('B1', 'C1'), ('pll_q', 'hsi48', 'mco2', 'tim1sel', 'usart2sel'),
+                  'pwr_g0', ('pvd', 'vddio2', 'usv'), ('secure', 'bank2'),
+                  ('pvd', 'clamp', 'vddio2'),
+                  ('pvd', 'comp', 'comp3', 'usart2', 'usart3', 'lp', 'ucpd', 'imr2')))))
+       for chip in chips
+       for name, (block, features) in names.items()},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -724,10 +832,95 @@ _RESET_VALUES_BY_MANUAL = {
     for chips, value in (
         (_L0_CAT1, 0x457), (_L0_CAT2, 0x425), (_L0_CAT3, 0x417))
     for chip in chips
+} | {
+    # RM0444 7.5 and RM0454 6.5, all pins are analog, except of the debugger
+    (f'STM32G0{chip}', f'GPIO{port}'): values
+    for chip in _G0
+    for port, values in (
+        ('A', {'MODER': 0xEBFFFFFF, 'OSPEEDR': 0x0C000000, 'PUPDR': 0x24000000}),
+        *((port, {'MODER': 0xFFFFFFFF}) for port in 'BCDEF'))
+} | {
+    # RM0444 40.10.1, the block has the one of G0Bx and G0C1
+    (f'STM32G0{chip}', 'DBGMCU'): {'IDCODE': 0x6000 | value}
+    for chips, value in ((_G03X, 0x466), (_G05X, 0x456), (_G07X, 0x460))
+    for chip in chips
 }
+
+
+def _g0_values(line):
+    """Constants of G0: {peripheral: {field: constants}}, by RM0444 and RM0454"""
+    comparators = {'B1': 3, 'C1': 3, '31': 0, '41': 0}.get(
+        line, 2 if line in _G0X1 else 0)
+    outputs = [f'COMP{number}_OUT' for number in range(1, comparators + 1)]
+    has_mco2 = line in _G0BX
+    mco2 = {'MCO2': 4} if has_mco2 else {}
+    # TIMx_AF1, the third comparator isn't after the first two
+    etr = {'GPIO': 0, **dict(zip(outputs, (1, 2, 6)))}
+    # one comparator for each of three channels
+    inputs = {
+        f'TISEL.TI{number}SEL': {'GPIO': 0, output: 1}
+        for number, output in enumerate(outputs, 1)}
+    signals = {
+        **{f'EXTI{number}': number for number in range(16)},
+        **{f'DMAMUX1_EVT{number}': 16 + number for number in range(4)},
+        **({'LPTIM1_OUT': 20, 'LPTIM2_OUT': 21} if line in _G0X1 else {}),
+        'TIM14_CC1': 22}
+    result = {
+        # RM0444 tables 56 and 57
+        'DMAMUX1': {'CxCR.SYNC_ID': signals, 'RGxCR.SIG_ID': signals},
+        # RM0444 21.4.27, 22.4.25 to 22.4.30, 24.4.12, 25.5.20, 25.6.18 and 25.6.20
+        'TIM1': {
+            'AF1.ETRSEL': etr | {'ADC1_AWD1': 3, 'ADC1_AWD2': 4, 'ADC1_AWD3': 5},
+            **inputs},
+        'TIM14': {'TISEL.TI1SEL': {
+            'GPIO': 0, 'RTCCLK': 1, 'HSE_DIV32': 2, 'MCO': 3, **mco2}},
+        'TIM16': {'TISEL.TI1SEL': {
+            'GPIO': 0, 'LSI': 1, 'LSE': 2, 'RTC_WKUP': 3, **mco2}},
+        'TIM17': {'TISEL.TI1SEL': {
+            'GPIO': 0, **({'HSI48_DIV256': 1} if comparators == 3 else {}),
+            'HSE_DIV32': 2, 'MCO': 3, **mco2}}}
+    if line not in _G03X:
+        # TIM2 isn't in G0x0
+        result['TIM15'] = {
+            f'TISEL.TI{channel}SEL': {
+                'GPIO': 0, **({f'TIM2_CH{channel}': 1} if line in _G0X1 else {}),
+                f'TIM3_CH{channel}': 2}
+            for channel in (1, 2)}
+    if line in _G0X1:
+        result['TIM2'] = {
+            'AF1.ETRSEL': etr | {
+                'LSE': 3, **({'MCO': 4, 'MCO2': 5} if has_mco2 else {})},
+            **inputs}
+        # RM0444 tables 138 to 142
+        triggers = {
+            'GPIO': 0, 'RTC_ALARMA': 1, 'RTC_ALARMB': 2, 'RTC_TAMP1': 3,
+            'RTC_TAMP2': 4, **dict(zip(outputs, (6, 7)))}
+        result['LPTIM1'] = {'CFGR.TRIGSEL': triggers | (
+            {'COMP3_OUT': 5} if comparators == 3 else {})}
+        result['LPTIM2'] = {'CFGR.TRIGSEL': triggers | (
+            {'RTC_TAMP3': 5} if comparators == 3 else {})}
+    if outputs:
+        result['LPTIM1'] |= {
+            'CFGR2.IN1SEL': {'GPIO': 0, 'COMP1_OUT': 1},
+            'CFGR2.IN2SEL': {'GPIO': 0, 'COMP2_OUT': 1}}
+        result['LPTIM2'] |= {'CFGR2.IN1SEL': {
+            'GPIO': 0, 'COMP1_OUT': 1, 'COMP2_OUT': 2, 'COMP1_OR_COMP2': 3}}
+        for name in ('TIM3', 'TIM4') if has_mco2 else ('TIM3',):
+            result[name] = {'AF1.ETRSEL': etr, **inputs}
+        # RM0444 table 85
+        result['DAC1'] = {'CR.TSEL': {
+            'SOFTWARE': 0, 'TIM1_TRGO': 1, 'TIM2_TRGO': 2, 'TIM3_TRGO': 3,
+            'TIM6_TRGO': 5, 'TIM7_TRGO': 6, 'TIM15_TRGO': 8, 'LPTIM1_OUT': 11,
+            'LPTIM2_OUT': 12, 'EXTI9': 13}}
+    return result
+
+
 # constants which depend on the chip and the reference has them different:
 # {(chip, peripheral): {field: constants}}
 _VALUES_BY_MANUAL = {
+    (f'STM32G0{line}', name): values
+    for line in _G0 for name, values in _g0_values(line).items()
+} | {
     # RM0313 14.5.4
     (chip, name): {'CR.TSEL': {
         'TIM6_TRGO': 0, 'TIM3_TRGO': 1, 'TIM7_TRGO': 2, source: 3,
@@ -1759,6 +1952,12 @@ def _assign_irq(mcu, proposals, references):
         shared = set(_irq_owners(header_name)) & names.keys()
         if found and found < shared:
             name, found = _irq_name(header_name), shared
+        # TIM16_FDCAN_IT0 of G0, SVD has only TIM16
+        elif found and header_name.startswith(f'{name}_'):
+            name = _irq_name(header_name)
+            found |= {
+                item for item in names for part in header_name.split('_')
+                if part in ('DAC', 'FDCAN') and item.rstrip('0123456789') == part}
         if found:
             # HASH_RNG, when the reference has only one of them
             found |= set(_irq_owners(name)) & names.keys()
@@ -2204,6 +2403,13 @@ def _peripheral_table(chip, proposal, table, names, remaps, done):
     if requests:
         if proposal.reference is not None:
             result['outputs'] = table[proposal.model].get('outputs')
+        elif group:
+            # DMA of a multiplexer, only the ones which the MCU has
+            base = _reader.Data().chip_table(group['base'])
+            result['outputs'] = [
+                name for name in base.get(
+                    proposal.instance.name, {}).get('outputs', ())
+                if name in names]
         result['requests'] = requests
     return {key: value for key, value in result.items() if value or value == 0}
 
