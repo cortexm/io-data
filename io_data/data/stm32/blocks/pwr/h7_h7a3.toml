@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xxq of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# PWR of STM32H7A3, H7B0 and H7B3: domains CD (CPU) and SRD (SmartRun) instead of D1 to D3
+# of pwr_h7, memories can be turned off in Stop mode, and voltage scales have other values
+# (SCALE0 is one of them).
+#
+# SMPS is only in packages with suffix Q (STM32H7A3ZIxxQ), RM0455 describes its bits for all of
+# them, only headers divide them: the ones without Q have SCUEN at bit 2 of CR3, as pwr_h7.
+#
+# By RM0455 Rev 13, not measured.
+
+description = "Power control"
+include = ["pwr_h7"]
+ref = "RM0455 6.8"
+D3CR = false
+
+# WKUPC is one field in our data
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+missing = ["WKUPCR.WKUPC"]
+extra = ["WKUPCR.WKUPC[1-6]"]
+name = { "CR1.PVDE" = "PVDEN" }
+
+[[original]]
+header = ["stm32h7a3xx", "stm32h7b0xx", "stm32h7b3xx"]
+missing = ["CR3.SMPSEN", "CR3.SMPSEXTHP", "CR3.SMPSLEVEL", "CR3.SMPSEXTRDY"]
+extra = ["CR3.SCUEN"]
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CR1]
+BOOSTE = { bits = { lsb = 12 }, description = "Booster of analog switches for low supply voltage, needs AVD_READY" }
+AVD_READY = { bits = { lsb = 13 }, description = "Set by software when the analog voltage is ready for the booster" }
+AXIRAM1SO = { bits = { lsb = 19 }, description = "AXI SRAM1 is off in Stop mode" }
+AXIRAM2SO = { bits = { lsb = 20 }, description = "AXI SRAM2 is off in Stop mode" }
+AXIRAM3SO = { bits = { lsb = 21 }, description = "AXI SRAM3 is off in Stop mode" }
+AHBRAM1SO = { bits = { lsb = 22 }, description = "AHB SRAM1 is off in Stop mode" }
+AHBRAM2SO = { bits = { lsb = 23 }, description = "AHB SRAM2 is off in Stop mode" }
+ITCMSO = { bits = { lsb = 24 }, description = "Memories of ITCM and ETM are off in Stop mode" }
+GFXSO = { bits = { lsb = 25 }, description = "Memories of GFXMMU and JPEG are off in Stop mode" }
+HSITFSO = { bits = { lsb = 26 }, description = "Memories of USB and FDCAN are off in Stop mode" }
+SRDRAMSO = { bits = { lsb = 27 }, description = "SRAM of the SmartRun domain is off in Stop mode" }
+
+# 1 of ACTVOS after reset is SCALE2 by the values of VOS, but the text says that the MCU
+# starts with SCALE3 (RM0455 6.6.2). To be measured.
+[CSR1]
+ACTVOS = { values = { SCALE3 = 0, SCALE2 = 1, SCALE1 = 2, SCALE0 = 3 } }
+MMCVDO = { bits = { lsb = 17 }, description = "VDDMMC is over 1.2 V" }
+
+[CR2]
+VBATL = false
+VBATH = false
+
+[CR3]
+# after a reset the first write to bits 5:0 locks them until power off
+reset_value = 0x00000006
+ref = "RM0455 6.8.4"
+SCUEN = false
+SMPSEN = { bits = { lsb = 2 }, description = "SMPS converter" }
+SMPSEXTHP = { bits = { lsb = 3 }, description = "SMPS supplies also external circuits" }
+SMPSLEVEL = { bits = { lsb = 4, width = 2 }, description = "Output of SMPS when it supplies LDO or external circuits, 3 is also 2.5 V", values = { NONE = 0, MV1800 = 1, MV2500 = 2 } }
+SMPSEXTRDY = { bits = { lsb = 16 }, access = "read-only", description = "External supply from SMPS is ready" }
+
+[CPUCR]
+PDDS_D1 = false
+PDDS_D2 = false
+PDDS_D3 = false
+SBF_D1 = false
+SBF_D2 = false
+RUN_D3 = false
+CSSF = { description = "Clear flags STOPF and SBF" }
+RETDS_CD = { bits = { lsb = 0 }, description = "CPU domain in deep sleep", values = { DSTOP = 0, DSTOP2 = 1 } }
+PDDS_SRD = { bits = { lsb = 2 }, description = "System in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+RUN_SRD = { bits = { lsb = 11 }, description = "SmartRun domain runs also when the core is in deep sleep" }
+
+[SRDCR]
+description = "Voltage scale in Run mode"
+address_offset = 0x18
+# SVD has 0x4000, as D3CR of pwr_h7
+reset_value = 0x00002000
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], reset_value = 0x4000 }]
+VOSRDY = { bits = { lsb = 13 }, access = "read-only", description = "Voltage is ready for VOS" }
+VOS = { bits = { lsb = 14, width = 2 }, values = { SCALE3 = 0, SCALE2 = 1, SCALE1 = 2, SCALE0 = 3 } }

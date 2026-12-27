@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WB55_CM4 and from CMSIS headers of STM32WB of
+# STMicroelectronics (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32WB: rtc_v2 with 20 backup registers. What needs pins PC12 and PC13 is only in
+# WB55 (RM0434 table 197), smaller MCUs don't have these pins, so our data don't have it there:
+#   tamp13: tampers 1 and 3. SVD has them in all MCUs, headers also in WB35
+#   alarm_type: type of alarm output on PC13. Headers have it also in WB30, WB35 and WB50,
+#     RM0434 34.7.19 says that it is reserved in WB35
+#
+# By RM0434 Rev 16, not measured. WB10, WB15, WB30 and WB50 are only by their headers.
+
+include = ["rtc_v2"]
+features = ["tamp13", "alarm_type"]
+ref = "RM0434 34.7"
+
+[[original]]
+svd = ["STM32WB*"]
+access = { "CR.ADD1H" = "read-write", "CR.SUB1H" = "read-write", "ISR.SHPF" = "read-write" }
+name = { "CR.WUCKSEL" = "WCKSEL" }
+
+[[original]]
+header = ["stm32wb*"]
+
+[original.name]
+"OR.RTC_ALARM_TYPE" = "ALARMOUTTYPE"
+"OR.RTC_OUT_RMP" = "OUT_RMP"
+
+[variants]
+# only in imported chips
+wb55 = ["tamp13", "alarm_type"]
+wb15 = []
+
+[ISR]
+TAMPxF = false
+TAMP1F = { bits = { lsb = 13 }, feature = "tamp13", write_action = "zeroToClear", description = "Tamper 1" }
+TAMP2F = { bits = { lsb = 14 }, write_action = "zeroToClear", description = "Tamper 2" }
+TAMP3F = { bits = { lsb = 15 }, feature = "tamp13", write_action = "zeroToClear", description = "Tamper 3" }
+
+[TAMPCR]
+TAMPxE = false
+TAMPxTRG = false
+TAMPxIE = false
+TAMPxNOERASE = false
+TAMPxMF = false
+TAMP1E = { bits = { lsb = 0 }, feature = "tamp13", description = "Enable" }
+TAMP1TRG = { bits = { lsb = 1 }, feature = "tamp13", description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP2E = { bits = { lsb = 3 }, description = "Enable" }
+TAMP2TRG = { bits = { lsb = 4 }, description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP3E = { bits = { lsb = 5 }, feature = "tamp13", description = "Enable" }
+TAMP3TRG = { bits = { lsb = 6 }, feature = "tamp13", description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMP1IE = { bits = { lsb = 16 }, feature = "tamp13", description = "Interrupt" }
+TAMP1NOERASE = { bits = { lsb = 17 }, feature = "tamp13", description = "Backup registers are not erased" }
+TAMP1MF = { bits = { lsb = 18 }, feature = "tamp13", description = "Flag is masked, event is only a trigger" }
+TAMP2IE = { bits = { lsb = 19 }, description = "Interrupt" }
+TAMP2NOERASE = { bits = { lsb = 20 }, description = "Backup registers are not erased" }
+TAMP2MF = { bits = { lsb = 21 }, description = "Flag is masked, event is only a trigger" }
+TAMP3IE = { bits = { lsb = 22 }, feature = "tamp13", description = "Interrupt" }
+TAMP3NOERASE = { bits = { lsb = 23 }, feature = "tamp13", description = "Backup registers are not erased" }
+TAMP3MF = { bits = { lsb = 24 }, feature = "tamp13", description = "Flag is masked, event is only a trigger" }
+
+[OR]
+RTC_ALARM_TYPE = { feature = "alarm_type" }
+
+[BKPxR]
+count = 20

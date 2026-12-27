@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H7B3 of STMicroelectronics (Apache-2.0),
+# changed: see dfsdm_v1.
+#
+# DFSDM2 of STM32H7A3, H7B0 and H7B3: dfsdm_v1 with only 2 channels and 1 filter, without
+# data from ADC and without skipping of samples. DFSDM1 is dfsdm_v1_h7a3.
+#
+# Its registers aren't in the manual, there are only the ones of DFSDM1. What isn't there is
+# by the table of implementation, fields with channels are narrowed by it. JSYNC and RSYNC
+# aren't in filter 0 of STM32H743 (trial writes), so they aren't here. SVD has it as a copy
+# of DFSDM1.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["dfsdm_v1"]
+ref = "RM0455 33.3 (table 245), 33.4.2, 33.7, 33.8"
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+prefix = "DFSDM_"
+extra = ["CH[2-7]*", "CH?DLYR", "FLT[1-7]*", "FLT0CR1.JSYNC", "FLT0CR1.RSYNC"]
+reset_value = { FLT0ISR = 0x00FF0000 }
+width = { "FLT0*.*CH" = 3, "FLT0CR2.*CH" = 8, "FLT0ISR.*F" = 8, "FLT0ICR.CLR[CS]*F" = 8, "FLT0JCHGR.JCHG" = 8, "FLT0AW*.*F" = 8 }
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+extra = ["CH?DLYR", "FLT0CR1.JSYNC", "FLT0CR1.RSYNC"]
+name = { "CH?WDATR" = "CHWDATAR" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CHxCFGR1]
+count = 2
+
+[CHxCFGR1.DATMPX.values]
+ADC = false
+
+[CHxCFGR2]
+count = 2
+
+[CHxAWSCDR]
+count = 2
+
+[CHxWDATR]
+count = 2
+
+[CHxDATINR]
+count = 2
+
+[FLTxCR1]
+count = 1
+JSYNC = false
+RSYNC = false
+RCH = { bits = { width = 1 } }
+
+[FLTxCR2]
+count = 1
+EXCH = { bits = { width = 2 } }
+AWDCH = { bits = { width = 2 } }
+
+[FLTxISR]
+count = 1
+reset_value = 0x00030000
+CKABF = { bits = { width = 2 } }
+SCDF = { bits = { width = 2 } }
+
+[FLTxICR]
+count = 1
+CLRCKABF = { bits = { width = 2 } }
+CLRSCDF = { bits = { width = 2 } }
+
+[FLTxJCHGR]
+count = 1
+JCHG = { bits = { width = 2 } }
+
+[FLTxFCR]
+count = 1
+
+[FLTxJDATAR]
+count = 1
+JDATACH = { bits = { width = 1 } }
+
+[FLTxRDATAR]
+count = 1
+RDATACH = { bits = { width = 1 } }
+
+[FLTxAWHTR]
+count = 1
+
+[FLTxAWLTR]
+count = 1
+
+[FLTxAWSR]
+count = 1
+AWLTF = { bits = { width = 2 } }
+AWHTF = { bits = { width = 2 } }
+
+[FLTxAWCFR]
+count = 1
+CLRAWLTF = { bits = { width = 2 } }
+CLRAWHTF = { bits = { width = 2 } }
+
+[FLTxEXMAX]
+count = 1
+EXMAXCH = { bits = { width = 1 } }
+
+[FLTxEXMIN]
+count = 1
+EXMINCH = { bits = { width = 1 } }
+
+[FLTxCNVTIMR]
+count = 1

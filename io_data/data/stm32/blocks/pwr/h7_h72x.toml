@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see pwr_h7, names of wake up pins and SCUEN are ours.
+#
+# PWR of STM32H723, H725, H730, H733 and H735: pwr_h7 with scale 0 in VOS (it isn't in
+# SYSCFG as in H743) and only with wake up pins 1, 2, 4 and 6.
+#
+# There are two variants of CR3:
+# - smps (H725, H735 and H730xxQ): SDEN, SDEXTHP, SDLEVEL and SDEXTRDY. Headers have SMPSEN,
+#   SMPSEXTHP, SMPSLEVEL and SMPSEXTRDY.
+# - ldo (H723, H733 and H730 without Q): SCUEN as in pwr_h7. RM0468 doesn't have it and has
+#   fields of SMPS for all MCUs, it is only in headers.
+#
+# Which settings of the supply can be combined is in table 30 of RM0468. The lower byte of CR3
+# can be written only once after power on, a wrong combination locks it, too.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["pwr_h7"]
+features = ["ldo", "smps"]
+ref = "RM0468 6.8"
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+name = { "CR1.PVDE" = "PVDEN", "CR3.SDEN" = "SMPSEN", "CR3.SDEXTHP" = "SMPSEXTHP", "CR3.SDLEVEL" = "SMPSLEVEL", "CR3.SDEXTRDY" = "SMPSEXTRDY" }
+
+[variants]
+# only in imported chips
+h723 = ["ldo"]
+h725 = ["smps"]
+
+[CSR1]
+ACTVOS = { values = { SCALE0 = 0 } }
+
+[CR3]
+reset_value = 0x00000046
+ref = "RM0468 6.8.4"
+SCUEN = { feature = "ldo" }
+SDEN = { bits = { lsb = 2 }, feature = "smps", description = "SMPS step-down converter" }
+SDEXTHP = { bits = { lsb = 3 }, feature = "smps", description = "SMPS is always on and in the main mode, for external use" }
+SDLEVEL = { bits = { lsb = 4, width = 2 }, feature = "smps", description = "Output voltage of SMPS when it supplies LDO or an external circuit", values = { RESET = 0, MV1800 = 1, MV2500 = 2 } }
+SDEXTRDY = { bits = { lsb = 16 }, access = "read-only", feature = "smps", description = "External supply from SMPS is ready" }
+
+[D3CR]
+VOS = { values = { SCALE0 = 0 } }
+
+[WKUPCR]
+WKUPC = { bits = { width = 1, count = 6, first = 1, skip = [3, 5] }, description = "Clear the flag of the pin" }
+
+[WKUPFR]
+WKUPF = { bits = { skip = [3, 5] } }
+
+[WKUPEPR]
+WKUPEN = { bits = { skip = [3, 5] } }
+WKUPP = { bits = { skip = [3, 5] } }
+WKUPPUPD = { bits = { skip = [3, 5] } }

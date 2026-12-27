@@ -1,0 +1,207 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WLE5_CM4 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: names fixed, constants and descriptions are ours.
+#
+# PWR of STM32WLE4, WLE5, WL54, WL55 and WL5M, with SMPS, with states of the sub-GHz radio
+# (RFBUSY, RFEOL) and with the chip select of its SPI (SUBGHZSPICR). Its interrupts for WL5x
+# are described for CPU1 (Cortex-M4), CPU2 (Cortex-M0+) has own registers C2CR1 and C2CR3.
+#
+# By RM0461 Rev 11 and RM0453 Rev 6, not measured.
+
+description = "Power control"
+# c2: the second core, only WL5x
+features = ["c2"]
+ref = "RM0461 5.5, RM0453 6.6"
+
+[[original]]
+header = ["stm32wl[e5]*"]
+extra = ["SR1.WUF"]
+name = { "PUCRA.PU*" = "PA*", "PDCRA.PD*" = "PA*", "PUCRB.PU*" = "PB*", "PDCRB.PD*" = "PB*", "PUCRC.PU*" = "PC*", "PDCRC.PD*" = "PC*", "PUCRH.PU*" = "PH*", "PDCRH.PD*" = "PH*" }
+
+[variants]
+# only in imported chips
+wle = []
+wl5x = ["c2"]
+
+[CR1]
+description = "Control register 1, for CPU1"
+address_offset = 0x00
+reset_value = 0x00000200
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI with SLEEPDEEP, not reset by Standby mode", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+SUBGHZSPINSSSEL = { bits = { lsb = 3 }, description = "What selects the radio on its SPI", values = { NSS = { value = 0, description = "SUBGHZSPICR.NSS" }, LPTIM3_OUT = 1 } }
+FPDR = { bits = { lsb = 4 }, description = "Flash is powered down in Low-power run mode, written only after 0xC1B0 is written to CR1" }
+FPDS = { bits = { lsb = 5 }, description = "Flash is powered down in Low-power sleep mode" }
+DBP = { bits = { lsb = 8 }, description = "Registers of the backup domain can be written" }
+VOS = { bits = { lsb = 9, width = 2 }, description = "Voltage of the core", values = { RANGE1 = 1, RANGE2 = 2 } }
+LPR = { bits = { lsb = 14 }, description = "Low-power run mode, supply from the low-power regulator" }
+
+[CR2]
+description = "Control register 2"
+address_offset = 0x04
+PVDE = { bits = { lsb = 0 }, description = "Voltage detector" }
+PLS = { bits = { lsb = 1, width = 3 }, description = "Level of the voltage detector", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin compared with VREFINT" } } }
+PVME3 = { bits = { lsb = 6 }, description = "Monitoring of VDDA, level 1.62 V" }
+
+[CR3]
+description = "Control register 3, wake up of CPU1"
+address_offset = 0x08
+reset_value = 0x00008000
+EWUP = { bits = { lsb = 0, width = 1, count = 3, first = 1 }, description = "Wake up by pin WKUPx" }
+ULPEN = { bits = { lsb = 7 }, description = "BOR and PDR check the voltage only periodically in Stop and Standby modes", original = [{ svd = ["STM32WL[E5]*"], name = "EULPEN" }] }
+EWPVD = { bits = { lsb = 8 }, description = "Voltage detector is enabled while the radio is active, wake up by it" }
+RRS = { bits = { lsb = 9 }, description = "SRAM2 keeps its content in Standby mode" }
+APC = { bits = { lsb = 10 }, description = "Pull-ups and pull-downs of PUCRx and PDCRx are used" }
+EWRFBUSY = { bits = { lsb = 11 }, description = "Wake up from Standby mode by the busy signal of the radio" }
+EWRFIRQ = { bits = { lsb = 13 }, description = "Wake up from Standby mode by the interrupt of the radio" }
+EC2H = { bits = { lsb = 14 }, feature = "c2", description = "Interrupt when CPU2 wants to run and C2BOOT is 0" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources (RTC, TAMP, ...)" }
+
+[CR4]
+description = "Control register 4"
+address_offset = 0x0C
+WP = { bits = { lsb = 0, width = 1, count = 3, first = 1 }, description = "Edge at pin WKUPx", values = { RISING = 0, FALLING = 1 } }
+VBE = { bits = { lsb = 8 }, description = "Charging of the battery at VBAT" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor for charging of the battery", values = { R5K = 0, R1K5 = 1 } }
+WRFBUSYP = { bits = { lsb = 11 }, description = "Edge of the busy signal of the radio", values = { RISING = 0, FALLING = 1 } }
+C2BOOT = { bits = { lsb = 15 }, feature = "c2", description = "CPU2 starts after reset and after wake up" }
+
+[SR1]
+description = "Status register 1, flags of wake up"
+address_offset = 0x10
+access = "read-only"
+WUF = { bits = { lsb = 0, width = 1, count = 3, first = 1 }, description = "Wake up by pin WKUPx" }
+WPVDF = { bits = { lsb = 8 }, description = "Wake up by the voltage detector" }
+WRFBUSYF = { bits = { lsb = 11 }, description = "Wake up by the busy signal of the radio" }
+C2HF = { bits = { lsb = 14 }, feature = "c2", description = "CPU2 wants to run, but C2BOOT is 0" }
+WUFI = { bits = { lsb = 15 }, description = "Wake up by an internal source, cleared by clearing it" }
+
+# the manual has 0, but these are current states (regulators, flash, the radio)
+[SR2]
+description = "Status register 2"
+address_offset = 0x14
+reset_mask = 0xFFFFB000
+access = "read-only"
+C2BOOTS = { bits = { lsb = 0 }, feature = "c2", description = "What started CPU2", values = { ILLEGAL_ACCESS = 0, C2BOOT = 1 } }
+RFBUSYS = { bits = { lsb = 1 }, description = "Busy signal of the radio" }
+RFBUSYMS = { bits = { lsb = 2 }, description = "Busy signal of the radio, masked after its selection" }
+SMPSRDY = { bits = { lsb = 3 }, description = "SMPS is ready" }
+LDORDY = { bits = { lsb = 4 }, description = "LDO is ready" }
+RFEOLF = { bits = { lsb = 5 }, description = "Supply voltage compared with the lowest one for the radio, needs CR5.RFEOLEN" }
+REGMRS = { bits = { lsb = 6 }, description = "Main regulator is supplied from", values = { VDD = 0, LDO_SMPS = 1 } }
+FLASHRDY = { bits = { lsb = 7 }, description = "Flash can be accessed after its power-down" }
+REGLPS = { bits = { lsb = 8 }, description = "Low-power regulator is ready" }
+REGLPF = { bits = { lsb = 9 }, description = "Low-power regulator is used" }
+VOSF = { bits = { lsb = 10 }, description = "Voltage of the core is being changed" }
+PVDO = { bits = { lsb = 11 }, description = "Supply is below the level of the voltage detector" }
+PVMO3 = { bits = { lsb = 14 }, description = "VDDA is below its level" }
+
+[SCR]
+description = "Clear flags of SR1, by writing 1"
+address_offset = 0x18
+access = "write-only"
+CWUF = { bits = { lsb = 0, width = 1, count = 3, first = 1 } }
+CWPVDF = { bits = { lsb = 8 } }
+CWRFBUSYF = { bits = { lsb = 11 } }
+CC2HF = { bits = { lsb = 14 }, feature = "c2" }
+
+[CR5]
+description = "Control register 5"
+address_offset = 0x1C
+RFEOLEN = { bits = { lsb = 14 }, description = "Detection of the lowest voltage for the radio" }
+SMPSEN = { bits = { lsb = 15 }, description = "SMPS is used instead of LDO" }
+
+[PUCRA]
+description = "Pull-ups of port A, used in Standby and Shutdown modes too"
+address_offset = 0x20
+PU = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PDCRA]
+description = "Pull-downs of port A"
+address_offset = 0x24
+PD = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PUCRB]
+description = "Pull-ups of port B"
+address_offset = 0x28
+PU = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PDCRB]
+description = "Pull-downs of port B"
+address_offset = 0x2C
+PD = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PUCRC]
+description = "Pull-ups of port C"
+address_offset = 0x30
+PU = { bits = { lsb = 0, width = 1, count = 16, skip = [7, 8, 9, 10, 11, 12] } }
+
+[PDCRC]
+description = "Pull-downs of port C"
+address_offset = 0x34
+PD = { bits = { lsb = 0, width = 1, count = 16, skip = [7, 8, 9, 10, 11, 12] } }
+
+[PUCRH]
+description = "Pull-ups of port H"
+address_offset = 0x58
+PU3 = { bits = { lsb = 3 } }
+
+[PDCRH]
+description = "Pull-downs of port H"
+address_offset = 0x5C
+PD3 = { bits = { lsb = 3 } }
+
+[C2CR1]
+description = "Control register 1, for CPU2"
+address_offset = 0x80
+reset_value = 0x00000007
+feature = "c2"
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI with SLEEPDEEP, not reset by Standby mode. 4 to 7 are Shutdown", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+FPDR = { bits = { lsb = 4 }, description = "Flash is powered down in Low-power run mode, written only after 0xC1B0 is written to C2CR1" }
+FPDS = { bits = { lsb = 5 }, description = "Flash is powered down in Low-power sleep mode" }
+
+[C2CR3]
+description = "Control register 3, wake up of CPU2"
+address_offset = 0x84
+feature = "c2"
+original = [{ svd = ["STM32WL5*"], reset_value = 0x00008000 }]
+EWUP = { bits = { lsb = 0, width = 1, count = 3, first = 1 }, description = "Wake up by pin WKUPx" }
+EWPVD = { bits = { lsb = 8 }, description = "Voltage detector is enabled while the radio is active, wake up by it" }
+APC = { bits = { lsb = 10 }, description = "Pull-ups and pull-downs are used, needs also CR3.APC" }
+EWRFBUSY = { bits = { lsb = 11 }, description = "Wake up from Standby mode by the busy signal of the radio" }
+EWRFIRQ = { bits = { lsb = 13 }, description = "Wake up from Standby mode by the interrupt of the radio" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources" }
+
+[EXTSCR]
+description = "State of cores and flags of low-power modes"
+address_offset = 0x88
+C1CSSF = { bits = { lsb = 0 }, access = "write-only", description = "Clear flags of CPU1" }
+C2CSSF = { bits = { lsb = 1 }, access = "write-only", feature = "c2", description = "Clear flags of CPU2" }
+C1SBF = { bits = { lsb = 8 }, access = "read-only", description = "System was in Standby mode, for CPU1" }
+C1STOP2F = { bits = { lsb = 9 }, access = "read-only", description = "System was in Stop 2 mode, for CPU1" }
+C1STOPF = { bits = { lsb = 10 }, access = "read-only", description = "System was in Stop 0 or 1 mode, for CPU1" }
+C2SBF = { bits = { lsb = 11 }, access = "read-only", feature = "c2", description = "System was in Standby mode, for CPU2" }
+C2STOP2F = { bits = { lsb = 12 }, access = "read-only", feature = "c2", description = "System was in Stop 2 mode, for CPU2" }
+C2STOPF = { bits = { lsb = 13 }, access = "read-only", feature = "c2", description = "System was in Stop 0 or 1 mode, for CPU2" }
+C1DS = { bits = { lsb = 14 }, access = "read-only", description = "CPU1 is in deep sleep" }
+C2DS = { bits = { lsb = 15 }, access = "read-only", feature = "c2", description = "CPU2 is in deep sleep or waits for C2BOOT" }
+
+# only for secure privileged access of CPU2, it reads as 0 without security (FLASH.OPTR.ESE)
+[SECCFGR]
+description = "Security of wake up"
+address_offset = 0x8C
+reset_value = 0x00008000
+feature = "c2"
+C2EWILA = { bits = { lsb = 15 }, description = "Wake up of CPU2 by the interrupt of an illegal access" }
+
+[SUBGHZSPICR]
+description = "SPI of the radio"
+address_offset = 0x90
+reset_value = 0x00008000
+NSS = { bits = { lsb = 15 }, description = "Level of the chip select, the radio is selected by 0" }
+
+[RSSCMDR]
+description = "Command for the secure system firmware (RSS), reset only by power on"
+address_offset = 0x98
+feature = "c2"
+RSSCMD = { bits = { lsb = 0, width = 8 } }

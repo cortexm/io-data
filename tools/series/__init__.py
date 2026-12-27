@@ -15,6 +15,8 @@ only data, it has some of these tables:
                     the one of the header, names in SVD are not used.
     IRQ_NAMES       {name in the header in upper case: our name}
     IRQS            {(chip, peripheral): {interrupt: number}}, what the header doesn't have
+    OUTPUTS         {(chip, peripheral): names}, DMA of a multiplexer when the reference
+                    has another one
     HEADER_NAMES    {series: {instance in the header: our name}}
     MISSING         {chip: peripherals}, what only the header has
     DEV_IDS         {chip: DEV_ID}, when STM32_open_pin_data doesn't know it
@@ -29,7 +31,7 @@ import pkgutil
 
 TABLES = (
     'BLOCKS', 'RESET_VALUES', 'VALUES', 'CORES', 'CLOCKS', 'IRQ_OWNERS', 'IRQ_NAMES',
-    'IRQS', 'HEADER_NAMES', 'MISSING', 'DEV_IDS', 'NEWER_SVD')
+    'IRQS', 'OUTPUTS', 'HEADER_NAMES', 'MISSING', 'DEV_IDS', 'NEWER_SVD')
 
 
 def modules():

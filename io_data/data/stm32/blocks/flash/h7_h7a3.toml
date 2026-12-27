@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xx of STMicroelectronics
+# (Apache-2.0), changed: names, access and reset values fixed, constants and descriptions
+# are ours.
+#
+# FLASH of STM32H7A3, H7B0 and H7B3. It differs from flash_h7: 128 sectors of 8 KB in a bank
+# instead of 8, so the number of a sector has 7 bits and write protection is for groups of
+# 4 sectors, flash word has 128 bits, no parallelism of programming (PSIZE) and no OPERR,
+# and it has locks of OTP. Bits of CR1 and CR2 which start operations are elsewhere.
+#
+# STM32H7B0 has only bank 1 with 16 sectors, STM32H7A3xG has 64 sectors in a bank. Swap of
+# banks and mass erase of both banks are useless in STM32H7B0, but the manual has their bits
+# there, too. Option bytes of security are only in STM32H7B0 and H7B3 (table 1), the manual
+# doesn't say what is at their place in STM32H7A3.
+#
+# By RM0455 Rev 13, not measured. Its register map (table 28) has reset values 0x37 of ACR
+# and 0x31 of CR1 and CR2 of flash_h7, but bits there agree with values in the text.
+
+description = "Flash memory interface"
+include = ["flash_h7"]
+features = ["bank2"]
+ref = "RM0455 4.9"
+WPSN_CUR1R = false
+WPSN_PRG1R = false
+WPSN_CUR2R = false
+WPSN_PRG2R = false
+
+# The header has one set of fields for both banks, without numbers.
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+bits = { "CRC?ADD?R.CRC_*_ADDR" = { lsb = 0, width = 32 } }
+
+[original.name]
+"CR[12].SSN[12]" = "SNB"
+"[CS]R[12].*[12]" = "*"
+"CCR[12].*[12]" = "*"
+"PRAR_*.*[12]" = "*"
+"SCAR_*.*[12]" = "*"
+"WPSGN_*.WRPSGN[12]" = "WRPSN"
+"ECC_FA?R.*[12]" = "*"
+"OPTSR_*.NRST_STDY" = "NRST_STBY_D1"
+"OPTSR_*.NRST_STOP" = "NRST_STOP_D1"
+"OPTSR_*.IWDG_FZ_*" = "FZ_IWDG_*"
+"BOOT_*.BOOT_ADD?" = "ADD*"
+"OPTCR.OPTSTRT" = "OPTSTART"
+
+# not in the header, its manual has these bits
+[[original]]
+header = ["stm32h7b0xx*"]
+missing = ["OPTCR.SWAP_BANK", "OPTSR_*.SWAP_BANK_OPT"]
+
+[variants]
+# only in imported chips: h7a3 has STM32H7A3 and H7B3, h7b0 has STM32H7B0
+h7a3 = ["bank2"]
+h7b0 = []
+
+[ACR]
+reset_value = 0x00000013
+WRHIGHFREQ = { description = "Delay of signals when programming, by frequency and voltage scale (RM0455 table 16)" }
+
+[CR1]
+reset_value = 0x00000001
+original = []
+PSIZE1 = false
+SNB1 = false
+OPERRIE1 = false
+FW1 = { bits = { lsb = 4 } }
+START1 = { bits = { lsb = 5 } }
+SSN1 = { bits = { lsb = 6, width = 7 }, description = "Sector to erase" }
+
+[SR1]
+OPERR1 = false
+CRCRDERR1 = { ref = "RM0455 4.9.5" }
+
+[CCR1]
+CLR_OPERR1 = false
+CLR_CRCRDERR1 = { ref = "RM0455 4.9.6" }
+
+[OPTCR]
+PG_OTP = { bits = { lsb = 5 }, description = "Programming of OTP" }
+
+[OPTSR_CUR]
+NRST_STOP_D1 = false
+NRST_STDY_D1 = false
+IO_HSLV = false
+NRST_STOP = { bits = { lsb = 6 }, description = "CPU domain enters Stop without reset" }
+NRST_STDY = { bits = { lsb = 7 }, description = "CPU domain enters Standby without reset" }
+VDDMMC_HSLV = { bits = { lsb = 16 }, description = "VDDMMC is under 2.7 V, its high speed I/O can be used" }
+VDDIO_HSLV = { bits = { lsb = 29 }, description = "VDD is under 2.7 V, its high speed I/O can be used" }
+
+[OPTSR_PRG]
+NRST_STOP_D1 = false
+NRST_STDY_D1 = false
+IO_HSLV = false
+NRST_STOP = { bits = { lsb = 6 }, description = "CPU domain enters Stop without reset" }
+NRST_STDY = { bits = { lsb = 7 }, description = "CPU domain enters Standby without reset" }
+VDDMMC_HSLV = { bits = { lsb = 16 }, description = "VDDMMC is under 2.7 V, its high speed I/O can be used" }
+VDDIO_HSLV = { bits = { lsb = 29 }, description = "VDD is under 2.7 V, its high speed I/O can be used" }
+
+[WPSGN_CUR1R]
+description = "Used write protection of bank 1"
+address_offset = 0x38
+access = "read-only"
+reset_mask = 0
+WRPSGN1 = { bits = { lsb = 0, width = 32 }, description = "One bit for 4 sectors, 0: write protected" }
+
+[WPSGN_PRG1R]
+description = "Write protection of bank 1 to be programmed"
+address_offset = 0x3C
+reset_mask = 0
+WRPSGN1 = { bits = { lsb = 0, width = 32 }, description = "One bit for 4 sectors, 0: write protected" }
+
+[CRCCR1]
+original = []
+CRC_SECT = { bits = { lsb = 0, width = 7 } }
+ALL_BANK = { bits = { lsb = 22 } }
+CRC_BURST = { description = "Number of flash words (128 bits) in burst" }
+
+[ECC_FA1R]
+FAIL_ECC_ADDR1 = { bits = { lsb = 0, width = 16 }, description = "Address in bank or in OTP divided by 32" }
+OTP_FAIL_ECC = { bits = { lsb = 31 }, description = "Error in OTP" }
+
+[OTPBL_CUR]
+description = "Used locks of OTP"
+address_offset = 0x68
+access = "read-only"
+reset_mask = 0xFFFF0000
+LOCKBL = { bits = { lsb = 0, width = 16 }, description = "One bit for each block of 64 bytes, 1: it can't be programmed any more" }
+
+[OTPBL_PRG]
+description = "Locks of OTP to be programmed"
+address_offset = 0x6C
+reset_mask = 0xFFFF0000
+LOCKBL = { bits = { lsb = 0, width = 16 }, description = "One bit for each block of 64 bytes, 1: it can't be programmed any more" }
+
+[KEYR2]
+feature = "bank2"
+
+[CR2]
+feature = "bank2"
+reset_value = 0x00000001
+PSIZE2 = false
+SNB2 = false
+SPSS2 = false
+OPERRIE2 = false
+FW2 = { bits = { lsb = 4 } }
+START2 = { bits = { lsb = 5 } }
+SSN2 = { bits = { lsb = 6, width = 7 }, description = "Sector to erase" }
+
+[SR2]
+feature = "bank2"
+OPERR2 = false
+CRCRDERR2 = { ref = "RM0455 4.9.28" }
+
+[CCR2]
+feature = "bank2"
+CLR_OPERR2 = false
+CLR_CRCRDERR2 = { ref = "RM0455 4.9.29" }
+
+[PRAR_CUR2]
+feature = "bank2"
+
+[PRAR_PRG2]
+feature = "bank2"
+
+[SCAR_CUR2]
+feature = "bank2"
+
+[SCAR_PRG2]
+feature = "bank2"
+
+[WPSGN_CUR2R]
+description = "Used write protection of bank 2"
+feature = "bank2"
+address_offset = 0x138
+access = "read-only"
+reset_mask = 0
+WRPSGN2 = { bits = { lsb = 0, width = 32 }, description = "One bit for 4 sectors, 0: write protected" }
+
+[WPSGN_PRG2R]
+description = "Write protection of bank 2 to be programmed"
+feature = "bank2"
+address_offset = 0x13C
+reset_mask = 0
+WRPSGN2 = { bits = { lsb = 0, width = 32 }, description = "One bit for 4 sectors, 0: write protected" }
+
+[CRCCR2]
+feature = "bank2"
+CRC_SECT = { bits = { lsb = 0, width = 7 } }
+ALL_BANK = { bits = { lsb = 22 } }
+CRC_BURST = { description = "Number of flash words (128 bits) in burst" }
+
+[CRCSADD2R]
+feature = "bank2"
+
+[CRCEADD2R]
+feature = "bank2"
+
+[ECC_FA2R]
+feature = "bank2"
+FAIL_ECC_ADDR2 = { bits = { lsb = 0, width = 16 }, description = "Address in bank divided by 32" }

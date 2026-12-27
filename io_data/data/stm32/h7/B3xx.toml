@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32H7B3, CMSIS header stm32h7b3xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Interrupts without a peripheral: WWDG ECC
+#
+# Only what differs from STM32H7B0xx is here, both have the same DEV_ID.
+#
+# Included, but with other notes:
+#     FDCAN_CCU: as STM32H743.FDCAN_CCU, differences: 463 in SVD
+
+include = ["STM32H7B0xx"]
+devices = ["STM32H7B3xI"]
+imported = true
+incomplete = false
+svd = "STM32H7B3"
+
+[memory.FLASH]
+size = "2M"
+banks = { count = 2, step = "1M" }
+sectors = [{ count = 128, size = "8K" }]
+
+[memory.SYSTEM]
+size = "128K"
+banks = { count = 2, step = "64K" }
+
+[clocks]
+ref = "RM0455 4.3.8 (table 16), 6.8.6, DS13139 tables 23 and 24"
+
+# by the manual, not compared with a described chip
+[FLASH]
+features = ["bank2"]
+
+# as STM32H743.GPIOJ
+[GPIOJ]
+block = "gpio_v2"
+base = 0x58022400
+features = ["lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# as STM32H743.GPIOK
+[GPIOK]
+block = "gpio_v2"
+base = 0x58022800
+features = ["lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+[pins]
+missing = []

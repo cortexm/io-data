@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: see dmamux_h7.
+#
+# DMAMUX of STM32WB55, WB5M and WB35: dmamux_l4r with 6 bits of the number of a request.
+# Channels 0 to 6 are for DMA1 and 7 to 13 for DMA2. MCUs with only one DMA (WB50, WB30, WB1x)
+# have dmamux_g0_7ch.
+#
+# By RM0434 Rev 16 (tables 63 to 66), not measured.
+
+include = ["dmamux_l4r"]
+ref = "RM0434 14.6"
+
+[[original]]
+svd = ["STM32WB*"]
+width = { "C*CR.DMAREQ_ID" = 8 }
+
+[variants]
+# only in imported chips
+wb = []
+
+[CxCR]
+DMAREQ_ID = { bits = { width = 6 } }

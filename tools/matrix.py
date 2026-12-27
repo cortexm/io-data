@@ -113,6 +113,12 @@ _RAM_BY_MANUAL = {
     'STM32H742': 688,
     # DS12110 Rev 11: 512 + 128 + 128 + 32 + 64 + 128 (DTCM) + 64 (ITCM)
     'STM32H743': 1056,
+    # RM0468 Rev 3: 320 + 16 + 16 + 16 + 128 (DTCM) + 64 (ITCM), a part of the
+    # first one can be added to ITCM
+    **dict.fromkeys([
+        'STM32H723', 'STM32H725', 'STM32H730', 'STM32H733', 'STM32H735'], 560),
+    # RM0455 chapter 2.4: 1024 + 128 + 32 + 128 (DTCM) + 64 (ITCM)
+    **dict.fromkeys(['STM32H7A3', 'STM32H7B0', 'STM32H7B3'], 1376),
     # DS15208 Rev 1: 192 (ITCM) + 128 (DTCM) + 320 + 96
     **dict.fromkeys(['STM32H7P4', 'STM32H7P5'], 736),
     # DS14360 Rev 7 and DS14359 Rev 8: 456 + 32 + 64 (ITCM) + 64 (DTCM)

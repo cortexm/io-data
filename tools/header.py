@@ -178,13 +178,17 @@ def parts(name, lsb, mask):
     return fields
 
 
-def device_defines(name):
-    """Macro which selects the MCU, projects give it to the compiler
+def device_defines(name, core=None):
+    """Macros which select the MCU, projects give them to the compiler
 
     Types of HASH in stm32l4p5xx.h are only for `#if STM32L4P5xx`. The other macro
     is for code of the secure state, most headers have secure addresses only with it.
+    Headers of MCUs with two cores need also one of them (CM4, CM0P).
     """
-    return {name.upper().replace('X', 'x'): 1, '__ARM_FEATURE_CMSE': 3}
+    result = {name.upper().replace('X', 'x'): 1, '__ARM_FEATURE_CMSE': 3}
+    if core:
+        result[f"CORE_{core.replace('CM0P', 'CM0PLUS')}"] = 1
+    return result
 
 
 class Header:
@@ -800,10 +804,12 @@ def main():
     args = parser.parse_args()
     header_name = os.path.splitext(os.path.basename(args.header))[0]
     is_core = header_name.startswith('core_')
+    # STM32H745_CM4
+    core = args.chip.partition('_')[2]
     with open(args.header, encoding='utf-8', errors='replace') as file:
         header = Header(
-            file.read(),
-            _cmsis.ALL_PRESENT if is_core else device_defines(header_name))
+            file.read(), _cmsis.ALL_PRESENT if is_core
+            else device_defines(header_name, core))
     data = _reader.Data()
     if is_core and args.chip in data.core_names():
         chip = data.core(args.chip)

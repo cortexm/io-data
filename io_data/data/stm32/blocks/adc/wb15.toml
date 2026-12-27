@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32WB15_CM4 and from CMSIS headers and drivers of
+# STM32WB of STMicroelectronics (Apache-2.0 and BSD-3-Clause), changed: see adc_g0.
+#
+# ADC of STM32WB10, WB15 and WB1M: adc_g0 with one watchdog, without oversampling and with
+# other triggers. Bigger WB have adc_l4. CCR is in adc_common_u0.
+#
+# There is no manual of these MCUs. SVD has three watchdogs and oversampling, the header and
+# drivers have neither. The datasheet (DS13258 3.14) has only one watchdog and says nothing
+# about oversampling. What isn't in the header isn't here.
+#
+# By the header stm32wb15xx and the LL driver, not measured.
+
+include = ["adc_g0"]
+ref = "DS13258 3.14"
+AWD2TR = false
+AWD3TR = false
+AWD2CR = false
+AWD3CR = false
+
+# the header has also names of CFGR1 fields as ADC_CFGR_*, for sources shared with bigger WB,
+# they are compared with CFGR2
+[[original]]
+header = ["stm32wb1*"]
+name = { AWD1TR = "TR", "AWD1TR.?T1" = "*T" }
+missing = ["SMPR.SMPSEL18"]
+extra = [
+    "ISR.AWD[23]", "IER.AWD[23]IE", "SMPR.SMPSEL", "CHSELR.SQ_ALL", "CFGR2.DMAEN", "CFGR2.DMACFG",
+    "CFGR2.SCANDIR", "CFGR2.RES", "CFGR2.ALIGN", "CFGR2.EXTSEL", "CFGR2.EXTEN", "CFGR2.OVRMOD",
+    "CFGR2.CONT", "CFGR2.AUTDLY", "CFGR2.AUTOFF", "CFGR2.DISCEN", "CFGR2.CHSELRMOD",
+    "CFGR2.AWD1*"]
+
+[[original]]
+svd = ["STM32WB1*"]
+extra = ["ISR.AWD[23]", "IER.AWD[23]IE", "CFGR2.OVS?", "CFGR2.TOVS", "AWD[23]TR", "AWD[23]CR"]
+name = { "CFGR1.AWD1CH" = "AWDCH" }
+
+[variants]
+# only in imported chips
+wb15 = []
+
+[ISR]
+AWD2 = false
+AWD3 = false
+
+[IER]
+AWD2IE = false
+AWD3IE = false
+
+# by the LL driver, 4 and 6 are not used
+[CFGR1.EXTSEL.values]
+TIM3_TRGO = false
+TIM15_TRGO = false
+TIM6_TRGO = false
+TIM4_TRGO = false
+TIM2_CC4 = 3
+TIM2_CC3 = 5
+
+[CFGR2]
+OVSE = false
+OVSR = false
+OVSS = false
+TOVS = false
+
+[CHSELR]
+description = "Converted channels, 12 is temperature sensor, 13 VREFINT and 14 VBAT"
+
+[CHSELR_SEQ]
+original = []

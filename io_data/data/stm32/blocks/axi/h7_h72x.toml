@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h723xx of STMicroelectronics
+# (Apache-2.0), changed: see axi_h7.
+#
+# AXI interconnect of STM32H72x and STM32H73x: axi_h7 with one more target:
+#   INI: 1 D2 AHB, 2 Cortex-M7, 3 SDMMC1, 4 MDMA, 5 DMA2D, 6 LTDC
+#   TARG: 1 AHB3 and D3 AHB, 2 D2 AHB, 3 flash, 4 OCTOSPI2, 5 FMC, 6 OCTOSPI1,
+#         7 AXI SRAM, 8 RAM shared with ITCM
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["axi_h7"]
+ref = "RM0468 2.2.4"
+
+[variants]
+# only in imported chips
+h72x = []
+
+[TARGx_FN_MOD_ISS_BM]
+count = 8
+
+[TARGx_FN_MOD2]
+count = 8
+
+[TARGx_FN_MOD]
+count = 8

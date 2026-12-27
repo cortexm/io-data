@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL5x_CM0P and from CMSIS headers of STM32WL of STMicroelectronics
+# (Apache-2.0), changed: descriptions are ours.
+#
+# GTZC_TZIC of STM32WL54, WL55 and WL5M: interrupt by an illegal access to a secure or privileged
+# peripheral or memory. Only for secure privileged access of CPU2 (Cortex-M0+), others read 0.
+# Its interrupt is only in NVIC of CPU2.
+#
+# FLASHIF are registers of FLASH, FLASH is the memory.
+#
+# By RM0453 Rev 6, not measured.
+
+description = "Interrupts by illegal access"
+features = []
+ref = "RM0453 3.6"
+
+[[original]]
+header = ["stm32wl5*"]
+name = { "*.DMAMUX1*" = "DMAMUX*" }
+
+[variants]
+# only in imported chips
+wl5x = []
+
+# all bits are 1 after reset with security (FLASH.OPTR.ESE is 1), 0 without it
+[IER1]
+description = "Interrupt enable"
+address_offset = 0x000
+reset_value = 0xFFFFFFFF
+reset_mask = 0
+TZICIE = { bits = { lsb = 0 } }
+TZSCIE = { bits = { lsb = 1 } }
+AESIE = { bits = { lsb = 2 } }
+RNGIE = { bits = { lsb = 3 } }
+SUBGHZSPIIE = { bits = { lsb = 4 } }
+PWRIE = { bits = { lsb = 5 } }
+FLASHIFIE = { bits = { lsb = 6 }, description = "Registers of FLASH" }
+DMA1IE = { bits = { lsb = 7 } }
+DMA2IE = { bits = { lsb = 8 } }
+DMAMUX1IE = { bits = { lsb = 9 } }
+FLASHIE = { bits = { lsb = 10 }, description = "Flash memory" }
+SRAM1IE = { bits = { lsb = 11 } }
+SRAM2IE = { bits = { lsb = 12 } }
+PKAIE = { bits = { lsb = 13 } }
+
+[MISR1]
+description = "Flags of enabled interrupts"
+address_offset = 0x010
+access = "read-only"
+TZICMF = { bits = { lsb = 0 } }
+TZSCMF = { bits = { lsb = 1 } }
+AESMF = { bits = { lsb = 2 } }
+RNGMF = { bits = { lsb = 3 } }
+SUBGHZSPIMF = { bits = { lsb = 4 } }
+PWRMF = { bits = { lsb = 5 } }
+FLASHIFMF = { bits = { lsb = 6 }, description = "Registers of FLASH" }
+DMA1MF = { bits = { lsb = 7 } }
+DMA2MF = { bits = { lsb = 8 } }
+DMAMUX1MF = { bits = { lsb = 9 } }
+FLASHMF = { bits = { lsb = 10 }, description = "Flash memory" }
+SRAM1MF = { bits = { lsb = 11 } }
+SRAM2MF = { bits = { lsb = 12 } }
+PKAMF = { bits = { lsb = 13 } }
+
+[ICR1]
+description = "Clear flags, by writing 1"
+address_offset = 0x020
+write_action = "oneToClear"
+TZICCF = { bits = { lsb = 0 } }
+TZSCCF = { bits = { lsb = 1 } }
+AESCF = { bits = { lsb = 2 } }
+RNGCF = { bits = { lsb = 3 } }
+SUBGHZSPICF = { bits = { lsb = 4 } }
+PWRCF = { bits = { lsb = 5 } }
+FLASHIFCF = { bits = { lsb = 6 }, description = "Registers of FLASH" }
+DMA1CF = { bits = { lsb = 7 } }
+DMA2CF = { bits = { lsb = 8 } }
+DMAMUX1CF = { bits = { lsb = 9 } }
+FLASHCF = { bits = { lsb = 10 }, description = "Flash memory" }
+SRAM1CF = { bits = { lsb = 11 } }
+SRAM2CF = { bits = { lsb = 12 } }
+PKACF = { bits = { lsb = 13 } }

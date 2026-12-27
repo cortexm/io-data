@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see dbgmcu_h7.
+#
+# DBGMCU of STM32H723, H725, H730, H733 and H735: dbgmcu_h7 without HRTIM, with TIM23, TIM24
+# and I2C5, and with identification registers.
+#
+# Headers have also bits 7 and 8 of CR (DBG_STOPD3, DBG_STANDBYD3), reserved in RM0468. By
+# HAL drivers they keep clocks of domain 3.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["dbgmcu_h7"]
+ref = "RM0468 65.5.7"
+
+[[original]]
+svd = ["STM32H7[23]?"]
+prefix = "DBGMCU_"
+name = { "*FZ1.DBG_*" = "*", "PIDR4.SIZE" = "KCOUNT4" }
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+extra = ["CR.DBG_STOPD3", "CR.DBG_STANDBYD3"]
+
+[original.name]
+"IDC" = "IDCODE"
+"CR.DBG*_D1" = "DBG_*D1"
+"CR.DBGSTBY_D1" = "DBG_STANDBYD1"
+"CR.TRACECLKEN" = "DBG_TRACECKEN"
+"CR.D?DBGCKEN" = "DBG_CKD*EN"
+"CR.TRGOEN" = "DBG_TRGOEN"
+"APB3FZ1.WWDG1" = "DBG_WWDG1"
+"PIDR4.SIZE" = "4KCOUNT"
+"CIDR?" = "CIR*"
+
+[variants]
+# only in imported chips
+h72x = []
+
+# REV_ID: 0x1000 is A, 0x1001 is Z
+[IDC]
+reset_value = 0x00000483
+
+[APB1LFZ1]
+DBG_I2C5 = { bits = { lsb = 25 }, peripheral = "I2C5", description = "Only SMBus timeout" }
+
+[APB1HFZ1]
+description = "Peripherals of APB1H stopped when the core is halted"
+address_offset = 0x44
+role = "freeze"
+DBG_TIM23 = { bits = { lsb = 24 }, peripheral = "TIM23" }
+DBG_TIM24 = { bits = { lsb = 25 }, peripheral = "TIM24" }
+
+[APB2FZ1]
+DBG_HRTIM = false
+
+[PIDR4]
+description = "Peripheral identification 4"
+address_offset = 0xFD0
+access = "read-only"
+JEP106CON = { bits = { lsb = 0, width = 4 }, description = "JEP106 continuation code" }
+SIZE = { bits = { lsb = 4, width = 4 }, description = "Size of registers, 0 is 4 KB" }
+
+[PIDR0]
+description = "Peripheral identification 0"
+address_offset = 0xFE0
+access = "read-only"
+PARTNUM = { bits = { lsb = 0, width = 8 }, description = "Part number, bits 7:0" }
+
+[PIDR1]
+description = "Peripheral identification 1"
+address_offset = 0xFE4
+access = "read-only"
+PARTNUM = { bits = { lsb = 0, width = 4 }, description = "Part number, bits 11:8" }
+JEP106ID = { bits = { lsb = 4, width = 4 }, description = "JEP106 identity code, bits 3:0" }
+
+# JEP106ID is 2, STMicroelectronics
+[PIDR2]
+description = "Peripheral identification 2"
+address_offset = 0xFE8
+access = "read-only"
+reset_value = 0x0000000A
+JEP106ID = { bits = { lsb = 0, width = 3 }, description = "JEP106 identity code, bits 6:4" }
+JEDEC = { bits = { lsb = 3 }, description = "JEP106 code is used" }
+REVISION = { bits = { lsb = 4, width = 4 }, description = "Revision of the component" }
+
+[PIDR3]
+description = "Peripheral identification 3"
+address_offset = 0xFEC
+access = "read-only"
+CMOD = { bits = { lsb = 0, width = 4 }, description = "Modified by the customer" }
+REVAND = { bits = { lsb = 4, width = 4 }, description = "Metal fix version" }
+
+[CIDR0]
+description = "Component identification 0"
+address_offset = 0xFF0
+access = "read-only"
+reset_value = 0x0000000D
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Common value" }
+
+[CIDR1]
+description = "Component identification 1"
+address_offset = 0xFF4
+access = "read-only"
+reset_value = 0x000000F0
+PREAMBLE = { bits = { lsb = 0, width = 4 }, description = "Common value" }
+CLASS = { bits = { lsb = 4, width = 4 }, description = "Class of the component, 15 is without a standard layout" }
+
+[CIDR2]
+description = "Component identification 2"
+address_offset = 0xFF8
+access = "read-only"
+reset_value = 0x00000005
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Common value" }
+
+[CIDR3]
+description = "Component identification 3"
+address_offset = 0xFFC
+access = "read-only"
+reset_value = 0x000000B1
+PREAMBLE = { bits = { lsb = 0, width = 8 }, description = "Common value" }

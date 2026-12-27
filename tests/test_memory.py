@@ -540,7 +540,8 @@ class TestData(unittest.TestCase):
                 self.assertEqual(
                     {route.dma for route in chip.routes},
                     {name for name in chip.peripherals
-                     if name in ('DMA1', 'DMA2', 'BDMA', 'MDMA')})
+                     if name in (
+                         'DMA1', 'DMA2', 'BDMA', 'BDMA1', 'BDMA2', 'MDMA')})
 
     def test_known_routes(self):
         """Some of the requests, checked by hand in the manuals"""
@@ -550,7 +551,10 @@ class TestData(unittest.TestCase):
                 ('STM32F407', 'SPI1_RX', [('DMA2', 0, 3), ('DMA2', 2, 3)]),
                 ('STM32L476', 'USART2_TX', [('DMA1', 7, 2)]),
                 ('STM32F303xC', 'USART1_TX', [('DMA1', 4, None)]),
-                ('STM32L152xE', 'USART2_RX', [('DMA1', 6, None)])):
+                ('STM32L152xE', 'USART2_RX', [('DMA1', 6, None)]),
+                # RM0455 17.3.1, the DMA behind DMAMUX2 has another name than in H743
+                ('STM32H7A3xx', 'LPUART1_TX', [
+                    ('BDMA2', channel, 10) for channel in range(8)])):
             with self.subTest(name, request=request):
                 self.assertEqual([
                     (route.dma, route.channel, route.value)

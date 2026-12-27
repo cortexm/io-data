@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 179 MCUs of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, L0, L1, L4, L4+ and U0, and H742, H750 and H753, are imported automatically
-by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA requests, memories
-and vendor values, and most of them of clocks only the limit of the core (C0, F1, G4, H7 and U0
-have all limits). All 189 chips have pins and their alternate functions, by
-`STM32_open_pin_data`, 21 of 61 tables are compared with datasheets.
+limits of clocks, by manuals and datasheets (not measured). Other 204 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H7 (with one core), L0, L1, L4, L4+, U0, WB and WL are imported
+automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
+requests, memories and vendor values, and most of them of clocks only the limit of the core (C0,
+F1, G4, H7, U0, WB and WL have all limits). All 214 chips have pins and their alternate
+functions, by `STM32_open_pin_data`, 27 of 67 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -131,7 +131,8 @@ Already here:
   `STM32_open_pin_data`: `python3 -m tools.pins`. `--chip STM32F407` prints `[pins]`
   for a chip described by hand. Comparison with tables of alternate functions in a
   datasheet (`pdftotext` of poppler is needed):
-  `python3 -m tools.pins --datasheet ../_doc/stm32/DS8626_F407.pdf STM32F407`
+  `python3 -m tools.pins --datasheet ../_doc/stm32/DS8626_F407.pdf STM32F407`,
+  with `--pages 77 78` only a part of it, when it has more tables
 - `tools/header.py`: comparison with CMSIS device headers of ST: addresses, bits,
   constants, access and interrupts, headers don't have reset values:
   `python3 -m tools.header ../_sources/cmsis-device-h7/Include/stm32h743xx.h
@@ -336,9 +337,15 @@ base = 0x48021000
   (`STM32F412CE`), `STM32L151xB-A` is the version A (`STM32L151CBT6A`). It isn't taken over by
   `include`. One device in two chips is an error (a test), codes of FLASH size must be the ones
   of `memory`. It is also the description of the chip, unless it has its own `description`.
-- Dual core MCU has a separate chip table for each core (H745 CM7 and CM4), as
-  ST has separate SVD files. Private peripherals of both cores have the same
-  addresses, so they can't be in one table.
+- Dual core MCU has a separate chip table for each core (`STM32WL55_CM4` and
+  `STM32WL55_CM0P`), as ST has separate SVD files. Private peripherals of both cores have
+  the same addresses, so they can't be in one table. Both have the same `devices`, so
+  `find_chips('STM32WL55JCI6')` returns both and the consumer chooses the core. Registers
+  which each core has for itself (`AHB1ENR` and `C2AHB1ENR` of RCC) have `role` only in the
+  block of that core (`rcc_wl_cm4`, `rcc_wl_cm0p`), both include the common one without it.
+  WB has a chip only for Cortex-M4, its Cortex-M0+ runs only firmware of ST.
+- Package with SMPS (suffix `Q`) has its own chip only when its registers differ:
+  `STM32H730xxQ`, its device is `STM32H730xB-Q`. H7A3, H7B0 and H7B3 have one for both.
 
 Bits which control another peripheral (clock enable, reset, kernel clock) are
 in one RCC block shared by the series, not in chip tables. Each of them is
@@ -498,6 +505,8 @@ missing = ["COMP3_*", "COMP5_*", "COMP7_*", "DAC1_OUT2", "OPAMP3_*", "OPAMP4_*"]
 - Name of a function is the name of our peripheral and the signal, as in DMA requests. The
   number is the one for `AFRL` and `AFRH`, `true` is without a number: analog functions, and
   the ones turned on by the peripheral itself (`PWR_WKUP`, `RCC_OSC_IN`).
+- One function at two numbers of the same pin is a list: `TIM1_BKIN = [1, 12]` (WB, WL),
+  `Chip.pins` has a tuple then, any of its numbers can be used.
 - F1 has no numbers, fields of AFIO move functions of a whole peripheral. Instead of the number
   there is a text with settings, as in DMA requests: `USART1_TX = "USART1_REMAP=..."`, or a list
   of them when more remaps have the function at the same pin. `Chip.pins` has a tuple of
@@ -1059,9 +1068,55 @@ Other sources agree with it, what is doubtful:
 - H742 has no SRAM3 (DS12110 table 7), so also no `RCC.AHB2ENR.SRAM3EN`, its header has it.
 - `TS_CAL2` of all of them is at 130 °C, only in revision Y at 110 °C.
 
-Other H7, by the number of missing blocks: H72x and H73x 10 to 14, H7A3, H7B0 and H7B3 15 to
-19. MCUs with two cores (H745, H747, H755, H757) are left out by the tool,
-each core needs its own chip.
+H72x and H73x (6 chips, DEV_ID 0x483) are complete, by RM0468, and H7A3, H7B0 and H7B3 (0x480) by
+RM0455. New blocks have suffix `_h72x` and `_h7a3`. All were compared with headers and SVD, their
+limits of clocks and calibrations are by datasheets. What is doubtful:
+
+- H72x: 550 MHz is only with the option bit `CPUFREQ_BOOST`, ITCM and DTCM are then without ECC.
+  Without it the limit is 520 MHz.
+- H72x: 192 KB of RAM are shared by ITCM and AXI SRAM, our sizes are the ones after delivery (64 and
+  320 KB).
+- H72x: reset values of `ETH.MACCR` and `MAC1USTCR` are 0 in RM0468, H743 has other ones. To be
+  measured first.
+- H72x: revision of the core (r1p2) is only by headers, `DMAREQ_ID` with 8 bits is `unverified`.
+- H72x: `CSHT` of OCTOSPI has 6 bits in RM0468, 3 in headers. `CSICAL` has 10 bits in the register,
+  8 in its text and in headers. SPI6 has I2S by the manual, not by the macro of headers.
+- H730AB and H730IB have SMPS and `Q` in their names, the pack has them without `Q`.
+- H7A3: HSEM has 16 semaphores in RM0455 (ours), 32 in headers and SVD. `FLASH.CRC_SECT` has 7 bits in
+  the manual, 6 in headers.
+- H7A3: `RAMECC` has the interrupt 145 and `WWDG1` 0. The interrupt 143 (`WWDG1_RST`) is reserved in
+  table 125, only the header has it.
+- H7A3: reset values of `PWR.SRDCR` are by the manual, SVD has the ones of H743. SVD also has reset
+  values of port A in all ports of GPIO, and nearly all shared interrupts wrong.
+- H7A3: OTP isn't in the table of masters (RM0455 table 2), our data have the ones of FLASH.
+
+WB (8 MCUs) is complete, by RM0434, which is only for WB55 and WB35. The others are by headers, SVD, HAL
+and datasheets. There are two silicons: WB55, WB5M, WB50, WB35 and WB30 (DEV_ID 0x495), WB15, WB1M and
+WB10 (0x494). New blocks have suffix `_wb` and `_wb15`. What is doubtful:
+
+- `SYSTICK.CALIB` isn't in any source, so it is `unverified`.
+- `DBGMCU.IDCODE` of WB15 and reset values of ports C, E and H of smaller MCUs are as in WB55.
+- Tampers 1 and 3 of RTC are only in WB55 and WB5M (RM0434 table 197), headers have them in all.
+- ADC of WB15 has one watchdog by its header, three by SVD.
+- `FLASH.C2CR` is 0 after reset by the register map and SVD (ours), 0xC0000000 by the text (3.10.17).
+- `HCLK` is the clock of Cortex-M4 (HCLK1), but wait states depend on HCLK4, which has its own divider.
+  The format can't say it. The same with HCLK3 of WL.
+- ETM is only in WB55 and WB5M (RM0434 41.1). The header of WB50 has an interrupt of TSC, but no TSC.
+- Modules WB5M and WB1M aren't compared with tables of pins, DS13252 and DS14096 have no numbers.
+
+WL (WLE4, WLE5 by RM0461, WL54, WL55 and WL5M by RM0453) is complete, all are the same silicon (DEV_ID
+0x497). WL5x have two chips each. New blocks have suffix `_wl`. WL3 is another series. What is doubtful:
+
+- `SYSTICK.CALIB` isn't in RM0461, revision of the core (r0p1) is by headers.
+- `RCC.CSR.RFRST` is 1 after reset in the text, SVD and HAL (ours), 0 in the register map.
+- `EXTI.EMR1.EM18` is only in the manual, `DMA.CCR.PRIV` in the manual and SVD, not in headers.
+- The interrupt 44 of the radio is reserved in RM0461 table 78, headers and SVD have it. It is at `PWR`,
+  where the state of the radio is, that is our decision.
+- Only Cortex-M4 can use the alias of SRAM2 and DBGMCU (RM0453 table 4, 38.12), and only it enables the
+  clock of WWDG.
+- DS14084 (WL5M) has `I2C1_SDA` at PA15, other datasheets and CubeMX have `I2C2_SDA` (ours).
+
+H745, H747, H755 and H757 have two cores, they are not imported yet.
 
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
@@ -1095,8 +1150,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
-of each table says with which ones. The other 40 of 61 tables weren't (C0, F042, F1, F303x8,
+Pins of 110 chips were compared with tables of alternate functions in 54 datasheets, the header
+of each table says with which ones. The other 40 of 67 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:
@@ -1108,6 +1163,11 @@ except of H7. What is left:
 - `PG11` of F72x and F73x has `FMC_INT` in CubeMX and in DS11853, not in DS11854 and DS12536.
 - `PB14` and `PB15` of F723 and F733 are pins of the high speed PHY, their datasheets have
   functions of F722 and F732 there.
+- FMC at `PG12` to `PG15` and `USART10_CK` at `PG15` of H7A3, H7B0 and H7B3 are in CubeMX and in the
+  table of pins, not in the one of alternate functions. Inputs of SPDIFRX are counted from 0 there.
+- DS13315 (H730) has no `SAI1_D1` at `PC1`, other H72x and H73x have it, our data too.
+- Pads `PC2_C`, `PC3_C`, `PA0_C` and `PA1_C` of H7 aren't in our tables, so also inputs of ADC which
+  only they have.
 - CAN of F048 and F078: CMSIS headers have it, so our chips too. `STM32_open_pin_data` doesn't,
   and the pages of these MCUs at st.com have no CAN, so its pins are missing. RM0091 doesn't
   say it.

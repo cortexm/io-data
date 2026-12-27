@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32G474 and STM32H735 of STMicroelectronics
+# (Apache-2.0), changed: see adc_l4.
+#
+# ADC3 of STM32H723, H725, H730, H733 and H735. It is another ADC than ADC1 and ADC2 (adc_h7)
+# and than ADC3 of H743: adc_g4 without gain compensation, data can go to DFSDM.
+#
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its table.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["adc_g4"]
+ref = "RM0468 29.6"
+GCOMP = false
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+# DFSDMCFG is only a comment there
+missing = ["CFGR.DFSDMCFG"]
+name = { "OFR1.OFFSET*" = "OFFSET1*", "OFR2.OFFSET*" = "OFFSET2*", "OFR3.OFFSET*" = "OFFSET3*", "OFR4.OFFSET*" = "OFFSET4*" }
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CFGR]
+DFSDMCFG = { bits = { lsb = 2 }, description = "Data go to DFSDM, only without DMAEN" }
+
+[CFGR2]
+GCOMP = false

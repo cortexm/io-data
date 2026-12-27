@@ -1,0 +1,297 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB55_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: names and bits fixed, constants and descriptions are ours.
+#
+# PWR of the whole STM32WB: voltage ranges and low-power modes as in STM32L4, an own step-down
+# converter (SMPS), and registers for both cores. CR1 and CR3 are for CPU1 (Cortex-M4), C2CR1
+# and C2CR3 for CPU2 (Cortex-M0+), the rest is common. The deeper mode is entered only when both
+# cores allow it.
+#
+# Names of fields can't start with a digit, so 802WUF, 802AF and 802EWKUP of the manual are
+# WUF802, AF802 and EWKUP802, as in SVD files.
+#
+# The manual has pull-up of PA14 and pull-downs of PA13, PA15 and PB4, headers and SVD don't, as
+# in other series (these pins have an own pull of the debugger). Our data have the ones of the
+# manual.
+#
+# Reset value of SR2 has SMPSBF also in MCUs without SMPS, it is by SVD.
+#
+# By RM0434 Rev 16 (only WB55 and WB35), other MCUs by headers, not measured. SVD files of
+# STM32WB10, STM32WB30 and STM32WB50 have everything of STM32WB55.
+
+description = "Power control"
+# pins: pins WKUP2, WKUP3 and WKUP5, port D and all pins of the other ports, WB55 and WB5M
+# pb11: pin PB11, WB55 and WB5M, and in WB15, WB1M and WB10 as another function of NRST. Only
+#   SVD of WB15 has it there, headers don't
+# usb: supply of USB, WB55, WB5M and WB35
+# vos: voltage ranges, WB55, WB5M and WB35
+# r802: radio of 802.15.4, all but WB15, WB1M and WB10
+# smps: step-down converter, all but WB50, WB30 and WB10
+features = ["pins", "pb11", "usb", "vos", "r802", "smps"]
+ref = "RM0434 5.6"
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["PUCRA.PU14", "PDCRA.PD13", "PDCRA.PD15", "PDCRB.PD4"]
+
+[original.name]
+"CR3.EBORHSMPSFB" = "EBORHSDFB"
+"SR1.WUF?" = "CWUF*"
+"SR1.SMPSFBF" = "SDFBF"
+"SR2.SMPSBF" = "SDBF"
+"SR2.SMPSF" = "SDSMPSF"
+
+# pins and features of WB55, which smaller MCUs don't have
+[[original]]
+svd = ["STM32WB35*", "STM32WB15*", "STM32WB10*", "STM32WB50*", "STM32WB30*"]
+extra = [
+    "*CR3.EWUP[235]", "CR4.WP[235]", "SR1.CWUF[235]", "SCR.CWUF[235]", "PUCR?", "PDCR?",
+    "PUCR?.PU*", "PDCR?.PD*", "CR1.VOS", "CR2.PVME1", "CR2.USV", "CR3.EBORHSDFB", "CR5",
+    "SR1.SDFBF", "SR2.SDBF", "SR2.SDSMPSF", "SR2.VOSF", "SR2.PVMO1", "SCR.CSMPSFBF",
+    "C2CR1.EWKUP802", "C2CR3.E802WUP", "CR3.E802A", "SCR.C802*", "SR1.*802"]
+
+[[original]]
+header = ["stm32wb*"]
+missing = ["PUCRA.PU14", "PDCRA.PD13", "PDCRA.PD15", "PDCRB.PD4", "P[UD]CRB.P[UD]11", "P[UD]CRD.P[UD]7"]
+extra = ["CR3.EBORHSMPSFB", "SR1.SMPSFBF", "P[UD]CR?.P?*", "CR5"]
+# only one bit of them is there
+mask = ["CR2.PVME", "SR2.PVMO"]
+
+[original.name]
+"C2CR1.EWKUP802" = "802EWKUP"
+"SR1.WUF802" = "802WUF"
+"SR1.AF802" = "802AF"
+"P?CR?.P[UD]*" = ["PA*", "PB*", "PC*", "PD*", "PE*", "PH*"]
+
+[variants]
+# only in imported chips
+wb55 = ["pins", "pb11", "usb", "vos", "r802", "smps"]
+wb35 = ["usb", "vos", "r802", "smps"]
+wb50 = ["r802"]
+wb15 = ["pb11", "smps"]
+wb10 = ["pb11"]
+
+[CR1]
+description = "Voltage range and low-power modes of CPU1, only LPMS isn't changed by Standby mode"
+address_offset = 0x00
+reset_value = 0x00000200
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+FPDR = { bits = { lsb = 4 }, description = "Flash is powered down in low-power run, unlocked by writing 0xC1B0 to this register" }
+FPDS = { bits = { lsb = 5 }, description = "Flash is powered down in low-power sleep" }
+DBP = { bits = { lsb = 8 }, description = "Registers of backup domain can be written" }
+VOS = { bits = { lsb = 9, width = 2 }, feature = "vos", description = "Voltage of core", values = { RANGE1 = { value = 1, description = "The highest performance" }, RANGE2 = { value = 2, description = "Low power, at most 16 MHz" } } }
+LPR = { bits = { lsb = 14 }, description = "Low-power run, core is supplied by the low-power regulator" }
+
+[CR2]
+description = "Monitoring of voltages"
+address_offset = 0x04
+PVDE = { bits = { lsb = 0 }, description = "Monitoring of VDD (PVD), locked by SYSCFG.CBR.PVDL" }
+PLS = { bits = { lsb = 1, width = 3 }, description = "Level of PVD, locked by SYSCFG.CBR.PVDL", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+PVME1 = { bits = { lsb = 4 }, feature = "usb", description = "Monitoring of VDDUSB, 1.2 V" }
+PVME3 = { bits = { lsb = 6 }, description = "Monitoring of VDDA, 1.62 V" }
+USV = { bits = { lsb = 10 }, feature = "usb", description = "VDDUSB is present, needed by USB" }
+
+[CR3]
+description = "Wake up and interrupts of CPU1, not changed by leaving Standby mode"
+address_offset = 0x08
+reset_value = 0x00008000
+EWUP1 = { bits = { lsb = 0 }, description = "Wake up by pin WKUP1" }
+EWUP2 = { bits = { lsb = 1 }, feature = "pins", description = "Wake up by pin WKUP2" }
+EWUP3 = { bits = { lsb = 2 }, feature = "pins", description = "Wake up by pin WKUP3" }
+EWUP4 = { bits = { lsb = 3 }, description = "Wake up by pin WKUP4" }
+EWUP5 = { bits = { lsb = 4 }, feature = "pins", description = "Wake up by pin WKUP5" }
+EBORHSMPSFB = { bits = { lsb = 8 }, feature = "smps", description = "Interrupt by BORHF and SMPSFBF" }
+RRS = { bits = { lsb = 9 }, description = "SRAM2A is powered in Standby mode" }
+APC = { bits = { lsb = 10 }, description = "Use PUCRx and PDCRx, also C2CR3.APC does it" }
+ECRPE = { bits = { lsb = 11 }, description = "Interrupt by CRPEF", original = [{ svd = ["STM32WB[35]*", "STM32WB10*"], name = "EBLEA" }] }
+EBLEA = { bits = { lsb = 12 }, description = "Interrupt by BLEAF", original = [{ svd = ["STM32WB[35]*", "STM32WB10*"], name = "ECRPE" }] }
+E802A = { bits = { lsb = 13 }, feature = "r802", description = "Interrupt by AF802" }
+EC2H = { bits = { lsb = 14 }, description = "Interrupt by C2HF" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources" }
+
+[CR4]
+description = "Edges of wake up pins, charging of battery and boot of CPU2"
+address_offset = 0x0C
+WP1 = { bits = { lsb = 0 }, description = "Edge of pin WKUP1", values = { RISING = 0, FALLING = 1 } }
+WP2 = { bits = { lsb = 1 }, feature = "pins", description = "Edge of pin WKUP2", values = { RISING = 0, FALLING = 1 } }
+WP3 = { bits = { lsb = 2 }, feature = "pins", description = "Edge of pin WKUP3", values = { RISING = 0, FALLING = 1 } }
+WP4 = { bits = { lsb = 3 }, description = "Edge of pin WKUP4", values = { RISING = 0, FALLING = 1 } }
+WP5 = { bits = { lsb = 4 }, feature = "pins", description = "Edge of pin WKUP5", values = { RISING = 0, FALLING = 1 } }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery at VBAT" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor of charging", values = { R5K = 0, R1K5 = 1 } }
+C2BOOT = { bits = { lsb = 15 }, description = "Boot CPU2, now and after each wake up from Stop or Standby mode" }
+
+[SR1]
+description = "Flags of wake up and radio"
+address_offset = 0x10
+access = "read-only"
+WUF1 = { bits = { lsb = 0 }, description = "Event at pin WKUP1" }
+WUF2 = { bits = { lsb = 1 }, feature = "pins", description = "Event at pin WKUP2" }
+WUF3 = { bits = { lsb = 2 }, feature = "pins", description = "Event at pin WKUP3" }
+WUF4 = { bits = { lsb = 3 }, description = "Event at pin WKUP4" }
+WUF5 = { bits = { lsb = 4 }, feature = "pins", description = "Event at pin WKUP5" }
+SMPSFBF = { bits = { lsb = 7 }, feature = "smps", description = "SMPS was forced to bypass by a low VDD" }
+BORHF = { bits = { lsb = 8 }, description = "VDD is above the level of BORH" }
+BLEWUF = { bits = { lsb = 9 }, description = "Wake up by BLE" }
+WUF802 = { bits = { lsb = 10 }, feature = "r802", description = "Wake up by 802.15.4", original = [{ ref = "RM0434 5.6.5", name = "802WUF" }] }
+CRPEF = { bits = { lsb = 11 }, description = "End of critical phase of radio" }
+BLEAF = { bits = { lsb = 12 }, description = "End of activity of BLE" }
+AF802 = { bits = { lsb = 13 }, feature = "r802", description = "End of activity of 802.15.4", original = [{ ref = "RM0434 5.6.5", name = "802AF" }] }
+C2HF = { bits = { lsb = 14 }, description = "Wake up of CPU2 when CR4.C2BOOT is 0" }
+WUFI = { bits = { lsb = 15 }, description = "Wake up by an internal source, cleared together with it" }
+
+[SR2]
+description = "Status of regulators and voltages"
+address_offset = 0x14
+access = "read-only"
+reset_value = 0x00000002
+SMPSBF = { bits = { lsb = 0 }, feature = "smps", description = "SMPS is in bypass" }
+SMPSF = { bits = { lsb = 1 }, feature = "smps", description = "SMPS is converting" }
+REGLPS = { bits = { lsb = 8 }, description = "Low-power regulator is ready" }
+REGLPF = { bits = { lsb = 9 }, description = "Low-power regulator is used, also until the main one is ready" }
+VOSF = { bits = { lsb = 10 }, feature = "vos", description = "Voltage range is being changed" }
+PVDO = { bits = { lsb = 11 }, description = "VDD is below the level of PVD" }
+PVMO1 = { bits = { lsb = 12 }, feature = "usb", description = "VDDUSB is below 1.2 V" }
+PVMO3 = { bits = { lsb = 14 }, description = "VDDA is below 1.62 V" }
+
+[SCR]
+description = "Clear flags of SR1, by writing 1"
+address_offset = 0x18
+access = "write-only"
+CWUF1 = { bits = { lsb = 0 } }
+CWUF2 = { bits = { lsb = 1 }, feature = "pins" }
+CWUF3 = { bits = { lsb = 2 }, feature = "pins" }
+CWUF4 = { bits = { lsb = 3 } }
+CWUF5 = { bits = { lsb = 4 }, feature = "pins" }
+CSMPSFBF = { bits = { lsb = 7 }, feature = "smps" }
+CBORHF = { bits = { lsb = 8 } }
+CBLEWUF = { bits = { lsb = 9 } }
+C802WUF = { bits = { lsb = 10 }, feature = "r802" }
+CCRPEF = { bits = { lsb = 11 } }
+CBLEAF = { bits = { lsb = 12 } }
+C802AF = { bits = { lsb = 13 }, feature = "r802" }
+CC2HF = { bits = { lsb = 14 } }
+
+# SMPSVOS is trimmed in factory. Bits 9 and 14 have no description, 14 is 1 after reset
+[CR5]
+description = "Step-down converter, not changed by leaving Standby mode"
+address_offset = 0x1C
+feature = "smps"
+reset_value = 0x00004270
+reset_mask = 0xFFFFFFF0
+SMPSVOS = { bits = { lsb = 0, width = 4 }, description = "Output voltage by 50 mV, the trimmed value is 1.5 V" }
+SMPSSC = { bits = { lsb = 4, width = 3 }, description = "Limit of the start current, 80 mA + 20 mA * SMPSSC" }
+BORHC = { bits = { lsb = 8 }, description = "What BORH does", values = { RESET = 0, BYPASS = { value = 1, description = "SMPS is in bypass" } } }
+SMPSEN = { bits = { lsb = 15 }, description = "Turn on SMPS, cleared by VDD below the level of BORH" }
+
+[PUCRA]
+description = "Pull-ups of port A, used when APC is set. PDCRA has priority"
+address_offset = 0x20
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRA]
+description = "Pull-downs of port A, used when APC is set"
+address_offset = 0x24
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRB]
+description = "Pull-ups of port B, used when APC is set. PDCRB has priority"
+address_offset = 0x28
+PU = { bits = { lsb = 0, count = 10 } }
+PU10 = { bits = { lsb = 10 }, feature = "pins" }
+PU11 = { bits = { lsb = 11 }, feature = "pb11" }
+PUx = { bits = { lsb = 12, count = 4, first = 12 }, feature = "pins" }
+
+[PDCRB]
+description = "Pull-downs of port B, used when APC is set"
+address_offset = 0x2C
+PD = { bits = { lsb = 0, count = 10 } }
+PD10 = { bits = { lsb = 10 }, feature = "pins" }
+PD11 = { bits = { lsb = 11 }, feature = "pb11" }
+PDx = { bits = { lsb = 12, count = 4, first = 12 }, feature = "pins" }
+
+[PUCRC]
+description = "Pull-ups of port C, used when APC is set. PDCRC has priority"
+address_offset = 0x30
+PU = { bits = { lsb = 0, count = 14 }, feature = "pins" }
+PUx = { bits = { lsb = 14, count = 2, first = 14 } }
+
+[PDCRC]
+description = "Pull-downs of port C, used when APC is set"
+address_offset = 0x34
+PD = { bits = { lsb = 0, count = 14 }, feature = "pins" }
+PDx = { bits = { lsb = 14, count = 2, first = 14 } }
+
+[PUCRD]
+description = "Pull-ups of port D, used when APC is set. PDCRD has priority"
+address_offset = 0x38
+feature = "pins"
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRD]
+description = "Pull-downs of port D, used when APC is set"
+address_offset = 0x3C
+feature = "pins"
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRE]
+description = "Pull-ups of port E, used when APC is set. PDCRE has priority"
+address_offset = 0x40
+PU = { bits = { lsb = 0, count = 4 }, feature = "pins" }
+PU4 = { bits = { lsb = 4 } }
+
+[PDCRE]
+description = "Pull-downs of port E, used when APC is set"
+address_offset = 0x44
+PD = { bits = { lsb = 0, count = 4 }, feature = "pins" }
+PD4 = { bits = { lsb = 4 } }
+
+[PUCRH]
+description = "Pull-ups of port H, used when APC is set. PDCRH has priority"
+address_offset = 0x58
+PU = { bits = { lsb = 0, count = 2 }, feature = "pins" }
+PU3 = { bits = { lsb = 3 } }
+
+[PDCRH]
+description = "Pull-downs of port H, used when APC is set"
+address_offset = 0x5C
+PD = { bits = { lsb = 0, count = 2 }, feature = "pins" }
+PD3 = { bits = { lsb = 3 } }
+
+[C2CR1]
+description = "Low-power modes of CPU2 and wake up of radio, only LPMS isn't changed by Standby mode"
+address_offset = 0x80
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+FPDR = { bits = { lsb = 4 }, description = "Flash is powered down in low-power run, unlocked by writing 0xC1B0 to this register" }
+FPDS = { bits = { lsb = 5 }, description = "Flash is powered down in low-power sleep" }
+BLEEWKUP = { bits = { lsb = 14 }, description = "Wake up the controller of BLE, cleared when it is awake" }
+EWKUP802 = { bits = { lsb = 15 }, feature = "r802", description = "Wake up the controller of 802.15.4, cleared when it is awake", original = [{ ref = "RM0434 5.6.21", name = "802EWKUP" }] }
+
+[C2CR3]
+description = "Wake up of CPU2, not changed by leaving Standby mode"
+address_offset = 0x84
+reset_value = 0x00008000
+EWUP1 = { bits = { lsb = 0 }, description = "Wake up by pin WKUP1" }
+EWUP2 = { bits = { lsb = 1 }, feature = "pins", description = "Wake up by pin WKUP2" }
+EWUP3 = { bits = { lsb = 2 }, feature = "pins", description = "Wake up by pin WKUP3" }
+EWUP4 = { bits = { lsb = 3 }, description = "Wake up by pin WKUP4" }
+EWUP5 = { bits = { lsb = 4 }, feature = "pins", description = "Wake up by pin WKUP5" }
+EBLEWUP = { bits = { lsb = 9 }, description = "Interrupt by wake up of BLE" }
+E802WUP = { bits = { lsb = 10 }, feature = "r802", description = "Interrupt by wake up of 802.15.4" }
+APC = { bits = { lsb = 12 }, description = "Use PUCRx and PDCRx, also CR3.APC does it" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources" }
+
+[EXTSCR]
+description = "Modes of both cores"
+address_offset = 0x88
+C1CSSF = { bits = { lsb = 0 }, access = "write-only", description = "Clear C1SBF and C1STOPF, by writing 1" }
+C2CSSF = { bits = { lsb = 1 }, access = "write-only", description = "Clear C2SBF and C2STOPF, by writing 1" }
+CCRPF = { bits = { lsb = 2 }, access = "write-only", description = "Clear CRPF, by writing 1" }
+C1SBF = { bits = { lsb = 8 }, access = "read-only", description = "System was in Standby mode, for CPU1" }
+C1STOPF = { bits = { lsb = 9 }, access = "read-only", description = "System was in Stop mode, for CPU1" }
+C2SBF = { bits = { lsb = 10 }, access = "read-only", description = "System was in Standby mode, for CPU2" }
+C2STOPF = { bits = { lsb = 11 }, access = "read-only", description = "System was in Stop mode, for CPU2" }
+CRPF = { bits = { lsb = 13 }, access = "read-only", description = "Critical phase of radio" }
+C1DS = { bits = { lsb = 14 }, access = "read-only", description = "CPU1 is in deep sleep" }
+C2DS = { bits = { lsb = 15 }, access = "read-only", description = "CPU2 is in deep sleep, or held by CR4.C2BOOT" }

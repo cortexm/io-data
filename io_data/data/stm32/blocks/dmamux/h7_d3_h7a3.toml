@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see dmamux_h7.
+#
+# DMAMUX2 of STM32H7A3, H7B0 and H7B3 for BDMA2: dmamux_h7_d3 with 4 bits of SYNC_ID (RM0455
+# 17.6.2). The header has 5 bits as other H7, but table 107 has only sources 0 to 15.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["dmamux_h7_d3"]
+description = "DMA request multiplexer of the SmartRun domain"
+ref = "RM0455 17.6"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CxCR]
+SYNC_ID = { bits = { width = 4 } }

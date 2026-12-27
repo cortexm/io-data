@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see adc_common_h7.
+#
+# Common registers of ADC1 and ADC2 of STM32H723, H725, H730, H733 and H735: adc_common_h7
+# without internal channels, their bits are only in common registers of ADC3
+# (adc_common_h7_h72x_adc3), also when ADC2 measures them (SYSCFG.ADC2ALT).
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["adc_common_h7"]
+ref = "RM0468 28.7"
+original = []
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CCR]
+VREFEN = false
+TSEN = false
+VBATEN = false

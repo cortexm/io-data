@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32F303 and STM32H735 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32H723, H725, H730, H733 and H735: rtc_v2 with tampers controlled by TAFCR
+# instead of TAMPCR, as in rtc_v2_f3, which can also drive pins PC13 to PC15. There is no
+# tamper 2.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["rtc_v2"]
+ref = "RM0468 51.7"
+TAMPCR = false
+
+[variants]
+# only in imported chips
+h72x = []
+
+[ISR]
+TAMPxF = { bits = { skip = [2] } }
+
+[TAFCR]
+description = "Tamper and alternate functions"
+address_offset = 0x40
+TAMP1E = { bits = { lsb = 0 }, description = "Enable" }
+TAMP1TRG = { bits = { lsb = 1 }, description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMPIE = { bits = { lsb = 2 }, description = "Interrupt by all tampers" }
+TAMP3E = { bits = { lsb = 5 }, description = "Enable" }
+TAMP3TRG = { bits = { lsb = 6 }, description = "Active level or edge, LOW is a rising edge when TAMPFLT is EDGE", values = { LOW = 0, HIGH = 1 } }
+TAMPTS = { bits = { lsb = 7 }, description = "Save timestamp" }
+TAMPFREQ = { bits = { lsb = 8, width = 3 }, description = "Sampling frequency", values = { DIV32768 = 0, DIV16384 = 1, DIV8192 = 2, DIV4096 = 3, DIV2048 = 4, DIV1024 = 5, DIV512 = 6, DIV256 = 7 } }
+TAMPFLT = { bits = { lsb = 11, width = 2 }, description = "Number of samples of active level, or detection of edge", values = { EDGE = 0, SAMPLES2 = 1, SAMPLES4 = 2, SAMPLES8 = 3 } }
+TAMPPRCH = { bits = { lsb = 13, width = 2 }, description = "Precharge before sampling", values = { CYCLES1 = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TAMPPUDIS = { bits = { lsb = 15 }, description = "Disable precharge" }
+PCxVALUE = { bits = { lsb = 18, count = 3, step = 2, first = 13 }, description = "Output level with PCxMODE. PC13VALUE is also type of alarm output, 0 is open drain and 1 push-pull" }
+PCxMODE = { bits = { lsb = 19, count = 3, step = 2, first = 13 }, description = "Pin is an output also in Standby mode, PC14 and PC15 only when LSE is off, PC13 only without functions of RTC" }

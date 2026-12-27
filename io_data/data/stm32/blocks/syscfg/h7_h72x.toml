@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see syscfg_h7, ADC2ALT is from the manual.
+#
+# SYSCFG of STM32H723, H725, H730, H733 and H735: syscfg_h7 without bank 2 of flash, SRAM3
+# and GPIOI, scale 0 of the core voltage is in PWR.D3CR (no PWRCR), and with sharing of RAM
+# between ITCM and AXI SRAM.
+#
+# Bits of CFGR are rw in RM0468 (rs in RM0433), but by its text only reset clears them.
+# SVD doesn't have I2C5FMP, the manual and headers do.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["syscfg_h7"]
+features = []
+ref = "RM0468 12.4"
+PWRCR = false
+UR8 = false
+UR9 = false
+UR10 = false
+
+[[original]]
+svd = ["STM32H7[23]?"]
+missing = ["CFGR", "ADC2ALT", "PMCR.BOOSTVDDSEL", "PMCR.I2C5FMP", "UR3.BOOT_ADD1", "UR17.TCM_AXI_SHARED_CFG"]
+extra = ["UR0.BKS", "UR3.BOOT_ADD1", "UR8", "UR9", "UR10", "UR11.SA_END_2"]
+reset_value = { PMCR = 0 }
+access = { "CCCSR.READY" = "read-write", UR13 = "read-only" }
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+extra = ["UR1"]
+
+[original.name]
+"PMCR.I2C?FMP" = "I2C*_FMP"
+"PMCR.PB?FMP" = "I2C_PB*_FMP"
+"PMCR.BOOSTE" = "BOOSTEN"
+"PMCR.EPIS" = "EPIS_SEL"
+"UR*.ME?AD_?" = "ME*AD_BANK*"
+"UR*.WRPN_?" = "WRPN_BANK*"
+"UR*.?A_*_?" = "*A*_BANK*"
+"UR17.IO_HSLV" = "IOHSLV"
+"UR17.TCM_AXI_SHARED_CFG" = "TCM_AXI_CFG"
+
+[variants]
+# only in imported chips
+h72x = []
+
+[PMCR]
+I2C5FMP = { bits = { lsb = 10 }, description = "Fast mode plus on all pins of I2C5" }
+
+[EXTICR1]
+EXTI = { values = { PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PI = false } }
+
+[EXTICR4]
+EXTI = { values = { PI = false } }
+
+[CFGR]
+SRAM3L = false
+
+[ADC2ALT]
+description = "Internal inputs of ADC2"
+address_offset = 0x30
+ADC2_ROUT0 = { bits = { lsb = 0 }, description = "Channel 16", values = { DAC1_OUT1 = 0, VBAT_DIV4 = 1 } }
+ADC2_ROUT1 = { bits = { lsb = 1 }, description = "Channel 17", values = { DAC1_OUT2 = 0, VREFINT = 1 } }
+
+[PKGR]
+reset_mask = 0xFFF0FFF0
+
+# the same package is there twice, RM0468 calls them legacy and industrial
+[PKGR.PKG.values]
+LQFP100 = false
+TQFP144 = false
+TQFP176_UFBGA176 = false
+LQFP208_TFBGA240 = false
+VFQFPN68_INDUSTRIAL = 0
+LQFP100_TFBGA100_LEGACY = 1
+LQFP100_INDUSTRIAL = 2
+TFBGA100_INDUSTRIAL = 3
+WLCSP115_INDUSTRIAL = 4
+LQFP144_LEGACY = 5
+UFBGA144_LEGACY = 6
+LQFP144_INDUSTRIAL = 7
+UFBGA169_INDUSTRIAL = 8
+UFBGA176_INDUSTRIAL = 9
+LQFP176_INDUSTRIAL = 10
+
+[UR0]
+BKS = false
+reset_mask = 0xFF00FFFF
+
+[UR4]
+description = "Protected area"
+reset_mask = 0xFFF0FFFF
+
+[UR11]
+description = "Independent watchdog"
+reset_mask = 0xFFF0FFFF
+SA_END_2 = false
+
+[UR17]
+description = "High speed I/O at low voltage, sharing of RAM"
+reset_mask = 0xFFFCFFF0
+TCM_AXI_SHARED_CFG = { bits = { lsb = 16, width = 2 }, description = "Size of ITCM, the rest up to 384 KB is AXI SRAM", values = { ITCM64K = 0, ITCM128K = 1, ITCM192K = 2, ITCM256K = 3 } }
+
+[UR18]
+description = "Frequency boost"
+address_offset = 0x348
+access = "read-only"
+reset_mask = 0xFFFFFFF0
+CPU_FREQ_BOOST = { bits = { lsb = 0 }, description = "The highest frequency of the core is allowed, ITCM and DTCM are without ECC" }

@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB*_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: names, access and missing bits fixed, constants and descriptions are
+# ours.
+#
+# SYSCFG of STM32WB55, WB5M, WB50, WB35 and WB30, WB1x have syscfg_wb_wb15. Nearly the one of
+# L49x: no firewall, I2C2 nor second bank of flash. New are masks of interrupts for each core and
+# SIPCR, which gives peripherals only to CPU2. Its registers have a clock always.
+#
+# Break of timers is of TIM1, TIM16 and TIM17.
+#
+# The manual is only for WB55 and WB35, the rest is by headers. By RM0434 Rev 16, not measured.
+
+include = ["syscfg_l4"]
+# usb: PVM1 watches the supply of USB, not in WB50 and WB30
+features = ["usb"]
+ref = "RM0434 11.2"
+
+[[original]]
+svd = ["STM32WB55*", "STM32WB35*"]
+prefix = "SYSCFG_"
+extra = ["VREFBUF_*"]
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["CFGR1.ANASWVDD", "C2IMR1.EXTI*IM"]
+# WB50 and WB30
+extra = ["IMR2.PVM1IM", "C2IMR2.PVM1IM", "C2IMR2.DMA2_CH?_IM"]
+access = { "CFGR2.CLL" = "write-only", "CFGR2.SPL" = "write-only", "CFGR2.PVDL" = "write-only", "CFGR2.ECCL" = "write-only", SWPR = "write-only", SWPR2 = "write-only" }
+name = { "IMR1.EXTI*IM" = "EXIT*IM", "C2IMR1.RTCSTAMPTAMPLSECSSIM" = "RTCSTAMP", "C2IMR1.*IM" = "*", "C2IMR2.DMA1CH?IM" = "DMA1_CH*_IM", "C2IMR2.DMA2CH?IM" = "DMA2_CH*_IM", "C2IMR2.DMAMUX1IM" = "DMAM_UX1_IM" }
+
+# PAGEx are names of masks of PxWP
+[[original]]
+header = ["stm32wb*"]
+name = { SWPR = "SWPR1", "SWPR.P*WP" = "PAGE*", "SWPR2.P*WP" = "PAGE*" }
+# 4 bits in the header, bit 15 is reserved
+bits = { "EXTICR3.EXTI11" = { width = 4 } }
+
+[variants]
+# only in imported chips
+# WB55, WB5M and WB35
+wb55 = ["usb"]
+# WB50 and WB30
+wb50 = []
+
+[MEMRMP]
+FB_MODE = false
+MEM_MODE = { values = { FMC = false } }
+
+[CFGR1]
+FWDIS = false
+I2C2_FMP = false
+I2C3_FMP = { peripheral = "I2C3" }
+
+# only in headers and in LL drivers
+[CFGR1.ANASWVDD]
+description = "Analog switches are supplied by VDD, instead of VDDA or the booster"
+bits = { lsb = 9 }
+unverified = true
+
+[EXTICR1]
+EXTI = { values = { PF = false, PG = false, PH = { description = "Only lines 0, 1 and 3" } } }
+
+[EXTICR2]
+EXTI = { values = { PE = { value = 4, description = "Only line 4" }, PF = false, PG = false } }
+
+[EXTICR3]
+EXTI = { values = { PE = false, PF = false, PG = false } }
+
+[EXTICR4]
+EXTI = { values = { PE = false, PF = false, PG = false } }
+
+[SCSR]
+description = "Erase of SRAM2 and of RAM of PKA"
+C2RFD = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CPU2 cannot execute code from SRAM, until reset" }
+
+[SWPR2]
+description = "Protection of SRAM2 from writing, pages of SRAM2B, only reset disables it"
+address_offset = 0x28
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 32 }, description = "Page of 1 KB" }
+
+[IMR1]
+description = "Interrupts which are not sent to CPU1, part 1"
+address_offset = 0x100
+TIM1IM = { bits = { lsb = 13 }, peripheral = "TIM1" }
+TIM16IM = { bits = { lsb = 14 }, peripheral = "TIM16" }
+TIM17IM = { bits = { lsb = 15 }, peripheral = "TIM17" }
+EXTIxIM = { bits = { lsb = 21, count = 11, first = 5 } }
+
+[IMR2]
+description = "Interrupts which are not sent to CPU1, part 2"
+address_offset = 0x104
+PVM1IM = { bits = { lsb = 16 }, feature = "usb" }
+PVM3IM = { bits = { lsb = 18 } }
+PVDIM = { bits = { lsb = 20 } }
+
+[C2IMR1]
+description = "Interrupts which are not sent to CPU2, part 1"
+address_offset = 0x108
+RTCSTAMPTAMPLSECSSIM = { bits = { lsb = 0 }, description = "Tamper and time stamp of RTC, failure of LSE" }
+RTCWKUPIM = { bits = { lsb = 3 } }
+RTCALARMIM = { bits = { lsb = 4 } }
+RCCIM = { bits = { lsb = 5 } }
+FLASHIM = { bits = { lsb = 6 } }
+PKAIM = { bits = { lsb = 8 } }
+RNGIM = { bits = { lsb = 9 } }
+AES1IM = { bits = { lsb = 10 }, peripheral = "AES1" }
+COMPIM = { bits = { lsb = 11 }, peripheral = "COMP" }
+ADCIM = { bits = { lsb = 12 } }
+EXTIxIM = { bits = { lsb = 16, count = 16 } }
+
+[C2IMR2]
+description = "Interrupts which are not sent to CPU2, part 2"
+address_offset = 0x10C
+DMA1CHxIM = { bits = { lsb = 0, count = 7, first = 1 } }
+DMA2CHxIM = { bits = { lsb = 8, count = 7, first = 1 }, peripheral = "DMA2" }
+DMAMUX1IM = { bits = { lsb = 15 } }
+PVM1IM = { bits = { lsb = 16 }, feature = "usb" }
+PVM3IM = { bits = { lsb = 18 } }
+PVDIM = { bits = { lsb = 20 } }
+TSCIM = { bits = { lsb = 21 }, peripheral = "TSC" }
+LCDIM = { bits = { lsb = 22 }, peripheral = "LCD" }
+
+[SIPCR]
+description = "Peripherals only for CPU2. Written only by CPU2, bus error for CPU1"
+address_offset = 0x110
+SAES1 = { bits = { lsb = 0 }, peripheral = "AES1", description = "Key of AES1" }
+SAES2 = { bits = { lsb = 1 }, description = "AES2" }
+SPKA = { bits = { lsb = 2 }, description = "PKA, its RAM is erased by reset" }
+SRNG = { bits = { lsb = 3 }, description = "RNG" }

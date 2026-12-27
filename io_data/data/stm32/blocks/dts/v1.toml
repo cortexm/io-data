@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h735xx of STMicroelectronics (Apache-2.0), changed:
+# access, constants and descriptions are ours. SVD files don't have it.
+#
+# DTS of STM32H723, H725, H730, H733, H735, H7A3, H7B0 and H7B3.
+#
+# CFGR1.Q_MEAS_OPT is in all headers, but only in RM0468 (H72x, H73x). RM0455 has the bit
+# reserved and its text about this mode was removed (feature quick).
+#
+# T = T0 + (PCLK / MFREQ * SMP_TIME - 100 * FMT0) / RAMP_COEFF with PCLK, and
+# T = T0 + (LSE * MFREQ / SMP_TIME - 100 * FMT0) / RAMP_COEFF with LSE.
+#
+# By RM0468 Rev 3 and RM0455 Rev 13 (28.6), not measured.
+
+description = "Digital temperature sensor, it measures a frequency"
+features = ["quick"]
+ref = "RM0468 30.6"
+
+[[original]]
+header = ["stm32h7a3*", "stm32h7b*"]
+extra = ["CFGR1.Q_MEAS_OPT"]
+
+[variants]
+# only in imported chips
+h72x = ["quick"]
+h7a3 = []
+
+[CFGR1]
+description = "Configuration"
+address_offset = 0x00
+TS1_EN = { bits = { lsb = 0 }, description = "Enable, then wait for TS1_RDY" }
+TS1_START = { bits = { lsb = 4 }, description = "Start by software, measuring is repeated until it is 0" }
+TS1_SMP_TIME = { bits = { lsb = 16, width = 4 }, description = "Length of measuring in cycles of LSE or of the sensor (with PCLK), 0 is also 1" }
+REFCLK_SEL = { bits = { lsb = 20 }, description = "Reference clock", values = { PCLK = 0, LSE = 1 } }
+Q_MEAS_OPT = { bits = { lsb = 21 }, feature = "quick", description = "Measuring without calibration, only with LSE" }
+HSREF_CLK_DIV = { bits = { lsb = 24, width = 7 }, description = "Divider of PCLK for calibration, which needs less than 1 MHz, 0 is also 1" }
+
+# RM0468 table 257, the same as in RM0455 28.3.9
+[CFGR1.TS1_INTRIG_SEL]
+description = "Trigger, its rising edge starts the measuring"
+bits = { lsb = 8, width = 4 }
+values = { SOFTWARE = 0, LPTIM1_OUT = 1, LPTIM2_OUT = 2, LPTIM3_OUT = 3, EXTI13 = 4 }
+
+[T0VALR1]
+description = "Calibration in factory: temperature and frequency"
+address_offset = 0x08
+access = "read-only"
+reset_mask = 0xFFFC0000
+TS1_FMT0 = { bits = { lsb = 0, width = 16 }, description = "Frequency at T0 in 100 Hz" }
+TS1_T0 = { bits = { lsb = 16, width = 2 }, description = "Temperature T0", values = { CELSIUS30 = 0, CELSIUS130 = 1 } }
+
+[RAMPVALR]
+description = "Calibration in factory: slope"
+address_offset = 0x10
+access = "read-only"
+reset_mask = 0
+TS1_RAMP_COEFF = { bits = { lsb = 0, width = 16 }, description = "Slope in Hz/°C" }
+
+[ITR1]
+description = "Thresholds of interrupts, compared with DR"
+address_offset = 0x14
+TS1_LITTHD = { bits = { lsb = 0, width = 16 }, description = "Low threshold" }
+TS1_HITTHD = { bits = { lsb = 16, width = 16 }, description = "High threshold" }
+
+[DR]
+description = "Result, the manual has it as writable"
+address_offset = 0x1C
+TS1_MFREQ = { bits = { lsb = 0, width = 16 }, description = "Counted cycles" }
+
+# AITxF are asynchronous ones, they work only with LSE and can wake up the MCU
+[SR]
+description = "Status"
+address_offset = 0x20
+access = "read-only"
+TS1_ITEF = { bits = { lsb = 0 }, description = "End of measuring" }
+TS1_ITLF = { bits = { lsb = 1 }, description = "Low threshold" }
+TS1_ITHF = { bits = { lsb = 2 }, description = "High threshold" }
+TS1_AITEF = { bits = { lsb = 4 }, description = "End of measuring, asynchronous" }
+TS1_AITLF = { bits = { lsb = 5 }, description = "Low threshold, asynchronous" }
+TS1_AITHF = { bits = { lsb = 6 }, description = "High threshold, asynchronous" }
+TS1_RDY = { bits = { lsb = 15 }, description = "Ready, 0 when it measures" }
+
+[ITENR]
+description = "Interrupt enable"
+address_offset = 0x24
+TS1_ITEEN = { bits = { lsb = 0 }, description = "Interrupt by TS1_ITEF" }
+TS1_ITLEN = { bits = { lsb = 1 }, description = "Interrupt by TS1_ITLF" }
+TS1_ITHEN = { bits = { lsb = 2 }, description = "Interrupt by TS1_ITHF" }
+TS1_AITEEN = { bits = { lsb = 4 }, description = "Interrupt by TS1_AITEF" }
+TS1_AITLEN = { bits = { lsb = 5 }, description = "Interrupt by TS1_AITLF" }
+TS1_AITHEN = { bits = { lsb = 6 }, description = "Interrupt by TS1_AITHF" }
+
+[ICIFR]
+description = "Clear flags, by writing 1"
+address_offset = 0x28
+write_action = "oneToClear"
+TS1_CITEF = { bits = { lsb = 0 } }
+TS1_CITLF = { bits = { lsb = 1 } }
+TS1_CITHF = { bits = { lsb = 2 } }
+TS1_CAITEF = { bits = { lsb = 4 } }
+TS1_CAITLF = { bits = { lsb = 5 } }
+TS1_CAITHF = { bits = { lsb = 6 } }
+
+[OR]
+description = "Options, the manual doesn't say what they do"
+address_offset = 0x2C
+TS_OP = { bits = { lsb = 0, width = 32 } }

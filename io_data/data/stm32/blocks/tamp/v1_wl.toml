@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL5x_CM4 and from CMSIS headers of STM32WL of STMicroelectronics
+# (Apache-2.0), changed: see tamp_v1.
+#
+# TAMP of STM32WL: tamp_v1_l4p5 (three inputs) with internal tampers 3, 5, 6 and 8, with a
+# monotonic counter and with 20 backup registers. Any internal tamper can also erase them.
+#
+# By RM0453 Rev 6 and RM0461 Rev 11, not measured.
+
+include = ["tamp_v1_l4p5"]
+ref = "RM0453 33.6, RM0461 31.6"
+
+[[original]]
+header = ["stm32wl*"]
+name = { "CR3.ITAMP?NOERASE" = "ITAMP*NOER" }
+
+# SVD has BKP10R to BKP19R from 0x140, they follow BKP9R in the manual
+[[original]]
+svd = ["STM32WL*"]
+access = { "CR2.BKERASE" = "read-write" }
+missing = ["BKP1[0-5]R"]
+extra = ["BKP1[4-9]R"]
+
+[original.name]
+"CR2.TAMP?NOERASE" = "TAMP*NOER"
+"CR3.ITAMP?NOERASE" = "ITAMP*NOER"
+"BKP16R" = "BKP10R"
+"BKP17R" = "BKP11R"
+"BKP18R" = "BKP12R"
+"BKP19R" = "BKP13R"
+
+[variants]
+# only in imported chips
+wl = []
+
+[CR1]
+ITAMP3E = { bits = { lsb = 18 }, description = "Frequency of LSE" }
+ITAMP5E = { bits = { lsb = 20 }, description = "Overflow of calendar" }
+ITAMP6E = { bits = { lsb = 21 }, description = "Access by JTAG in RDP level 1" }
+ITAMP8E = { bits = { lsb = 23 }, description = "Overflow of COUNTR" }
+
+[CR2]
+TAMPxNOERASE = { original = [{ ref = "RM0453 33.6.2", name = "TAMPxNOER" }] }
+
+[CR3]
+description = "Configuration of internal tampers"
+address_offset = 0x08
+ITAMPxNOERASE = { bits = { lsb = 2, count = 6, first = 3, skip = [4, 7] }, description = "Backup registers are not erased", original = [{ ref = "RM0453 33.6.3", name = "ITAMPxNOER" }] }
+
+[IER]
+ITAMPxIE = { bits = { lsb = 18, count = 6, first = 3, skip = [4, 7] } }
+
+[SR]
+ITAMPxF = { bits = { lsb = 18, count = 6, first = 3, skip = [4, 7] } }
+
+[MISR]
+ITAMPxMF = { bits = { lsb = 18, count = 6, first = 3, skip = [4, 7] } }
+
+[SCR]
+CITAMPxF = { bits = { lsb = 18, count = 6, first = 3, skip = [4, 7] } }
+
+# writing any value adds 1
+[COUNTR]
+description = "Monotonic counter, incremented by a write, stops at the maximum"
+address_offset = 0x40
+access = "read-only"
+COUNT = { bits = { lsb = 0, width = 32 } }
+
+[BKPxR]
+count = 20

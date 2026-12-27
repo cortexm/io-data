@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xx of STMicroelectronics
+# (Apache-2.0), changed: address of CFGR, bits and reset values fixed, constants and
+# descriptions are ours.
+#
+# SYSCFG of STM32H7A3, H7B0 and H7B3: as syscfg_h7, without copies of option bytes (UR*),
+# package and overdrive, but with own compensation of I/O supplied by VDDMMC.
+#
+# SVD of these MCUs has CFGR at a wrong address and bits of ethernet, which they don't have.
+#
+# By RM0455 Rev 13, not measured.
+
+description = "System configuration"
+include = ["syscfg_h7"]
+ref = "RM0455 12.4"
+PWRCR = false
+PKGR = false
+UR0 = false
+UR2 = false
+UR3 = false
+UR4 = false
+UR5 = false
+UR6 = false
+UR7 = false
+UR8 = false
+UR9 = false
+UR10 = false
+UR11 = false
+UR12 = false
+UR13 = false
+UR14 = false
+UR15 = false
+UR16 = false
+UR17 = false
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+extra = ["PMCR.BOOSTE", "PMCR.EPIS", "CCCSR.HSLV"]
+missing = ["CCCSR.HSLV?", "CCCSR.CS_MMC", "CCCR.NCC_MMC", "CCCR.PCC_MMC"]
+reset_value = { PMCR = 0, CCVR = 0 }
+access = { "CCCSR.READY" = "read-write" }
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+
+[original.name]
+"PMCR.I2C?FMP" = "I2C*_FMP"
+"PMCR.PB?FMP" = "I2C_PB*_FMP"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[PMCR]
+description = "Fast mode plus of I2C, analog switches"
+reset_value = 0x0F000000
+reset_mask = 0xFFFFFFFF
+original = []
+BOOSTE = false
+BOOSTVDDSEL = false
+EPIS = false
+
+[CFGR]
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], name = "SYSCFG_BRK_LOCKUPR", address_offset = 0x118 }]
+BKRAML = false
+SRAM4L = false
+SRAM3L = false
+SRAM2L = false
+SRAM1L = false
+AXISRAML = false
+
+[CCCSR]
+HSLV = false
+CS = { description = "Used code for I/O supplied by VDD" }
+CS_MMC = { bits = { lsb = 3 }, description = "Used code for I/O supplied by VDDMMC", values = { CELL = 0, REGISTER = 1 } }
+HSLV0 = { bits = { lsb = 16 }, description = "High speed at low voltage, I/O for SDMMC and others. Dangerous over 2.7 V, needs option bit VDDIO_HSLV" }
+HSLV1 = { bits = { lsb = 17 }, description = "High speed at low voltage, I/O for OCTOSPI. Dangerous over 2.7 V, needs option bit VDDIO_HSLV" }
+HSLV2 = { bits = { lsb = 18 }, description = "High speed at low voltage, I/O for FMC. Dangerous over 2.7 V, needs option bit VDDIO_HSLV" }
+HSLV3 = { bits = { lsb = 19 }, description = "High speed at low voltage, I/O supplied by VDDMMC. Dangerous over 2.7 V, needs option bit VDDMMC_HSLV" }
+
+[CCVR]
+reset_value = 0x00000088
+
+[CCCR]
+NCC = { description = "NMOS, I/O supplied by VDD" }
+PCC = { description = "PMOS, I/O supplied by VDD" }
+NCC_MMC = { bits = { lsb = 8, width = 4 }, description = "NMOS, I/O supplied by VDDMMC" }
+PCC_MMC = { bits = { lsb = 12, width = 4 }, description = "PMOS, I/O supplied by VDDMMC" }

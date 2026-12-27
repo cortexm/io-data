@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL5x_CM0P of STMicroelectronics (Apache-2.0), changed: see rcc_wl.
+#
+# RCC in chips of Cortex-M0+ (CPU2) of STM32WL54, WL55 and WL5M: Chip.linked() finds bits which
+# enable clocks for CPU2.
+
+include = ["rcc_wl"]
+
+[variants]
+# only in imported chips
+wl5x_cm0p = ["c2"]
+
+[C2AHB1ENR]
+role = "enable"
+
+[C2AHB2ENR]
+role = "enable"
+
+[C2AHB3ENR]
+role = "enable"
+
+[C2APB1ENR1]
+role = "enable"
+
+[C2APB1ENR2]
+role = "enable"
+
+[C2APB2ENR]
+role = "enable"
+
+[C2APB3ENR]
+role = "enable"

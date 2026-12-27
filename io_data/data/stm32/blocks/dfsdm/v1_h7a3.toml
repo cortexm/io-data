@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H7B3 of STMicroelectronics (Apache-2.0),
+# changed: see dfsdm_v1.
+#
+# DFSDM1 of STM32H7A3, H7B0 and H7B3: dfsdm_v1 with 8 filters and skipping of samples.
+# DFSDM2 of these MCUs is much smaller, see dfsdm_v1_h7a3_1flt.
+#
+# By RM0455 Rev 13, not measured. The manual has 0x00FF0000 as the reset value of FLTxISR
+# of all filters, but CKABF is only in filter 0.
+
+include = ["dfsdm_v1"]
+ref = "RM0455 33.3, 33.7, 33.8"
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+prefix = "DFSDM_"
+reset_value = { "FLT[1-7]ISR" = 0x00FF0000 }
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+name = { "CH?WDATR" = "CHWDATAR" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CHxDLYR]
+description = "Skipping of samples of channel"
+address_offset = 0x14
+count = 8
+step = 0x20
+PLSSKP = { bits = { lsb = 0, width = 6 }, description = "Number of samples to skip, 0 when it is done" }
+
+[FLTxCR1]
+count = 8
+
+[FLTxCR2]
+count = 8
+
+[FLTxISR]
+count = 8
+reset_value = [0x00FF0000, 0, 0, 0, 0, 0, 0, 0]
+
+[FLTxICR]
+count = 8
+
+[FLTxJCHGR]
+count = 8
+
+[FLTxFCR]
+count = 8
+
+[FLTxJDATAR]
+count = 8
+
+[FLTxRDATAR]
+count = 8
+
+[FLTxAWHTR]
+count = 8
+
+[FLTxAWLTR]
+count = 8
+
+[FLTxAWSR]
+count = 8
+
+[FLTxAWCFR]
+count = 8
+
+[FLTxEXMAX]
+count = 8
+
+[FLTxEXMIN]
+count = 8
+
+[FLTxCNVTIMR]
+count = 8

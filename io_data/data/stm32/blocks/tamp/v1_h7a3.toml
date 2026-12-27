@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access, constants and descriptions are ours.
+#
+# TAMP of STM32H7A3, H7B0 and H7B3: tamp_v1_l4p5 (three inputs) with internal tampers 1 to 6
+# and 8, active tampers (an input is compared with a pseudo-random output) and a monotonic
+# counter. Backup registers can't be erased by software.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["tamp_v1_l4p5"]
+ref = "RM0455 51.6"
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER" }
+
+# bits of CFGR have macros of a register OR there
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+missing = ["CFGR.OUT3_RMP"]
+extra = ["ATCR1.ATOSEL4", "OR.OUT3_RMP"]
+
+[[original]]
+ref = "RM0455 51.6.2"
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+# internal tampers are enabled after power on, as in all manuals with this reset value
+[CR1]
+ITAMP1E = { bits = { lsb = 16 }, description = "Voltage of the backup domain" }
+ITAMP2E = { bits = { lsb = 17 }, description = "Temperature" }
+ITAMP3E = { bits = { lsb = 18 }, description = "Frequency of LSE" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Frequency of HSE" }
+ITAMP5E = { bits = { lsb = 20 }, description = "Overflow of calendar" }
+ITAMP6E = { bits = { lsb = 21 }, description = "Readout by the manufacturer" }
+ITAMP8E = { bits = { lsb = 23 }, description = "Overflow of COUNTR" }
+
+[CR2]
+BKERASE = false
+TAMPxNOERASE = { original = [] }
+
+[ATCR1]
+description = "Active tampers"
+address_offset = 0x10
+reset_value = 0x00070000
+TAMPxAM = { bits = { lsb = 0, count = 3, first = 1 }, description = "Input is compared with an output, can be changed only when the inputs are disabled" }
+ATOSELx = { bits = { lsb = 8, width = 2, count = 3, first = 1 }, description = "Output for the input, used with ATOSHARE", values = { OUT1 = 0, OUT2 = 1, OUT3 = 2 } }
+ATCKSEL = { bits = { lsb = 16, width = 3 }, description = "Clock is RTCCLK divided by 2^ATCKSEL" }
+ATPER = { bits = { lsb = 24, width = 3 }, description = "Outputs are changed each 2^ATPER clocks" }
+ATOSHARE = { bits = { lsb = 30 }, description = "Outputs are selected by ATOSEL, otherwise each input has its own" }
+FLTEN = { bits = { lsb = 31 }, description = "Tamper is by 2 differences in 4 samples" }
+
+[ATSEEDR]
+description = "Seed of the pseudo-random generator, written 4 times"
+address_offset = 0x14
+access = "write-only"
+SEED = { bits = { lsb = 0, width = 32 } }
+
+[ATOR]
+description = "State of the pseudo-random generator"
+address_offset = 0x18
+access = "read-only"
+PRNG = { bits = { lsb = 0, width = 8 }, description = "Outputs, valid when it is read twice with the same value" }
+SEEDF = { bits = { lsb = 14 }, description = "Seed is processed, the clock of RTC on APB must run" }
+INITS = { bits = { lsb = 15 }, description = "The first seed was processed, active tampers work" }
+
+[IER]
+ITAMPxIE = { bits = { lsb = 16, count = 8, first = 1, skip = [7] } }
+
+[SR]
+ITAMPxF = { bits = { lsb = 16, count = 8, first = 1, skip = [7] } }
+
+[MISR]
+ITAMPxMF = { bits = { lsb = 16, count = 8, first = 1, skip = [7] } }
+
+[SCR]
+CITAMPxF = { bits = { lsb = 16, count = 8, first = 1, skip = [7] } }
+
+[COUNTR]
+description = "Monotonic counter, a write of any value adds 1. It stops at the maximum"
+address_offset = 0x40
+COUNT = { bits = { lsb = 0, width = 32 } }
+
+[CFGR]
+description = "Mapping of pins"
+address_offset = 0x50
+OUT3_RMP = { bits = { lsb = 0 }, description = "Pin of TAMP_OUT3", values = { PI8 = 0, PC13 = 1 } }

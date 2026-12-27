@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see hsem_h7.
+#
+# HSEM of STM32H7A3, H7B0 and H7B3: hsem_h7 with only 16 semaphores. The header has
+# HSEM_SEMID_MAX 15, but its masks are for 32 of them.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["hsem_h7"]
+ref = "RM0455 10.4"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[Rx]
+count = 16
+
+[RLRx]
+count = 16
+
+[IER]
+ISE = { bits = { count = 16 } }
+
+[ICR]
+ISC = { bits = { count = 16 } }
+
+[ISR]
+ISF = { bits = { count = 16 } }
+
+[MISR]
+MISF = { bits = { count = 16 } }

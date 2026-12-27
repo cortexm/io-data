@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32L476 and STM32WB55_CM4 of STMicroelectronics
+# (Apache-2.0), changed: see quadspi_v1.
+#
+# QUADSPI of STM32WB35 and WB55: quadspi_v1_l4 with FIFO of 32 bytes. The CMSIS header has
+# the widths of quadspi_v1_l4, the manual (18.3.5 and 18.5) and SVD have these ones.
+#
+# By RM0434 Rev 16, not measured.
+
+include = ["quadspi_v1_l4"]
+ref = "RM0434 18.5"
+
+[[original]]
+header = ["stm32wb*"]
+bits = { "CR.FTHRES" = { lsb = 8, width = 4 }, "SR.FLEVEL" = { lsb = 8, width = 5 } }
+
+[[original]]
+svd = ["STM32WB*"]
+access = { FCR = "read-write" }
+
+[variants]
+# only in imported chips
+wb55 = []
+
+[CR]
+FTHRES = { bits = { width = 5 } }
+
+[SR]
+FLEVEL = { bits = { width = 6 } }

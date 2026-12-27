@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see exti_h7,
+# numbers of events are from the manual.
+#
+# EXTI of STM32H723, H725, H730, H733 and H735: exti_h7 with other events (RM0468 table 143).
+# The new ones are 88 (DTS), 89 (UART9), 90 (USART10) and 91 (I2C5). There is no 44, 46
+# (the second USB), 57 and 59 (WKUP3 and WKUP5), 79, 82 and 84. Configurable are 0 to 21, 49,
+# 51, 85 and 86.
+#
+# Events 78 and 80 are reserved in table 143, but they have masks in the registers. CPUPR3
+# has also PR84 in RM0468 and in headers, but the event is reserved and has no trigger, so
+# our data don't have it.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["exti_h7"]
+features = []
+ref = "RM0468 20.6"
+
+# SVD has events of H743
+[[original]]
+svd = ["STM32H7[23]?"]
+missing = ["CPU?MR3.?M89", "CPU?MR3.?M9[01]"]
+extra = ["RTSR3.TR8[24]", "FTSR3.TR8[24]", "SWIER3.SWIER8[24]", "CPUPR3.PR8[24]", "CPUIMR2.MR1[24]", "CPUIMR2.MR2[57]", "CPUEMR2.MR4[46]", "CPUEMR2.MR5[79]", "CPU?MR3.MR79", "CPU?MR3.MR8[24]"]
+bits = { "D3PCR3H.PCS88" = { lsb = 18 } }
+reset_value = { CPUIMR2 = 0, CPUIMR3 = 0 }
+access = { "CPUPR[23]" = "read-only", "CPU?MR3" = "read-only" }
+
+[original.name]
+"CPUIMR[13].IM*" = "MR*"
+"CPUEMR?.EM*" = "MR*"
+"RTSR?.RT*" = "TR*"
+"FTSR?.FT*" = "TR*"
+"SWIER?.SWI*" = "SWIER*"
+"CPUPR?.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+missing = ["CPUEMR1.EM19"]
+extra = ["D3PCR3L", "CPUPR3.PR84"]
+bits = { "D3PMR1.MR25" = { lsb = 24 } }
+name = { "RTSR?.RT*" = "TR*", "FTSR?.FT*" = "TR*", "SWIER?.SWI*" = "SWIER*", "CPUPR?.PIF*" = "PR*" }
+
+[variants]
+# only in imported chips
+h72x = []
+
+[RTSR3]
+RT = { bits = { lsb = 21, count = 2, first = 85, skip = [] } }
+
+[FTSR3]
+FT = { bits = { lsb = 21, count = 2, first = 85, skip = [] } }
+
+[SWIER3]
+SWI = { bits = { lsb = 21, count = 2, first = 85, skip = [] } }
+
+[CPUIMR2]
+# reserved bits 12, 13, 14, 25 and 27 are also set
+IM = { bits = { skip = [44, 45, 46, 57, 59] } }
+
+[CPUEMR2]
+EM = { bits = { skip = [44, 45, 46, 57, 59] } }
+
+[CPUIMR3]
+# reserved bits 15, 17 and 19 are also set
+reset_value = 0x0F8BFFFF
+IM = { bits = { count = 28, skip = [79, 81, 82, 83, 84] } }
+
+[CPUEMR3]
+EM = { bits = { count = 28, skip = [79, 81, 82, 83, 84] } }
+
+[CPUPR3]
+PIF = { bits = { lsb = 21, count = 2, first = 85, skip = [] } }

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WB55_CM4 of STMicroelectronics (Apache-2.0),
+# changed: see sai_h7.
+#
+# SAI of STM32WB35 and WB55: sai_h7_g4 with two clocks of PDM. There is only one SAI, GCR is
+# in SVD, but not in the manual. Delays of the fourth pair of microphones (DLYM4) exist, but
+# they must not be used and MICNBR must not be 3 (RM0434 table 241).
+#
+# By RM0434 Rev 16, not measured.
+
+include = ["sai_h7_g4"]
+ref = "RM0434 39.6"
+
+[[original]]
+ref = "RM0434 39.6.1"
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[[original]]
+header = ["stm32wb*"]
+name = { "?CR1.NOMCK" = "NODIV" }
+extra = ["GCR", "PDMCR.CKEN[34]", "?CLRFR.CFREQ"]
+
+[[original]]
+svd = ["STM32WB*"]
+access = { "?CR2.FFLUSH" = "read-write" }
+extra = ["GCR", "PDMCR.CKEN[34]"]
+
+[original.name]
+"?CR1.OUTDRIV" = "OUTDRI"
+"?CR1.SAIEN" = "SAIBEN"
+"?CR1.NOMCK" = "NODIV"
+"?CR1.MCKDIV" = "MCJDIV"
+"?CR2.FFLUSH" = "FFLUS"
+"?CR2.MUTECNT" = "MUTECN"
+"?IM.MUTEDETIE" = "MUTEDET"
+"?IM.WCKCFGIE" = "WCKCFG"
+"?IM.LFSDETIE" = "LFSDET"
+"?CLRFR.COVRUDR" = "OVRUDR"
+"?CLRFR.CMUTEDET" = "MUTEDET"
+"?CLRFR.CWCKCFG" = "WCKCFG"
+"?CLRFR.CCNRDY" = "CNRDY"
+"?CLRFR.CLFSDET" = "LFSDET"
+
+[variants]
+# only in imported chips
+wb55 = ["pdm"]
+
+[PDMCR]
+CKEN = { bits = { count = 2 }, description = "Output of clock CKx" }

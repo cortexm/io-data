@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: see comp_l4.
+#
+# Comparators of STM32WL: as comp_l4, with more inputs (INMESEL) and only with one channel of
+# DAC. Registers are the same as in comp_wb, only pins differ.
+#
+# The manual has 000 as the value of 3/4 of VREFINT, it is 2 by the LL driver.
+#
+# By RM0453 Rev 6 and RM0461 Rev 11, not measured.
+
+include = ["comp_l4"]
+ref = "RM0453 21.6, RM0461 19.6"
+original = []
+
+[variants]
+# only in imported chips
+wl = []
+
+[COMP1_CSR]
+INMESEL = { bits = { lsb = 25, width = 2 }, description = "Pin of INM2", values = { INM2_1 = { value = 0, description = "PA10" }, INM2_2 = { value = 1, description = "PA11" }, INM2_3 = { value = 2, description = "PA15" } } }
+
+[COMP1_CSR.INMSEL.values]
+DAC2 = false
+INM1 = { value = 6, description = "PB3" }
+INM2 = { value = 7, description = "Selected by INMESEL" }
+
+[COMP1_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP1_CSR.INPSEL.values]
+INP1 = { value = 0, description = "PB4" }
+
+[COMP2_CSR]
+INMESEL = { bits = { lsb = 25, width = 2 }, description = "Pin of INM2", values = { INM2_1 = { value = 0, description = "PB2" }, INM2_2 = { value = 1, description = "PA10" }, INM2_3 = { value = 2, description = "PA11" } } }
+
+[COMP2_CSR.INMSEL.values]
+DAC2 = false
+INM2 = { value = 7, description = "Selected by INMESEL" }
+
+[COMP2_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP2_CSR.INPSEL.values]
+INP2 = { value = 1, description = "PB1" }
+INP3 = { value = 2, description = "PA15" }
+
+[COMP2_CSR.BLANKING.values]
+TIM15_OC1 = false
+TIM1_OC5 = 1
+TIM2_OC3 = 2

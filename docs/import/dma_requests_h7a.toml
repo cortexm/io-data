@@ -1,0 +1,43 @@
+# DMA requests of STM32H7A3, H7B0 and H7B3, for tools/importer.py. The format is described in
+# dma_requests.toml.
+#
+# DCMI and PSSI have one request, it is DCMI here, as in L4+. Table 82 has only the first four
+# generators of DMAMUX1, table 102 and registers have all eight, as H743. CRYP and HASH are
+# only in H7B0 and H7B3.
+
+[[requests]]
+chips = ["STM32H7A3*", "STM32H7B0*", "STM32H7B3*"]
+base = "STM32H743"
+ref = "RM0455 14.3.3 (table 81), 16.3.2, 17.3.2, 17.3.3 (tables 102 and 105)"
+
+[requests.DMAMUX1]
+CRYP_IN = 76
+CRYP_OUT = 77
+HASH_IN = 78
+UART9_RX = 116
+UART9_TX = 117
+USART10_RX = 118
+USART10_TX = 119
+
+[requests.DMAMUX2]
+DAC2_CH1 = 17
+DFSDM2_FLT0 = 18
+
+# only for DFSDM1, each filter has its own channel
+[requests.BDMA1]
+DFSDM1_FLT0 = { 0 = true }
+DFSDM1_FLT1 = { 1 = true }
+DFSDM1_FLT2 = { 2 = true }
+DFSDM1_FLT3 = { 3 = true }
+DFSDM1_FLT4 = { 4 = true }
+DFSDM1_FLT5 = { 5 = true }
+DFSDM1_FLT6 = { 6 = true }
+DFSDM1_FLT7 = { 7 = true }
+
+[requests.MDMA]
+OCTOSPI1_FT = 22
+OCTOSPI1_TC = 23
+SDMMC1_BUFFEND = 30
+SDMMC1_CMDEND = 31
+OCTOSPI2_FT = 32
+OCTOSPI2_TC = 33

@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WLE5_CM4 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: arrays, names fixed, descriptions are ours.
+#
+# EXTI of STM32WLE4, WLE5, WL54, WL55 and WL5M. Edges and flags are shared by both cores, masks
+# are for each core: IMR1 for CPU1 (Cortex-M4), C2IMR1 for CPU2 (Cortex-M0+). Ports of lines are
+# in SYSCFG.EXTICRx. Lines without RTSR and FTSR are direct, their flag is in the peripheral.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 alarms of RTC, 18 underflow of subseconds of RTC, 19 tamper,
+# timestamp and LSE security system, 20 wake up timer of RTC, 21 COMP1, 22 COMP2, 23 to 25 I2C1 to
+# I2C3, 26 USART1, 27 USART2, 28 LPUART1, 29 to 31 LPTIM1 to LPTIM3, 34 monitor of VDDA (PVM3),
+# 36 IPCC for CPU1, 37 IPCC for CPU2, 38 HSEM for CPU1, 39 HSEM for CPU2, 40 SEV of CPU2, 41 SEV of
+# CPU1, 42 flash, 43 HSE security system, 44 interrupts of the radio, 45 its busy signal and 46
+# request of a debugger for power up.
+#
+# By RM0461 Rev 11 and RM0453 Rev 6, not measured.
+
+description = "Extended interrupts and events"
+# c2: masks of the second core and lines 36, 37 and 39 to 41, only WL5x
+features = ["c2"]
+ref = "RM0461 14.6, RM0453 16.6"
+
+# neighbouring lines are one field
+[[original]]
+svd = ["STM32WLE5*"]
+name = { "RTSR1.RT0" = "RT", "FTSR1.FT0" = "FT", "SWIER1.SWI0" = "SWI", "PR1.PIF0" = "PIF", "IMR1.IM0" = "IM", "EMR1.EM0" = "EM" }
+width = { "RTSR1.RT0" = 17, "FTSR1.FT0" = 17, "SWIER1.SWI0" = 17, "PR1.PIF0" = 17, "?TSR1.?T21" = 2, "SWIER1.SWI21" = 2, "PR1.PIF21" = 2, "IMR1.IM0" = 32, "IMR2.IM42" = 5 }
+missing = [
+    "?TSR1.?T[1-9]", "?TSR1.?T1[0-6]", "?TSR1.?T22", "SWIER1.SWI[1-9]", "SWIER1.SWI1[0-6]",
+    "SWIER1.SWI22", "PR1.PIF[1-9]", "PR1.PIF1[0-6]", "PR1.PIF22", "IMR1.IM[1-9]",
+    "IMR1.IM[123][0-9]", "IMR2.IM4[3-6]"]
+
+# registers of CPU1 have C1 also in RM0453
+[[original]]
+svd = ["STM32WL5*"]
+prefix = "EXTI_"
+name = { "IMR?" = "EXTI_C1IMR*", "EMR?" = "EXTI_C1EMR*", "C2IMR1.IM0" = "IM", "IMR1.IM0" = "IM" }
+width = { "*IMR1.IM0" = 32 }
+missing = ["*IMR1.IM[1-9]", "*IMR1.IM[123][0-9]"]
+
+[[original]]
+header = ["stm32wle*"]
+missing = ["EMR1.EM18"]
+extra = ["EMR2"]
+
+[[original]]
+header = ["stm32wl5*"]
+missing = ["*EMR1.EM18"]
+
+[variants]
+# only in imported chips
+wle = []
+wl5x = ["c2"]
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Rising edge of line x" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Falling edge of line x" }
+
+[SWIER1]
+description = "Edge by software, always read as 0"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, write_action = "oneToSet", description = "Edge of line x" }
+
+[PR1]
+description = "Flags of lines, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 23, skip = [17, 18, 19, 20] }, description = "Edge of line x" }
+
+[RTSR2]
+description = "Rising edge of lines from 32"
+address_offset = 0x20
+RT34 = { bits = { lsb = 2 } }
+RT40 = { bits = { lsb = 8 }, feature = "c2" }
+RT41 = { bits = { lsb = 9 }, feature = "c2" }
+RT45 = { bits = { lsb = 13 } }
+
+[FTSR2]
+description = "Falling edge of lines from 32"
+address_offset = 0x24
+FT34 = { bits = { lsb = 2 } }
+FT40 = { bits = { lsb = 8 }, feature = "c2" }
+FT41 = { bits = { lsb = 9 }, feature = "c2" }
+FT45 = { bits = { lsb = 13 } }
+
+[SWIER2]
+description = "Edge by software, lines from 32"
+address_offset = 0x28
+write_action = "oneToSet"
+SWI34 = { bits = { lsb = 2 } }
+SWI40 = { bits = { lsb = 8 }, feature = "c2" }
+SWI41 = { bits = { lsb = 9 }, feature = "c2" }
+SWI45 = { bits = { lsb = 13 } }
+
+[PR2]
+description = "Flags of lines from 32, cleared by writing 1"
+address_offset = 0x2C
+write_action = "oneToClear"
+PIF34 = { bits = { lsb = 2 } }
+PIF40 = { bits = { lsb = 8 }, feature = "c2" }
+PIF41 = { bits = { lsb = 9 }, feature = "c2" }
+PIF45 = { bits = { lsb = 13 } }
+
+[IMR1]
+description = "Interrupts and wake up of CPU1"
+address_offset = 0x80
+IM = { bits = { lsb = 0, count = 32 }, description = "Line x" }
+
+[EMR1]
+description = "Events of CPU1"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 23, skip = [16] }, description = "Line x" }
+
+[IMR2]
+description = "Interrupts and wake up of CPU1, lines from 32"
+address_offset = 0x90
+IM34 = { bits = { lsb = 2 } }
+IM36 = { bits = { lsb = 4 }, feature = "c2" }
+IM37 = { bits = { lsb = 5 }, feature = "c2", description = "Must be 0, line of CPU2" }
+IM38 = { bits = { lsb = 6 } }
+IM39 = { bits = { lsb = 7 }, feature = "c2", description = "Must be 0, line of CPU2" }
+IM40 = { bits = { lsb = 8 }, feature = "c2" }
+IM41 = { bits = { lsb = 9 }, feature = "c2", description = "Must be 0, line of CPU2" }
+IM42 = { bits = { lsb = 10 } }
+IM43 = { bits = { lsb = 11 } }
+IM44 = { bits = { lsb = 12 } }
+IM45 = { bits = { lsb = 13 } }
+IM46 = { bits = { lsb = 14 } }
+
+[EMR2]
+description = "Events of CPU1, lines from 32"
+address_offset = 0x94
+feature = "c2"
+EM40 = { bits = { lsb = 8 } }
+EM41 = { bits = { lsb = 9 }, description = "Must be 0, line of CPU2" }
+
+[C2IMR1]
+description = "Interrupts and wake up of CPU2"
+address_offset = 0xC0
+feature = "c2"
+IM = { bits = { lsb = 0, count = 32 }, description = "Line x" }
+
+[C2EMR1]
+description = "Events of CPU2"
+address_offset = 0xC4
+feature = "c2"
+EM = { bits = { lsb = 0, count = 23, skip = [16] }, description = "Line x" }
+
+[C2IMR2]
+description = "Interrupts and wake up of CPU2, lines from 32"
+address_offset = 0xD0
+feature = "c2"
+IM34 = { bits = { lsb = 2 } }
+IM36 = { bits = { lsb = 4 }, description = "Must be 0, line of CPU1" }
+IM37 = { bits = { lsb = 5 } }
+IM38 = { bits = { lsb = 6 }, description = "Must be 0, line of CPU1" }
+IM39 = { bits = { lsb = 7 } }
+IM40 = { bits = { lsb = 8 }, description = "Must be 0, line of CPU1" }
+IM41 = { bits = { lsb = 9 } }
+IM42 = { bits = { lsb = 10 } }
+IM43 = { bits = { lsb = 11 } }
+IM44 = { bits = { lsb = 12 } }
+IM45 = { bits = { lsb = 13 } }
+IM46 = { bits = { lsb = 14 } }
+
+[C2EMR2]
+description = "Events of CPU2, lines from 32"
+address_offset = 0xD4
+feature = "c2"
+EM40 = { bits = { lsb = 8 }, description = "Must be 0, line of CPU1" }
+EM41 = { bits = { lsb = 9 } }

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WLE5_CM4 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: see bdma_v1.
+#
+# DMA1 and DMA2 of STM32WLE4, WLE5, WL54, WL55 and WL5M: as bdma_v1, but with 18 bits of the
+# number of data and with privileged channels, in WL5x also with secure ones. Requests are
+# selected by DMAMUX.
+#
+# By RM0461 Rev 11 and RM0453 Rev 6, not measured.
+
+include = ["bdma_v1"]
+# secure: channels for secure access, only WL5x. No WL has cselr, it is from bdma_v1
+features = ["cselr", "secure"]
+ref = "RM0461 11.6, RM0453 13.6"
+
+[[original]]
+svd = ["STM32WL[E5]*"]
+name = { "IFCR.C*" = "*" }
+
+# SVD of WL5x is the same
+[[original]]
+svd = ["STM32WLE5*"]
+extra = ["CCR?.SECM", "CCR?.SSEC", "CCR?.DSEC"]
+
+[[original]]
+header = ["stm32wle*"]
+missing = ["CCR?.PRIV"]
+
+[variants]
+# only in imported chips
+wle = []
+wl5x = ["secure"]
+
+[CCRx]
+SECM = { bits = { lsb = 17 }, feature = "secure", description = "Channel is secure, written only by secure access" }
+SSEC = { bits = { lsb = 18 }, feature = "secure", description = "Source is accessed as secure" }
+DSEC = { bits = { lsb = 19 }, feature = "secure", description = "Destination is accessed as secure" }
+PRIV = { bits = { lsb = 20 }, description = "Channel is privileged, written only by privileged access" }
+
+[CNDTRx]
+NDT = { bits = { width = 18 } }

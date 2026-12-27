@@ -1,0 +1,73 @@
+# Memories and values of the vendor of STM32WLE4, WLE5, WL54, WL55 and WL5M, see memories.toml
+# for the format.
+#
+# Manuals only have the biggest sizes and refer to datasheets, table 2 of DS13105 has how RAM
+# of WLE is divided to SRAM1 and SRAM2 with 64 and 128 KB of FLASH.
+
+[[memories]]
+chips = ["STM32WLE4", "STM32WLE5"]
+base = "STM32L476"
+ref = "RM0461 2.1, 2.4.2, 3.3.1 (table 4), 3.3.8, DS13105 table 2"
+calibration = "DS13105 tables 13 and 14"
+SRAM1 = { size = { 8 = 0, B = "16K", C = "32K" } }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { 8 = "64K", B = "128K", C = "256K" }
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+
+[memories.SRAM2]
+base = 0x20008000
+aliases = [0x10000000]
+size = { 8 = "20K", B = "32K", C = "32K" }
+
+[memories.factory]
+UID = { ref = "RM0461 37.1.1" }
+FLASH_SIZE = { ref = "RM0461 37.1.2" }
+VREFINT_CAL = { vdda = 3300 }
+TS_CAL1 = { vdda = 3300 }
+TS_CAL2 = { address = 0x1FFF75C8, temperature = 130, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32WL54_CM4", "STM32WL55_CM4", "STM32WL5M_CM4"]
+base = "STM32L476"
+ref = "RM0453 2.1, 2.6.2, 4.3.1 (table 11), 4.3.8"
+calibration = "stm32wlxx_ll_adc.h"
+SRAM1 = { size = "32K" }
+SRAM2 = { base = 0x20008000, aliases = [0x10000000] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K" }
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+
+[memories.factory]
+UID = { ref = "RM0453 39.1.1" }
+FLASH_SIZE = { ref = "RM0453 39.1.2" }
+VREFINT_CAL = { vdda = 3300 }
+TS_CAL1 = { vdda = 3300 }
+TS_CAL2 = { address = 0x1FFF75C8, temperature = 130, vdda = 3300 }
+
+# The same, but the alias of SRAM2 is only for Cortex-M4 (RM0453 table 4)
+[[memories]]
+chips = ["STM32WL54_CM0P", "STM32WL55_CM0P", "STM32WL5M_CM0P"]
+base = "STM32L476"
+ref = "RM0453 2.1, 2.6.2, 4.3.1 (table 11), 4.3.8"
+calibration = "stm32wlxx_ll_adc.h"
+SRAM1 = { size = "32K" }
+SRAM2 = { base = 0x20008000 }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K" }
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+
+[memories.factory]
+UID = { ref = "RM0453 39.1.1" }
+FLASH_SIZE = { ref = "RM0453 39.1.2" }
+VREFINT_CAL = { vdda = 3300 }
+TS_CAL1 = { vdda = 3300 }
+TS_CAL2 = { address = 0x1FFF75C8, temperature = 130, vdda = 3300 }

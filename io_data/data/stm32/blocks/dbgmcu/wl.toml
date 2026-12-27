@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WLE5_CM4 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# DBGMCU of STM32WLE4, WLE5, WL54, WL55 and WL5M. It is on the private bus of CPU1 (Cortex-M4),
+# CPU2 doesn't see it, so a chip table of Cortex-M0+ doesn't have it. Registers with C2 stop
+# peripherals when CPU2 is halted, they don't have `role`, so Chip.linked() doesn't find them.
+#
+# It is reset only by power on.
+#
+# By RM0461 Rev 11 and RM0453 Rev 6, not measured.
+
+description = "Debug support of MCU"
+# c2: the second core, only WL5x
+features = ["c2"]
+ref = "RM0461 36.11, RM0453 38.12"
+
+# with one of revisions
+[[original]]
+svd = ["STM32WL[E5]*"]
+reset_value = { IDCODER = 0x10006497 }
+
+[[original]]
+header = ["stm32wl[e5]*"]
+name = { IDCODER = "IDCODE" }
+
+[variants]
+# only in imported chips
+wle = []
+wl5x = ["c2"]
+
+# DEV_ID is 0x497. Bits 15:12 are reserved, 6 in the manual
+[IDCODER]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+reset_value = 0x00006497
+reset_mask = 0x0000FFFF
+DEV_ID = { bits = { lsb = 0, width = 12 } }
+REV_ID = { bits = { lsb = 16, width = 16 } }
+
+[CR]
+description = "Debugging in low-power modes of CPU1"
+address_offset = 0x04
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks are running in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks are running in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks and power stay in Standby mode" }
+
+[APB1FZR1]
+description = "Peripherals on APB1 stopped when CPU1 is halted, part 1"
+address_offset = 0x3C
+role = "freeze"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, peripheral = "RTC" }
+DBG_WWDG_STOP = { bits = { lsb = 11 }, peripheral = "WWDG" }
+DBG_IWDG_STOP = { bits = { lsb = 12 }, peripheral = "IWDG" }
+DBG_I2C1_STOP = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Timeout of SMBus" }
+DBG_I2C2_STOP = { bits = { lsb = 22 }, peripheral = "I2C2", description = "Timeout of SMBus" }
+DBG_I2C3_STOP = { bits = { lsb = 23 }, peripheral = "I2C3", description = "Timeout of SMBus" }
+DBG_LPTIM1_STOP = { bits = { lsb = 31 }, peripheral = "LPTIM1" }
+
+[C2APB1FZR1]
+description = "Peripherals on APB1 stopped when CPU2 is halted, part 1"
+address_offset = 0x40
+feature = "c2"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, peripheral = "RTC" }
+DBG_IWDG_STOP = { bits = { lsb = 12 }, peripheral = "IWDG" }
+DBG_I2C1_STOP = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Timeout of SMBus" }
+DBG_I2C2_STOP = { bits = { lsb = 22 }, peripheral = "I2C2", description = "Timeout of SMBus" }
+DBG_I2C3_STOP = { bits = { lsb = 23 }, peripheral = "I2C3", description = "Timeout of SMBus" }
+DBG_LPTIM1_STOP = { bits = { lsb = 31 }, peripheral = "LPTIM1" }
+
+[APB1FZR2]
+description = "Peripherals on APB1 stopped when CPU1 is halted, part 2"
+address_offset = 0x44
+role = "freeze"
+DBG_LPTIM2_STOP = { bits = { lsb = 5 }, peripheral = "LPTIM2" }
+DBG_LPTIM3_STOP = { bits = { lsb = 6 }, peripheral = "LPTIM3" }
+
+[C2APB1FZR2]
+description = "Peripherals on APB1 stopped when CPU2 is halted, part 2"
+address_offset = 0x48
+feature = "c2"
+DBG_LPTIM2_STOP = { bits = { lsb = 5 }, peripheral = "LPTIM2" }
+DBG_LPTIM3_STOP = { bits = { lsb = 6 }, peripheral = "LPTIM3" }
+
+[APB2FZR]
+description = "Peripherals on APB2 stopped when CPU1 is halted"
+address_offset = 0x4C
+role = "freeze"
+DBG_TIM1_STOP = { bits = { lsb = 11 }, peripheral = "TIM1" }
+DBG_TIM16_STOP = { bits = { lsb = 17 }, peripheral = "TIM16" }
+DBG_TIM17_STOP = { bits = { lsb = 18 }, peripheral = "TIM17" }
+
+# 0x48 in the text of RM0453 38.12, 0x50 in its register map, in the header and in SVD
+[C2APB2FZR]
+description = "Peripherals on APB2 stopped when CPU2 is halted"
+address_offset = 0x50
+feature = "c2"
+DBG_TIM1_STOP = { bits = { lsb = 11 }, peripheral = "TIM1" }
+DBG_TIM16_STOP = { bits = { lsb = 17 }, peripheral = "TIM16" }
+DBG_TIM17_STOP = { bits = { lsb = 18 }, peripheral = "TIM17" }

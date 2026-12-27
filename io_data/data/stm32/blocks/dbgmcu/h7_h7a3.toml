@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xx of STMicroelectronics
+# (Apache-2.0), changed: descriptions are ours.
+#
+# DBGMCU of STM32H7A3, H7B0 and H7B3: dbgmcu_h7 with domains CD (CPU) and SRD (SmartRun).
+# Bits which keep SRD running in Stop and Standby mode are only in SVD and in the header, as
+# the ones of D3 in dbgmcu_h7.
+#
+# By RM0455 Rev 13, not measured.
+
+description = "Debug support"
+include = ["dbgmcu_h7"]
+ref = "RM0455 64.5.7"
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+extra = ["CR.DBGSTOP_SRD", "CR.DBGSTBY_SRD"]
+name = { "*FZ1.DBG_*" = "*", "APB3FZ1.WWDG1" = "WWDG", "APB4FZ1.DBG_IWDG1" = "WDGLSCD" }
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+extra = ["CR.DBG_STOPSRD", "CR.DBG_STANDBYSRD"]
+
+[original.name]
+"CR.DBGSTBY_CD" = "DBG_STANDBYCD"
+"CR.DBG*_CD" = "DBG_*CD"
+"CR.TRACECLKEN" = "DBG_TRACECKEN"
+"CR.CDDBGCKEN" = "DBG_CKCDEN"
+"CR.SRDDBGCKEN" = "DBG_CKSRDEN"
+"CR.TRGOEN" = "DBG_TRGOEN"
+"APB3FZ1.WWDG1" = "DBG_WWDG1"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+# REV_ID: 0x1000 is A, 0x1001 Z and 0x1007 X
+[IDC]
+reset_value = 0x00006480
+original = []
+
+[CR]
+DBGSLEEP_D1 = false
+DBGSTOP_D1 = false
+DBGSTBY_D1 = false
+D1DBGCKEN = false
+D3DBGCKEN = false
+DBGSLEEP_CD = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBGSTOP_CD = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBGSTBY_CD = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby mode" }
+CDDBGCKEN = { bits = { lsb = 21 }, description = "Clock of debug components in the CPU domain" }
+SRDDBGCKEN = { bits = { lsb = 22 }, description = "Clock of debug components in the SmartRun domain" }
+
+[APB2FZ1]
+DBG_HRTIM = false
+
+[APB4FZ1]
+DBG_LPTIM4 = false
+DBG_LPTIM5 = false

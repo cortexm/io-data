@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see eth_h7.
+#
+# Ethernet of STM32H723, H725, H730, H733 and H735: eth_h7 with size of the transmit queue
+# which can be written, response by an error and other reset values.
+#
+# DMASBMR.MB is read-only in RM0468, rw in RM0433. It isn't changed, both have the same text.
+#
+# By RM0468 Rev 3, not measured. Reset values of MACCR and MAC1USTCR differ from the measured
+# ones of H743, they are to be measured first.
+
+include = ["eth_h7"]
+ref = "RM0468 63.11"
+
+[variants]
+# only in imported chips
+h72x = []
+
+# bit 15 is reserved, it is 1 in H743
+[MACCR]
+reset_value = 0x00000000
+
+# 0x63 in H743
+[MAC1USTCR]
+reset_value = 0x00000000
+
+[MACHWF0R]
+reset_value = 0x0A0D73F7
+ACTPHYSEL = { bits = { width = 3 } }
+
+[MACCSRSWCR]
+SEEN = { bits = { lsb = 8 }, description = "Access to a reserved register ends with an error" }
+
+[MTLTXQOMR]
+TQS = { access = "read-write" }

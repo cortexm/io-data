@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see sai_h7.
+#
+# SAI1 and SAI2 of STM32H7A3, H7B0 and H7B3: sai_h7 with MCKEN, as sai_h7_g4, but they can be
+# synchronized with each other. PDM is only in SAI1, with pins for data 1 to 3 and clocks 1
+# and 2 (RM0455 table 420).
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["sai_h7"]
+ref = "RM0455 56.6"
+
+[[original]]
+ref = "RM0455 56.6.2"
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[variants]
+# only in imported chips
+h7a3 = ["pdm"]
+
+[GCR.SYNCIN]
+values = { SAI3 = false, SAI4 = false }
+
+[xCR1]
+NOMCK = { description = "Without the fixed ratio of master clock and frame, it depends on FRL" }
+MCKEN = { bits = { lsb = 27 }, description = "Master clock is generated also without SAIEN" }
+
+[PDMCR]
+CKEN = { description = "Output of clock CKx, only CK1 and CK2 have pins" }

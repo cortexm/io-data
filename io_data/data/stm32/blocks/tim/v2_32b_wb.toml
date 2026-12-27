@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32WB55_CM4 and STM32WL5x_CM4 and from CMSIS headers of
+# STM32WB and STM32WL of STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM2 of STM32WB and STM32WL: tim_v2_32b with options of L4 (OR1) and with AF1 of H7 instead
+# of OR2. Features comp and comp2 are the ones of tim_v2_advanced_wb, and:
+#   usb: MCU has USB, start of frame can be ITR1, only WB35, WB55 and WB5M
+#
+# DMA request by a trigger (DIER.TDE) is reserved in all manuals.
+#
+# By RM0434 Rev 16, RM0453 Rev 6 and RM0461 Rev 11, not measured. WB10, WB15, WB30 and WB50
+# are only by their headers.
+
+include = ["tim_v2_32b"]
+ref = "RM0434 28.4, RM0453 26.4, RM0461 24.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp", "comp2", "usb"]
+OR2 = false
+OR3 = false
+
+[[original]]
+header = ["stm32wb*"]
+missing = ["TISEL"]
+bits = { "AF1.ETRSEL" = { lsb = 14, width = 3 } }
+
+[[original]]
+header = ["stm32wl*"]
+missing = ["TISEL"]
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["SMCR.TS_4_3", "CNT_ALTERNATE", "TISEL"]
+extra = ["CNT.CNT_H", "CNT.UIFCPY", "ARR.ARR_H", "CCR?.CCR?_H", "OR1.ITR_RMP"]
+reset_value = { ARR = 0 }
+width = { "CNT.CNT" = 16, "ARR.ARR" = 16, "CCR?.CCR?" = 16, "AF1.ETRSEL" = 3 }
+
+[original.name]
+"CNT.CNT" = "CNT_L"
+"ARR.ARR" = "ARR_L"
+"CCR?.CCR?" = "CCR*_L"
+"OR1" = "OR"
+"OR1.ITR1_RMP" = "ITR_RMP"
+"AF1" = "AF"
+
+[[original]]
+svd = ["STM32WL*"]
+missing = ["SMCR.TS_4_3", "CNT_ALTERNATE"]
+extra = ["CNT.CNT_H", "ARR.ARR_H", "CCR?.CCR?_H"]
+reset_value = { ARR = 0 }
+width = { "CNT.CNT" = 16, "ARR.ARR" = 16, "CCR?.CCR?" = 16 }
+
+[original.name]
+"CNT.CNT" = "CNT_L"
+"ARR.ARR" = "ARR_L"
+"CCR?.CCR?" = "CCR*_L"
+"OR1" = "TIM2_OR1"
+"AF1" = "TIM2_AF1"
+"TISEL" = "TIM2_TISEL"
+
+[variants]
+# only in imported chips
+wb50 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or"]
+wb15 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or", "comp"]
+wb55 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or", "comp", "comp2", "usb"]
+wl = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or", "comp", "comp2"]
+
+[DIER]
+TDE = false
+
+[OR1]
+TI4_RMP = { feature = "comp" }
+
+# RM0434 28.4.22 calls it ITR2, table 180 and the HAL driver ITR1
+[OR1.ITR1_RMP]
+feature = "usb"
+original = [{ ref = "RM0434 28.4.22", name = "ITR_RMP" }]
+values = { TIM8_TRGO = false, OTG_FS_SOF = false, NONE = 0, USB_SOF = 1 }
+
+[TISEL]
+TI3SEL = false
+TI4SEL = false

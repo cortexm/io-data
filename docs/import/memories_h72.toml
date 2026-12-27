@@ -1,0 +1,57 @@
+# Memories and values of the vendor of STM32H723, H725, H730, H733 and H735, see
+# memories.toml for the format.
+#
+# 192 KB of RAM are shared by ITCM and AXI SRAM, sizes are the ones after delivery
+# (TCM_AXI_SHARED = 0 in FLASH.OPTSR2): ITCM 64 KB and AXI SRAM 320 KB. 1 is 128 and 256 KB,
+# 2 is 192 and 192 KB, 3 is 256 and 128 KB.
+#
+# TS_CAL2 is at 130 °C in all datasheets, the driver has 110 °C only in old revisions of H743.
+
+[[memories]]
+chips = ["STM32H723", "STM32H725", "STM32H733", "STM32H735"]
+base = "STM32H743"
+ref = "RM0468 2.1, 2.3 (tables 6 to 8), 2.4, 4.3.4 (table 15), 4.3.9"
+calibration = "DS13311, DS13312, DS13313, DS13314"
+FLASH = { size = { E = "512K", G = "1M" }, banks = false }
+AXISRAM = { size = "320K" }
+SRAM1 = { size = "16K" }
+SRAM2 = { base = 0x30004000, size = "16K" }
+SRAM3 = false
+SRAM4 = { size = "16K" }
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA", "SDMMC2"] }
+SYSTEM = { size = "128K", banks = false }
+
+[memories.FDCANRAM]
+description = "Message RAM of all three FDCAN"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "SDMMC2"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+ref = "RM0468 table 7, 61.4.2"
+
+[memories.factory]
+UID = { ref = "RM0468 66.1" }
+FLASH_SIZE = { ref = "RM0468 66.2" }
+
+# only one sector
+[[memories]]
+chips = ["STM32H730*"]
+base = "STM32H743"
+ref = "RM0468 2.1, 2.3 (tables 6 to 8), 2.4, 4.3.4 (table 14), 4.3.9"
+calibration = "DS13315 tables 21 and 93"
+FLASH = { size = { B = "128K" }, banks = false, sectors = [{ count = 1, size = "128K" }] }
+AXISRAM = { size = "320K" }
+SRAM1 = { size = "16K" }
+SRAM2 = { base = 0x30004000, size = "16K" }
+SRAM3 = false
+SRAM4 = { size = "16K" }
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA", "SDMMC2"] }
+SYSTEM = { size = "128K", banks = false }
+
+[memories.FDCANRAM]
+description = "Message RAM of all three FDCAN"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "SDMMC2"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+ref = "RM0468 table 7, 61.4.2"
+
+[memories.factory]
+UID = { ref = "RM0468 66.1" }
+FLASH_SIZE = { ref = "RM0468 66.2" }

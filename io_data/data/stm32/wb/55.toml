@@ -1,0 +1,497 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32WB55_CM4, CMSIS header stm32wb55xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+
+devices = ["STM32WB55xC", "STM32WB55xE", "STM32WB55xY", "STM32WB55xG"]
+imported = true
+svd = "STM32WB55_CM4"
+
+[core]
+block = "cm4"
+features = ["fpu", "mpu", "etm"]
+priority_bits = 4
+interrupts = 63
+
+[core.SCNSCB]
+reset_value = { ICTR = 0x00000001 }
+
+[core.SYSTICK]
+reset_value = { CALIB = 0x40000000 }
+unverified = true
+
+[core.FPU]
+irq = { FPU = 54 }
+
+[memory]
+ref = "RM0434 2.1, 2.2 (table 1), 3.3.1, 3.3.8, DS11929, DS13252"
+
+[memory.FLASH]
+description = "Main memory"
+base = 0x08000000
+size = { C = "256K", E = "512K", Y = "640K", G = "1M" }
+access = "rx"
+dma = ["DMA1", "DMA2"]
+sectors = [{ count = 256, size = "4K" }]
+program = [8, 512]
+
+[memory.SRAM1]
+base = 0x20000000
+size = { C = "64K", E = "192K", Y = "192K", G = "192K" }
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memory.SYSTEM]
+description = "Bootloader of ST"
+base = 0x1FFF0000
+size = "28K"
+access = "rx"
+dma = ["DMA1", "DMA2"]
+
+[memory.OTP]
+description = "Each double word can be written only once"
+base = 0x1FFF7000
+size = "1K"
+access = "r"
+dma = ["DMA1", "DMA2"]
+program = [8]
+
+[memory.SRAM2A]
+base = 0x20030000
+aliases = [0x10000000]
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memory.SRAM2B]
+base = 0x20038000
+aliases = [0x10008000]
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memory.USBRAM]
+description = "Packet memory of USB, only by 8 and 16 bits"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0434 2.2 (table 1), 40.6.2"
+
+[factory]
+UID = { address = 0x1FFF7590, size = 12, description = "Unique ID", ref = "RM0434 42.1" }
+FLASH_SIZE = { address = 0x1FFF75E0, size = 2, description = "Size of flash in KB", ref = "RM0434 42.2.1" }
+VREFINT_CAL = { address = 0x1FFF75AA, size = 2, temperature = 30, vdda = 3600, ref = "DS11929 tables 11 and 12, stm32wbxx_ll_adc.h" }
+TS_CAL1 = { address = 0x1FFF75A8, size = 2, temperature = 30, vdda = 3000, ref = "DS11929 tables 11 and 12, stm32wbxx_ll_adc.h" }
+TS_CAL2 = { address = 0x1FFF75CA, size = 2, temperature = 130, vdda = 3000, ref = "DS11929 tables 11 and 12, stm32wbxx_ll_adc.h" }
+
+[clocks]
+ref = "RM0434 3.3.4 (table 4), 5.1.6, 6.2"
+
+[clocks.max]
+SYSCLK = { RANGE1 = 64, RANGE2 = 16 }
+HCLK = { RANGE1 = 64, RANGE2 = 16 }
+PCLK1 = { RANGE1 = 64, RANGE2 = 16 }
+PCLK2 = { RANGE1 = 64, RANGE2 = 16 }
+
+[clocks.scales]
+RANGE1 = { settings = "PWR.CR1.VOS=RANGE1" }
+RANGE2 = { settings = "PWR.CR1.VOS=RANGE2" }
+
+[[clocks.flash]]
+scale = "RANGE1"
+"ACR.LATENCY" = [18, 36, 54, 64]
+
+[[clocks.flash]]
+scale = "RANGE2"
+"ACR.LATENCY" = [6, 12, 16]
+
+# by the manual, not compared with a described chip
+[TIM2]
+block = "tim_v2_32b_wb"
+base = 0x40000000
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or", "comp", "comp2", "usb"]
+irq = { TIM2 = 28 }
+
+[TIM2.values]
+"AF1.ETRSEL" = { OR1 = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+"TISEL.TI1SEL" = { GPIO = 0 }
+"TISEL.TI2SEL" = { GPIO = 0 }
+"OR1.TI4_RMP" = { GPIO = 0, COMP1_OUT = 1, COMP2_OUT = 2, COMP1_OR_COMP2 = 3 }
+
+# by the manual, not compared with a described chip
+[LCD]
+block = "lcd_v1"
+base = 0x40002400
+features = ["bufen"]
+irq = { LCD = 49 }
+
+# by the manual, not compared with a described chip
+[RTC]
+block = "rtc_v2_wb"
+base = 0x40002800
+features = ["tamp13", "alarm_type"]
+irq = { TAMP_STAMP_LSECSS = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
+
+# by the manual, not compared with a described chip
+[WWDG]
+block = "wwdg_v2"
+base = 0x40002C00
+irq = { WWDG = 0 }
+
+# by the manual, not compared with a described chip
+[IWDG]
+block = "iwdg_v2"
+base = 0x40003000
+
+# by the manual, not compared with a described chip
+[SPI2]
+block = "spi_v2"
+base = 0x40003800
+irq = { SPI2 = 35 }
+
+# by the manual, not compared with a described chip
+[I2C1]
+block = "i2c_v2"
+base = 0x40005400
+features = ["wakeup", "smbus"]
+irq = { I2C1_EV = 30, I2C1_ER = 31 }
+
+# by the manual, not compared with a described chip
+[I2C3]
+block = "i2c_v2"
+base = 0x40005C00
+features = ["wakeup", "smbus"]
+irq = { I2C3_EV = 32, I2C3_ER = 33 }
+
+# by the manual, not compared with a described chip
+[CRS]
+block = "crs_f0"
+base = 0x40006000
+irq = { CRS = 42 }
+
+# by the manual, not compared with a described chip
+[USB]
+block = "usb_v1"
+base = 0x40006800
+features = ["lpm", "bcd"]
+irq = { USB_HP = 19, USB_LP = 20 }
+
+# by the manual, not compared with a described chip
+[LPTIM1]
+block = "lptim_v1_wb"
+base = 0x40007C00
+features = ["encoder", "rst", "or", "comp2"]
+irq = { LPTIM1 = 47 }
+
+[LPTIM1.values]
+"CFGR.TRIGSEL" = { GPIO = 0, RTC_ALARMA = 1, RTC_ALARMB = 2, RTC_TAMP1 = 3, RTC_TAMP2 = 4, RTC_TAMP3 = 5, COMP1_OUT = 6, COMP2_OUT = 7 }
+
+# by the manual, not compared with a described chip
+[LPUART1]
+block = "lpuart_v3"
+base = 0x40008000
+irq = { LPUART1 = 37 }
+
+# by the manual, not compared with a described chip
+[LPTIM2]
+block = "lptim_v1_wb"
+base = 0x40009400
+features = ["rst", "or", "comp2"]
+irq = { LPTIM2 = 48 }
+values = "LPTIM1"
+
+# by the manual, not compared with a described chip
+[SYSCFG]
+block = "syscfg_wb"
+base = 0x40010000
+features = ["usb"]
+
+# by the manual, not compared with a described chip
+[VREFBUF]
+block = "vrefbuf_l4"
+base = 0x40010030
+
+# by the manual, not compared with a described chip
+[COMP]
+block = "comp_wb"
+base = 0x40010200
+features = ["comp2"]
+irq = { COMP = 22 }
+
+# by the manual, not compared with a described chip
+[TIM1]
+block = "tim_v2_advanced_wb"
+base = 0x40012C00
+features = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "or", "ch56", "break", "bkf", "break2", "sbif", "comp", "comp2"]
+irq = { TIM1_BRK = 24, TIM1_UP_TIM16 = 25, TIM1_TRG_COM_TIM17 = 26, TIM1_CC = 27 }
+
+[TIM1.values]
+"OR1.ETR_ADC1_RMP" = { NONE = 0, ADC1_AWD1 = 1, ADC1_AWD2 = 2, ADC1_AWD3 = 3 }
+"AF1.ETRSEL" = { OR1 = 0, COMP1_OUT = 1, COMP2_OUT = 2 }
+"TISEL.TI1SEL" = { GPIO = 0 }
+"TISEL.TI2SEL" = { GPIO = 0 }
+"TISEL.TI3SEL" = { GPIO = 0 }
+"TISEL.TI4SEL" = { GPIO = 0 }
+"OR1.TI1_RMP" = { GPIO = 0, COMP1_OUT = 1 }
+
+# by the manual, not compared with a described chip
+[SPI1]
+block = "spi_v2"
+base = 0x40013000
+irq = { SPI1 = 34 }
+
+# by the manual, not compared with a described chip
+[USART1]
+block = "usart_v3"
+base = 0x40013800
+features = ["uart", "sync", "smartcard"]
+irq = { USART1 = 36 }
+
+# by the manual, not compared with a described chip
+[TIM16]
+block = "tim_v2_1ch_break_wb"
+base = 0x40014400
+features = ["ch1", "dma", "break", "af", "tisel", "or", "comp", "comp2"]
+irq = { TIM1_UP_TIM16 = 25 }
+
+[TIM16.values]
+"OR1.TI1_RMP" = { GPIO = 0, LSI = 1, LSE = 2, RTC_WKUP = 3 }
+"TISEL.TI1SEL" = { GPIO = 0 }
+
+# by the manual, not compared with a described chip
+[TIM17]
+block = "tim_v2_1ch_break_wb"
+base = 0x40014800
+features = ["ch1", "dma", "break", "af", "tisel", "or", "comp", "comp2"]
+irq = { TIM1_TRG_COM_TIM17 = 26 }
+
+[TIM17.values]
+"OR1.TI1_RMP" = { GPIO = 0, MSI = 1, HSE_DIV32 = 2, MCO = 3 }
+"TISEL.TI1SEL" = { GPIO = 0 }
+
+# by the manual, not compared with a described chip
+[SAI1]
+block = "sai_h7_wb"
+base = 0x40015400
+features = ["pdm"]
+irq = { SAI1 = 38 }
+
+# by the manual, not compared with a described chip
+[DMA1]
+block = "bdma_v1"
+base = 0x40020000
+irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
+
+# by the manual, not compared with a described chip
+[DMA2]
+block = "bdma_v1"
+base = 0x40020400
+irq = { DMA2_CH1 = 55, DMA2_CH2 = 56, DMA2_CH3 = 57, DMA2_CH4 = 58, DMA2_CH5 = 59, DMA2_CH6 = 60, DMA2_CH7 = 61 }
+
+# by the manual, not compared with a described chip
+[DMAMUX1]
+block = "dmamux_wb"
+base = 0x40020800
+irq = { DMAMUX1_OVR = 62 }
+outputs = ["DMA1", "DMA2"]
+
+[DMAMUX1.values]
+"CxCR.SYNC_ID" = { EXTI0 = 0, EXTI1 = 1, EXTI2 = 2, EXTI3 = 3, EXTI4 = 4, EXTI5 = 5, EXTI6 = 6, EXTI7 = 7, EXTI8 = 8, EXTI9 = 9, EXTI10 = 10, EXTI11 = 11, EXTI12 = 12, EXTI13 = 13, EXTI14 = 14, EXTI15 = 15, DMAMUX1_EVT0 = 16, DMAMUX1_EVT1 = 17, LPTIM1_OUT = 18, LPTIM2_OUT = 19 }
+"RGxCR.SIG_ID" = { EXTI0 = 0, EXTI1 = 1, EXTI2 = 2, EXTI3 = 3, EXTI4 = 4, EXTI5 = 5, EXTI6 = 6, EXTI7 = 7, EXTI8 = 8, EXTI9 = 9, EXTI10 = 10, EXTI11 = 11, EXTI12 = 12, EXTI13 = 13, EXTI14 = 14, EXTI15 = 15, DMAMUX1_EVT0 = 16, DMAMUX1_EVT1 = 17, LPTIM1_OUT = 18, LPTIM2_OUT = 19 }
+
+[DMAMUX1.requests]
+DMAMUX1_GEN0 = 1
+DMAMUX1_GEN1 = 2
+DMAMUX1_GEN2 = 3
+DMAMUX1_GEN3 = 4
+ADC1 = 5
+TIM1_CH1 = 21
+TIM1_CH2 = 22
+TIM1_CH3 = 23
+TIM1_CH4 = 24
+TIM1_UP = 25
+TIM1_TRIG = 26
+TIM1_COM = 27
+TIM2_CH1 = 28
+TIM2_CH2 = 29
+TIM2_CH3 = 30
+TIM2_CH4 = 31
+TIM2_UP = 32
+I2C1_RX = 10
+I2C1_TX = 11
+SPI1_RX = 6
+SPI1_TX = 7
+SPI2_RX = 8
+SPI2_TX = 9
+USART1_RX = 14
+USART1_TX = 15
+I2C3_RX = 12
+I2C3_TX = 13
+SAI1_A = 18
+SAI1_B = 19
+TIM16_CH1 = 33
+TIM16_UP = 34
+TIM17_CH1 = 35
+TIM17_UP = 36
+LPUART1_RX = 16
+LPUART1_TX = 17
+QUADSPI = 20
+AES1_IN = 37
+AES1_OUT = 38
+AES2_IN = 39
+AES2_OUT = 40
+
+# by the manual, not compared with a described chip
+[CRC]
+block = "crc_v3"
+base = 0x40023000
+
+# by the manual, not compared with a described chip
+[TSC]
+block = "tsc_v1_7g"
+base = 0x40024000
+irq = { TSC = 39 }
+
+# by the manual, not compared with a described chip
+[GPIOA]
+block = "gpio_v2"
+base = 0x48000000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xABFFFFFF, OSPEEDR = 0x0C000000, PUPDR = 0x64000000 }
+
+# by the manual, not compared with a described chip
+[GPIOB]
+block = "gpio_v2"
+base = 0x48000400
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFEBF, OSPEEDR = 0x000000C0, PUPDR = 0x00000100 }
+
+# by the manual, not compared with a described chip
+[GPIOC]
+block = "gpio_v2"
+base = 0x48000800
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, not compared with a described chip
+[GPIOD]
+block = "gpio_v2"
+base = 0x48000C00
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, not compared with a described chip
+[GPIOE]
+block = "gpio_v2"
+base = 0x48001000
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0x000003FF }
+
+# by the manual, not compared with a described chip
+[GPIOH]
+block = "gpio_v2"
+base = 0x48001C00
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0x000000CF }
+
+# by the manual, not compared with a described chip
+[ADC1]
+block = "adc_l4"
+base = 0x50040000
+irq = { ADC1 = 18 }
+
+[ADC1.values]
+"CFGR.EXTSEL" = { TIM1_CC1 = 0, TIM1_CC2 = 1, TIM1_CC3 = 2, TIM2_CC2 = 3, EXTI11 = 6, TIM1_TRGO = 9, TIM1_TRGO2 = 10, TIM2_TRGO = 11 }
+"JSQR.JEXTSEL" = { TIM1_TRGO = 0, TIM1_CC4 = 1, TIM2_TRGO = 2, TIM2_CC1 = 3, EXTI15 = 6, TIM1_TRGO2 = 8 }
+
+# by the manual, not compared with a described chip
+[ADC1_COMMON]
+block = "adc_common_l4_1adc"
+base = 0x50040300
+
+# by the manual, not compared with a described chip
+[AES1]
+block = "aes_f4"
+base = 0x50060000
+features = ["npblb"]
+irq = { AES1 = 51 }
+
+# by the manual, not compared with a described chip
+[RCC]
+block = "rcc_wb"
+base = 0x58000000
+features = ["pllsai1", "hsi48", "smps", "r802", "adc_ahb2"]
+irq = { TAMP_STAMP_LSECSS = 2, RCC = 5 }
+
+# by the manual, not compared with a described chip
+[PWR]
+block = "pwr_wb"
+base = 0x58000400
+features = ["pins", "pb11", "usb", "vos", "r802", "smps"]
+irq = { C2SEV_PWR_C2H = 21, PWR_SOTF_BLEACT_802ACT_RFPHASE = 43 }
+
+# by the manual, not compared with a described chip
+[EXTI]
+block = "exti_wb"
+base = 0x58000800
+features = ["comp1", "comp2", "lcd", "r802"]
+irq = { PVD_PVM = 1, EXTI0 = 6, EXTI1 = 7, EXTI2 = 8, EXTI3 = 9, EXTI4 = 10, EXTI9_5 = 23, EXTI15_10 = 40 }
+
+# by the manual, not compared with a described chip
+[IPCC]
+block = "ipcc_v1"
+base = 0x58000C00
+irq = { IPCC_C1_RX = 44, IPCC_C1_TX = 45 }
+
+# by the manual, not compared with a described chip
+[RNG]
+block = "rng_v1"
+base = 0x58001000
+features = ["ced"]
+irq = { RNG = 53 }
+
+# by the manual, not compared with a described chip
+[HSEM]
+block = "hsem_wb"
+base = 0x58001400
+irq = { HSEM = 46 }
+
+# by the manual, not compared with a described chip
+[AES2]
+block = "aes_f4"
+base = 0x58001800
+features = ["npblb"]
+irq = { AES2 = 52 }
+
+# by the manual, not compared with a described chip
+[PKA]
+block = "pka_v1"
+base = 0x58002000
+irq = { PKA = 29 }
+
+# by the manual, not compared with a described chip
+[FLASH]
+block = "flash_wb"
+base = 0x58004000
+irq = { FLASH = 4 }
+
+# by the manual, not compared with a described chip
+[QUADSPI]
+block = "quadspi_v1_wb"
+base = 0xA0001000
+irq = { QUADSPI = 50 }
+
+# by the manual, not compared with a described chip
+[DBGMCU]
+block = "dbgmcu_wb"
+base = 0xE0042000
+
+[pins]
+table = "wb55"

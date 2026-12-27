@@ -1,0 +1,144 @@
+# Memories and values of the vendor of STM32WB (not of WB0 and WBA), see memories.toml for the
+# format. They are the ones which Cortex-M4 sees.
+#
+# RM0434 is only for WB55 and WB35. SRAM2A and SRAM2B follow each other and have an alias from
+# 0x10000000. Both DMA reach FLASH by figure 1 of RM0434, the text of 2.1.5 doesn't have it.
+# Stacks of the radio use the end of FLASH and a part of SRAM2, sizes are the whole ones.
+# VREFINT_CAL is at 3.6 V and TS_CAL1 and TS_CAL2 at 3.0 V, also by the driver.
+
+# OTP: the first and the last 8 bytes are used by the vendor in the module (DS13252 3.5)
+[[memories]]
+chips = ["STM32WB55", "STM32WB5M"]
+base = "STM32L476"
+ref = "RM0434 2.1, 2.2 (table 1), 3.3.1, 3.3.8, DS11929, DS13252"
+calibration = "DS11929 tables 11 and 12, stm32wbxx_ll_adc.h"
+SRAM1 = { size = { C = "64K", E = "192K", Y = "192K", G = "192K" } }
+SRAM2 = false
+SRAM2A = { base = 0x20030000, aliases = [0x10000000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SRAM2B = { base = 0x20038000, aliases = [0x10008000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K", Y = "640K", G = "1M" }
+banks = false
+sectors = [{ count = 256, size = "4K" }]
+program = [8, 512]
+
+[memories.USBRAM]
+description = "Packet memory of USB, only by 8 and 16 bits"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0434 2.2 (table 1), 40.6.2"
+
+[memories.factory]
+UID = { ref = "RM0434 42.1" }
+FLASH_SIZE = { ref = "RM0434 42.2.1" }
+VREFINT_CAL = { vdda = 3600 }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32WB35"]
+base = "STM32L476"
+ref = "RM0434 2.1, 2.2 (table 1), 3.3.1, 3.3.8, DS11929"
+calibration = "DS11929 tables 11 and 12"
+SRAM1 = { size = "32K" }
+SRAM2 = false
+SRAM2A = { base = 0x20030000, aliases = [0x10000000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SRAM2B = { base = 0x20038000, aliases = [0x10008000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+banks = false
+sectors = [{ count = 128, size = "4K" }]
+program = [8, 512]
+
+[memories.USBRAM]
+description = "Packet memory of USB, only by 8 and 16 bits"
+base = 0x40006C00
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0434 2.2 (table 1), 40.6.2"
+
+[memories.factory]
+UID = { ref = "RM0434 42.1" }
+FLASH_SIZE = { ref = "RM0434 42.2.1" }
+VREFINT_CAL = { vdda = 3600 }
+TS_CAL2 = { temperature = 130 }
+
+# No manual, what these sources don't have (masters) is as in WB55
+[[memories]]
+chips = ["STM32WB50"]
+base = "STM32L476"
+ref = "DS13047 3.3.4, stm32wb50xx.h, stm32wbxx_hal_flash.h"
+calibration = "DS13047 tables 9 and 10, stm32wbxx_ll_adc.h"
+SRAM1 = { size = "64K" }
+SRAM2 = false
+SRAM2A = { base = 0x20030000, aliases = [0x10000000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SRAM2B = { base = 0x20038000, aliases = [0x10008000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { G = "1M" }
+banks = false
+sectors = [{ count = 256, size = "4K" }]
+program = [8, 512]
+
+[memories.factory]
+UID = { ref = "stm32wb50xx.h" }
+FLASH_SIZE = { ref = "stm32wb50xx.h" }
+VREFINT_CAL = { vdda = 3600 }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32WB30"]
+base = "STM32L476"
+ref = "DS13047 3.3.4, stm32wb30xx.h, stm32wbxx_hal_flash.h"
+calibration = "DS13047 tables 9 and 10, stm32wbxx_ll_adc.h"
+SRAM1 = { size = "32K" }
+SRAM2 = false
+SRAM2A = { base = 0x20030000, aliases = [0x10000000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SRAM2B = { base = 0x20038000, aliases = [0x10008000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { E = "512K" }
+banks = false
+sectors = [{ count = 128, size = "4K" }]
+program = [8, 512]
+
+[memories.factory]
+UID = { ref = "stm32wb30xx.h" }
+FLASH_SIZE = { ref = "stm32wb30xx.h" }
+VREFINT_CAL = { vdda = 3600 }
+TS_CAL2 = { temperature = 130 }
+
+# Pages have 2 KB by the header and HAL. OTP of the module WB1M is used by the vendor as in WB5M
+# (DS14096 3.4)
+[[memories]]
+chips = ["STM32WB15", "STM32WB1M", "STM32WB10"]
+base = "STM32L476"
+ref = "DS13258, DS13259, DS14096, stm32wb15xx.h, stm32wbxx_hal_flash.h"
+calibration = "DS13258 tables 10 and 11, DS13259 tables 9 and 10, stm32wbxx_ll_adc.h"
+SRAM1 = { size = "12K" }
+SRAM2 = false
+SRAM2A = { base = 0x20030000, aliases = [0x10000000], size = "32K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SRAM2B = { base = 0x20038000, aliases = [0x10008000], size = "4K", access = "rwx", dma = ["DMA1", "DMA2"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "320K" }
+banks = false
+sectors = [{ count = 160, size = "2K" }]
+program = [8, 512]
+
+[memories.factory]
+UID = { ref = "stm32wb15xx.h" }
+FLASH_SIZE = { ref = "stm32wb15xx.h" }
+VREFINT_CAL = { vdda = 3600 }
+TS_CAL2 = { temperature = 130 }

@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WB55_CM4 and from CMSIS headers of STM32WB of
+# STMicroelectronics (Apache-2.0), changed: see lptim_v1.
+#
+# LPTIM of STM32WB: lptim_v1 with OR of L4 and with the reset of the counter of H7. LPTIM1
+# has the encoder mode, LPTIM2 doesn't (RM0434 table 186).
+#
+# OR selects outputs of comparators, WB10, WB30 and WB50 don't have any. Header of WB10 has
+# one bit of OR, too.
+#
+# By RM0434 Rev 16, not measured. WB10, WB15, WB30 and WB50 are only by their headers.
+
+include = ["lptim_v1"]
+# comp2: MCU has COMP2, only WB35, WB55 and WB5M
+features = ["encoder", "cfgr2", "rst", "or", "comp2"]
+ref = "RM0434 30.7"
+
+[[original]]
+header = ["stm32wb*"]
+missing = ["OR.OR_?"]
+extra = ["OR.OR"]
+
+[[original]]
+header = ["stm32wb1*"]
+name = { "OR.OR_0" = "OR" }
+
+[[original]]
+svd = ["STM32WB*"]
+access = { "CR.RSTARE" = "read-write" }
+name = { "OR.OR_0" = "OR1", "OR.OR_1" = "OR2" }
+extra = [
+    "ISR.UP", "ISR.DOWN", "ICR.UPCF", "ICR.DOWNCF", "IER.UPIE", "IER.DOWNIE", "CFGR.ENC", "OR",
+    "OR.OR2"]
+
+[variants]
+# only in imported chips
+wb55 = ["encoder", "rst", "or", "comp2"]
+wb15 = ["encoder", "rst", "or"]
+wb50 = ["encoder", "rst"]
+
+[OR]
+OR_1 = { feature = "comp2" }

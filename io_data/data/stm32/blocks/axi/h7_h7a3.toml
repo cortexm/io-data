@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7a3xx of STMicroelectronics
+# (Apache-2.0), changed: see axi_h7.
+#
+# AXI interconnect of STM32H7A3, H7B0 and H7B3: axi_h7 with more ports:
+#   INI: 1 CD AHB, 2 Cortex-M7, 3 SDMMC1, 4 MDMA, 5 DMA2D, 6 LTDC, 7 GFXMMU
+#   TARG: 1 AHB3, SRD AHB and OTP, 2 CD AHB, 3 flash, 4 OCTOSPI2, 5 FMC, 6 OCTOSPI1,
+#         7 to 9 AXISRAM1 to AXISRAM3, 10 GFXMMU
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["axi_h7"]
+ref = "RM0455 2.2.4"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[TARGx_FN_MOD_ISS_BM]
+count = 10
+
+[TARGx_FN_MOD2]
+count = 10
+skip = [3, 4, 5, 6]
+
+[TARGx_FN_MOD_LB]
+count = 10
+skip = [3, 4, 5, 6, 7, 8, 9]
+
+[TARGx_FN_MOD]
+count = 10
+skip = [3, 4, 5, 6]
+
+[INIx_FN_MOD2]
+count = 7
+skip = [2, 4, 5, 6]
+
+[INIx_FN_MOD_AHB]
+count = 7
+skip = [2, 4, 5, 6]
+
+[INIx_READ_QOS]
+count = 7
+
+[INIx_WRITE_QOS]
+count = 7
+
+[INIx_FN_MOD]
+count = 7

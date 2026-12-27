@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h723xx of STMicroelectronics
+# (Apache-2.0), changed: see dmamux_h7.
+#
+# DMAMUX1 of STM32H723, H725, H730, H733 and H735: dmamux_h7 with 8 bits of DMAREQ_ID.
+# RM0468 and SVD have only 7 bits, but numbers of requests are up to 137 (RM0468 table 118),
+# and headers have 8 bits. DMAMUX2 is dmamux_h7_d3 as it is.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["dmamux_h7"]
+ref = "RM0468 17.6"
+
+[[original]]
+svd = ["STM32H7[23]?"]
+width = { "C*CR.DMAREQ_ID" = 7 }
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CxCR]
+DMAREQ_ID = { bits = { width = 8 }, unverified = true }

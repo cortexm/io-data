@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB55_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: arrays, names fixed, constants and descriptions are ours.
+#
+# HSEM of STM32WB: as the one of STM32H7 (`hsem_h7`), but with COREID instead of MASTERID and
+# with registers of interrupts for both cores. C1 is Cortex-M4 (CPU1), C2 is Cortex-M0+.
+#
+# STM32WL5x has the same one with only 16 semaphores.
+#
+# SVD files have also ID registers at 0x3EC to 0x3FC, the manual and headers don't.
+#
+# By RM0434 Rev 16, not measured.
+
+description = "Hardware semaphores"
+features = []
+ref = "RM0434 8.4"
+
+[[original]]
+svd = ["STM32WB*"]
+extra = ["HWCFGR[12]", "VERR", "IPIDR", "SIDR"]
+# one field for all semaphores
+name = { "C?IER" = "C*IER0", "C?IER.ISE0" = "ISEM", "C?ICR.ISC0" = "ISCM", "C?ISR.ISF0" = "ISFM", "C?MISR.MISF0" = "MISFM" }
+width = { "C?IER.ISE0" = 32, "C?ICR.ISC0" = 32, "C?ISR.ISF0" = 32, "C?MISR.MISF0" = 32 }
+missing = ["C?*.*[1-9]", "C?*.*[123]0"]
+
+[variants]
+# only in imported chips
+wb = []
+
+[Rx]
+description = "Semaphore. Locked in 2 steps: write and read back"
+address_offset = 0x00
+count = 32
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, chosen by software" }
+COREID = { bits = { lsb = 8, width = 4 }, description = "Core which locks it", values = { CPU1 = 4, CPU2 = 8 } }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[RLRx]
+description = "Semaphore, the same as Rx. Reading locks it when it is free"
+address_offset = 0x80
+count = 32
+access = "read-only"
+read_action = "modify"
+PROCID = { bits = { lsb = 0, width = 8 }, description = "Process, 0 when locked by reading" }
+COREID = { bits = { lsb = 8, width = 4 }, description = "Core which has locked it", values = { CPU1 = 4, CPU2 = 8 } }
+LOCK = { bits = { lsb = 31 }, description = "Locked" }
+
+[C1IER]
+description = "Interrupts of CPU1 by free semaphore"
+address_offset = 0x100
+ISE = { bits = { lsb = 0, count = 32 }, description = "Enable" }
+
+[C1ICR]
+description = "Clear flags of CPU1, by writing 1"
+address_offset = 0x104
+access = "write-only"
+original = [{ svd = ["STM32WB*"], access = "read-write" }]
+ISC = { bits = { lsb = 0, count = 32 } }
+
+[C1ISR]
+description = "Flags of CPU1"
+address_offset = 0x108
+access = "read-only"
+ISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed" }
+
+[C1MISR]
+description = "Flags of enabled interrupts of CPU1"
+address_offset = 0x10C
+access = "read-only"
+MISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed" }
+
+[C2IER]
+description = "Interrupts of CPU2 by free semaphore"
+address_offset = 0x110
+ISE = { bits = { lsb = 0, count = 32 }, description = "Enable" }
+
+[C2ICR]
+description = "Clear flags of CPU2, by writing 1"
+address_offset = 0x114
+access = "write-only"
+original = [{ svd = ["STM32WB*"], access = "read-write" }]
+ISC = { bits = { lsb = 0, count = 32 } }
+
+[C2ISR]
+description = "Flags of CPU2"
+address_offset = 0x118
+access = "read-only"
+ISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed" }
+
+[C2MISR]
+description = "Flags of enabled interrupts of CPU2"
+address_offset = 0x11C
+access = "read-only"
+MISF = { bits = { lsb = 0, count = 32 }, description = "Semaphore was freed" }
+
+[CR]
+description = "Free all semaphores of one core"
+address_offset = 0x140
+access = "write-only"
+original = [{ svd = ["STM32WB*"], access = "read-write" }]
+COREID = { bits = { lsb = 8, width = 4 }, description = "Core which has locked them", values = { CPU1 = 4, CPU2 = 8 } }
+KEY = { bits = { lsb = 16, width = 16 }, description = "Must be equal to KEYR.KEY" }
+
+[KEYR]
+description = "Key for CR"
+address_offset = 0x144
+KEY = { bits = { lsb = 16, width = 16 } }

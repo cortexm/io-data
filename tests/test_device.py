@@ -72,14 +72,22 @@ class TestData(unittest.TestCase):
             name: cls.data.chip(name) for name in cls.data.chip_names()}
 
     def test_devices(self):
-        """Each device is exactly one chip, with the code of its FLASH"""
+        """Each device is exactly one chip, with the code of its FLASH
+
+        MCU with two cores has a chip for each of them: STM32H745_CM4 and _CM7.
+        """
         for name, chip in self.chips.items():
             self.assertTrue(chip.devices, name)
+            line, _, core = name.partition('_')
+            names = [
+                item for item in self.chips
+                if item.startswith(f'{line}_')] if core else [name]
+            self.assertEqual(len(names), 2 if core else 1)
             for device in chip.devices:
                 with self.subTest(device):
-                    code = _device.flash_codes([device])
+                    code = tuple(_device.flash_codes([device]))
                     self.assertEqual(
-                        self.data.find_chips(device), {name: tuple(code)})
+                        self.data.find_chips(device), dict.fromkeys(names, code))
             # the name of a chip is all its devices
             with self.subTest(name):
                 self.assertIn(name, self.data.find_chips(name))
@@ -91,7 +99,10 @@ class TestData(unittest.TestCase):
                 ('STM32F303RET6', 'STM32F303xE'), ('STM32F030F4P6', 'STM32F030x6'),
                 ('STM32L151RCT6', 'STM32L151xC'), ('STM32L151RCT6A', 'STM32L151xCA'),
                 ('STM32L152VDT6X', 'STM32L152xDx'), ('STM32F412ZGT6', 'STM32F412Zx'),
-                ('STM32H743XIH6', 'STM32H743'), ('STM32L151xBA', 'STM32L151xBA')):
+                ('STM32H743XIH6', 'STM32H743'), ('STM32L151xBA', 'STM32L151xBA'),
+                # only the ones with Q have SMPS
+                ('STM32H730ABI6Q', 'STM32H730xxQ'), ('STM32H730ZBT6', 'STM32H730xx'),
+                ('STM32H7A3ZIT6Q', 'STM32H7A3xx')):
             with self.subTest(device):
                 self.assertEqual(list(self.data.find_chips(device)), [chip])
 
@@ -102,14 +113,16 @@ class TestData(unittest.TestCase):
                 ('STM32H743', 0x450), ('STM32L152xE', 0x437)):
             with self.subTest(name):
                 self.assertEqual(self.chips[name].dev_id, dev_id)
+        # DBGMCU of WL is only for its Cortex-M4
         self.assertEqual(
-            [name for name, chip in self.chips.items() if not chip.dev_id], [])
+            [name for name, chip in self.chips.items()
+             if not chip.dev_id and not name.endswith('_CM0P')], [])
 
     def test_freeze(self):
         """Watchdogs and timers can be stopped when the core is halted"""
         without = collections.defaultdict(list)
         for name, chip in self.chips.items():
-            for peripheral in chip.peripherals:
+            for peripheral in chip.peripherals if chip.dev_id else ():
                 if peripheral.startswith(('TIM', 'IWDG', 'WWDG', 'RTC')):
                     if not chip.linked(peripheral, 'freeze'):
                         without[peripheral].append(name)

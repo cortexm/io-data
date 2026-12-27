@@ -75,7 +75,7 @@ _SHARED_HEADERS = {
     'stm32wl3xx': ('WL30', 'WL31', 'WL33'), 'stm32wl3rx': ('WL3R',)}
 _LINE = r'WBA\d\w|\w{4}'
 # STM32F303CB, STM32L151CB-A, STM32WBA52CG
-_DEVICE = re.compile(rf'STM32({_LINE})(\w)(\w)(?:-([AX]))?')
+_DEVICE = re.compile(rf'STM32({_LINE})(\w)(\w)(?:-([AXQ]))?')
 # STM32F303C(B-C)Tx, STM32L151C(6-8-B)TxA
 _PIN_DEVICE = re.compile(
     rf'STM32({_LINE})(\w)(?:\(([^)]+)\)|(\w))\w*?x([A-Z]?)')
@@ -125,9 +125,12 @@ _G4_CAT4 = ('91', 'A1')
 _G4_FULL = ('73', '74', '83', '84')
 _G4_BY_MANUAL = (*_G4_CAT2, *_G4_CAT3, *_G4_CAT4)
 _G4 = (*_G4_BY_MANUAL, '11xB', '11xC', '14')
-# cores of series (or lines) without a described MCU: chip of another series with the
-# same core and what differs from it, number of interrupts and priority bits are from the
-# header
+# cores in devices.json, and the end of names of chips when an MCU has two of them, as ST
+# has it in names of SVD files
+_CORE_CODES = {'Cortex-M0+': 'CM0P', 'Cortex-M4': 'CM4', 'Cortex-M7': 'CM7'}
+# cores of series (or lines, or chips) without a described MCU: chip of another series
+# with the same core and what differs from it, number of interrupts and priority bits are
+# from the header
 _CORES = {
     # 15000 by RM0033 8.1.2, bits SKEW and NOREF are as measured on F407
     'f2': ('STM32L152xE', {
@@ -182,8 +185,11 @@ _NOT_PERIPHERALS = {'OB', 'HASH_DIGEST', 'FDCAN_CONFIG', 'USB_DRD_PMA_BUFF'}
 # features of DS11532 and DS11243 for F768 and F778, nor in STM32_open_pin_data
 _MISSING_PERIPHERALS = {'STM32F768': {'ETH'}, 'STM32F778': {'ETH'}}
 # Devices which are in no pack of ST, and the SVD file of the same silicon. It is in the
-# table of devices of DS11532.
-_MISSING_DEVICES = {'f7': {'STM32F768AI': 'STM32F769'}}
+# table of devices of DS11532. The pack has H730AB and H730IB without Q, table 1 of DS15315
+# and STM32_open_pin_data have them only with it.
+_MISSING_DEVICES = {
+    'f7': {'STM32F768AI': 'STM32F769'},
+    'h7': {'STM32H730AB-Q': 'STM32H730', 'STM32H730IB-Q': 'STM32H730'}}
 # Our names of peripherals in headers, by series. ADC is an alias of ADC123_COMMON, F4 has
 # the same one.
 _HEADER_NAMES = {
@@ -1546,12 +1552,14 @@ _IRQ_OWNERS_BY_MANUAL = {
     ('g4', 'TIM7_DAC'): ('DAC2', 'DAC4')}
 # interrupts which headers don't have: {(chip, peripheral): {name: number}}
 _IRQS_BY_MANUAL = {}
+# DMA of a multiplexer, when the reference has another one: {(chip, peripheral): names}
+_OUTPUTS_BY_MANUAL = {}
 # rules of other series are in their own modules
 for _name, _table in (
         ('BLOCKS', _BLOCKS_WITHOUT_REFERENCE), ('RESET_VALUES', _RESET_VALUES_BY_MANUAL),
         ('VALUES', _VALUES_BY_MANUAL), ('CORES', _CORES), ('CLOCKS', _CLOCK_TABLES),
         ('IRQ_OWNERS', _IRQ_OWNERS_BY_MANUAL), ('IRQ_NAMES', _IRQ_NAMES),
-        ('IRQS', _IRQS_BY_MANUAL),
+        ('IRQS', _IRQS_BY_MANUAL), ('OUTPUTS', _OUTPUTS_BY_MANUAL),
         ('HEADER_NAMES', _HEADER_NAMES), ('MISSING', _MISSING_PERIPHERALS),
         ('DEV_IDS', _DEV_ID_BY_MANUAL), ('NEWER_SVD', _NEWER_SVD)):
     _series.add_rules(_name, _table)
@@ -1572,19 +1580,36 @@ def _svd_dir(series):
 
 
 @functools.cache
-def _devices(series):
+def _all_devices(series):
+    """Content of devices.json: dict {device: {core: its access port and SVD}}"""
+    path = _svd_dir(series) / 'devices.json'
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+@functools.cache
+def _devices(series, core=None):
     """Dict {device: name of its SVD file} of a series (f0)
 
-    MCUs with two cores are left out. Each core has its own SVD file and needs its
-    own chip, the importer can't do it yet.
+    MCUs with two cores are there only for one of them (CM4), each core has its own
+    SVD file.
     """
-    path = _svd_dir(series) / 'devices.json'
-    if not path.exists():
+    if not _all_devices(series):
         return {}
+    names = {code: name for name, code in _CORE_CODES.items()}
     return {
-        device: next(iter(cores.values()))['svd']
-        for device, cores in json.loads(path.read_text()).items()
-        if len(cores) == 1} | _MISSING_DEVICES.get(series, {})
+        device: cores[names[core]]['svd'] if core
+        else next(iter(cores.values()))['svd']
+        for device, cores in _all_devices(series).items()
+        if (names[core] in cores and len(cores) > 1 if core else len(cores) == 1)
+    } | ({} if core else _MISSING_DEVICES.get(series, {}))
+
+
+@functools.cache
+def _dual_cores(series):
+    """Dict {line: its cores} of MCUs with two cores: {'H745': ('CM4', 'CM7')}"""
+    return {
+        _DEVICE.fullmatch(device)[1]: tuple(sorted(map(_CORE_CODES.get, cores)))
+        for device, cores in _all_devices(series).items() if len(cores) > 1}
 
 
 def _size_order(code):
@@ -1607,7 +1632,10 @@ def header_paths(series):
             # headers of L4 are together with the ones of L4+
             if series_of(line) == series:
                 result[line, match and match[2] or 'xx'] = path
-    return result
+    # H745xG differs from H745xx only by the size of FLASH, two chips are enough
+    return {
+        (line, suffix): path for (line, suffix), path in result.items()
+        if line not in _dual_cores(series) or suffix == 'xx'}
 
 
 @functools.cache
@@ -1631,6 +1659,17 @@ def chip_name(line, suffix):
         letter if letter == 'x' else letter.upper() for letter in suffix)
 
 
+def _core_names(line, suffix):
+    """Dict {name of our chip: its core}: STM32H745_CM4 and STM32H745_CM7
+
+    Core is None when there is only one.
+    """
+    name = chip_name(line, suffix)
+    return {
+        f'{name}_{core}': core
+        for core in _dual_cores(series_of(line)).get(line, ())} or {name: None}
+
+
 def chip_path(name):
     """File of our chip: stm32/f3/03xC.toml for STM32F303xC
 
@@ -1649,13 +1688,15 @@ class Mcu:
         series: f3
         family: series whose described MCUs are taken as the ones of this series
         header_name: stm32f303xc
+        core: CM4 or CM7 of an MCU with two cores, else None
         pin_directory: STM32_open_pin_data
     """
     pin_directory = _PINS
 
-    def __init__(self, name, line, suffix):
+    def __init__(self, name, line, suffix, core=None):
         self.name = name
         self.line = line
+        self.core = core
         self.series = series_of(line)
         self.family = _FAMILIES.get(self.series, self.series)
         self._suffix = suffix
@@ -1667,7 +1708,12 @@ class Mcu:
         """Parsed CMSIS header"""
         return _header.Header(
             self._path.read_text(encoding='utf-8', errors='replace'),
-            _header.device_defines(self.header_name))
+            _header.device_defines(self.header_name, self.core))
+
+    @property
+    def group(self):
+        """Chips with the same one can include each other"""
+        return self.series, self.dev_id, self.core
 
     @functools.cached_property
     def with_i2s(self):
@@ -1718,7 +1764,11 @@ class Mcu:
         if self._suffix[0] != 'x':
             return self._suffix[0].upper() == pins
         # xb, xc, xe: the smallest one which is big enough
-        revision = revision if revision in ('A', 'X') else ''
+        # Q (with SMPS) has own chips only when their registers differ (H730)
+        revision = revision if revision in ('A', 'X') or (
+            revision == 'Q' and any(
+                device.startswith(f'STM32{self.line}') and device.endswith('-Q')
+                for device in _devices(self.series, self.core))) else ''
         candidates = [
             suffix for suffix in suffixes
             if suffix[2:].upper() == revision
@@ -1730,7 +1780,7 @@ class Mcu:
     def devices(self):
         """Dict {device: SVD name}"""
         result = {}
-        for device, svd_name in _devices(self.series).items():
+        for device, svd_name in _devices(self.series, self.core).items():
             match = _DEVICE.fullmatch(device)
             if (match and match[1] == self.line
                     and self._is_mine(match[2], match[3], match[4])):
@@ -1838,8 +1888,9 @@ def find_mcu(name):
     match = re.match(rf'STM32({_LINE})', name)
     line = match and match[1]
     for header_line, suffix in header_paths(series_of(line)) if line else ():
-        if header_line == line and chip_name(line, suffix) == name:
-            return Mcu(name, line, suffix)
+        cores = _core_names(line, suffix) if header_line == line else {}
+        if name in cores:
+            return Mcu(name, line, suffix, cores[name])
     raise KeyError(f"no header of {name}")
 
 
@@ -2612,6 +2663,8 @@ def _toml(value, is_hexadecimal=False):
         return str(value).lower()
     if isinstance(value, int):
         return f'0x{value:08X}' if is_hexadecimal else str(value)
+    if isinstance(value, float):
+        return str(value)
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, dict):
@@ -2710,7 +2763,8 @@ def _core_table(mcu, references):
 
     Series or line without a described MCU is in _CORES.
     """
-    known = _CORES.get(mcu.line, _CORES.get(mcu.series))
+    known = next((
+        _CORES[key] for key in (mcu.name, mcu.line, mcu.series) if key in _CORES), None)
     if known:
         name, changes = known
         core = _reader.Data().chip_table(name)['core'] | changes
@@ -2935,7 +2989,10 @@ def _peripheral_table(chip, proposal, table, names, remaps, done):
     else:
         requests = {}
     if requests:
-        if proposal.reference is not None:
+        outputs = _OUTPUTS_BY_MANUAL.get((chip, proposal.instance.name))
+        if outputs:
+            result['outputs'] = outputs
+        elif proposal.reference is not None:
             result['outputs'] = table[proposal.model].get('outputs')
         elif group:
             # DMA of a multiplexer, only the ones which the MCU has
@@ -3147,9 +3204,8 @@ def _write(results, pool):
         fixed.update(includes)
         if table.get('imported') and not includes:
             mcu = find_mcu(name)
-            bases[mcu.series, mcu.dev_id].append(Result(
-                name, chip_path(name), (mcu.series, mcu.dev_id),
-                [], table=table))
+            bases[mcu.group].append(Result(
+                name, chip_path(name), mcu.group, [], table=table))
     groups = collections.defaultdict(list)
     for item in results:
         # without DEV_ID each one is alone
@@ -3176,13 +3232,13 @@ def _write(results, pool):
 def _with_group(names):
     """Names and all other imported chips which can include them"""
     data = _reader.Data()
-    groups = {(mcu.series, mcu.dev_id) for mcu in map(find_mcu, names)}
+    groups = {mcu.group for mcu in map(find_mcu, names)}
     others = []
     for name in data.chip_names():
         if (name not in names
                 and data.chip_table(name).get('imported') is _IMPORTED):
             mcu = find_mcu(name)
-            if mcu.dev_id is not None and (mcu.series, mcu.dev_id) in groups:
+            if mcu.dev_id is not None and mcu.group in groups:
                 others.append(name)
     return [*names, *others]
 
@@ -3198,8 +3254,7 @@ def _import(name, is_dry_run):
         f" peripherals, {sum(item.is_sure for item in proposals)} sure"
         + (f", missing {' '.join(missing)}" if missing else '')
         + (f", unknown interrupts {' '.join(unknown)}" if unknown else '')]
-    result = Result(
-        name, chip_path(name), (mcu.series, mcu.dev_id), report)
+    result = Result(name, chip_path(name), mcu.group, report)
     if is_dry_run:
         report += [
             f"  {item.instance.name}: {_describe(item)}" for item in proposals
@@ -3224,11 +3279,11 @@ def _selected(patterns):
         name for name in data.chip_names()
         if data.chip_table(name).get('imported') is not _IMPORTED}
     names = [
-        chip_name(*key)
+        name
         for series in sorted(_SERIES.keys() | {
             path.name.removeprefix('cmsis-device-')
             for path in _SOURCES.glob('cmsis-device-*')})
-        for key in header_paths(series)]
+        for key in header_paths(series) for name in _core_names(*key)]
     prefixes = tuple(
         f"STM32{pattern.upper().removeprefix('STM32')}" for pattern in patterns)
     return [

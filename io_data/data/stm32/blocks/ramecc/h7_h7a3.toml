@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: the same as
+# in ramecc_h7, number of monitors is from the manual.
+#
+# RAMECC of STM32H7A3, H7B0 and H7B3: ramecc_h7 with 3 monitors, of ITCM and of both halves
+# of DTCM. There is only one, other memories don't have ECC.
+#
+# By RM0455 Rev 13 (table 10), not measured.
+
+include = ["ramecc_h7"]
+ref = "RM0455 3.3.3, 3.4"
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+address_offset = { M2FECR = 0x58, M3FECR = 0x7C }
+name = { "IER.GECCSEIE" = "GECCSEIE_" }
+access = { M2FDRH = "read-write", "M[12]FECR" = "read-write" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[MxCR]
+count = 3
+
+[MxSR]
+count = 3
+
+[MxFAR]
+count = 3
+
+[MxFDRL]
+count = 3
+
+[MxFDRH]
+count = 3
+
+[MxFECR]
+count = 3

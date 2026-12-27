@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7a3xx of STMicroelectronics
+# (Apache-2.0), changed: see comp_h7.
+#
+# COMP of STM32H7A3, H7B0 and H7B3: comp_h7 with more inverting inputs and with DAC2 as an
+# input. Constants DAC1 and DAC2 of comp_h7 are channels of the only DAC of H743, here they
+# are DAC1_CH1 and DAC1_CH2. Bits 31:11 of OR have no meaning in the manual, so they are not
+# here.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["comp_h7"]
+ref = "RM0455 31.6"
+
+[[original]]
+svd = ["STM32H7[AB]*"]
+extra = ["OR.OR"]
+missing = ["CFGR1.INP2SEL"]
+width = { "CFGR?.INMSEL" = 3 }
+
+# AFOP is one field in the manual, the header has a bit for each pin
+[[original]]
+header = ["stm32h7[ab]*"]
+missing = ["OR.AFOP"]
+extra = ["OR.AFOP[A-K]*"]
+name = { "ICFR.CC?IF" = "C*IF" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CFGR1]
+INP2SEL = { bits = { lsb = 22 }, description = "Channel 1 of DAC2 is the non-inverting input, instead of INPSEL" }
+
+[CFGR1.INMSEL]
+bits = { width = 4 }
+
+[CFGR1.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH1 = 4
+DAC1_CH2 = 5
+TS = { value = 8, description = "Temperature sensor" }
+VBAT_DIV4 = { value = 9, description = "Quarter of VBAT" }
+
+[CFGR2.INMSEL]
+bits = { width = 4 }
+
+[CFGR2.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH1 = 4
+DAC1_CH2 = 5
+DAC2_CH1 = 8
+VDDA = 9

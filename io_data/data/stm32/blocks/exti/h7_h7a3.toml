@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7B3 and from CMSIS header stm32h7b3xx of STMicroelectronics
+# (Apache-2.0), changed: names, access and reset values fixed, constants and descriptions
+# are ours.
+#
+# EXTI of STM32H7A3, H7B0 and H7B3: exti_h7 with SmartRun domain (SRD) instead of D3 and
+# with less events. Events which can be configured (edge, software trigger, pending bit) are
+# 0 to 21, 49, 51, 82 and 85.
+#
+# Event 82 (ethernet of H743), 77 and 80 are in registers of the manual and in the header,
+# but they have no source in RM0455 table 128. SVD has all events of exti_h7.
+#
+# By RM0455 Rev 13, not measured.
+
+description = "Extended interrupts and events"
+include = ["exti_h7"]
+ref = "RM0455 20.6"
+D3PMR1 = false
+D3PCR1L = false
+D3PCR1H = false
+D3PMR2 = false
+D3PCR2L = false
+D3PCR2H = false
+D3PMR3 = false
+D3PCR3H = false
+
+[[original]]
+svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"]
+missing = ["SRDPCR3H.PCS88"]
+
+[original.name]
+"SRD*" = "D3*"
+"CPUIMR[13].IM*" = "MR*"
+"CPUEMR?.EM*" = "MR*"
+"RTSR?.RT*" = "TR*"
+"FTSR?.FT*" = "TR*"
+"SWIER?.SWI*" = "SWIER*"
+"CPUPR?.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+extra = ["D3PCR3L", "SWIER3.SWI_3_1"]
+
+[original.name]
+"SRD*" = "D3*"
+"RTSR?.RT*" = "TR*"
+"FTSR?.FT*" = "TR*"
+"SWIER?.SWI*" = "SWIER*"
+"CPUPR?.PIF*" = "PR*"
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[SRDPMR1]
+description = "SmartRun domain pending mask, events 0 to 31"
+address_offset = 0x0C
+MR = { bits = { lsb = 0, count = 26, skip = [16, 17, 18, 22, 23, 24] } }
+
+[SRDPCR1L]
+description = "What clears pending request of the SmartRun domain, events 0 to 15"
+address_offset = 0x10
+PCS = { bits = { lsb = 0, width = 2, count = 16 }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM2 = 2, LPTIM3 = 3 } }
+
+[SRDPCR1H]
+description = "What clears pending request of the SmartRun domain, events 16 to 31"
+address_offset = 0x14
+PCS = { bits = { lsb = 6, width = 2, count = 7, first = 19, skip = [22, 23, 24] }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM2 = 2, LPTIM3 = 3 } }
+
+[SRDPMR2]
+description = "SmartRun domain pending mask, events 32 to 63"
+address_offset = 0x2C
+MR = { bits = { lsb = 2, count = 18, first = 34, skip = [36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47] } }
+
+[SRDPCR2L]
+description = "What clears pending request of the SmartRun domain, events 32 to 47"
+address_offset = 0x30
+PCS = { bits = { lsb = 4, width = 2, count = 8, first = 34, skip = [36, 37, 38, 39, 40] }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM2 = 2, LPTIM3 = 3 } }
+
+[SRDPCR2H]
+description = "What clears pending request of the SmartRun domain, events 48 to 63"
+address_offset = 0x34
+PCS = { bits = { lsb = 0, width = 2, count = 4, first = 48 }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM2 = 2, LPTIM3 = 3 } }
+
+[RTSR3]
+RT = { bits = { count = 4, skip = [83, 84] } }
+
+[FTSR3]
+FT = { bits = { count = 4, skip = [83, 84] } }
+
+[SWIER3]
+SWI = { bits = { count = 4, skip = [83, 84] } }
+
+[SRDPMR3]
+description = "SmartRun domain pending mask, events 64 to 95"
+address_offset = 0x4C
+MR88 = { bits = { lsb = 24 } }
+
+# SVD has it at bits 18 and 19, which would be event 89, as in exti_h7
+[SRDPCR3H]
+description = "What clears pending request of the SmartRun domain, events 80 to 95"
+address_offset = 0x54
+PCS88 = { bits = { lsb = 16, width = 2 }, values = { DMA_CH6 = 0, DMA_CH7 = 1, LPTIM2 = 2, LPTIM3 = 3 } }
+
+[CPUIMR2]
+# reserved bits 12 to 14 are also set
+reset_value = 0xFFF5FFFF
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], reset_value = 0 }]
+
+[CPUIMR2.IM]
+bits = { skip = [44, 45, 46] }
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], name = "MR", first = 0 }]
+
+[CPUEMR2]
+EM = { bits = { skip = [44, 45, 46] } }
+
+[CPUPR2]
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], access = "read-only" }]
+
+# some reserved bits are also set, STM32H743 has also bit 25 there (measured)
+[CPUIMR3]
+reset_value = 0x018BFFFF
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], access = "read-only", reset_value = 0 }]
+IM = { bits = { skip = [75, 76, 78, 79, 81, 83, 84, 86] } }
+
+[CPUEMR3]
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], access = "read-only" }]
+EM = { bits = { skip = [75, 76, 78, 79, 81, 83, 84, 86] } }
+
+[CPUPR3]
+original = [{ svd = ["STM32H7A3", "STM32H7B0", "STM32H7B3"], access = "read-only" }]
+PIF = { bits = { count = 4, skip = [83, 84] } }

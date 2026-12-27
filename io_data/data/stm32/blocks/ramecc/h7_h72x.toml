@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: the same as
+# in ramecc_h7, number of monitors is from the manual.
+#
+# RAMECC1 (domain 1) of STM32H723, H725, H730, H733 and H735: ramecc_h7 with 6 monitors:
+# AXI SRAM, ITCM, two of DTCM, ETM and RAM shared by AXI SRAM and ITCM. RAMECC2 has only 3
+# (ramecc_h7_h72x_d2), RAMECC3 has 2 (ramecc_h7_d3 as it is).
+#
+# By RM0468 Rev 3 (table 11), not measured.
+
+include = ["ramecc_h7"]
+ref = "RM0468 3.3.3, 3.4"
+
+# SVD has only 5 of them
+[[original]]
+svd = ["STM32H7[23]?"]
+address_offset = { M2FECR = 0x58, M3FECR = 0x7C, M4FECR = 0x90 }
+missing = ["M6*"]
+name = { "IER.GECCSEIE" = "GECCSEIE_" }
+
+[variants]
+# only in imported chips
+h72x = []
+
+[MxCR]
+count = 6
+
+[MxSR]
+count = 6
+
+[MxFAR]
+count = 6
+
+[MxFDRL]
+count = 6
+
+[MxFDRH]
+count = 6
+
+[MxFECR]
+count = 6

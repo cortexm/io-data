@@ -1,0 +1,52 @@
+# DMA requests of STM32WLE4, WLE5, WL54, WL55 and WL5M, see dma_requests.toml for the format. All
+# of them have the same ones, both cores of WL5x share DMA.
+
+[[requests]]
+chips = ["STM32WLE4", "STM32WLE5", "STM32WL54_CM*", "STM32WL55_CM*", "STM32WL5M_CM*"]
+base = "STM32H743"
+ref = "RM0461 12.3 (table 72), RM0453 14.3 (table 83)"
+
+[requests.DMAMUX1]
+DMAMUX1_GEN4 = false
+DMAMUX1_GEN5 = false
+DMAMUX1_GEN6 = false
+DMAMUX1_GEN7 = false
+ADC1 = 5
+DAC1_CH1 = 6
+DAC1_CH2 = false
+SPI1_RX = 7
+SPI1_TX = 8
+SPI2_RX = 9
+SPI2_TX = 10
+I2C1_RX = 11
+I2C1_TX = 12
+I2C2_RX = 13
+I2C2_TX = 14
+I2C3_RX = 15
+I2C3_TX = 16
+USART1_RX = 17
+USART1_TX = 18
+USART2_RX = 19
+USART2_TX = 20
+LPUART1_RX = 21
+LPUART1_TX = 22
+TIM1_CH1 = 23
+TIM1_CH2 = 24
+TIM1_CH3 = 25
+TIM1_CH4 = 26
+TIM1_UP = 27
+TIM1_TRIG = 28
+TIM1_COM = 29
+TIM2_CH1 = 30
+TIM2_CH2 = 31
+TIM2_CH3 = 32
+TIM2_CH4 = 33
+TIM2_UP = 34
+TIM16_CH1 = 35
+TIM16_UP = 36
+TIM17_CH1 = 37
+TIM17_UP = 38
+AES_IN = 39
+AES_OUT = 40
+SUBGHZSPI_RX = 41
+SUBGHZSPI_TX = 42

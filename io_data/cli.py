@@ -65,6 +65,8 @@ def _selection(number):
     """Number of an alternate function, or values of fields: (USART1_REMAP=1)"""
     if number is None:
         return ''
+    if isinstance(number, tuple) and isinstance(number[0], int):
+        return f"={'/'.join(map(str, number))}"
     if isinstance(number, tuple):
         remaps = [
             ' '.join(f'{item.field}={item.value}' for item in items)
@@ -163,3 +165,7 @@ def main(arguments=None):
         # go somewhere, otherwise Python reports the same error at its exit
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL5x_CM0P and from CMSIS headers of STM32WL of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# GTZC_TZSC of STM32WL54, WL55 and WL5M: which peripherals and memories can be accessed only by
+# secure or privileged access. Only CPU2 (Cortex-M0+) is secure. Secure parts of flash and SRAM
+# and security of the SPI of the radio are in options (FLASH.SFR and SRRVR).
+#
+# Written only by secure privileged access. CR and SECCFGR1 read as 0 and can't be written
+# without security (FLASH.OPTR.ESE is 0). Access only by words.
+#
+# By RM0453 Rev 6, not measured.
+
+description = "Security of peripherals and memories"
+features = []
+ref = "RM0453 3.5"
+
+[[original]]
+svd = ["STM32WL5*"]
+prefix = "TZSC_"
+
+[variants]
+# only in imported chips
+wl5x = []
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+LCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Configuration is locked, cleared only by reset" }
+
+[SECCFGR1]
+description = "Peripherals only for secure access"
+address_offset = 0x010
+AESSEC = { bits = { lsb = 2 } }
+RNGSEC = { bits = { lsb = 3 } }
+PKASEC = { bits = { lsb = 13 } }
+
+[PRIVCFGR1]
+description = "Peripherals only for privileged access"
+address_offset = 0x020
+AESPRIV = { bits = { lsb = 2 } }
+RNGPRIV = { bits = { lsb = 3 } }
+SUBGHZSPIPRIV = { bits = { lsb = 4 } }
+PKAPRIV = { bits = { lsb = 13 } }
+
+[MPCWM1_UPWMR]
+description = "Flash for unprivileged access"
+address_offset = 0x130
+reset_value = 0x0FFF0000
+LGTH = { bits = { lsb = 16, width = 12 }, description = "Size from the beginning, in blocks of 2 KB" }
+
+[MPCWM1_UPWWMR]
+description = "Flash for unprivileged writing"
+address_offset = 0x134
+reset_value = 0x0FFF0000
+LGTH = { bits = { lsb = 16, width = 12 }, description = "Size from the beginning, in blocks of 2 KB, only a part of MPCWM1_UPWMR" }
+
+[MPCWM2_UPWMR]
+description = "SRAM1 for unprivileged access"
+address_offset = 0x138
+reset_value = 0x0FFF0000
+LGTH = { bits = { lsb = 16, width = 12 }, description = "Size from the beginning, in blocks of 1 KB" }
+
+[MPCWM3_UPWMR]
+description = "SRAM2 for unprivileged access"
+address_offset = 0x140
+reset_value = 0x0FFF0000
+LGTH = { bits = { lsb = 16, width = 12 }, description = "Size from the beginning, in blocks of 1 KB" }

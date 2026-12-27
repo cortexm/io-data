@@ -206,7 +206,10 @@ class TestData(unittest.TestCase):
                 ('STM32L476', (26000000, 'RANGE2'), [3]),
                 ('STM32H743', (240000000, 'SCALE0'), [4, 2]),
                 ('STM32H743', (200000000, 'SCALE1'), [2, 2]),
-                ('STM32H743', (100000000, 'SCALE3'), [2, 1])):
+                ('STM32H743', (100000000, 'SCALE3'), [2, 1]),
+                ('STM32H723', (275000000, 'SCALE0'), [3, 3]),
+                ('STM32H7A3xx', (280000000, 'SCALE0'), [6, 3]),
+                ('STM32H7A3xx', (88000000, 'SCALE3'), [3, 1])):
             with self.subTest(name, arguments=arguments):
                 self.assertEqual([
                     item.value for item

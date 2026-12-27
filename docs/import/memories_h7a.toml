@@ -1,0 +1,179 @@
+# Memories and values of the vendor of STM32H7A3, H7B0 and H7B3, for tools/importer.py. The
+# format is described in memories.toml.
+#
+# Who can access a memory is by RM0455 table 2. OTP isn't there, it has the same masters as
+# FLASH, which isn't verified. Calibrations are the same in the driver of ST and in
+# datasheets (DS13195, DS13139, DS13196). ITCM, DTCM and backup SRAM are as in STM32H743.
+
+# xG has only the first 64 sectors of each bank, so there is a hole between them
+[[memories]]
+chips = ["STM32H7A3*", "STM32H7B3*"]
+base = "STM32H743"
+ref = "RM0455 2.1, 2.3, 2.4, 4.3.4, 4.3.9"
+calibration = "stm32h7xx_ll_adc.h"
+AXISRAM = false
+SRAM1 = false
+SRAM2 = false
+SRAM3 = false
+SRAM4 = false
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA2", "SDMMC2"] }
+
+[memories.FLASH]
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+sectors = [{ count = 128, size = "8K" }]
+program = [16]
+
+[memories.AXISRAM1]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x24000000
+size = "256K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AXISRAM2]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x24040000
+size = "384K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AXISRAM3]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x240A0000
+size = "384K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AHBSRAM1]
+description = "SRAM of the CPU domain, on AHB"
+base = 0x30000000
+size = "64K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "LTDC", "GFXMMU", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AHBSRAM2]
+description = "SRAM of the CPU domain, on AHB"
+base = 0x30010000
+size = "64K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "LTDC", "GFXMMU", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.SRDSRAM]
+description = "SRAM of the SmartRun domain"
+base = 0x38000000
+size = "32K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA2", "SDMMC2"]
+
+[memories.FDCANRAM]
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "SDMMC2"]
+ref = "RM0455 table 7, 61.4.3"
+
+[memories.SYSTEM]
+size = "128K"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+banks = { count = 2, step = "64K" }
+
+[memories.OTP]
+description = "Written only once, 16 blocks which can be locked, masters are not verified"
+base = 0x08FFF000
+size = "1K"
+access = "r"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+sectors = [{ count = 16, size = 64 }]
+program = [2]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0455 65.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0455 65.2" }
+VREFINT_CAL = { address = 0x08FFF810 }
+TS_CAL1 = { address = 0x08FFF814 }
+TS_CAL2 = { address = 0x08FFF818 }
+
+# Only one bank of FLASH. The second one of system memory has no access (table 14), the rest
+# is the same.
+[[memories]]
+chips = ["STM32H7B0*"]
+base = "STM32H743"
+ref = "RM0455 2.1, 2.3, 2.4, 4.3.4, 4.3.9"
+calibration = "stm32h7xx_ll_adc.h"
+AXISRAM = false
+SRAM1 = false
+SRAM2 = false
+SRAM3 = false
+SRAM4 = false
+BKPSRAM = { dma = ["MDMA", "DMA1", "DMA2", "BDMA2", "SDMMC2"] }
+
+[memories.FLASH]
+size = { B = "128K" }
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+banks = false
+sectors = [{ count = 16, size = "8K" }]
+program = [16]
+
+[memories.SYSTEM]
+size = "64K"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+banks = false
+
+[memories.AXISRAM1]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x24000000
+size = "256K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AXISRAM2]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x24040000
+size = "384K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AXISRAM3]
+description = "SRAM of the CPU domain, on AXI"
+base = 0x240A0000
+size = "384K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AHBSRAM1]
+description = "SRAM of the CPU domain, on AHB"
+base = 0x30000000
+size = "64K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "LTDC", "GFXMMU", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.AHBSRAM2]
+description = "SRAM of the CPU domain, on AHB"
+base = 0x30010000
+size = "64K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "LTDC", "GFXMMU", "SDMMC2", "USB1_OTG_HS"]
+
+[memories.SRDSRAM]
+description = "SRAM of the SmartRun domain"
+base = 0x38000000
+size = "32K"
+access = "rwx"
+dma = ["MDMA", "DMA1", "DMA2", "BDMA2", "SDMMC2"]
+
+[memories.FDCANRAM]
+dma = ["MDMA", "DMA1", "DMA2", "BDMA1", "DMA2D", "SDMMC2"]
+ref = "RM0455 table 7, 61.4.3"
+
+[memories.OTP]
+description = "Written only once, 16 blocks which can be locked, masters are not verified"
+base = 0x08FFF000
+size = "1K"
+access = "r"
+dma = ["MDMA", "DMA1", "DMA2", "DMA2D", "LTDC", "GFXMMU", "SDMMC1", "SDMMC2", "USB1_OTG_HS"]
+sectors = [{ count = 16, size = 64 }]
+program = [2]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0455 65.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0455 65.2" }
+VREFINT_CAL = { address = 0x08FFF810 }
+TS_CAL1 = { address = 0x08FFF814 }
+TS_CAL2 = { address = 0x08FFF818 }

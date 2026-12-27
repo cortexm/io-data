@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: see adc_g0.
+#
+# ADC of STM32WL: adc_g0 with 18 channels, 0 to 17, and with other triggers. CCR is in
+# adc_common_u0.
+#
+# By RM0453 Rev 6 and RM0461 Rev 11, not measured.
+
+include = ["adc_g0"]
+ref = "RM0453 18.12, RM0461 16.12"
+
+[[original]]
+header = ["stm32wl*"]
+extra = ["CHSELR.SQ_ALL"]
+
+[variants]
+# only in imported chips
+wl = []
+
+# RM0453 table 102: 4 and 6 are reserved
+[CFGR1.EXTSEL.values]
+TIM3_TRGO = false
+TIM15_TRGO = false
+TIM6_TRGO = false
+TIM4_TRGO = false
+TIM2_CC4 = 3
+TIM2_CC3 = 5
+
+[SMPR]
+SMPSEL = { bits = { count = 18 } }
+
+[CHSELR]
+description = "Converted channels, 12 is temperature sensor, 13 VREFINT, 14 VBAT and 17 DAC_OUT1"
+CHSEL = { bits = { count = 18 } }
+
+[CHSELR_SEQ]
+original = [{ ref = "RM0453 18.12, RM0461 16.12", name = "CHSELR" }]
+
+[AWD2CR]
+AWD2CH = { bits = { width = 18 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 18 } }

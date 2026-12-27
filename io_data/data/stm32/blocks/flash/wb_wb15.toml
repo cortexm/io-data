@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32WB of STMicroelectronics (Apache-2.0), changed: names are
+# the ones of flash_wb, descriptions are ours.
+#
+# FLASH of STM32WB15, STM32WB1M and STM32WB10: flash_wb with pages of 2 KB, with a function of
+# pin NRST and with smaller SRAM2B and flash in SRRVR.
+#
+# SVD files have options of STM32WB55, so NRST_MODE, IRHEN and the narrow SNBRSA are only in
+# headers and HAL drivers. PCROP areas are by 1 KB in HAL drivers, by 2 KB in DS13258 3.3.3.
+#
+# There is no manual of these MCUs here, all is by headers and HAL drivers, not measured.
+
+include = ["flash_wb"]
+ref = "RM0434 3.10"
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["OPTR.IRHEN", "OPTR.NRST_MODE", "OPTR.NRST_MODE_1"]
+width = { "SRRVR.SNBRSA" = 5 }
+reset_value = { OPTR = 0x10708000 }
+name = { "KEYR.KEY" = "KEYR", "OPTKEYR.OPTKEY" = "OPTKEYR", "OPTR.IWDG_SW" = "IDWG_SW", "C2SR.MISERR" = "MISSERR", "WRP1BR.WRP1B_STRT" = "WRP1B_END", "WRP1BR.WRP1B_END" = "WRP1B_STRT" }
+access = { "C2SR.BSY" = "read-write", "C2SR.CFGBSY" = "read-write", "C2SR.PESD" = "read-write" }
+
+[[original]]
+header = ["stm32wb1*"]
+name = { "SRRVR.SBRSA" = "SBRSA_A", "SRRVR.BRSD" = "BRSD_A", "SRRVR.SNBRSA" = "SBRSA_B", "SRRVR.NBRSD" = "BRSD_B", "OPTR.NRST_MODE" = "NRST_MODE_1", "OPTR.NRST_MODE_1" = "NRST_MODE", "OPTR.SRAM2_PE" = "SRAM2PE", "OPTR.SRAM2_RST" = "SRAM2RST" }
+
+[variants]
+# only in imported chips
+wb1x = []
+
+# value of the pin function is NRST_MODE_1 and NRST_MODE: 1 is only an input, 2 is GPIO (PB11)
+# and 3 is bidirectional
+[OPTR]
+IRHEN = { bits = { lsb = 15 }, unverified = true, description = "Internal reset doesn't hold NRST until it is low (by HAL drivers, the header says the opposite)" }
+NRST_MODE_1 = { bits = { lsb = 22 }, description = "Bit 1 of function of pin NRST" }
+NRST_MODE = { bits = { lsb = 28 }, description = "Function of pin NRST, bit 0" }
+
+[PCROP1ASR]
+PCROP1A_STRT = { description = "The first block of 1 KB" }
+
+[PCROP1AER]
+PCROP1A_END = { description = "The last block of 1 KB" }
+
+[PCROP1BSR]
+PCROP1B_STRT = { description = "The first block of 1 KB" }
+
+[PCROP1BER]
+PCROP1B_END = { description = "The last block of 1 KB" }
+
+[SRRVR]
+SBRV = { bits = { width = 17 } }
+SNBRSA = { bits = { width = 2 } }

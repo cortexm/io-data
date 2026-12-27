@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB15_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: see adc_common_g0.
+#
+# Common register of ADC of STM32WB15, WB1M and WB10. It has the same bits as adc_common_u0 (there
+# is no DAC), but its base in headers is 0x300 after ADC1, so the register is at 8.
+#
+# There is no manual of these MCUs, by headers, not measured.
+
+include = ["adc_common_g0"]
+ref = "stm32wb15xx.h, stm32wbxx_ll_adc.h"
+original = []
+
+[variants]
+# only in imported chips
+wb15 = []
+
+[CCR]
+address_offset = 0x08
+TSEN = { description = "Temperature sensor" }
+VBATEN = { description = "Voltage of battery" }

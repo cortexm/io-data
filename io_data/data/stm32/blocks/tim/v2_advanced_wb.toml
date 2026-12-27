@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32WB55_CM4 and STM32WL5x_CM4 and from CMSIS headers of
+# STM32WB and STM32WL of STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM1 of STM32WB and STM32WL: tim_v2_advanced with options of L4 (OR1), with AF1 and AF2 of
+# H7 instead of OR2 and OR3, with bidirectional break inputs and without breaks by DFSDM.
+# Features of tim_v2 and:
+#   comp: MCU has COMP1, not in WB10, WB30 and WB50
+#   comp2: MCU has COMP2, only WB35, WB55, WB5M and WL
+#
+# By RM0434 Rev 16, RM0453 Rev 6 and RM0461 Rev 11, not measured. WB10, WB15, WB30 and WB50
+# are only by their headers.
+
+include = ["tim_v2_advanced"]
+ref = "RM0434 27.4, RM0453 25.4, RM0461 23.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp", "comp2"]
+OR2 = false
+OR3 = false
+
+[[original]]
+header = ["stm32wb*"]
+missing = ["TISEL"]
+bits = { "AF1.ETRSEL" = { lsb = 14, width = 3 } }
+extra = ["OR1.TI1_RMP"]
+
+[[original]]
+header = ["stm32wl*"]
+missing = ["TISEL"]
+name = { "OR1.ETR_ADC1_RMP" = "ETR_ADC_RMP" }
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["SMCR.TS_4_3", "BDTR.BK*DSRM", "BDTR.BK*BID", "TISEL"]
+extra = ["AF1.BKCMP2?", "AF2.BK2CMP2?", "AF2.BK2DFBK0E"]
+width = { "DMAR.DMAB" = 16, "AF1.ETRSEL" = 3 }
+
+[original.name]
+"CCMR1_INPUT.IC1F" = "C1F"
+"CCMR2_INPUT.IC3PSC" = "C3PSC"
+"CCMR3" = "CCMR3_OUTPUT"
+"CCMR3.OC?M_3" = "OC*M_BIT3"
+"OR1" = "OR"
+"OR1.ETR_ADC1_RMP" = "TIM1_ETR_ADC1_RMP"
+
+[[original]]
+svd = ["STM32WL*"]
+missing = ["CCER.CC4NP"]
+width = { "DMAR.DMAB" = 16 }
+
+[original.name]
+"SMCR.TS_4_3" = "TS3_4"
+"EGR.COMG" = "COM"
+"BDTR.DTG" = "DT"
+"CCMR3" = "CCMR3OUTPUTCOMPAREMODE"
+"OR1.ETR_ADC1_RMP" = "TIM1_ETR_ADC1_RMP"
+"AF1.ETRSEL" = "RESETRSEL"
+
+[variants]
+# only in imported chips
+wb50 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af", "tisel", "or"]
+wb15 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af", "tisel", "or", "comp"]
+wb55 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "af", "tisel", "or", "comp", "comp2"]
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BK2DSRM = { bits = { lsb = 27 }, description = "Release the output of break 2 in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+BK2BID = { bits = { lsb = 29 }, description = "Pin of break 2 is also an open drain output" }
+
+[OR1]
+TI1_RMP = { feature = "comp" }
+ETR_ADC1_RMP = { description = "Analog watchdog of ADC which is ORed with ETR, 0 is none", original = [{ ref = "RM0434 27.4.23, RM0453 25.4.23", name = "TIM1_ETR_ADC_RMP" }] }
+ETR_ADC3_RMP = false
+
+[AF1]
+BKDFBKE = false
+BKCMP1E = { feature = "comp" }
+BKCMP2E = { feature = "comp2" }
+BKCMP1P = { feature = "comp" }
+BKCMP2P = { feature = "comp2" }
+
+[AF2]
+BK2DFBKE = false
+BK2CMP1E = { feature = "comp" }
+BK2CMP2E = { feature = "comp2" }
+BK2CMP1P = { feature = "comp" }
+BK2CMP2P = { feature = "comp2" }

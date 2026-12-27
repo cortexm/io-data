@@ -13,6 +13,9 @@ description = "Serial peripheral interface, frames up to 16 bits"
 
 [variants]
 h7 = []
+# only in imported chips: SPI6 of H7A3, H7B0 and H7B3 (RM0455 table 412), and of H72x and
+# H73x (RM0468 table 434)
+h7a3 = ["i2s"]
 
 [CFG1.DSIZE]
 bits = { width = 4 }

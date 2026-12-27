@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see adc_common_h7.
+#
+# Common register of ADC3 of STM32H723, H725, H730, H733 and H735: only clock and internal
+# channels of adc_common_h7, there is no other ADC in the pair.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["adc_common_h7"]
+description = "Common registers of analog to digital converter"
+ref = "RM0468 29.7"
+CSR = false
+CDR = false
+CDR2 = false
+original = []
+
+[variants]
+# only in imported chips
+h72x_adc3 = []
+
+[CCR]
+DUAL = false
+DELAY = false
+DAMDF = false

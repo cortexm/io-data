@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H735 of STMicroelectronics (Apache-2.0), changed: constants
+# and descriptions are ours, fields don't have the number of the region.
+#
+# OTFDEC of STM32H730, H733, H735, H7B0 and H7B3. It decrypts what is read from OCTOSPI,
+# OTFDEC1 from OCTOSPI1 and OTFDEC2 from OCTOSPI2.
+#
+# CR with one bit ENC at 0x00 is in headers of both and in SVD of STM32H7B3, but both manuals
+# have the address reserved and HAL drivers don't use it, so our data don't have it. It is
+# in newer series, where it turns encryption on.
+#
+# By RM0468 Rev 3 and RM0455 Rev 13 (41.6), not measured.
+
+description = "Decryption of external memories on the fly, by AES-128 in counter mode"
+features = []
+ref = "RM0468 42.6"
+
+[[original]]
+svd = ["STM32H7*"]
+extra = ["CR"]
+name = { "R?CFGR.VERSION" = "REGx_VERSION", "R?STARTADDR.START_ADDR" = "REGx_START_ADDR", "R?ENDADDR.END_ADDR" = "REGx_END_ADDR", "R?NONCER?.NONCE" = "REGx_NONCE", "R?KEYR?.KEY" = "REGx_KEY" }
+
+[[original]]
+svd = ["STM32H7B*"]
+access = { ICR = "read-only" }
+
+[[original]]
+header = ["stm32h73*", "stm32h7b*"]
+extra = ["CR", "PRIVCFGR", "HWCFGR?", "VERR", "IPIDR", "SIDR"]
+
+[variants]
+# only in imported chips
+h73x = []
+
+[RxCFGR]
+description = "Configuration of a region"
+address_offset = 0x20
+count = 4
+step = 0x30
+first = 1
+REG_EN = { bits = { lsb = 0 }, description = "Reads of the region are decrypted" }
+CONFIGLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "All registers of the region are locked until reset, it sets KEYLOCK too" }
+KEYLOCK = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Key is locked until reset" }
+KEYCRC = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "CRC of the key, computed when RxKEYR0 to RxKEYR3 are written once in this order" }
+VERSION = { bits = { lsb = 16, width = 16 }, description = "Version of firmware, a part of the initialization vector" }
+
+[RxCFGR.MODE]
+description = "Which accesses are allowed, a change of it erases the key"
+bits = { lsb = 4, width = 2 }
+
+[RxCFGR.MODE.values]
+INSTRUCTION = 0
+DATA = 1
+ALL = 2
+INSTRUCTION_ENHANCED = { value = 3, description = "Only instructions, not with the standard AES" }
+
+[RxSTARTADDR]
+description = "The first address of a region"
+address_offset = 0x24
+count = 4
+step = 0x30
+first = 1
+START_ADDR = { bits = { lsb = 0, width = 32 }, description = "Bits 11:0 and 31:28 are read as 0" }
+
+[RxENDADDR]
+description = "The last address of a region"
+address_offset = 0x28
+count = 4
+step = 0x30
+first = 1
+reset_value = 0x00000FFF
+END_ADDR = { bits = { lsb = 0, width = 32 }, description = "Bits 11:0 are read as 1, 31:28 as 0" }
+
+[RxNONCER0]
+description = "Nonce of a region, bits 31:0"
+address_offset = 0x2C
+count = 4
+step = 0x30
+first = 1
+NONCE = { bits = { lsb = 0, width = 32 } }
+
+[RxNONCER1]
+description = "Nonce of a region, bits 63:32"
+address_offset = 0x30
+count = 4
+step = 0x30
+first = 1
+NONCE = { bits = { lsb = 0, width = 32 } }
+
+[RxKEYR0]
+description = "Key of a region, bits 31:0"
+address_offset = 0x34
+count = 4
+step = 0x30
+first = 1
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[RxKEYR1]
+description = "Key of a region, bits 63:32"
+address_offset = 0x38
+count = 4
+step = 0x30
+first = 1
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[RxKEYR2]
+description = "Key of a region, bits 95:64"
+address_offset = 0x3C
+count = 4
+step = 0x30
+first = 1
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[RxKEYR3]
+description = "Key of a region, bits 127:96"
+address_offset = 0x40
+count = 4
+step = 0x30
+first = 1
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[ISR]
+description = "Interrupt flags"
+address_offset = 0x300
+access = "read-only"
+SEIF = { bits = { lsb = 0 }, description = "Read of a key or write to locked configuration" }
+XONEIF = { bits = { lsb = 1 }, description = "Access which MODE doesn't allow" }
+KEIF = { bits = { lsb = 2 }, description = "Read of a region after its key was erased (tamper, debugger, change of RDP)" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x304
+access = "write-only"
+SEIF = { bits = { lsb = 0 } }
+XONEIF = { bits = { lsb = 1 } }
+KEIF = { bits = { lsb = 2 } }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x308
+SEIE = { bits = { lsb = 0 }, description = "Interrupt by SEIF" }
+XONEIE = { bits = { lsb = 1 }, description = "Interrupt by XONEIF" }
+KEIE = { bits = { lsb = 2 }, description = "Interrupt by KEIF" }

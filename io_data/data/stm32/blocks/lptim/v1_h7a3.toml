@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see lptim_v1.
+#
+# LPTIM of STM32H7A3, H7B0 and H7B3: lptim_v1 as in H743, only RSTARE can be read. LPTIM3 has
+# neither the encoder mode nor inputs (RM0455 table 337, figure 499), so it has no CFGR2.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["lptim_v1"]
+ref = "RM0455 47.7"
+
+[[original]]
+header = ["stm32h7[ab]*"]
+extra = ["CR.SNGSTRT_1"]
+
+[variants]
+# only in imported chips
+h7a3 = ["encoder", "cfgr2", "rst"]
+
+[CR]
+RSTARE = { access = "read-write", description = "Reading of CNT resets it", original = [] }

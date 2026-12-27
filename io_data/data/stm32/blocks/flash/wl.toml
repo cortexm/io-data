@@ -1,0 +1,273 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WLE5_CM4 and STM32WL5x_CM4 and from CMSIS headers of STM32WL of
+# STMicroelectronics (Apache-2.0), changed: names fixed, constants and descriptions are ours.
+#
+# FLASH of STM32WLE4, WLE5, WL54, WL55 and WL5M: one bank with pages of 2 KB, programmed by
+# 8 bytes. Close to flash_wb, but with other wait states, SRAM1 and other options.
+#
+# In WL5x registers with C2 are for CPU2 (Cortex-M0+), the ones without it for CPU1. Areas
+# which only CPU2 can access are in SFR and SRRVR.
+#
+# Registers of options have values from flash after reset, the ones in the manual are after
+# delivery. Reserved bits are 1 in most of them.
+#
+# By RM0461 Rev 11 and RM0453 Rev 6, not measured.
+
+description = "Flash memory interface"
+# c2: the second core and its secure areas, only WL5x
+features = ["c2"]
+ref = "RM0461 3.8, RM0453 4.10"
+
+[[original]]
+svd = ["STM32WL[E5]*"]
+name = { "SR.OPTNV" = "OPTVN", "OPTR.SRAM_RST" = "SRAM2_RST", "SFR.SUBGHZSPISD" = "SUBGHSPISD" }
+reset_value = { C2CR = 0xC0000000 }
+
+[[original]]
+header = ["stm32wle*"]
+extra = ["ECCR.CPUID"]
+
+[[original]]
+header = ["stm32wl5*"]
+bits = { "C2CR.PNB" = { width = 8 } }
+
+[variants]
+# only in imported chips
+wle = []
+wl5x = ["c2"]
+
+# EMPTY depends on the content of flash
+[ACR]
+description = "Access control, for CPU1"
+address_offset = 0x00
+reset_value = 0x00000600
+reset_mask = 0xFFFEFFFF
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Number of wait states, 0 to 2, by HCLK3" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+DCEN = { bits = { lsb = 10 }, description = "Data cache" }
+ICRST = { bits = { lsb = 11 }, description = "Reset of instruction cache, only when it is disabled" }
+DCRST = { bits = { lsb = 12 }, description = "Reset of data cache, only when it is disabled" }
+PES = { bits = { lsb = 15 }, description = "New programming and erasing is suspended" }
+EMPTY = { bits = { lsb = 16 }, description = "The first location of flash is erased, so system memory is started" }
+
+# C2SWDBGEN is 1 after reset when SFR.HDPAD is 1. Written only by secure privileged CPU2
+[ACR2]
+description = "Security of access"
+address_offset = 0x04
+reset_mask = 0xFFFFFFFB
+feature = "c2"
+PRIVMODE = { bits = { lsb = 0 }, description = "Registers of flash can be written only by privileged access" }
+HDPADIS = { bits = { lsb = 1 }, write_action = "oneToSet", description = "The hidden area cannot be accessed, cleared only by reset" }
+C2SWDBGEN = { bits = { lsb = 2 }, description = "Debugging of CPU2 is enabled by software" }
+
+[KEYR]
+description = "Unlocks CR and C2CR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x08
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlocks options: 0x08192A3B, 0x4C5D6E7F"
+address_offset = 0x0C
+access = "write-only"
+OPTKEY = { bits = { lsb = 0, width = 32 } }
+
+# states depend on what flash is doing
+[SR]
+description = "Status, for CPU1"
+address_offset = 0x10
+reset_mask = 0xFFF0FFFF
+EOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with ERRIE" }
+PROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Programmed place was not erased" }
+WRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Place is protected from writing" }
+PGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment of programmed data" }
+SIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Wrong size of programmed data" }
+PGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence of programming" }
+MISERR = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Data for fast programming came late", original = [{ ref = "RM0461 3.8.4, RM0453 4.10.5", name = "MISSERR" }] }
+FASTERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Fast programming was interrupted" }
+OPTNV = { bits = { lsb = 13 }, access = "read-only", description = "Options are not valid" }
+RDERR = { bits = { lsb = 14 }, write_action = "oneToClear", description = "Reading of an area with PCROP" }
+OPTVERR = { bits = { lsb = 15 }, write_action = "oneToClear", description = "Options were loaded with an error" }
+BSY = { bits = { lsb = 16 }, access = "read-only", description = "Operation is running" }
+CFGBSY = { bits = { lsb = 18 }, access = "read-only", description = "CR is used by the operation and cannot be changed" }
+PESD = { bits = { lsb = 19 }, access = "read-only", description = "New operations are suspended by PES" }
+
+# OBL_LAUNCH has rc_w1 in the manual, but its text says that writing 1 sets it
+[CR]
+description = "Control, for CPU1"
+address_offset = 0x14
+reset_value = 0xC0000000
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of a page" }
+MER = { bits = { lsb = 2 }, description = "Erase of all pages" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of options" }
+FSTPG = { bits = { lsb = 18 }, description = "Fast programming of 256 bytes" }
+EOPIE = { bits = { lsb = 24 } }
+ERRIE = { bits = { lsb = 25 } }
+RDERRIE = { bits = { lsb = 26 } }
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load options, it resets the MCU" }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Options are locked" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CR is locked" }
+
+[ECCR]
+description = "Errors found by ECC"
+address_offset = 0x18
+ADDR_ECC = { bits = { lsb = 0, width = 17 }, access = "read-only", description = "Address of the error, in double words" }
+SYSF_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in system memory" }
+ECCCIE = { bits = { lsb = 24 } }
+CPUID = { bits = { lsb = 26, width = 3 }, access = "read-only", feature = "c2", description = "Core which was reading", values = { CPU1 = 0, CPU2 = 1 } }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "Error of one bit, corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Error of two bits, NMI" }
+
+[OPTR]
+description = "User options"
+address_offset = 0x20
+reset_value = 0x3FFFF0AA
+reset_mask = 0
+RDP = { bits = { lsb = 0, width = 8 }, description = "Protection from reading, all other values are level 1", values = { LEVEL0 = 0xAA, LEVEL2 = 0xCC } }
+ESE = { bits = { lsb = 8 }, description = "Security is enabled, cleared only together with change of RDP to level 0" }
+BOR_LEV = { bits = { lsb = 9, width = 3 }, description = "Level of brownout: 1.7, 2.0, 2.2, 2.5 and 2.8 V", values = { LEVEL0 = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = 3, LEVEL4 = 4 } }
+NRST_STOP = { bits = { lsb = 12 }, description = "No reset by entering Stop mode" }
+NRST_STDBY = { bits = { lsb = 13 }, description = "No reset by entering Standby mode" }
+NRST_SHDW = { bits = { lsb = 14 }, description = "No reset by entering Shutdown mode" }
+IWDG_SW = { bits = { lsb = 16 }, description = "IWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+IWDG_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+WWDG_SW = { bits = { lsb = 19 }, description = "WWDG is started by", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NBOOT1 = { bits = { lsb = 23 }, description = "Boot from SRAM1 (0) or system memory (1), when BOOT0 is 1" }
+SRAM2_PE = { bits = { lsb = 24 }, description = "Parity check of SRAM2 is disabled" }
+SRAM_RST = { bits = { lsb = 25 }, description = "SRAM1 and SRAM2 are not erased by system reset" }
+NSWBOOT0 = { bits = { lsb = 26 }, description = "BOOT0 is taken from", values = { NBOOT0 = 0, PIN = 1 } }
+NBOOT0 = { bits = { lsb = 27 }, description = "Inverted BOOT0" }
+BOOT_LOCK = { bits = { lsb = 30 }, description = "CPU1 starts always from flash" }
+C2BOOT_LOCK = { bits = { lsb = 31 }, feature = "c2", description = "SBRV and C2OPT of SRRVR cannot be changed" }
+
+[PCROP1ASR]
+description = "Start of area A with PCROP, protected from reading"
+address_offset = 0x24
+reset_value = 0xFFFFFFFF
+reset_mask = 0xFFFFFF00
+PCROP1A_STRT = { bits = { lsb = 0, width = 8 }, description = "The first block of 1 KB" }
+
+[PCROP1AER]
+description = "End of area A with PCROP"
+address_offset = 0x28
+reset_value = 0xFFFFFF00
+reset_mask = 0x7FFFFF00
+PCROP1A_END = { bits = { lsb = 0, width = 8 }, description = "The last block of 1 KB" }
+PCROP_RDP = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Areas are erased when RDP is changed from level 1 to 0" }
+
+[WRP1AR]
+description = "Area A protected from writing"
+address_offset = 0x2C
+reset_value = 0xFF80FFFF
+reset_mask = 0xFF80FF80
+WRP1A_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1A_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP1BR]
+description = "Area B protected from writing"
+address_offset = 0x30
+reset_value = 0xFF80FFFF
+reset_mask = 0xFF80FF80
+WRP1B_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1B_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[PCROP1BSR]
+description = "Start of area B with PCROP"
+address_offset = 0x34
+reset_value = 0xFFFFFFFF
+reset_mask = 0xFFFFFF00
+PCROP1B_STRT = { bits = { lsb = 0, width = 8 }, description = "The first block of 1 KB" }
+
+[PCROP1BER]
+description = "End of area B with PCROP"
+address_offset = 0x38
+reset_value = 0xFFFFFF00
+reset_mask = 0xFFFFFF00
+PCROP1B_END = { bits = { lsb = 0, width = 8 }, description = "The last block of 1 KB" }
+
+[IPCCBR]
+description = "Place of buffers for IPCC, its meaning is only in software"
+address_offset = 0x3C
+reset_value = 0xFFFFFFFF
+reset_mask = 0xFFFFC000
+feature = "c2"
+IPCCDBA = { bits = { lsb = 0, width = 14 } }
+
+# bit 10 is 1 in the manual, but reserved
+[C2ACR]
+description = "Access control, for CPU2"
+address_offset = 0x5C
+reset_value = 0x00000600
+feature = "c2"
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+ICRST = { bits = { lsb = 11 }, description = "Reset of instruction cache, only when it is disabled" }
+PES = { bits = { lsb = 15 }, description = "New programming and erasing is suspended" }
+
+[C2SR]
+description = "Status, for CPU2"
+address_offset = 0x60
+reset_mask = 0xFFF0FFFF
+feature = "c2"
+EOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with ERRIE" }
+PROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Programmed place was not erased" }
+WRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Place is protected from writing" }
+PGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment of programmed data" }
+SIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Wrong size of programmed data" }
+PGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence of programming" }
+MISERR = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Data for fast programming came late", original = [{ ref = "RM0453 4.10.17", name = "MISSERR" }] }
+FASTERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Fast programming was interrupted" }
+RDERR = { bits = { lsb = 14 }, write_action = "oneToClear", description = "Reading of an area with PCROP" }
+BSY = { bits = { lsb = 16 }, access = "read-only", description = "Operation is running" }
+CFGBSY = { bits = { lsb = 18 }, access = "read-only", description = "C2CR is used by the operation and cannot be changed" }
+PESD = { bits = { lsb = 19 }, access = "read-only", description = "New operations are suspended by PES" }
+
+# the manual has 0xC0000000 in the text, as CR, but these bits are reserved here
+[C2CR]
+description = "Control, for CPU2"
+address_offset = 0x64
+reset_mask = 0x3FFFFFFF
+feature = "c2"
+PG = { bits = { lsb = 0 }, description = "Programming" }
+PER = { bits = { lsb = 1 }, description = "Erase of a page" }
+MER = { bits = { lsb = 2 }, description = "Erase of all pages" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of the page to erase" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+FSTPG = { bits = { lsb = 18 }, description = "Fast programming of 256 bytes" }
+EOPIE = { bits = { lsb = 24 } }
+ERRIE = { bits = { lsb = 25 } }
+RDERRIE = { bits = { lsb = 26 } }
+
+[SFR]
+description = "Secure area of flash, only for CPU2"
+address_offset = 0x80
+reset_value = 0xFFFFEFFF
+reset_mask = 0
+feature = "c2"
+SFSA = { bits = { lsb = 0, width = 7 }, description = "The first secure page" }
+FSD = { bits = { lsb = 7 }, description = "Security of the whole system is disabled" }
+DDS = { bits = { lsb = 12 }, description = "Debugging of CPU2 is disabled" }
+HDPSA = { bits = { lsb = 16, width = 7 }, description = "The first page of the hidden area" }
+HDPAD = { bits = { lsb = 23 }, description = "Hidden area is disabled" }
+SUBGHZSPISD = { bits = { lsb = 31 }, description = "SPI of the radio is not secure" }
+
+[SRRVR]
+description = "Secure areas of SRAM and boot of CPU2"
+address_offset = 0x84
+reset_value = 0xFFFF8000
+reset_mask = 0
+feature = "c2"
+SBRV = { bits = { lsb = 0, width = 16 }, description = "Address where CPU2 starts, in words from the beginning of the memory" }
+SBRSA = { bits = { lsb = 18, width = 5 }, description = "The first secure block of 1 KB in SRAM2" }
+BRSD = { bits = { lsb = 23 }, description = "SRAM2 is not secure" }
+SNBRSA = { bits = { lsb = 25, width = 5 }, description = "The first secure block of 1 KB in SRAM1" }
+NBRSD = { bits = { lsb = 30 }, description = "SRAM1 is not secure" }
+C2OPT = { bits = { lsb = 31 }, description = "CPU2 starts from", values = { SRAM = 0, FLASH = 1 } }

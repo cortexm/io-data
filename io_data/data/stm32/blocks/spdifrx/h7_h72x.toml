@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see spdifrx_h7.
+#
+# SPDIFRX of STM32H723, H725, H730, H733 and H735: spdifrx_h7 with output of the symbol
+# clock.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["spdifrx_h7"]
+ref = "RM0468 57.5"
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CR]
+CKSEN = { bits = { lsb = 20 }, description = "Symbol clock is generated" }
+CKSBKPEN = { bits = { lsb = 21 }, description = "Backup symbol clock is generated, only with CKSEN" }

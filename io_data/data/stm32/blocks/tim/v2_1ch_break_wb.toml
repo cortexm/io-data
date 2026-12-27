@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32WB55_CM4 and STM32WL5x_CM4 and from CMSIS headers of
+# STM32WB and STM32WL of STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM16 and TIM17 of STM32WB (not WB10, WB15 and WB1M) and STM32WL: tim_v2_1ch_break with
+# options of L4 (OR1) and with AF1 of H7 instead of OR2, with a bidirectional break input,
+# without its filter (BKF) and without a break by DFSDM. Features comp and comp2 are the ones
+# of tim_v2_advanced_wb.
+#
+# By RM0434 Rev 16, RM0453 Rev 6 and RM0461 Rev 11, not measured. WB30 and WB50 are only by
+# their headers.
+
+include = ["tim_v2_1ch_break"]
+ref = "RM0434 29.4, RM0453 27.4, RM0461 25.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp", "comp2"]
+OR2 = false
+OR3 = false
+
+[[original]]
+header = ["stm32wb*", "stm32wl*"]
+missing = ["TISEL"]
+
+[[original]]
+svd = ["STM32WL*"]
+extra = ["DIER.COMDE", "BDTR.BKF"]
+
+[original.name]
+"CNT.UIFCPY" = "UIFCPYORRES"
+"BDTR.DTG" = "DT"
+"OR1" = ["TIM16_OR1", "TIM17_OR1"]
+"AF1" = ["TIM16_AF1", "TIM17_AF1"]
+"TISEL" = ["TIM16_TISEL", "TIM17_TISEL"]
+"TISEL.TI1SEL" = "TISEL"
+
+[variants]
+# only in imported chips
+wb50 = ["ch1", "dma", "break", "af", "tisel", "or"]
+wb55 = ["ch1", "dma", "break", "af", "tisel", "or", "comp", "comp2"]
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+
+[AF1]
+BKDFBKE = false
+BKCMP1E = { feature = "comp" }
+BKCMP2E = { feature = "comp2" }
+BKCMP1P = { feature = "comp" }
+BKCMP2P = { feature = "comp2" }

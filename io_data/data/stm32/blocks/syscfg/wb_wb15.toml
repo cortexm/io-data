@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB15_CM4 and STM32WB10_CM4 and from CMSIS headers of STM32WB of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# SYSCFG of STM32WB15, WB1M and WB10: SRAM2B has only 4 KB, and there is no VDD for analog
+# switches. No manual is available, it is only by headers. Not measured.
+#
+# Break of timers is only of TIM1.
+
+include = ["syscfg_wb"]
+features = []
+ref = "stm32wb15xx.h"
+
+[[original]]
+svd = ["STM32WB*"]
+missing = ["C2IMR1.EXTI*IM"]
+extra = ["CFGR1.I2C3_FMP", "SWPR2.P3[6-9]WP", "SWPR2.P[456]?WP", "IMR?.PVM1IM", "C2IMR2.PVM1IM", "C2IMR2.DMA2_CH?_IM"]
+access = { "CFGR2.CLL" = "write-only", "CFGR2.SPL" = "write-only", "CFGR2.PVDL" = "write-only", "CFGR2.ECCL" = "write-only", SWPR = "write-only", SWPR2 = "write-only" }
+name = { "IMR1.EXTI*IM" = "EXIT*IM", "C2IMR1.RTCSTAMPTAMPLSECSSIM" = "RTCSTAMP", "C2IMR1.*IM" = "*", "C2IMR2.DMA1CH?IM" = "DMA1_CH*_IM", "C2IMR2.DMA2CH?IM" = "DMA2_CH*_IM", "C2IMR2.DMAMUX1IM" = "DMAM_UX1_IM" }
+
+[[original]]
+header = ["stm32wb*"]
+name = { SWPR = "SWPR1", "SWPR.P*WP" = "PAGE*", "SWPR2.P*WP" = "PAGE*" }
+bits = { "EXTICR3.EXTI11" = { width = 4 } }
+
+[variants]
+# only in imported chips
+wb1x = []
+
+[CFGR1]
+ANASWVDD = false
+
+[SWPR2]
+PxWP = { bits = { count = 4 } }
+
+[IMR2]
+PVM1IM = false
+
+[C2IMR2]
+PVM1IM = false

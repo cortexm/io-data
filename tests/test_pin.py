@@ -108,11 +108,28 @@ class TestParse(unittest.TestCase):
                 ({'PA1': {'EVENTOUT': '1'}}, 'number of alternate'),
                 ({'PA1': {'EVENTOUT': []}}, 'number of alternate'),
                 ({'PA1': {'EVENTOUT': ['A=B', 1]}}, 'number of alternate'),
+                ({'PA1': {'EVENTOUT': [1]}}, 'number of alternate'),
+                ({'PA1': {'EVENTOUT': [1, 16]}}, 'number of alternate'),
+                ({'PA1': {'EVENTOUT': [12, 1]}}, 'must be sorted'),
+                ({'PA1': {'EVENTOUT': [1, 1]}}, 'must be sorted'),
                 ({'PA1': {'swdio': 1}}, 'not a known attribute'),
                 ({'PA1': 5}, 'table expected')):
             with self.subTest(table), self.assertRaisesRegex(
                     _reader.DataError, message):
                 _parse({}, {}, table=table)
+
+    def test_more_numbers(self):
+        """One function at two numbers of the same pin"""
+        peripherals = _peripherals('GPIOA', 'TIM1')
+        table = {'PA6': {'TIM1_BKIN': [1, 12]}}
+        pins = _parse({}, peripherals, table=table)
+        self.assertEqual(pins, {'PA6': {'TIM1_BKIN': (1, 12)}})
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            _cli._print_pins(types.SimpleNamespace(pins=pins))
+        self.assertIn('PA6: TIM1_BKIN=1/12\n', output.getvalue())
+        with self.assertRaisesRegex(_reader.DataError, 'GPIOA has no AFRL'):
+            _parse({}, _peripherals('TIM1', GPIOA=((), ('AFRH',))), table=table)
 
     def test_remap(self):
         """Functions of F1 are moved by fields of AFIO, not by numbers"""
@@ -329,6 +346,14 @@ class TestData(unittest.TestCase):
                 # DS12110 table 10
                 ('STM32H743', 'PC3', 'PWR_CSLEEP', 0),
                 ('STM32H743', 'PG12', 'SPDIFRX_IN2', 8),
+                # DS13195 table 14, CubeMX counts these inputs in two ways
+                ('STM32H7A3xx', 'PG12', 'SPDIFRX_IN2', 8),
+                # DS13313 table 8, CubeMX has another name of the signal
+                ('STM32H723', 'PC2', 'USB1_OTG_HS_ULPI_DIR', 10),
+                # DS11929 table 18 and DS13293
+                ('STM32WB55', 'PA6', 'TIM1_BKIN', (1, 12)),
+                ('STM32WL55_CM4', 'PB12', 'TIM1_BKIN', (1, 3)),
+                ('STM32WL55_CM0P', 'PB12', 'TIM1_BKIN', (1, 3)),
                 # DS10198 table 18
                 ('STM32L476', 'PB12', 'SWPMI1_IO', 12),
                 # DS10002 table 9

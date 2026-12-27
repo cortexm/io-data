@@ -1,0 +1,234 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32H735 of STMicroelectronics (Apache-2.0),
+# changed: see rcc_h7, reset values of LPENR registers are from the manual.
+#
+# RCC of STM32H723, H725, H730, H733 and H735: rcc_h7 without JPEG, QUADSPI, SAI2, SAI3,
+# HRTIM, the second USB, GPIOI and SRAM3, with OCTOSPI, OTFDEC, PSSI, FMAC, CORDIC, DTS,
+# TIM23, TIM24, UART9, USART10, I2C5 and FDCAN3. DFSDM1 is at bit 30 of APB2 registers.
+#
+# CRYP, HASH and OTFDEC are only in H730, H733 and H735 (RM0468 table 1). Reset values of
+# LPENR registers have bits of all of them, the manual doesn't say what they are in H723
+# and H725.
+#
+# Bits of OCTOSPI are OSPI* as in L4+ and in headers, RM0468 has OCTOSPI*, OCTO* and IOMNGR*.
+# OTFDEC1* and OTFDEC2* are as in headers, RM0468 has OTFD1* and OTFD2*.
+#
+# RM0468 has 1 as the reset value of CR, without ready flags. The one here is measured on
+# H743, whose manual has the same one.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["rcc_h7"]
+features = []
+ref = "RM0468 8.7"
+# only in revision Y of H743
+ICSCR = false
+
+[[original]]
+svd = ["STM32H7[23]?"]
+extra = ["C1_*"]
+reset_value = { CR = 0x83, CRRCR = 0, APB4ENR = 0, AHB3LPENR = 0, AHB1LPENR = 0, AHB4LPENR = 0, APB3LPENR = 0, APB1LLPENR = 0, APB1HLPENR = 0, APB2LPENR = 0, APB4LPENR = 0 }
+access = { CR = "read-write", CFGR = "read-write", CIFR = "read-write", BDCR = "read-write", CSR = "read-write", RSR = "read-write" }
+
+[original.name]
+"C*R.HSI48*" = "RC48*"
+"CFGR.MCO?SEL" = "MCO*"
+"D2CCIP2R.I2C1235SEL" = "I2C123SEL"
+"CIFR.CSIRDYF" = "CSIRDY"
+"CICR.CSIRDYC" = "HSE_READY_INTERRUPT_CLEAR"
+"AHB3LPENR.OSPIMLPEN" = "IOMNGRLPEN"
+"AHB3LPENR.OSPI?LPEN" = "OCTO*LPEN"
+"AHB3*.OSPIM*" = "IOMNGR*"
+"AHB3*.OSPI?*" = "OCTOSPI*"
+"AHB3*.OTFDEC?*" = "OTFD*"
+"AHB3LPENR.FLITFLPEN" = "FLASHLPEN"
+"AHB3LPENR.D1DTCM1LPEN" = "DTCM1LPEN"
+"AHB2*.DCMI*" = "DCMI_PSSI*"
+"AHB2*.CRYP*" = "CRYPT*"
+"AHB4*.BKPSRAM*" = "BKPRAM*"
+"APB1LRSTR.UART[78]RST" = "USART*RST"
+"APB1LLPENR.UART[78]LPEN" = "USART*LPEN"
+
+[[original]]
+header = ["stm32h72*", "stm32h73*"]
+missing = ["AHB3RSTR.CPURST"]
+
+[original.name]
+"CR.HSECSSON" = "CSSHSEON"
+"CFGR.MCO?SEL" = "MCO*"
+"PLL?DIVR.DIV*" = "*"
+"D2CCIP1R.SPDIFRXSEL" = "SPDIFSEL"
+"D2CCIP1R.SWPMISEL" = "SWPSEL"
+"D2CCIP2R.USART234578SEL" = "USART28SEL"
+"CI[FC]R.PLL1RDY*" = "PLLRDY*"
+"BDCR.BDRST" = "VSWRST"
+"AHB1RSTR.USB1OTGRST" = "USB1OTGHSRST"
+"AHB2*.DCMI*" = "DCMI_PSSI*"
+"AHB3*.OSPIM*" = "IOMNGR*"
+"AHB3LPENR.FLITFLPEN" = "FLASHLPEN"
+"AHB3LPENR.D1DTCM1LPEN" = "DTCM1LPEN"
+"AHB4*.BKPSRAM*" = "BKPRAM*"
+"D3AMR.BKPSRAM*" = "BKPRAM*"
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CFGR]
+HRTIMSEL = false
+
+[D1CCIPR]
+QSPISEL = false
+OCTOSPISEL = { bits = { lsb = 4, width = 2 }, peripheral = ["OCTOSPI1", "OCTOSPI2"], values = { HCLK3 = 0, PLL1_Q = 1, PLL2_R = 2, PER = 3 } }
+
+[D2CCIP1R]
+SAI23SEL = false
+FDCANSEL = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3", "FDCAN_CCU"] }
+
+[D2CCIP2R]
+USART16SEL = false
+USART16910SEL = { bits = { lsb = 3, width = 3 }, peripheral = ["USART1", "USART6", "UART9", "USART10"], values = { PCLK2 = 0, PLL2_Q = 1, PLL3_Q = 2, HSI = 3, CSI = 4, LSE = 5 } }
+I2C123SEL = false
+I2C1235SEL = { bits = { lsb = 12, width = 2 }, peripheral = ["I2C1", "I2C2", "I2C3", "I2C5"], values = { PCLK1 = 0, PLL3_R = 1, HSI = 2, CSI = 3 } }
+USBSEL = { peripheral = "USB1_OTG_HS" }
+
+[D3CCIPR]
+SAI4ASEL = { values = { SPDIFRX_SYMB = { value = 5, description = "Symbol clock of SPDIFRX" } } }
+SAI4BSEL = { values = { SPDIFRX_SYMB = { value = 5, description = "Symbol clock of SPDIFRX" } } }
+SPI6SEL = { values = { I2S_CKIN = 6 } }
+
+[AHB3RSTR]
+JPGDECRST = false
+QSPIRST = false
+OSPI1RST = { bits = { lsb = 14 }, peripheral = ["OCTOSPI1", "DLYB_OCTOSPI1"] }
+OSPI2RST = { bits = { lsb = 19 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OSPIMRST = { bits = { lsb = 21 }, peripheral = "OCTOSPIM" }
+OTFDEC1RST = { bits = { lsb = 22 }, peripheral = "OTFDEC1", description = "The key loaded by the secure boot is lost" }
+OTFDEC2RST = { bits = { lsb = 23 }, peripheral = "OTFDEC2", description = "The key loaded by the secure boot is lost" }
+CPURST = { ref = "RM0468 8.7.27", write_action = "oneToSet" }
+
+[AHB1RSTR]
+USB2OTGRST = false
+
+[AHB2RSTR]
+DCMIRST = { peripheral = ["DCMI", "PSSI"] }
+FMACRST = { bits = { lsb = 16 }, peripheral = "FMAC" }
+CORDICRST = { bits = { lsb = 17 }, peripheral = "CORDIC" }
+
+[AHB4RSTR]
+GPIOIRST = false
+
+[APB1LRSTR]
+I2C5RST = { bits = { lsb = 25 }, peripheral = "I2C5" }
+
+[APB1HRSTR]
+FDCANRST = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3", "FDCAN_CCU"] }
+TIM23RST = { bits = { lsb = 24 }, peripheral = "TIM23" }
+TIM24RST = { bits = { lsb = 25 }, peripheral = "TIM24" }
+
+[APB2RSTR]
+UART9RST = { bits = { lsb = 6 }, peripheral = "UART9" }
+USART10RST = { bits = { lsb = 7 }, peripheral = "USART10" }
+SAI2RST = false
+SAI3RST = false
+DFSDM1RST = { bits = { lsb = 30 } }
+HRTIM1RST = false
+
+[APB4RSTR]
+DTSRST = { bits = { lsb = 26 }, peripheral = "DTS" }
+
+[D3AMR]
+DTSAMEN = { bits = { lsb = 26 }, peripheral = "DTS" }
+
+[AHB3ENR]
+JPGDECEN = false
+QSPIEN = false
+OSPI1EN = { bits = { lsb = 14 }, peripheral = ["OCTOSPI1", "DLYB_OCTOSPI1"] }
+OSPI2EN = { bits = { lsb = 19 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OSPIMEN = { bits = { lsb = 21 }, peripheral = "OCTOSPIM" }
+OTFDEC1EN = { bits = { lsb = 22 }, peripheral = "OTFDEC1" }
+OTFDEC2EN = { bits = { lsb = 23 }, peripheral = "OTFDEC2" }
+
+[AHB1ENR]
+USB2OTGHSEN = false
+USB2OTGHSULPIEN = false
+
+[AHB2ENR]
+DCMIEN = { peripheral = ["DCMI", "PSSI"] }
+FMACEN = { bits = { lsb = 16 }, peripheral = "FMAC" }
+CORDICEN = { bits = { lsb = 17 }, peripheral = "CORDIC" }
+SRAM3EN = false
+
+[AHB4ENR]
+GPIOIEN = false
+
+[APB1LENR]
+I2C5EN = { bits = { lsb = 25 }, peripheral = "I2C5" }
+
+[APB1HENR]
+FDCANEN = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3", "FDCAN_CCU"] }
+TIM23EN = { bits = { lsb = 24 }, peripheral = "TIM23" }
+TIM24EN = { bits = { lsb = 25 }, peripheral = "TIM24" }
+
+[APB2ENR]
+UART9EN = { bits = { lsb = 6 }, peripheral = "UART9" }
+USART10EN = { bits = { lsb = 7 }, peripheral = "USART10" }
+SAI2EN = false
+SAI3EN = false
+DFSDM1EN = { bits = { lsb = 30 } }
+HRTIM1EN = false
+
+[APB4ENR]
+DTSEN = { bits = { lsb = 26 }, peripheral = "DTS" }
+
+[AHB3LPENR]
+reset_value = 0xF0E95111
+JPGDECLPEN = false
+QSPILPEN = false
+OSPI1LPEN = { bits = { lsb = 14 }, peripheral = ["OCTOSPI1", "DLYB_OCTOSPI1"] }
+OSPI2LPEN = { bits = { lsb = 19 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OSPIMLPEN = { bits = { lsb = 21 }, peripheral = "OCTOSPIM" }
+OTFDEC1LPEN = { bits = { lsb = 22 }, peripheral = "OTFDEC1" }
+OTFDEC2LPEN = { bits = { lsb = 23 }, peripheral = "OTFDEC2" }
+
+[AHB1LPENR]
+reset_value = 0x06038023
+USB2OTGHSLPEN = false
+USB2OTGHSULPILPEN = false
+
+[AHB2LPENR]
+reset_value = 0x60030271
+DCMILPEN = { peripheral = ["DCMI", "PSSI"] }
+FMACLPEN = { bits = { lsb = 16 }, peripheral = "FMAC" }
+CORDICLPEN = { bits = { lsb = 17 }, peripheral = "CORDIC" }
+SRAM3LPEN = false
+
+[AHB4LPENR]
+reset_value = 0x312806FF
+GPIOILPEN = false
+
+[APB3LPENR]
+reset_value = 0x00000048
+
+[APB1LLPENR]
+reset_value = 0xEAFFC3FF
+I2C5LPEN = { bits = { lsb = 25 }, peripheral = "I2C5" }
+
+[APB1HLPENR]
+reset_value = 0x03000136
+FDCANLPEN = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3", "FDCAN_CCU"] }
+TIM23LPEN = { bits = { lsb = 24 }, peripheral = "TIM23" }
+TIM24LPEN = { bits = { lsb = 25 }, peripheral = "TIM24" }
+
+[APB2LPENR]
+reset_value = 0x405730F3
+UART9LPEN = { bits = { lsb = 6 }, peripheral = "UART9" }
+USART10LPEN = { bits = { lsb = 7 }, peripheral = "USART10" }
+SAI2LPEN = false
+SAI3LPEN = false
+DFSDM1LPEN = { bits = { lsb = 30 } }
+HRTIM1LPEN = false
+
+[APB4LPENR]
+DTSLPEN = { bits = { lsb = 26 }, peripheral = "DTS" }

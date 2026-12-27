@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see crs_h7.
+#
+# CRS of STM32H723, H725, H730, H733 and H735: crs_h7 with a pin as a source of
+# synchronization instead of the second USB.
+#
+# By RM0468 Rev 3, not measured.
+
+include = ["crs_h7"]
+ref = "RM0468 9.8"
+
+[variants]
+# only in imported chips
+h72x = []
+
+[CFGR.SYNCSRC.values]
+USB2_SOF = false
+GPIO = { value = 0, description = "Pin CRS_SYNC" }

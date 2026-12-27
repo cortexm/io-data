@@ -1,0 +1,269 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB*_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: arrays, names fixed, descriptions are ours.
+#
+# EXTI of STM32WB (not of WB0 and WBA). Edges and flags are shared by both cores, masks are for
+# each core: IMR1 for CPU1 (Cortex-M4), C2IMR1 for CPU2 (Cortex-M0+). Ports of lines are in
+# SYSCFG.EXTICRx.
+#
+# Configurable lines have an edge, a software trigger and a pending bit (RM0434 table 74):
+#   0 to 15 pins, 16 PVD, 17 alarms of RTC, 18 tamper, timestamp and failure of LSE, 19 wake up
+#   timer of RTC, 20 COMP1, 21 COMP2, 31 PVM1 (USB), 33 PVM3 (VDDA), 40 SEV of CPU2, 41 SEV of CPU1
+# Direct ones have only masks, their interrupt is enabled after reset, the flag is in the
+# peripheral:
+#   22 I2C1, 23 I2C3, 24 USART1, 25 LPUART1, 28 USB, 29 LPTIM1, 30 LPTIM2, 36 IPCC of CPU1, 37 IPCC
+#   of CPU2, 38 HSEM of CPU1, 39 HSEM of CPU2, 42 flash, 43 LCD, 44 failure of HSE, 45 BLE,
+#   46 802.15.4, 48 request of a debugger for power up
+#
+# IMR1 and IMR2 have in the manual also bits of lines 26, 27, 32, 34, 35 and 47, which are
+# reserved in its table 74 and not in headers, so they aren't here.
+#
+# The manual is only for WB55 and WB35, lines of other MCUs are by HAL and LL drivers. Header of
+# WB10 has also lines 25 and 31, drivers don't. WB15 and WB1M have line 31 in both, but no PVM1 in
+# PWR and SYSCFG, so it probably does nothing.
+#
+# By RM0434 Rev 16, not measured.
+
+description = "Extended interrupts and events"
+# comp1: lines 20, 25 and 31, not in WB50, WB30 and WB10
+# comp2: lines 21, 23 and 28, only WB55, WB5M and WB35
+# lcd: line 43, only WB55 and WB5M
+# r802: line 46, not in WB1x
+features = ["comp1", "comp2", "lcd", "r802"]
+ref = "RM0434 16.6"
+
+# fields for more lines together, some files have also registers with description of the IP
+[[original]]
+svd = ["STM32WB55*", "STM32WB35*", "STM32WB50*", "STM32WB30*"]
+extra = ["HWCFGR?", "VERR", "IPIDR", "SIDR", "*IMR2.IM", "*.*_31"]
+missing = ["?TSR?.?T*", "SWIER?.SWI*", "PR?.PIF*", "*IMR?.IM*", "*EMR?.EM*"]
+
+[original.name]
+IMR1 = "C1IMR1"
+IMR2 = "C1IMR2"
+EMR1 = "C1EMR1"
+EMR2 = "C1EMR2"
+"RTSR1.RT0" = "RT"
+"FTSR1.FT0" = "FT"
+"SWIER1.SWI0" = "SWI"
+"PR1.PIF0" = "PIF"
+"RTSR1.RT31" = "RT_31"
+"FTSR1.FT31" = "FT_31"
+"SWIER1.SWI31" = "SWI_31"
+"PR1.PIF31" = "PIF_31"
+"RTSR2.RT40" = "RT40_41"
+"FTSR2.FT40" = "FT40_41"
+"SWIER2.SWI40" = "SWI40_41"
+"PR2.PIF40" = "PIF40_41"
+"*IMR1.IM0" = "IM"
+"*EMR1.EM0" = "EM0_15"
+"*EMR1.EM17" = "EM17_21"
+"*EMR2.EM40" = "EM"
+
+[original.width]
+"?TSR1.?T0" = 22
+"SWIER1.SWI0" = 22
+"PR1.PIF0" = 22
+"?TSR2.?T40" = 2
+"SWIER2.SWI40" = 2
+"PR2.PIF40" = 2
+"*IMR1.IM0" = 32
+"*EMR1.EM0" = 16
+"*EMR1.EM17" = 5
+"*EMR2.EM40" = 2
+
+[[original]]
+svd = ["STM32WB15*", "STM32WB10*"]
+missing = ["?TSR1.?T*", "SWIER1.SWI*", "PR1.PIF*", "*IMR?.IM*", "*EMR?.EM*"]
+
+[original.name]
+"RTSR1.RT0" = "RT"
+"FTSR1.FT0" = "FT"
+"SWIER1.SWI0" = "SWI"
+"PR1.PIF0" = "PIF"
+"*IMR1.IM0" = "IM"
+"*IMR2.IM33" = "IM"
+"*EMR1.EM0" = "EM0_15"
+"*EMR1.EM17" = "EM17_20"
+"*EMR2.EM40" = "EM"
+
+[original.width]
+"?TSR1.?T0" = 21
+"SWIER1.SWI0" = 21
+"PR1.PIF0" = 21
+"*IMR1.IM0" = 32
+"*IMR2.IM33" = 17
+"*EMR1.EM0" = 16
+"*EMR1.EM17" = 4
+"*EMR2.EM40" = 2
+
+# masks of all lines together, without line 21
+[[original]]
+header = ["stm32wb*"]
+extra = ["RTSR?.RT", "FTSR?.FT", "SWIER?.SWI", "PR?.PIF"]
+mask = ["RTSR2.RT", "FTSR2.FT", "SWIER2.SWI", "PR2.PIF"]
+
+# line 31 has two names
+[[original]]
+header = ["stm32wb10xx", "stm32wb50xx", "stm32wb30xx"]
+extra = ["*.*25", "*.*31", "*.*_22"]
+
+[variants]
+# only in imported chips
+# WB55 and WB5M
+wb55 = ["comp1", "comp2", "lcd", "r802"]
+wb35 = ["comp1", "comp2", "r802"]
+# WB50 and WB30
+wb50 = ["r802"]
+# WB15 and WB1M
+wb15 = ["comp1"]
+wb10 = []
+
+[RTSR1]
+description = "Rising edge of lines 0 to 31"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 20 } }
+RT20 = { bits = { lsb = 20 }, feature = "comp1" }
+RT21 = { bits = { lsb = 21 }, feature = "comp2" }
+RT31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[FTSR1]
+description = "Falling edge of lines 0 to 31"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 20 } }
+FT20 = { bits = { lsb = 20 }, feature = "comp1" }
+FT21 = { bits = { lsb = 21 }, feature = "comp2" }
+FT31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[SWIER1]
+description = "Software trigger of lines 0 to 31, by writing 1, always read as 0"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 20 } }
+SWI20 = { bits = { lsb = 20 }, feature = "comp1" }
+SWI21 = { bits = { lsb = 21 }, feature = "comp2" }
+SWI31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[PR1]
+description = "Pending lines 0 to 31, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 20 } }
+PIF20 = { bits = { lsb = 20 }, feature = "comp1" }
+PIF21 = { bits = { lsb = 21 }, feature = "comp2" }
+PIF31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[RTSR2]
+description = "Rising edge of lines 33 to 41"
+address_offset = 0x20
+RT33 = { bits = { lsb = 1 } }
+RT40 = { bits = { lsb = 8 } }
+RT41 = { bits = { lsb = 9 } }
+
+[FTSR2]
+description = "Falling edge of lines 33 to 41"
+address_offset = 0x24
+FT33 = { bits = { lsb = 1 } }
+FT40 = { bits = { lsb = 8 } }
+FT41 = { bits = { lsb = 9 } }
+
+[SWIER2]
+description = "Software trigger of lines 33 to 41, by writing 1, always read as 0"
+address_offset = 0x28
+SWI33 = { bits = { lsb = 1 } }
+SWI40 = { bits = { lsb = 8 } }
+SWI41 = { bits = { lsb = 9 } }
+
+[PR2]
+description = "Pending lines 33 to 41, cleared by writing 1"
+address_offset = 0x2C
+write_action = "oneToClear"
+PIF33 = { bits = { lsb = 1 } }
+PIF40 = { bits = { lsb = 8 } }
+PIF41 = { bits = { lsb = 9 } }
+
+[IMR1]
+description = "Interrupts and wake up of CPU1 by lines 0 to 31"
+address_offset = 0x80
+reset_value = 0x7FC00000
+IM = { bits = { lsb = 0, count = 31, skip = [20, 21, 23, 25, 26, 27, 28] } }
+IM20 = { bits = { lsb = 20 }, feature = "comp1" }
+IM21 = { bits = { lsb = 21 }, feature = "comp2" }
+IM23 = { bits = { lsb = 23 }, feature = "comp2" }
+IM25 = { bits = { lsb = 25 }, feature = "comp1" }
+IM28 = { bits = { lsb = 28 }, feature = "comp2" }
+IM31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[EMR1]
+description = "Events of CPU1 by lines 0 to 21"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 20, skip = [16] } }
+EM20 = { bits = { lsb = 20 }, feature = "comp1" }
+EM21 = { bits = { lsb = 21 }, feature = "comp2" }
+
+[IMR2]
+description = "Interrupts and wake up of CPU1 by lines 33 to 48"
+address_offset = 0x90
+reset_value = 0x0001FCFD
+IM33 = { bits = { lsb = 1 } }
+IM36 = { bits = { lsb = 4 } }
+IM37 = { bits = { lsb = 5 }, description = "Must be 0, line of CPU2" }
+IM38 = { bits = { lsb = 6 } }
+IM39 = { bits = { lsb = 7 }, description = "Must be 0, line of CPU2" }
+IM40 = { bits = { lsb = 8 } }
+IM41 = { bits = { lsb = 9 }, description = "Must be 0, line of CPU2" }
+IM42 = { bits = { lsb = 10 } }
+IM43 = { bits = { lsb = 11 }, feature = "lcd" }
+IM44 = { bits = { lsb = 12 } }
+IM45 = { bits = { lsb = 13 }, description = "Must be 0, line of CPU2" }
+IM46 = { bits = { lsb = 14 }, feature = "r802", description = "Must be 0, line of CPU2" }
+IM48 = { bits = { lsb = 16 } }
+
+[EMR2]
+description = "Events of CPU1 by lines 40 and 41"
+address_offset = 0x94
+EM40 = { bits = { lsb = 8 } }
+EM41 = { bits = { lsb = 9 }, description = "Must be 0, line of CPU2" }
+
+[C2IMR1]
+description = "Interrupts and wake up of CPU2 by lines 0 to 31"
+address_offset = 0xC0
+reset_value = 0x7FC00000
+IM = { bits = { lsb = 0, count = 31, skip = [20, 21, 23, 25, 26, 27, 28] } }
+IM20 = { bits = { lsb = 20 }, feature = "comp1" }
+IM21 = { bits = { lsb = 21 }, feature = "comp2" }
+IM23 = { bits = { lsb = 23 }, feature = "comp2" }
+IM25 = { bits = { lsb = 25 }, feature = "comp1" }
+IM28 = { bits = { lsb = 28 }, feature = "comp2" }
+IM31 = { bits = { lsb = 31 }, feature = "comp1" }
+
+[C2EMR1]
+description = "Events of CPU2 by lines 0 to 21"
+address_offset = 0xC4
+EM = { bits = { lsb = 0, count = 20, skip = [16] } }
+EM20 = { bits = { lsb = 20 }, feature = "comp1" }
+EM21 = { bits = { lsb = 21 }, feature = "comp2" }
+
+[C2IMR2]
+description = "Interrupts and wake up of CPU2 by lines 33 to 48"
+address_offset = 0xD0
+reset_value = 0x0001FCFD
+IM33 = { bits = { lsb = 1 } }
+IM36 = { bits = { lsb = 4 }, description = "Must be 0, line of CPU1" }
+IM37 = { bits = { lsb = 5 } }
+IM38 = { bits = { lsb = 6 }, description = "Must be 0, line of CPU1" }
+IM39 = { bits = { lsb = 7 } }
+IM40 = { bits = { lsb = 8 }, description = "Must be 0, line of CPU1" }
+IM41 = { bits = { lsb = 9 } }
+IM42 = { bits = { lsb = 10 } }
+IM43 = { bits = { lsb = 11 }, feature = "lcd" }
+IM44 = { bits = { lsb = 12 } }
+IM45 = { bits = { lsb = 13 } }
+IM46 = { bits = { lsb = 14 }, feature = "r802" }
+IM48 = { bits = { lsb = 16 } }
+
+[C2EMR2]
+description = "Events of CPU2 by lines 40 and 41"
+address_offset = 0xD4
+EM40 = { bits = { lsb = 8 }, description = "Must be 0, line of CPU1" }
+EM41 = { bits = { lsb = 9 } }

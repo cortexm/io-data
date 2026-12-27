@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h7b3xx of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# GFXMMU of STM32H7A3, H7B0 and H7B3: gfxmmu_v1 with a cache.
+#
+# By RM0455 Rev 13, not measured.
+
+include = ["gfxmmu_v1"]
+ref = "RM0455 21.5"
+
+[[original]]
+header = ["stm32h7a3xx*", "stm32h7b0xx*", "stm32h7b3xx*"]
+name = { "CR.BM192" = "192BM" }
+
+[variants]
+# only in imported chips
+h7a3 = []
+
+[CR]
+CE = { bits = { lsb = 7 }, description = "Cache" }
+CL = { bits = { lsb = 8 }, description = "Cache is only for the buffer selected by CLB" }
+CLB = { bits = { lsb = 9, width = 2 }, description = "Number of the buffer for CL" }
+FC = { bits = { lsb = 11 }, description = "Cache also what isn't cacheable by MPU, only with CE and CL" }
+PD = { bits = { lsb = 12 }, description = "Turn off prefetch of the cache" }
+OC = { bits = { lsb = 16 }, description = "Accesses of the cache are cacheable" }
+OB = { bits = { lsb = 17 }, description = "Accesses of the cache are bufferable" }
+
+[CCR]
+description = "Maintenance of the cache"
+address_offset = 0x0C
+write_action = "oneToSet"
+FF = { bits = { lsb = 0 }, description = "Write changed lines to the memory, cleared when it is done" }
+FI = { bits = { lsb = 1 }, description = "Invalidate the cache, cleared when it is done" }

@@ -41,7 +41,7 @@ _REMAP = 'AFIO'
 # functions which don't belong to any peripheral of the vendor
 _SYSTEM = re.compile(
     r'SWDIO|SWCLK|JTMS|JTCK|JTDI|JTDO|NJTRST|TRACE(SWO|CLK|D[0-3])|TRG(IN|OUT|IO)'
-    r'|EVENTOUT|IR_OUT')
+    r'|EVENTOUT|IR_OUT|RF_\w+')
 # functions with another name than their peripheral, more of them can have it
 _OWNERS = (
     (re.compile(r'I2S(\d)_\w+'), (r'SPI\1',)),
@@ -87,11 +87,19 @@ def owner(function, peripherals):
 
 
 def _selection(item, where):
-    """What selects a function: number, None, or a tuple of texts with settings"""
+    """What selects a function: number, None, or a tuple of texts with settings
+
+    It is a tuple of numbers when the pin has the function at more of them.
+    """
     if item is True:
         return None
     if type(item) is int and 0 <= item < _NUMBERS:
         return item
+    if isinstance(item, list) and len(item) > 1 and all(
+            type(number) is int and 0 <= number < _NUMBERS for number in item):
+        if item != sorted(set(item)):
+            raise DataError(f"{where}: numbers must be sorted, each only once")
+        return tuple(item)
     items = [item] if isinstance(item, str) else item
     if isinstance(items, list) and items and all(
             isinstance(value, str) and '=' in value for value in items):
@@ -154,9 +162,10 @@ def _check_number(pin, function, number, port, where):
 
 
 def parse_pins(attributes, load, peripherals, incomplete, where):
-    """Pins of a chip: dict {pin: {function: number, None or settings}}
+    """Pins of a chip: dict {pin: {function: number, None, numbers or settings}}
 
-    Settings are a tuple of possibilities, each of them is a tuple of Setting. Load
+    Numbers are a tuple, any of them can be used. Settings are a tuple of
+    possibilities, each of them is a tuple of Setting. Load
     returns the shared table by its name. Incomplete chip has also functions of
     peripherals which aren't described yet.
     """
@@ -175,7 +184,7 @@ def parse_pins(attributes, load, peripherals, incomplete, where):
             function: number for function, number in functions.items()
             if incomplete or owner(function, peripherals) is not None}
         for function, number in result[pin].items():
-            if isinstance(number, tuple):
+            if isinstance(number, tuple) and isinstance(number[0], str):
                 result[pin][function] = tuple(
                     settings(
                         peripherals, _REMAP, item, f"{where}: {pin}.{function}")

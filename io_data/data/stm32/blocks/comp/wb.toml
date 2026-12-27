@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32WB55_CM4 and from CMSIS headers of STM32WB of
+# STMicroelectronics (Apache-2.0), changed: see comp_l4.
+#
+# Comparators of STM32WB: as comp_l4, with more inputs (INMESEL) and without DAC. WB15 and
+# WB1M have only COMP1, WB10, WB30 and WB50 none.
+#
+# PC4 and PC5 are only in packages of WB55 (RM0434 tables 108 and 109).
+#
+# By RM0434 Rev 16, not measured. WB15 is only by its header and the LL driver.
+
+include = ["comp_l4"]
+# comp2: the second comparator
+features = ["comp2"]
+ref = "RM0434 21.6"
+
+[[original]]
+svd = ["STM32WB*"]
+name = { "COMP1_CSR.*" = "COMP1_*", "COMP2_CSR.*" = "COMP2_*" }
+extra = ["COMP2_CSR"]
+
+[variants]
+# only in imported chips
+wb15 = []
+wb55 = ["comp2"]
+
+[COMP1_CSR]
+INMESEL = { bits = { lsb = 25, width = 2 }, description = "Pin of INM2", values = { INM2_1 = { value = 0, description = "PC4" }, INM2_2 = { value = 1, description = "PA0" }, INM2_3 = { value = 2, description = "PA4" }, INM2_4 = { value = 3, description = "PA5" } } }
+
+[COMP1_CSR.INMSEL.values]
+DAC1 = false
+DAC2 = false
+INM1 = { value = 6, description = "PA9" }
+INM2 = { value = 7, description = "Selected by INMESEL" }
+
+[COMP1_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP1_CSR.INPSEL.values]
+INP3 = { value = 2, description = "PA1" }
+
+[COMP2_CSR]
+feature = "comp2"
+INMESEL = { bits = { lsb = 25, width = 2 }, description = "Pin of INM2", values = { INM2_1 = { value = 0, description = "PB7" }, INM2_2 = { value = 1, description = "PA2" }, INM2_3 = { value = 2, description = "PA4" }, INM2_4 = { value = 3, description = "PA5" } } }
+
+[COMP2_CSR.INMSEL.values]
+DAC1 = false
+DAC2 = false
+INM2 = { value = 7, description = "Selected by INMESEL" }
+
+[COMP2_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP2_CSR.INPSEL.values]
+INP3 = { value = 2, description = "PA3" }
+
+[COMP2_CSR.BLANKING.values]
+TIM15_OC1 = false
+TIM1_OC5 = 1
+TIM2_OC3 = 2

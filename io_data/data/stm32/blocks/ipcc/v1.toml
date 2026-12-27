@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB55_CM4 and from CMSIS headers of STM32WB of STMicroelectronics
+# (Apache-2.0), changed: arrays, names fixed, descriptions are ours.
+#
+# IPCC of STM32WB and STM32WL5x, chapters of both manuals are the same. 6 channels in each
+# direction, messages are in a shared RAM. The sender sets a flag of the channel, the receiver
+# clears it.
+#
+# C1 is Cortex-M4 (CPU1), C2 is the other core. Both cores see all registers, each of them
+# should use only its own CR, MR and SCR.
+#
+# Reset value of MR has also reserved bits: text of both manuals and SVD have 0xFFFFFFFF, only
+# register maps leave them empty.
+#
+# SVD files have also ID registers at 0x3F0 to 0x3FC, manuals and headers don't.
+#
+# By RM0434 Rev 16 and RM0453 Rev 6, not measured.
+
+description = "Inter-processor communication controller"
+features = []
+ref = "RM0434 9.4, RM0453 9.4"
+
+[[original]]
+svd = ["STM32WB*", "STM32WL5*"]
+extra = ["HWCFGR", "VERR", "IPIDR", "SIDR"]
+
+[variants]
+# only in imported chips
+wb = []
+
+[C1CR]
+description = "Interrupts of processor 1"
+address_offset = 0x00
+RXOIE = { bits = { lsb = 0 }, description = "Interrupt by an occupied receive channel" }
+TXFIE = { bits = { lsb = 16 }, description = "Interrupt by a free transmit channel" }
+
+[C1MR]
+description = "Masks of interrupts of processor 1, 1 is masked"
+address_offset = 0x04
+reset_value = 0xFFFFFFFF
+CHxOM = { bits = { lsb = 0, count = 6, first = 1 }, description = "Receive channel x is occupied, C2TOC1SR.CHxF is 1" }
+CHxFM = { bits = { lsb = 16, count = 6, first = 1 }, description = "Transmit channel x is free, C1TOC2SR.CHxF is 0" }
+
+# rw in manuals, but always read as 0
+[C1SCR]
+description = "Change of flags by processor 1, by writing 1"
+address_offset = 0x08
+access = "write-only"
+original = [{ svd = ["STM32WL5*"], access = "read-write" }]
+CHxC = { bits = { lsb = 0, count = 6, first = 1 }, description = "Free the receive channel x, clear C2TOC1SR.CHxF" }
+CHxS = { bits = { lsb = 16, count = 6, first = 1 }, description = "Occupy the transmit channel x, set C1TOC2SR.CHxF" }
+
+[C1TOC2SR]
+description = "Channels from processor 1 to processor 2"
+address_offset = 0x0C
+access = "read-only"
+original = [{ svd = ["STM32WB*"], name = "C1TO2SR" }, { svd = ["STM32WL5*"], name = "IC1TOC2SR" }]
+CHxF = { bits = { lsb = 0, count = 6, first = 1 }, description = "Channel x is occupied" }
+
+[C2CR]
+description = "Interrupts of processor 2"
+address_offset = 0x10
+RXOIE = { bits = { lsb = 0 }, description = "Interrupt by an occupied receive channel" }
+TXFIE = { bits = { lsb = 16 }, description = "Interrupt by a free transmit channel" }
+
+[C2MR]
+description = "Masks of interrupts of processor 2, 1 is masked"
+address_offset = 0x14
+reset_value = 0xFFFFFFFF
+CHxOM = { bits = { lsb = 0, count = 6, first = 1 }, description = "Receive channel x is occupied, C1TOC2SR.CHxF is 1" }
+CHxFM = { bits = { lsb = 16, count = 6, first = 1 }, description = "Transmit channel x is free, C2TOC1SR.CHxF is 0" }
+
+# rw in manuals, but always read as 0
+[C2SCR]
+description = "Change of flags by processor 2, by writing 1"
+address_offset = 0x18
+access = "write-only"
+original = [{ svd = ["STM32WL5*"], access = "read-write" }]
+CHxC = { bits = { lsb = 0, count = 6, first = 1 }, description = "Free the receive channel x, clear C1TOC2SR.CHxF" }
+CHxS = { bits = { lsb = 16, count = 6, first = 1 }, description = "Occupy the transmit channel x, set C2TOC1SR.CHxF" }
+
+[C2TOC1SR]
+description = "Channels from processor 2 to processor 1"
+address_offset = 0x1C
+access = "read-only"
+CHxF = { bits = { lsb = 0, count = 6, first = 1 }, description = "Channel x is occupied" }
