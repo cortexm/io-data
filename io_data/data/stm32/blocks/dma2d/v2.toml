@@ -1,0 +1,384 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E5 and STM32H5F5 and from their CMSIS headers of STMicroelectronics
+# (Apache-2.0), changed: arrays, missing fields, constants and descriptions are ours.
+#
+# Chrom-ART2 of STM32H5E4, H5E5, H5F4 and H5F5. Another generation than dma2d_h7: registers have
+# other addresses and there are command lists, scaling, rotation (tile buffer), stencil buffer and
+# flags shared by software and command lists. Color tables are the same.
+#
+# Most registers can be written only when neither a transfer nor a command list runs.
+#
+# By RM0517 Rev 1, not measured.
+
+description = "Copying and conversion of images (Chrom-ART2)"
+features = []
+ref = "RM0517 17.5"
+
+# The header has colors of OCOLR for each format of pixel, as the one of STM32H743, and wrong masks of
+# them and of color tables
+[[original]]
+header = ["stm32h5*"]
+missing = ["?GCLUT*.GREEN", "?GCLUT*.RED", "?GCLUT*.ALPHA"]
+extra = ["OCOLR.*_[2-4]", "VERR", "IPIDR", "SIDR"]
+mask = ["OCOLR.*_[23]", "?GCLUT*.*"]
+
+[original.name]
+"OCOLR.*" = "*_1"
+"IFCR.CCAEIF" = "CAECIF"
+"IFCR.CRBCIF" = "RBCIE"
+"IFCR.CRBEIF" = "RBEIE"
+"IFCR.CCLSIF" = "CLSIE"
+"IFCR.CCLEIF" = "CLEIE"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[CR]
+description = "Control of one transfer"
+address_offset = 0x000
+START = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start, cleared by hardware at the end" }
+SUSP = { bits = { lsb = 1 }, description = "Suspend" }
+ABORT = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Abort, cleared by hardware" }
+LOM = { bits = { lsb = 6 }, description = "Unit of line offsets", values = { PIXELS = 0, BYTES = 1 } }
+
+[CR.MODE]
+description = "Mode"
+bits = { lsb = 16, width = 3 }
+
+[CR.MODE.values]
+M2M = { value = 0, description = "Copy of foreground" }
+M2M_PFC = { value = 1, description = "Copy of foreground with conversion of format" }
+M2M_BLEND = { value = 2, description = "Blending of foreground and background" }
+R2M = { value = 3, description = "Fill by OCOLR" }
+M2M_BLEND_FG = { value = 4, description = "Blending of background with foreground of fixed color" }
+M2M_BLEND_BG = { value = 5, description = "Blending of foreground with background of fixed color" }
+
+[ISR]
+description = "Flags"
+address_offset = 0x010
+access = "read-only"
+TEIF = { bits = { lsb = 0 }, description = "Transfer error" }
+TCIF = { bits = { lsb = 1 }, description = "Transfer complete" }
+TWIF = { bits = { lsb = 2 }, description = "Line LWR is transferred" }
+CAEIF = { bits = { lsb = 3 }, description = "CPU accessed color table while it was loading or in use" }
+CTCIF = { bits = { lsb = 4 }, description = "Color table is loaded" }
+CEIF = { bits = { lsb = 5 }, description = "Wrong configuration" }
+RBCIF = { bits = { lsb = 8 }, description = "Ring buffer is done" }
+RBEIF = { bits = { lsb = 9 }, description = "Error of ring buffer" }
+CLSIF = { bits = { lsb = 12 }, description = "Command list is suspended" }
+CLEIF = { bits = { lsb = 13 }, description = "Error of command list, by CLSR" }
+GPFxIF = { bits = { lsb = 16, count = 4 }, description = "Edge of general purpose flag x, by GPFCR" }
+
+[IER]
+description = "Interrupts by flags of ISR"
+address_offset = 0x014
+TEIE = { bits = { lsb = 0 } }
+TCIE = { bits = { lsb = 1 } }
+TWIE = { bits = { lsb = 2 } }
+CAEIE = { bits = { lsb = 3 } }
+CTCIE = { bits = { lsb = 4 } }
+CEIE = { bits = { lsb = 5 } }
+RBCIE = { bits = { lsb = 8 } }
+RBEIE = { bits = { lsb = 9 } }
+CLSIE = { bits = { lsb = 12 } }
+CLEIE = { bits = { lsb = 13 } }
+GPFxIE = { bits = { lsb = 16, count = 4 } }
+
+# CGPF0IF is read-only in the manual, others are write-only
+[IFCR]
+description = "Clear flags of ISR, by writing 1"
+address_offset = 0x018
+access = "write-only"
+CTEIF = { bits = { lsb = 0 } }
+CTCIF = { bits = { lsb = 1 }, description = "Clears TCIF" }
+CTWIF = { bits = { lsb = 2 } }
+CCAEIF = { bits = { lsb = 3 } }
+CCTCIF = { bits = { lsb = 4 }, description = "Clears CTCIF" }
+CCEIF = { bits = { lsb = 5 } }
+CRBCIF = { bits = { lsb = 8 } }
+CRBEIF = { bits = { lsb = 9 } }
+CCLSIF = { bits = { lsb = 12 } }
+CCLEIF = { bits = { lsb = 13 } }
+CGPFxIF = { bits = { lsb = 16, count = 4 } }
+
+[FGMAR]
+description = "Address of foreground"
+address_offset = 0x040
+MA = { bits = { lsb = 0, width = 32 } }
+
+[FGOR]
+description = "Line offset of foreground"
+address_offset = 0x044
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of CR.LOM" }
+
+[FGMSR]
+description = "Pixels of foreground which are read, but not used"
+address_offset = 0x04C
+HPRE = { bits = { lsb = 0, width = 4 }, description = "Pixels at the beginning of line, only JPEG, A1, A2, A4 and L4" }
+HTRAIL = { bits = { lsb = 8, width = 4 }, description = "Pixels at the end of line, only JPEG, A1, A2, A4 and L4" }
+VPRE = { bits = { lsb = 16, width = 4 }, description = "Lines at the beginning, only JPEG" }
+VTRAIL = { bits = { lsb = 24, width = 4 }, description = "Lines at the end, only JPEG" }
+
+[FGPFCCR]
+description = "Pixel format of foreground"
+address_offset = 0x050
+CM = { bits = { lsb = 0, width = 4 }, description = "Format of pixels, and of the color table when it is loaded", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, L8 = 5, AL44 = 6, AL88 = 7, L4 = 8, A8 = 9, A4 = 10, YCBCR = { value = 11, description = "Blocks from JPEG" }, A2 = 12, A1 = 13, ARGB2222 = 14 } }
+START = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Load color table, cleared by hardware" }
+CS = { bits = { lsb = 8, width = 8 }, description = "Number of colors in table - 1" }
+AM = { bits = { lsb = 16, width = 2 }, description = "Alpha of pixels", values = { KEEP = 0, REPLACE = 1, MULTIPLY = 2 } }
+CSS = { bits = { lsb = 18, width = 2 }, description = "Subsampling of YCbCr", values = { YCBCR444 = 0, YCBCR422 = 1, YCBCR420 = 2 } }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+APOS = { bits = { lsb = 22 }, description = "Position of alpha", values = { FIRST = { value = 0, description = "ARGB" }, LAST = { value = 1, description = "RGBA" } } }
+ALPHA = { bits = { lsb = 24, width = 8 }, description = "Alpha for AM" }
+
+[FGCOLR]
+description = "Color of foreground, for formats A1, A2, A4 and A8 and for fixed color"
+address_offset = 0x054
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+
+[FGCMAR]
+description = "Address of color table of foreground"
+address_offset = 0x058
+MA = { bits = { lsb = 0, width = 32 } }
+
+[BGMAR]
+description = "Address of background"
+address_offset = 0x080
+MA = { bits = { lsb = 0, width = 32 } }
+
+[BGOR]
+description = "Line offset of background"
+address_offset = 0x084
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of CR.LOM" }
+
+[BGMSR]
+description = "Pixels of background which are read, but not used"
+address_offset = 0x08C
+HPRE = { bits = { lsb = 0, width = 4 }, description = "Pixels at the beginning of line, only JPEG, A1, A2, A4 and L4" }
+HTRAIL = { bits = { lsb = 8, width = 4 }, description = "Pixels at the end of line, only JPEG, A1, A2, A4 and L4" }
+VPRE = { bits = { lsb = 16, width = 4 }, description = "Lines at the beginning, only JPEG" }
+VTRAIL = { bits = { lsb = 24, width = 4 }, description = "Lines at the end, only JPEG" }
+
+[BGPFCCR]
+description = "Pixel format of background"
+address_offset = 0x090
+CM = { bits = { lsb = 0, width = 4 }, description = "Format of pixels, and of the color table when it is loaded", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, L8 = 5, AL44 = 6, AL88 = 7, L4 = 8, A8 = 9, A4 = 10, YCBCR = { value = 11, description = "Blocks from JPEG" }, A2 = 12, A1 = 13, ARGB2222 = 14 } }
+START = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Load color table, cleared by hardware" }
+CS = { bits = { lsb = 8, width = 8 }, description = "Number of colors in table - 1" }
+AM = { bits = { lsb = 16, width = 2 }, description = "Alpha of pixels", values = { KEEP = 0, REPLACE = 1, MULTIPLY = 2 } }
+CSS = { bits = { lsb = 18, width = 2 }, description = "Subsampling of YCbCr", values = { YCBCR444 = 0, YCBCR422 = 1, YCBCR420 = 2 } }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+APOS = { bits = { lsb = 22 }, description = "Position of alpha", values = { FIRST = { value = 0, description = "ARGB" }, LAST = { value = 1, description = "RGBA" } } }
+ALPHA = { bits = { lsb = 24, width = 8 }, description = "Alpha for AM" }
+
+[BGCOLR]
+description = "Color of background, for formats A1, A2, A4 and A8 and for fixed color"
+address_offset = 0x094
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+
+[BGCMAR]
+description = "Address of color table of background"
+address_offset = 0x098
+MA = { bits = { lsb = 0, width = 32 } }
+
+[OPFCCR]
+description = "Pixel format of output"
+address_offset = 0x0C0
+CM = { bits = { lsb = 0, width = 4 }, description = "Format", values = { ARGB8888 = 0, RGB888 = 1, RGB565 = 2, ARGB1555 = 3, ARGB4444 = 4, ARGB2222 = 14 } }
+SB = { bits = { lsb = 8 }, description = "Swap bytes in half-words, not with the tile buffer" }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+RBS = { bits = { lsb = 21 }, description = "Swap red and blue" }
+APOS = { bits = { lsb = 22 }, description = "Position of alpha", values = { FIRST = { value = 0, description = "ARGB" }, LAST = { value = 1, description = "RGBA" } } }
+
+# fields are only for ARGB8888 and RGB888, in other output formats the color is packed as one pixel
+[OCOLR]
+description = "Color for filling, in the output format"
+address_offset = 0x0C4
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }
+
+[OMAR]
+description = "Address of output"
+address_offset = 0x0C8
+MA = { bits = { lsb = 0, width = 32 } }
+
+[OOR]
+description = "Line offset of output"
+address_offset = 0x0CC
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of CR.LOM" }
+
+[NLR]
+description = "Size of area"
+address_offset = 0x0D0
+NL = { bits = { lsb = 0, width = 16 }, description = "Number of lines, at most 14 bits with TBCR.XYSEN" }
+PL = { bits = { lsb = 16, width = 14 }, description = "Pixels in line" }
+
+[LWR]
+description = "Line for TWIF"
+address_offset = 0x0E0
+LW = { bits = { lsb = 0, width = 16 }, description = "Line" }
+
+[AMTCR]
+description = "Limit of bus load"
+address_offset = 0x0F0
+EN = { bits = { lsb = 0 }, description = "Enable" }
+DT = { bits = { lsb = 8, width = 8 }, description = "Minimum of clock cycles between accesses" }
+
+[SBCR]
+description = "Stencil buffer, an additional alpha of each pixel"
+address_offset = 0x100
+SRC = { bits = { lsb = 0, width = 2 }, description = "What it is used for", values = { OFF = 0, FOREGROUND = 1, BACKGROUND = 2, BLENDER = 3 } }
+MODE = { bits = { lsb = 4, width = 2 }, description = "Bits for one pixel", values = { BIT1 = 0, BIT2 = 1, BIT4 = 2, BIT8 = 3 } }
+AI = { bits = { lsb = 20 }, description = "Invert alpha" }
+
+[SBMAR]
+description = "Address of stencil buffer"
+address_offset = 0x104
+MA = { bits = { lsb = 0, width = 32 } }
+
+[SBOR]
+description = "Line offset of stencil buffer"
+address_offset = 0x108
+LO = { bits = { lsb = 0, width = 16 }, description = "Added at the end of line, in units of CR.LOM" }
+
+[SBMSR]
+description = "Pixels of stencil buffer which are read, but not used"
+address_offset = 0x110
+HPRE = { bits = { lsb = 0, width = 4 }, description = "At the beginning of line, not with MODE.BIT8" }
+HTRAIL = { bits = { lsb = 8, width = 4 }, description = "At the end of line, not with MODE.BIT8" }
+
+[TBCR]
+description = "Tile buffer, for rotation and mirroring"
+address_offset = 0x140
+SRC = { bits = { lsb = 0, width = 2 }, description = "What it is used for", values = { OFF = 0, FOREGROUND = 1, BACKGROUND = 2, BLENDER = 3 } }
+XMEN = { bits = { lsb = 4 }, description = "Mirror X" }
+YMEN = { bits = { lsb = 5 }, description = "Mirror Y" }
+XYSEN = { bits = { lsb = 6 }, description = "Swap X and Y" }
+
+[SCR]
+description = "Scaler"
+address_offset = 0x180
+SRC = { bits = { lsb = 0, width = 2 }, description = "What it is used for", values = { OFF = 0, FOREGROUND = 1, BACKGROUND = 2, BLENDER = 3 } }
+
+[SNLR]
+description = "Size of area for the scaler"
+address_offset = 0x184
+NL = { bits = { lsb = 0, width = 16 }, description = "Number of lines" }
+PL = { bits = { lsb = 16, width = 14 }, description = "Pixels in line" }
+
+[SSR]
+description = "Step of scaler"
+address_offset = 0x188
+HSTEP = { bits = { lsb = 0, width = 12 }, description = "Horizontal, fraction - 1" }
+VSTEP = { bits = { lsb = 16, width = 12 }, description = "Vertical, fraction - 1" }
+
+[SPR]
+description = "Phase of scaler"
+address_offset = 0x18C
+HPHASE = { bits = { lsb = 0, width = 12 }, description = "Horizontal" }
+VPHASE = { bits = { lsb = 16, width = 12 }, description = "Vertical" }
+
+[GPFCR]
+description = "What general purpose flags do"
+address_offset = 0x200
+GPFxIC = { bits = { lsb = 0, width = 2, count = 4 }, description = "Edge of the flag which sets ISR.GPFxIF", values = { NONE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+GPFxSC = { bits = { lsb = 16, count = 4 }, description = "The flag suspends the command list" }
+
+[GPFR]
+description = "General purpose flags"
+address_offset = 0x204
+access = "read-only"
+GPF = { bits = { lsb = 0, count = 4 } }
+
+[GPFSR]
+description = "Set general purpose flags, by writing 1"
+address_offset = 0x208
+access = "write-only"
+SGPF = { bits = { lsb = 0, count = 4 } }
+
+[GPFRR]
+description = "Clear general purpose flags, by writing 1"
+address_offset = 0x20C
+access = "write-only"
+RGPF = { bits = { lsb = 0, count = 4 } }
+
+[CLCR]
+description = "Control of command lists"
+address_offset = 0x240
+START = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start, cleared by hardware at the end" }
+SUSP = { bits = { lsb = 1 }, description = "Suspend after the current command, set also by general purpose flags" }
+ABORT = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Abort after the current command, cleared by hardware" }
+RBS = { bits = { lsb = 4, width = 3 }, description = "Size of ring buffer", values = { BYTES64 = 0, BYTES128 = 1, BYTES256 = 2, BYTES512 = 3, BYTES1024 = 4, BYTES2048 = 5, BYTES4096 = 6, BYTES8192 = 7 } }
+
+[CLSR]
+description = "Status of command list"
+address_offset = 0x244
+access = "read-only"
+SUSPS = { bits = { lsb = 0 }, description = "Suspended by CLCR.SUSP" }
+GPFxS = { bits = { lsb = 1, count = 4 }, description = "Suspended by general purpose flag x" }
+LCLRE = { bits = { lsb = 8 }, description = "Error of reading or of execution, or abort. Cleared by CCLEIF, as LCLIE and LCLMSE" }
+LCLIE = { bits = { lsb = 9 }, description = "Unknown instruction, or its end is elsewhere than by the size" }
+LCLMSE = { bits = { lsb = 10 }, description = "More start bits in one instruction" }
+
+[RBBAR]
+description = "Address of ring buffer"
+address_offset = 0x250
+ADDRESS = { bits = { lsb = 0, width = 32 }, description = "Aligned to 8 bytes" }
+
+[RBHPR]
+description = "Where the ring buffer is read"
+address_offset = 0x254
+HP = { bits = { lsb = 0, width = 14 }, description = "Changed after each command, execution ends when it is the same as RBWPR.WP" }
+
+[RBWPR]
+description = "Where the ring buffer is written"
+address_offset = 0x258
+WP = { bits = { lsb = 0, width = 14 }, description = "The first free place" }
+
+[LBCBAR]
+description = "Address of the command list which is executed"
+address_offset = 0x260
+access = "read-only"
+ADDRESS = { bits = { lsb = 0, width = 32 } }
+
+[LBCSR]
+description = "Size of the command list which is executed"
+address_offset = 0x264
+access = "read-only"
+SIZE = { bits = { lsb = 0, width = 12 }, description = "In words" }
+
+[LBCAR]
+description = "Address of the instruction which is executed"
+address_offset = 0x268
+access = "read-only"
+ADDRESS = { bits = { lsb = 0, width = 32 } }
+
+[FGCLUTx]
+description = "Color table of foreground"
+address_offset = 0x400
+count = 256
+reset_mask = 0
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }
+
+[BGCLUTx]
+description = "Color table of background"
+address_offset = 0x800
+count = 256
+reset_mask = 0
+BLUE = { bits = { lsb = 0, width = 8 } }
+GREEN = { bits = { lsb = 8, width = 8 } }
+RED = { bits = { lsb = 16, width = 8 } }
+ALPHA = { bits = { lsb = 24, width = 8 } }

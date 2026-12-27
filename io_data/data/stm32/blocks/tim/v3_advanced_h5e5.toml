@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474, STM32H5E5 and STM32H5F5 and from CMSIS headers of
+# STM32H5 of STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM1 and TIM8 of STM32H5E4, H5E5, H5F4 and H5F5: tim_v3_advanced_u5, only break by MDF1 is the input
+# 8 (RM0517 tables 517 and 518). It can't be included, there would be too many levels, so its changes
+# of tim_v3_u5 are here again. Input 3 of break is PLAY1. Features are in tim_v3_u5.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["tim_v3_u5"]
+description = "Timer, advanced"
+ref = "RM0517 49.6"
+
+# the manual has all inputs of break in all timers
+[[original]]
+ref = "RM0517 49.6.27, 49.6.28"
+extra = ["AF1.BKCMP[4-7]E", "AF1.BKCMP4P", "AF2.BK2CMP[4-7]E", "AF2.BK2CMP4P"]
+
+[[original]]
+header = ["stm32h5*"]
+name = { "AF1.BKCMP8E" = "BKDF1BK0E", "AF2.BK2CMP8E" = "BK2DF1BK1E" }
+
+[variants]
+# only in imported chips
+h5e5 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp1", "comp2", "cmp3", "mdf"]
+
+[RCR.REP]
+bits = { width = 16 }
+
+[AF1]
+reset_value = 0x00000001
+BKCMP7E = false
+BKCMP8E = { bits = { lsb = 8 }, feature = ["break", "mdf"], description = "Break by MDF1" }
+
+[AF2]
+reset_value = 0x00000001
+BK2CMP7E = false
+BK2CMP8E = { bits = { lsb = 8 }, feature = ["break2", "mdf"], description = "Break 2 by MDF1" }

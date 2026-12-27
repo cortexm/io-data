@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see sbs_h5.
+#
+# SBS of STM32H5E4, H5E5, H5F4 and H5F5: the one of H543 with tuning of PHY of OTG_HS. PMCR is
+# 0x40000000 after reset by the text and 0 by our data as in H543, because bit 30 is reserved.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["sbs_h5_h543"]
+# otg_hs: PHY of OTG_HS, only in H5E5 and H5F5
+features = ["eth", "otg_hs"]
+ref = "RM0517 14.5"
+
+[variants]
+# only in imported chips
+h5e4 = ["eth"]
+h5e5 = ["eth", "otg_hs"]
+
+# bits 28 to 31 after reset are X in the manual
+[OTGHSPHYTUNER2]
+description = "Tuning of PHY of OTG_HS"
+address_offset = 0x154
+reset_value = 0x01CD06B1
+reset_mask = 0x0FFFFFFF
+feature = "otg_hs"
+COMPDISTUNE = { bits = { lsb = 0, width = 3 }, description = "Threshold of disconnection in host mode", values = { DEFAULT = 1, PLUS5_9 = { value = 2, description = "5.9 % more, recommended" } } }
+SQRXTUNE = { bits = { lsb = 4, width = 3 }, description = "Threshold of valid data", values = { PLUS15 = { value = 0, description = "15 % more, recommended" }, DEFAULT = 3 } }
+TXPREEMPAMPTUNE = { bits = { lsb = 13, width = 2 }, description = "Preemphasis current of the transmitter, 0 is off" }

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32G474, STM32H5E5 and STM32H5F5 and from CMSIS headers of
+# STM32H5 of STMicroelectronics (Apache-2.0), changed: see adc_l4 and adc_g4.
+#
+# ADC1, ADC2 and ADC3 of STM32H5E4, H5E5, H5F4 and H5F5: adc_g4_h5 with a direct output of data to
+# MDF1 (ADC1 and ADC2) or ADF1 (ADC3). It can't be included, there would be too many levels, so its
+# changes of adc_g4 are here again. ADC3 has no differential inputs (table 287).
+#
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its table.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["adc_g4"]
+ref = "RM0517 30.6"
+GCOMP = false
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[CFGR]
+ADFCFG = { bits = { lsb = 2 }, description = "Data go to MDF1 or ADF1, only when DMAEN is 0" }
+
+[CFGR2]
+GCOMP = false
+
+[SMPR2]
+description = "Sampling time of channels 10 to 19"
+SMP = { bits = { count = 10 } }
+
+[AWD2CR]
+AWD2CH = { bits = { width = 20 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 20 } }
+
+[DIFSEL]
+DIFSEL = { bits = { width = 20 } }
+
+[OR]
+description = "Connection of channels"
+address_offset = 0xC8
+OP0 = { bits = { lsb = 0 }, description = "ADC1: pins of INP0 and INN1, also for ADC2. ADC2: VDDCORE, also for ADC3. ADC3: pin of INP0" }

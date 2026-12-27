@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see tzic_h5.
+#
+# GTZC1_TZIC of STM32H5E4, H5E5, H5F4 and H5F5: tzic_h5 with more peripherals and memories.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["tzic_h5"]
+ref = "RM0517 5.7"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[IER2]
+OPAMPIE = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+FDCAN3IE = { bits = { lsb = 5 }, peripheral = "FDCAN3" }
+USBIE = false
+LTDCIE = { bits = { lsb = 20 }, peripheral = "LTDC" }
+GFXTIMIE = { bits = { lsb = 21 }, peripheral = "GFXTIM" }
+
+[IER3]
+OCTOSPIMIE = { bits = { lsb = 5 }, peripheral = "OCTOSPIM" }
+ADF1IE = { bits = { lsb = 7 }, peripheral = "ADF1" }
+OCTOSPI2IE = { bits = { lsb = 25 }, peripheral = "OCTOSPI2", description = "Registers of OCTOSPI2" }
+MDF1IE = { bits = { lsb = 27 }, peripheral = "MDF1" }
+DMA2DIE = { bits = { lsb = 28 }, peripheral = "DMA2D" }
+JPEGIE = { bits = { lsb = 29 }, peripheral = "JPEG" }
+OTGHSIE = { bits = { lsb = 30 }, peripheral = "OTG_HS" }
+OTGFSIE = { bits = { lsb = 31 }, peripheral = "OTG_FS" }
+
+[IER4]
+OTFDEC2IE = { bits = { lsb = 5 }, peripheral = "OTFDEC2" }
+OCTOSPI2_MEMIE = { bits = { lsb = 21 }, peripheral = "OCTOSPI2" }
+SRAM4IE = { bits = { lsb = 22 }, memory = "SRAM4" }
+MPCBB4_REGIE = { bits = { lsb = 23 }, peripheral = "GTZC1_MPCBB4" }
+SRAM5IE = { bits = { lsb = 30 }, memory = "SRAM5" }
+MPCBB5_REGIE = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB5" }
+
+[SR2]
+OPAMPF = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+FDCAN3F = { bits = { lsb = 5 }, peripheral = "FDCAN3" }
+USBF = false
+LTDCF = { bits = { lsb = 20 }, peripheral = "LTDC" }
+GFXTIMF = { bits = { lsb = 21 }, peripheral = "GFXTIM" }
+
+[SR3]
+OCTOSPIMF = { bits = { lsb = 5 }, peripheral = "OCTOSPIM" }
+ADF1F = { bits = { lsb = 7 }, peripheral = "ADF1" }
+OCTOSPI2F = { bits = { lsb = 25 }, peripheral = "OCTOSPI2", description = "Registers of OCTOSPI2" }
+MDF1F = { bits = { lsb = 27 }, peripheral = "MDF1" }
+DMA2DF = { bits = { lsb = 28 }, peripheral = "DMA2D" }
+JPEGF = { bits = { lsb = 29 }, peripheral = "JPEG" }
+OTGHSF = { bits = { lsb = 30 }, peripheral = "OTG_HS" }
+OTGFSF = { bits = { lsb = 31 }, peripheral = "OTG_FS" }
+
+[SR4]
+OTFDEC2F = { bits = { lsb = 5 }, peripheral = "OTFDEC2" }
+OCTOSPI2_MEMF = { bits = { lsb = 21 }, peripheral = "OCTOSPI2" }
+SRAM4F = { bits = { lsb = 22 }, memory = "SRAM4" }
+MPCBB4_REGF = { bits = { lsb = 23 }, peripheral = "GTZC1_MPCBB4" }
+SRAM5F = { bits = { lsb = 30 }, memory = "SRAM5" }
+MPCBB5_REGF = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB5" }
+
+[FCR2]
+COPAMPF = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+CFDCAN3F = { bits = { lsb = 5 }, peripheral = "FDCAN3" }
+CUSBF = false
+CLTDCF = { bits = { lsb = 20 }, peripheral = "LTDC" }
+CGFXTIMF = { bits = { lsb = 21 }, peripheral = "GFXTIM" }
+
+[FCR3]
+COCTOSPIMF = { bits = { lsb = 5 }, peripheral = "OCTOSPIM" }
+CADF1F = { bits = { lsb = 7 }, peripheral = "ADF1" }
+COCTOSPI2F = { bits = { lsb = 25 }, peripheral = "OCTOSPI2", description = "Registers of OCTOSPI2" }
+CMDF1F = { bits = { lsb = 27 }, peripheral = "MDF1" }
+CDMA2DF = { bits = { lsb = 28 }, peripheral = "DMA2D" }
+CJPEGF = { bits = { lsb = 29 }, peripheral = "JPEG" }
+COTGHSF = { bits = { lsb = 30 }, peripheral = "OTG_HS" }
+COTGFSF = { bits = { lsb = 31 }, peripheral = "OTG_FS" }
+
+[FCR4]
+COTFDEC2F = { bits = { lsb = 5 }, peripheral = "OTFDEC2" }
+COCTOSPI2_MEMF = { bits = { lsb = 21 }, peripheral = "OCTOSPI2" }
+CSRAM4F = { bits = { lsb = 22 }, memory = "SRAM4" }
+CMPCBB4_REGF = { bits = { lsb = 23 }, peripheral = "GTZC1_MPCBB4" }
+CSRAM5F = { bits = { lsb = 30 }, memory = "SRAM5" }
+CMPCBB5_REGF = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB5" }

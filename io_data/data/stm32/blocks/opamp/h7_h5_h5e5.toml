@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see opamp_h7.
+#
+# OPAMP1 of STM32H5E4, H5E5, H5F4 and H5F5: the same registers as in STM32H503, inputs are at other
+# pins (table 325). PE12 is the input 3 there, but the value 3 of VP_SEL is reserved.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["opamp_h7_h5_h503"]
+ref = "RM0517 34.6, table 325"
+
+[[original]]
+header = ["stm32h5*"]
+
+[original.name]
+"OPAMP?_CSR.OPAEN" = "OPAMPXEN"
+"OPAMP?_CSR.FORCE_VP" = "FORCEVP"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.PGA_GAIN" = "PGGAIN"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[OPAMPx_CSR.VP_SEL.values]
+INP0 = { description = "PE11" }
+INP2 = { description = "PA5" }
+
+[OPAMPx_CSR.VM_SEL.values]
+INM0 = { description = "PE13" }
+INM1 = { description = "PA4" }

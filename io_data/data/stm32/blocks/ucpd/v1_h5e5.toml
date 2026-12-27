@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1, STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see ucpd_v1.
+#
+# UCPD of STM32H5E4, H5E5, H5F4 and H5F5: ucpd_v1_u5 without trims, hardware sets them (RM0517 table
+# 753).
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["ucpd_v1_u5"]
+ref = "RM0517 68.8"
+CFGR3 = false
+
+[variants]
+# only in imported chips
+h5e5 = []

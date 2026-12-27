@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see i3c_v1 and i3c_v2.
+#
+# I3C of STM32H5E4, H5E5, H5F4 and H5F5: i3c_v2 without I2CCFGR.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["i3c_v2"]
+ref = "RM0517 60.15"
+I2CCFGR = false
+
+[variants]
+# only in imported chips
+h5e5 = []

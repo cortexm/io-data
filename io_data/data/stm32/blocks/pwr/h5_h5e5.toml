@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see pwr_h5.
+#
+# PWR of STM32H5E4, H5E5, H5F4 and H5F5: pwr_h5 with other memories in PMCR. SRAM2 has 128 KB,
+# each half of it has parts of 16 and 48 KB.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["pwr_h5"]
+# otg_hs: PHY of OTG_HS, only in H5E5 and H5F5
+features = ["otg_hs"]
+ref = "RM0517 10.11"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "PWR_"
+
+[[original]]
+header = ["stm32h5*"]
+name = { "VMCR.PVDE" = "PVDEN", "PRIVCFGR.NSPRIV" = "PRIV" }
+
+[variants]
+# only in imported chips
+h5e4 = []
+h5e5 = ["otg_hs"]
+
+[PMCR]
+LTDCSO = { bits = { lsb = 17 }, description = "Memory of LTDC is off in Stop mode" }
+SRAM3SO = { bits = { lsb = 26 } }
+SRAM2_16SO = false
+SRAM2_48SO = false
+SRAM1SO = { bits = { lsb = 31 } }
+SRAM5SO = { bits = { lsb = 24 }, description = "SRAM5 is off in Stop mode" }
+SRAM4SO = { bits = { lsb = 25 }, description = "SRAM4 is off in Stop mode" }
+SRAM2_16LSO = { bits = { lsb = 27 }, description = "16 KB in the lower half of SRAM2 are off in Stop mode" }
+SRAM2_16HSO = { bits = { lsb = 28 }, description = "16 KB in the upper half of SRAM2 are off in Stop mode" }
+SRAM2_48LSO = { bits = { lsb = 29 }, description = "48 KB in the lower half of SRAM2 are off in Stop mode" }
+SRAM2_48HSO = { bits = { lsb = 30 }, description = "48 KB in the upper half of SRAM2 are off in Stop mode" }
+
+[USBSCR]
+OTGHSEN = { bits = { lsb = 27 }, feature = "otg_hs", description = "PHY of OTG_HS is on" }

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E5 and STM32H5F5 and from their CMSIS headers of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# It connects two OCTOSPI to two ports of pins. Another generation than octospim_v1: a whole
+# OCTOSPI is connected to a port, there are no registers of ports (PxCR is only in a figure of the
+# manual).
+#
+# By RM0517 Rev 1, not measured.
+
+description = "I/O manager of OCTOSPI"
+features = []
+ref = "RM0517 27.6"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+MUXEN = { bits = { lsb = 0 }, description = "Both OCTOSPI share one port" }
+MODE = { bits = { lsb = 1 }, description = "Ports", values = { DIRECT = { value = 0, description = "OCTOSPI1 has port 1, or both have port 1 with MUXEN" }, SWAPPED = { value = 1, description = "OCTOSPI1 has port 2, or both have port 2 with MUXEN" } } }
+CSSEL_OVR_EN = { bits = { lsb = 4 }, description = "Chip selects are by CSSEL_OVR_O1 and CSSEL_OVR_O2, not by OCTOSPI" }
+CSSEL_OVR_O1 = { bits = { lsb = 5 }, description = "Chip select of OCTOSPI1", values = { NCS1 = 0, NCS2 = 1 } }
+CSSEL_OVR_O2 = { bits = { lsb = 6 }, description = "Chip select of OCTOSPI2", values = { NCS1 = 0, NCS2 = 1 } }
+REQ2ACK_TIME = { bits = { lsb = 16, width = 8 }, description = "Clock cycles between two transactions - 1, with MUXEN" }

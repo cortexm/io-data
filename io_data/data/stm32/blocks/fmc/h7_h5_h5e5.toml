@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H563, STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see fmc_h7_h5.
+#
+# FMC of STM32H5E4, H5E5, H5F4 and H5F5: fmc_h7_h5 with a data bus of 32 bits, and the clock of SDRAM
+# is at most a half of HCLK.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["fmc_h7_h5"]
+ref = "RM0517 25.6.6, 25.7.7, 25.8.5"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[BCRx]
+MWID = { values = { BITS32 = 2 } }
+
+[SDCRx]
+MWID = { values = { BITS32 = 2 } }
+SDCLK = { values = { DIV1 = false } }

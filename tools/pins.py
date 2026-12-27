@@ -68,7 +68,7 @@ _COMPARED = {
     'f746': 'DS10915, DS10916 and DS12535', 'f76x': 'DS11243 and DS11532',
     # PWR_CSTOP at PA5 and PWR_CSLEEP at PA7 aren't in DS14053
     'h50': 'DS14053', 'h52x': 'DS14539 and DS14540', 'h56x': 'DS14121 and DS14258',
-    'h54x': 'DS15167 and DS15168',
+    'h54x': 'DS15167 and DS15168', 'h5ex': 'DS14971 and DS14972',
     # SAI1_D1 at PC1 isn't in DS13315, others have it
     'h723': 'DS13311, DS13312, DS13313, DS13314 and DS13315',
     'h747': 'DS12110, DS12117, DS12556, DS12919, DS12923, DS12930 and DS12931',
@@ -98,7 +98,7 @@ _VERSION = re.compile(r'STM32([\w()-]+?)_gpio_v\d+_\d+')
 # of WB35 is for WB10 and WB15, and WB5M has the silicon of WB55
 _TABLE_NAMES = {
     'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
-    'c091xx': 'c091', 'h5(4-5)3x': 'h54x', 'h72': 'h723', 'h7a2': 'h7a3',
+    'c091xx': 'c091', 'h5(4-5)3x': 'h54x', 'h5(e-f)x': 'h5ex', 'h72': 'h723', 'h7a2': 'h7a3',
     'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
     'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55',
     'wbax': 'wba5'}

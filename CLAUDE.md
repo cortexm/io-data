@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 254 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB,
+limits of clocks, by manuals and datasheets (not measured). Other 258 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H5, H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB,
 WBA and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 264 chips have pins and
-their alternate functions, by `STM32_open_pin_data`, 41 of 83 tables are compared with datasheets.
+the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 268 chips have pins and
+their alternate functions, by `STM32_open_pin_data`, 42 of 84 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -1193,6 +1193,28 @@ and U3. Errata wasn't used. What is doubtful:
 - Revision X of U575 and U585 differs (`CALFACT` of ADC, `TAMP.ATCKSEL`, no LSECSS in EXTI).
 - Ports without any pin in CubeMX aren't in chips (GPIOJ of U595, GPIOF of U5F7, ...), headers have them.
 
+H5E and H5F (H5E4, H5E5, H5F4, H5F5) are complete, by RM0517, DS14971 and DS14972. All are the same silicon
+(DEV_ID 0x47A). They have own rules in `tools/series/h5e.py`. New blocks have suffix `_h5e5`, `dma2d_v2` is a
+new generation. Errata (ES0639) wasn't used, SVD was compared only for H5E4 and H5F5 and without peripherals which
+have another name there (ADC, DAC, SPI, GPDMA, MDF, ...). What is doubtful:
+
+- Sizes of FIFO of both OTG after reset are as measured on H743 and L476, RM0517 has other ones. To be measured
+  first. Their `GRSTCTL.CSRST` has the same problem as in WBA6.
+- `GTZC1_TZSC.MPCWM5` is in tables 24 to 26, in headers and HAL (ours), registers in 5.6 have only 1 to 4.
+- Memories 6 and 7 of RAMCFG are only in headers (ours).
+- OCTOSPI has the bus error in registers and in headers, but not by table 245, our data don't have it.
+- `SBS.PMCR` is 0x40000000 after reset in the text, but bit 30 is reserved, ours is 0.
+- `RCC.CCIPR4.ETHPTPDIV` is 2 after reset by the value of the register (ours), its text says divided by 1.
+- `TIM17.OR1.RTCPREEN` has 2 bits in RM0517, only bit 1 in headers (ours).
+- `GPDMA.CxTR2.TRIGSEL` has 6 bits in table 132, its triggers need 7 bits (ours).
+- Table 597 has LPTIM3 to LPTIM5 in columns, LPTIM3, 5 and 6 in its title. HAL agrees with the title (ours).
+- `OCREF_CLR` of TIM4 and TIM5 is in table 532, its sources (table 541) are only for TIM2 and TIM3.
+- Frame preemption of Ethernet and `UCPD1.CFG3` are only in headers, our data don't have them.
+- GPIOJ and GPIOK of H5E4 and H5F4 are only in headers, no package has their pins. Headers of H5E4 and H5E5 have the
+  interrupt of OTFDEC2, but not OTFDEC2.
+- Requests with `PFREQ` (I3C RX, JPEG TX) work only in channels 0, 1 and 11 of GPDMA, our format can't say it.
+- `SCB.CPUID` is `unverified`, as in other H5.
+
 H5 (8 MCUs, without H5E and H5F) is complete, by RM0481, RM0492 (H503) and their datasheets. There are four
 silicons: H503 (DEV_ID 0x474, without TrustZone), H523 and H533 (0x478), H543 and H553 (0x47C), H562, H563
 and H573 (0x484). New blocks have suffix `_h5` (H562 to H573), `_h5_h503`, `_h5_h523` and `_h5_h543`. H543 and
@@ -1294,8 +1316,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 149 chips were compared with tables of alternate functions in 83 datasheets, the header
-of each table says with which ones. The other 42 of 83 tables weren't (C0, F042, F1, F303x8,
+Pins of 153 chips were compared with tables of alternate functions in 85 datasheets, the header
+of each table says with which ones. The other 42 of 84 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

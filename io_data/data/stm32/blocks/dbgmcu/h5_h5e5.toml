@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H563, STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_u5.
+#
+# DBGMCU of STM32H5E4, H5E5, H5F4 and H5F5: dbgmcu_h5 with 12 channels of both GPDMA and with EDBGRQ
+# as in dbgmcu_h5_h543 (it can't be included, there would be too many levels). EDBGRQ is only in the
+# manual, headers don't have it.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["dbgmcu_h5"]
+ref = "RM0517 71.12.4"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[IDCODE]
+reset_value = 0x0000647A
+DEV_ID = { description = "Device, 0x47A" }
+
+[AHB1FZR]
+DBG_GPDMA1_x_STOP = { bits = { count = 12 } }
+DBG_GPDMA2_x_STOP = { bits = { count = 12 } }
+
+[EDBGRQ]
+description = "Stop of the core by a debugger, the core can only read it"
+address_offset = 0x080
+CPU = { bits = { lsb = 0 }, description = "The core stops, also right after reset", original = [{ ref = "RM0517 71.12.4", name = "DBG_CPU" }] }

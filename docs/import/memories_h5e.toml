@@ -1,0 +1,101 @@
+# Memories and values of the vendor of STM32H5E4, H5E5, H5F4 and H5F5, see memories.toml for the
+# format and memories_h5.toml for other STM32H5.
+#
+# FLASH has always two banks, the second one is right after the first one. In 3 MB it has only the
+# first 192 sectors of each bank (RM0517 figure 24). Masters are by figure 1. The tool leaves out
+# OTG_HS of MCUs without it.
+#
+# ECC of SRAM2, SRAM3 and BKPSRAM is off after delivery. All of SRAM3 can be used also with it, in
+# contrast to H563. High-cycle data (0x09000000, up to 192 KB of FLASH, turned on by option bytes),
+# keys (OBK, 0x0BFD0000) and the read-only area are not here.
+
+[[memories]]
+chips = ["STM32H5E4", "STM32H5E5", "STM32H5F4", "STM32H5F5"]
+base = "STM32L476"
+ref = "RM0517 2.1 (figure 1), 2.3.2, 6.3.1 (table 34), 7.3.5, 7.3.9, 7.3.11 (table 42)"
+calibration = "DS14971 tables 26 and 102, DS14972 tables 27 and 103"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { J = "4M", K = "3M" }
+sectors = [{ count = 256, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "256K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20040000
+secure = 0x30040000
+aliases = [0x0A040000, 0x0E040000]
+size = "128K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.SRAM3]
+description = "Optional ECC"
+base = 0x20060000
+secure = 0x30060000
+aliases = [0x0A060000, 0x0E060000]
+size = "384K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.SRAM4]
+base = 0x200C0000
+secure = 0x300C0000
+aliases = [0x0A0C0000, 0x0E0C0000]
+size = "384K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.SRAM5]
+base = 0x20120000
+secure = 0x30120000
+aliases = [0x0A120000, 0x0E120000]
+size = "384K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "4K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "256K"
+banks = false
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memories.FDCANRAM]
+description = "Message RAM of all three FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 2544
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0517 72.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0517 72.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }

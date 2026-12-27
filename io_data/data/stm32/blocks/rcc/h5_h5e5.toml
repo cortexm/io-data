@@ -1,0 +1,195 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see rcc_h5.
+#
+# RCC of STM32H5E4, H5E5, H5F4 and H5F5: rcc_h5 with PLL3 and with more peripherals. ADC3, COMP,
+# PLAY1, CCB and clocks of ETH are as in H543 (rcc_h5_h543).
+#
+# All bits of LPENR registers are 1 after reset, also the reserved ones, by the manual.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["rcc_h5"]
+ref = "RM0517 11.8"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "RCC_"
+
+[[original]]
+header = ["stm32h5*"]
+
+[original.name]
+"AHB1*.BKPSRAM*" = "BKPRAM*"
+"AHB2ENR.OTGHSPHYEN" = "OTGPHYEN"
+"AHB2LPENR.OTGHSPHYLPEN" = "OTGPHYLPEN"
+"CCIPR4.OCTOSPI1SEL" = "OCTOSPISEL"
+"CCIPR5.CKPERSEL" = "CKERPSEL"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[AHB1RSTR]
+MDF1RST = { bits = { lsb = 16 }, peripheral = "MDF1" }
+DMA2DRST = { bits = { lsb = 22 }, peripheral = "DMA2D" }
+JPEGRST = { bits = { lsb = 23 }, peripheral = "JPEG" }
+
+[AHB2RSTR]
+GPIOJRST = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+OTGHSPHYRST = { bits = { lsb = 13 }, peripheral = "OTG_HS", description = "PHY", original = [{ ref = "RM0517 11.8.20", name = "OTGPHYRST" }] }
+OTGHSRST = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+OTGFSRST = { bits = { lsb = 15 }, peripheral = "OTG_FS" }
+CCBRST = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3RST = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+ADF1RST = { bits = { lsb = 25 }, peripheral = "ADF1" }
+GPIOKRST = { bits = { lsb = 26 }, peripheral = "GPIOK" }
+
+[AHB4RSTR]
+OTFDEC2RST = { bits = { lsb = 8 }, peripheral = "OTFDEC2" }
+OCTOSPI2RST = { bits = { lsb = 21 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OCTOSPIMRST = { bits = { lsb = 22 }, peripheral = "OCTOSPIM" }
+
+[APB1LRSTR]
+OPAMPRST = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPRST = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB1HRSTR]
+FDCANRST = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"] }
+
+[APB2RSTR]
+USBRST = false
+LTDCRST = { bits = { lsb = 27 }, peripheral = "LTDC" }
+GFXTIMRST = { bits = { lsb = 29 }, peripheral = "GFXTIM" }
+
+[APB3RSTR]
+PLAY1POR = { bits = { lsb = 22 }, peripheral = "PLAY1", description = "Also the configuration and the matrix" }
+PLAY1RST = { bits = { lsb = 23 }, peripheral = "PLAY1", description = "Without the configuration and the matrix" }
+
+[AHB1ENR]
+MDF1EN = { bits = { lsb = 16 }, peripheral = "MDF1" }
+ETHCKEN = { bits = { lsb = 18 }, peripheral = "ETH", description = "Internal clock" }
+DMA2DEN = { bits = { lsb = 22 }, peripheral = "DMA2D" }
+JPEGEN = { bits = { lsb = 23 }, peripheral = "JPEG" }
+TZSC1EN = { peripheral = ["GTZC1_TZSC", "GTZC1_TZIC", "GTZC1_MPCBB1", "GTZC1_MPCBB2", "GTZC1_MPCBB3", "GTZC1_MPCBB4", "GTZC1_MPCBB5"] }
+
+[AHB2ENR]
+reset_value = 0xF0000000
+GPIOJEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+OTGHSPHYEN = { bits = { lsb = 13 }, peripheral = "OTG_HS", description = "PHY", original = [{ ref = "RM0517 11.8.27", name = "OTGPHYEN" }] }
+OTGHSEN = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+OTGFSEN = { bits = { lsb = 15 }, peripheral = "OTG_FS" }
+CCBEN = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3EN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+ADF1EN = { bits = { lsb = 25 }, peripheral = "ADF1" }
+GPIOKEN = { bits = { lsb = 26 }, peripheral = "GPIOK" }
+SRAM4EN = { bits = { lsb = 28 }, memory = "SRAM4" }
+SRAM5EN = { bits = { lsb = 29 }, memory = "SRAM5" }
+
+[AHB4ENR]
+OTFDEC2EN = { bits = { lsb = 8 }, peripheral = "OTFDEC2" }
+OCTOSPI2EN = { bits = { lsb = 21 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OCTOSPIMEN = { bits = { lsb = 22 }, peripheral = "OCTOSPIM" }
+
+# turned off only by reset (rs in 11.8.29)
+[APB1LENR]
+WWDGEN = { write_action = "oneToSet" }
+OPAMPEN = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB1HENR]
+FDCANEN = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"] }
+
+[APB2ENR]
+USBEN = false
+LTDCEN = { bits = { lsb = 27 }, peripheral = "LTDC" }
+GFXTIMEN = { bits = { lsb = 29 }, peripheral = "GFXTIM" }
+
+[APB3ENR]
+PLAY1APBEN = { bits = { lsb = 22 }, peripheral = "PLAY1", description = "Registers" }
+PLAY1EN = { bits = { lsb = 23 }, peripheral = "PLAY1", description = "Kernel clock" }
+
+[AHB1LPENR]
+reset_value = 0xFFFFFFFF
+MDF1LPEN = { bits = { lsb = 16 }, peripheral = "MDF1" }
+ETHCKLPEN = { bits = { lsb = 18 }, peripheral = "ETH", description = "Internal clock" }
+DMA2DLPEN = { bits = { lsb = 22 }, peripheral = "DMA2D" }
+JPEGLPEN = { bits = { lsb = 23 }, peripheral = "JPEG" }
+TZSC1LPEN = { peripheral = ["GTZC1_TZSC", "GTZC1_TZIC", "GTZC1_MPCBB1", "GTZC1_MPCBB2", "GTZC1_MPCBB3", "GTZC1_MPCBB4", "GTZC1_MPCBB5"] }
+
+[AHB2LPENR]
+reset_value = 0xFFFFFFFF
+GPIOJLPEN = { bits = { lsb = 9 }, peripheral = "GPIOJ" }
+OTGHSPHYLPEN = { bits = { lsb = 13 }, peripheral = "OTG_HS", description = "PHY", original = [{ ref = "RM0517 11.8.34", name = "OTGPHYLPEN" }] }
+OTGHSLPEN = { bits = { lsb = 14 }, peripheral = "OTG_HS" }
+OTGFSLPEN = { bits = { lsb = 15 }, peripheral = "OTG_FS" }
+CCBLPEN = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3LPEN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+ADF1LPEN = { bits = { lsb = 25 }, peripheral = "ADF1" }
+GPIOKLPEN = { bits = { lsb = 26 }, peripheral = "GPIOK" }
+SRAM4LPEN = { bits = { lsb = 28 }, memory = "SRAM4" }
+SRAM5LPEN = { bits = { lsb = 29 }, memory = "SRAM5" }
+
+[AHB4LPENR]
+reset_value = 0xFFFFFFFF
+OTFDEC2LPEN = { bits = { lsb = 8 }, peripheral = "OTFDEC2" }
+OCTOSPI2LPEN = { bits = { lsb = 21 }, peripheral = ["OCTOSPI2", "DLYB_OCTOSPI2"] }
+OCTOSPIMLPEN = { bits = { lsb = 22 }, peripheral = "OCTOSPIM" }
+
+[APB1LLPENR]
+reset_value = 0xFFFFFFFF
+OPAMPLPEN = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPLPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB1HLPENR]
+reset_value = 0xFFFFFFFF
+FDCANLPEN = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"] }
+
+[APB2LPENR]
+reset_value = 0xFFFFFFFF
+USBLPEN = false
+LTDCLPEN = { bits = { lsb = 27 }, peripheral = "LTDC" }
+GFXTIMLPEN = { bits = { lsb = 29 }, peripheral = "GFXTIM" }
+
+[APB3LPENR]
+reset_value = 0xFFFFFFFF
+PLAY1LPEN = { bits = { lsb = 23 }, peripheral = "PLAY1" }
+
+[CCIPR3]
+description = "Kernel clocks of SPI, LPUART1 and PLAY1"
+reset_value = 0x00100000
+PLAY1DIV = { bits = { lsb = 20, width = 4 }, peripheral = "PLAY1", description = "Clock of PLAY1 is divided by 2^PLAY1DIV" }
+PLAY1SEL = { bits = { lsb = 29, width = 3 }, peripheral = "PLAY1", values = { PCLK3 = 0, PLL2_P = 1, PLL3_R = 2, LSE = 3, LSI = 4, PER = 5 } }
+
+# ETHPTPDIV is 10 after reset by the value of the register, by its text the clock isn't divided
+[CCIPR4]
+description = "Kernel clocks of OCTOSPI1, SysTick, USB, SDMMC, ETH, I2C and I3C"
+reset_value = 0xA000A000
+USBSEL = false
+OTGFSSEL = { bits = { lsb = 4, width = 2 }, peripheral = "OTG_FS", values = { HSI48 = 0, PLL1_Q = 1, PLL3_Q = 2, OTGHS_48M = { value = 3, description = "48 MHz from PHY of OTG_HS" } } }
+ETHCLKSEL = { bits = { lsb = 8 }, peripheral = "ETH", description = "Clock on pin ETH_CLK", values = { HSE = 0, PLL1_Q = 1 } }
+OTGPDCTRL = { bits = { lsb = 9 }, peripheral = "OTG_HS", description = "PLL and bias of PHY are off in suspend" }
+OTGHSSEL = { bits = { lsb = 10, width = 2 }, peripheral = "OTG_HS", description = "Reference clock of PHY", values = { HSE = 0, PLL3_Q = 1, HSE_DIV2 = 2, PLL1_Q_DIV2 = 3 } }
+OTGPHYREFCKSEL = { bits = { lsb = 12, width = 4 }, peripheral = "OTG_HS", description = "Frequency of the clock selected by OTGHSSEL", values = { MHZ16 = 3, MHZ19_2 = 8, MHZ20 = 9, MHZ24 = 10, MHZ32 = 11, MHZ26 = 14 } }
+I3C1SEL = { values = { NONE = false, CSI = 3 } }
+I3C2SEL = { values = { NONE = false, CSI = 3 } }
+ETHPTPDIV = { bits = { lsb = 28, width = 4 }, peripheral = "ETH", description = "Divider of the PTP clock - 1" }
+
+[CCIPR5]
+description = "Kernel clocks of ADC, DAC, RNG, CEC, FDCAN, ETH, OCTOSPI2, SAI, LTDC, ADF1 and MDF1, and per_ck"
+ADCDACSEL = { peripheral = ["ADC1", "ADC2", "ADC12_COMMON", "ADC3", "ADC3_COMMON", "DAC1"] }
+FDCANSEL = { peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"] }
+ETHPTPCLKSEL = { bits = { lsb = 10, width = 2 }, peripheral = "ETH", description = "PTP clock", values = { HCLK = 0, PLL1_R = 1, PLL1_Q = 2, PLL3_P = 3 } }
+OCTOSPI2SEL = { bits = { lsb = 12, width = 2 }, peripheral = "OCTOSPI2", values = { HCLK4 = 0, PLL1_Q = 1, PLL2_R = 2, PER = 3 } }
+LTDCSEL = { bits = { lsb = 22 }, peripheral = "LTDC", values = { PLL3_R = 0, PLL2_R = 1 } }
+ETHREFCLKSEL = { bits = { lsb = 23 }, peripheral = "ETH", description = "Reference clock of RMII, it must be PIN in other modes", values = { PIN = { value = 0, description = "ETH_RMII_REF_CLK" }, FEEDBACK = { value = 1, description = "eth_clk_fb" } } }
+ADF1SEL = { bits = { lsb = 24, width = 3 }, peripheral = "ADF1", values = { PLL1_Q = 0, PLL2_P = 1, PLL3_P = 2, AUDIOCLK = 3, PER = 4 } }
+MDF1SEL = { bits = { lsb = 27, width = 3 }, peripheral = "MDF1", values = { PLL1_Q = 0, PLL2_P = 1, PLL3_P = 2, AUDIOCLK = 3, PER = 4 } }
+
+# LSEDRV is 1 and LSEEXT is 1 after a reset of the backup domain. The lowest drive and the analog
+# external clock are reserved
+[BDCR]
+reset_value = 0x00000088
+LSEDRV = { values = { LOW = false } }
+LSEEXT = { values = { ANALOG = false } }

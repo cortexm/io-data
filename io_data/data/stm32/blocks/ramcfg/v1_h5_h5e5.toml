@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see ramcfg_v1.
+#
+# RAMCFG of STM32H5E4, H5E5, H5F4 and H5F5: ramcfg_v1 with memories 1 to 3 (SRAM1 to SRAM3), 5 (backup
+# SRAM), 6 and 7 (SRAM4 and SRAM5 by headers, the manual doesn't say it), without wait states.
+#
+# SRAM2 has 128 KB, so it has two more registers of write protection than in U5. They are at other
+# addresses than the one of H543 (ramcfg_v1_h5).
+#
+# ECC is in SRAM2, SRAM3 and in the backup SRAM.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["ramcfg_v1"]
+ref = "RM0517 6.6"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "RAMCFG_"
+
+# The header has no bit 24 of M2WPR2 and M2WPR3, names of the next ones are shifted by it, and a wrong
+# mask of the page 111. SRAM3 to SRAM5 have the same type as SRAM2 there.
+[[original]]
+header = ["stm32h5*"]
+missing = ["M2WPR2.P56WP", "M2WPR3.P88WP", "M2WPR4.P111WP"]
+mask = ["M2WPR4.P111WP"]
+
+[original.name]
+"M2WPR2.P57WP" = "P56WP"
+"M2WPR2.P58WP" = "P57WP"
+"M2WPR2.P59WP" = "P58WP"
+"M2WPR2.P60WP" = "P59WP"
+"M2WPR2.P61WP" = "P60WP"
+"M2WPR2.P62WP" = "P61WP"
+"M2WPR3.P89WP" = "P88WP"
+"M2WPR3.P90WP" = "P89WP"
+"M2WPR3.P91WP" = "P90WP"
+"M2WPR3.P92WP" = "P91WP"
+"M2WPR3.P93WP" = "P92WP"
+"M2WPR3.P94WP" = "P93WP"
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[MxCR]
+skip = [4]
+WSC = false
+
+[MxISR]
+skip = [4]
+
+[MxERKEYR]
+skip = [4]
+
+[M2WPR3]
+description = "Write protection of SRAM2, pages 64 to 95"
+address_offset = 0x70
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 64 } }
+
+[M2WPR4]
+description = "Write protection of SRAM2, pages 96 to 127"
+address_offset = 0x74
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 96 } }

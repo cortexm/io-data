@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see exti_h5.
+#
+# EXTI of STM32H5E4, H5E5, H5F4 and H5F5: all lines of exti_h5 and of H543, and ports I to K. What is
+# different or new: line 47 is OTG_FS, 60 OTG_HS, 62 ADF1, 63 MDF1 (all of them direct).
+#
+# By RM0517 Rev 1 (lines by table 169), not measured.
+
+include = ["exti_h5_h543"]
+ref = "RM0517 20.6"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "EXTI_"
+extra = ["EMR?.EM*"]
+
+[[original]]
+header = ["stm32h5*"]
+extra = ["EMR?.EM*"]
+mask = ["*TSR2.*", "*PR2.*", "IMR2.*", "EMR2.*"]
+bits = { "EXTICR?.EXTI*" = { width = 4 } }
+name = { "SWIER2.SWI*" = "SWIER*", "SWIER3.SWI*" = "SWIER*" }
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[SECCFGR2]
+SEC = { bits = { count = 32, skip = [] } }
+
+[PRIVCFGR2]
+PRIV = { bits = { count = 32, skip = [] } }
+
+[EXTICR1]
+EXTI = { values = { PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR2]
+EXTI = { values = { PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR3]
+EXTI = { values = { PI = 8, PJ = 9, PK = 10 } }
+
+[EXTICR4]
+EXTI = { values = { PI = 8, PJ = 9, PK = 10 } }
+
+[IMR2]
+reset_value = 0xF3D9BFFF
+IM = { bits = { count = 32, skip = [] } }

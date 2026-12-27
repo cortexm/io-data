@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32H5E5, CMSIS header stm32h5e5xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32H5E4 is here, both have the same DEV_ID.
+
+include = ["STM32H5E4"]
+devices = ["STM32H5E5xK", "STM32H5E5xJ"]
+imported = true
+incomplete = false
+svd = "STM32H5E5"
+
+[core]
+interrupts = 162
+
+[memory.FLASH]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SRAM1]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SRAM2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SYSTEM]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.OTP]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SRAM3]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SRAM4]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+[memory.SRAM5]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH", "OTG_HS", "DMA2D", "LTDC"]
+
+# by the manual, not compared with a described chip
+[TIM2.values]
+"AF1.ETRSEL" = { OTG_HS_SOF = 12 }
+
+# by the manual, not compared with a described chip
+[TIM5.values]
+"AF1.ETRSEL" = { OTG_HS_SOF = 12 }
+
+# by the manual, not compared with a described chip
+[GPIOJ]
+block = "gpio_v2_u5"
+base = 0x42022400
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, not compared with a described chip
+[GPIOK]
+block = "gpio_v2_u5"
+base = 0x42022800
+features = ["brr", "lckr", "afr"]
+reset_value = { MODER = 0xFFFFFFFF }
+
+# by the manual, not compared with a described chip
+[OTG_HS]
+block = "otg_hs_h5e5"
+base = 0x42040000
+irq = { OTG_HS = 161 }
+
+# by the manual, not compared with a described chip
+[SBS]
+features = ["eth", "otg_hs"]
+
+# by the manual, not compared with a described chip
+[PWR]
+features = ["otg_hs"]
+
+[pins]
+missing = []

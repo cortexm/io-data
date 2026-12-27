@@ -565,6 +565,10 @@ class TestData(unittest.TestCase):
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
                     for channel in range(8)]),
+                # RM0517 table 128
+                ('STM32H5E5', 'USART1_TX', [
+                    (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
+                    for channel in range(12)]),
                 # RM0493 table 127 and RM0521 table 132
                 ('STM32WBA55', 'USART1_TX', [
                     ('GPDMA1', channel, 12) for channel in range(8)]),

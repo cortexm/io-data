@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see tzsc_h5.
+#
+# GTZC1_TZSC of STM32H5E4, H5E5, H5F4 and H5F5: tzsc_h5 with more peripherals, and with MPCWM5 for
+# OCTOSPI2.
+#
+# MPCWM5 is in tables 24 to 26 of the manual, but its registers have only x = 1 to 4. They are here
+# by headers, HAL uses them, too.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["tzsc_h5"]
+ref = "RM0517 5.6"
+
+[variants]
+# only in imported chips
+h5e5 = ["sdram"]
+
+[SECCFGR2]
+OPAMPSEC = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+FDCAN3SEC = { bits = { lsb = 5 }, peripheral = "FDCAN3" }
+USBSEC = false
+LTDCSEC = { bits = { lsb = 20 }, peripheral = "LTDC" }
+GFXTIMSEC = { bits = { lsb = 21 }, peripheral = "GFXTIM" }
+
+[SECCFGR3]
+OCTOSPIMSEC = { bits = { lsb = 5 }, peripheral = "OCTOSPIM" }
+ADF1SEC = { bits = { lsb = 7 }, peripheral = "ADF1" }
+OCTOSPI2SEC = { bits = { lsb = 25 }, peripheral = "OCTOSPI2", description = "Registers of OCTOSPI2" }
+MDF1SEC = { bits = { lsb = 27 }, peripheral = "MDF1" }
+DMA2DSEC = { bits = { lsb = 28 }, peripheral = "DMA2D" }
+JPEGSEC = { bits = { lsb = 29 }, peripheral = "JPEG" }
+OTGHSSEC = { bits = { lsb = 30 }, peripheral = "OTG_HS" }
+OTGFSSEC = { bits = { lsb = 31 }, peripheral = "OTG_FS" }
+
+[PRIVCFGR2]
+OPAMPPRIV = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+FDCAN3PRIV = { bits = { lsb = 5 }, peripheral = "FDCAN3" }
+USBPRIV = false
+LTDCPRIV = { bits = { lsb = 20 }, peripheral = "LTDC" }
+GFXTIMPRIV = { bits = { lsb = 21 }, peripheral = "GFXTIM" }
+
+[PRIVCFGR3]
+OCTOSPIMPRIV = { bits = { lsb = 5 }, peripheral = "OCTOSPIM" }
+ADF1PRIV = { bits = { lsb = 7 }, peripheral = "ADF1" }
+OCTOSPI2PRIV = { bits = { lsb = 25 }, peripheral = "OCTOSPI2", description = "Registers of OCTOSPI2" }
+MDF1PRIV = { bits = { lsb = 27 }, peripheral = "MDF1" }
+DMA2DPRIV = { bits = { lsb = 28 }, peripheral = "DMA2D" }
+JPEGPRIV = { bits = { lsb = 29 }, peripheral = "JPEG" }
+OTGHSPRIV = { bits = { lsb = 30 }, peripheral = "OTG_HS" }
+OTGFSPRIV = { bits = { lsb = 31 }, peripheral = "OTG_FS" }
+
+[MPCWMxACFGR]
+count = 5
+
+[MPCWMxAR]
+count = 5
+
+[MPCWMxBCFGR]
+description = "Sub-region B of OCTOSPI1, OCTOSPI2, or of NOR and PSRAM of FMC"
+count = 5
+skip = [3, 4]
+
+[MPCWMxBR]
+count = 5
+skip = [3, 4]

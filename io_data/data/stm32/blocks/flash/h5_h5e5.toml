@@ -1,0 +1,170 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H5E4, STM32H5E5, STM32H5F4 and STM32H5F5 and from their CMSIS
+# headers of STMicroelectronics (Apache-2.0), changed: see flash_h5.
+#
+# FLASH of STM32H5E4, H5E5, H5F4 and H5F5: flash_h5 with two banks of 256 sectors of 8 KB. Protection
+# from writing has two registers for each bank, WRP11R is at the address of WRP1R of others.
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["flash_h5"]
+ref = "RM0517 7.11"
+
+WRP1R_CUR = false
+WRP1R_PRG = false
+WRP2R_CUR = false
+WRP2R_PRG = false
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "FLASH_"
+
+# EPOCHR_PRG are only in the register map of the manual, without a description
+[[original]]
+header = ["stm32h5*"]
+extra = ["NSEPOCHR_CUR", "NSEPOCHR_PRG", "SECEPOCHR_PRG"]
+name = { "OPTCR.OPTSTRT" = "OPTSTART", "PRIVBB?R?.PRIVBB?" = "PRIVBB", "ECCDR.DATA_ECC" = "FAIL_DATA" }
+
+[variants]
+# only in imported chips
+h5e5 = []
+
+[NSCR]
+SNB = { bits = { width = 8 } }
+
+[SECCR]
+SNB = { bits = { width = 8 } }
+
+[HDPEXTR]
+HDP1_EXT = { bits = { width = 8 } }
+HDP2_EXT = { bits = { width = 8 } }
+
+[OPTSR2_CUR]
+SRAM1_3_RST = false
+SRAM1345_RST = { bits = { lsb = 2 }, description = "SRAM1 and SRAM3 to SRAM5 after system reset", values = { ERASED = 0, KEPT = 1 } }
+
+[OPTSR2_PRG]
+SRAM1_3_RST = false
+SRAM1345_RST = { bits = { lsb = 2 }, description = "SRAM1 and SRAM3 to SRAM5 after system reset", values = { ERASED = 0, KEPT = 1 } }
+
+[SECBOOTR_PRG]
+original = [{ ref = "RM0517 7.11.28", name = "BOOTR_PRG" }, { svd = ["STM32H5*"], name = "BOOTR_PRG" }]
+
+[WRP12R_CUR]
+description = "Protection of sectors 128 to 255 of bank 1 from writing, used value"
+address_offset = 0x098
+reset_mask = 0
+access = "read-only"
+WRPSG12 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP12R_PRG]
+description = "Protection of sectors 128 to 255 of bank 1 from writing, new value"
+address_offset = 0x09C
+reset_mask = 0
+WRPSG12 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[SECBB1Rx]
+count = 8
+
+[PRIVBB1Rx]
+count = 8
+
+[SECWM1R_CUR]
+reset_mask = 0xFF00FF00
+SECWM1_STRT = { bits = { width = 8 } }
+SECWM1_END = { bits = { width = 8 } }
+
+[SECWM1R_PRG]
+reset_mask = 0xFF00FF00
+SECWM1_STRT = { bits = { width = 8 } }
+SECWM1_END = { bits = { width = 8 } }
+
+[WRP11R_CUR]
+description = "Protection of sectors 0 to 127 of bank 1 from writing, used value"
+address_offset = 0x0E8
+reset_mask = 0
+access = "read-only"
+WRPSG11 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP11R_PRG]
+description = "Protection of sectors 0 to 127 of bank 1 from writing, new value"
+address_offset = 0x0EC
+reset_mask = 0
+WRPSG11 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[EDATA1R_CUR]
+EDATA1_STRT = { bits = { width = 4 } }
+
+[EDATA1R_PRG]
+EDATA1_STRT = { bits = { width = 4 } }
+
+[HDP1R_CUR]
+HDP1_STRT = { bits = { width = 8 } }
+HDP1_END = { bits = { width = 8 } }
+
+[HDP1R_PRG]
+HDP1_STRT = { bits = { width = 8 } }
+HDP1_END = { bits = { width = 8 } }
+
+[ECCCORR]
+ADDR_ECC = { bits = { width = 17 } }
+
+[ECCDETR]
+ADDR_ECC = { bits = { width = 17 } }
+
+[WRP22R_CUR]
+description = "Protection of sectors 128 to 255 of bank 2 from writing, used value"
+address_offset = 0x198
+reset_mask = 0
+access = "read-only"
+WRPSG22 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP22R_PRG]
+description = "Protection of sectors 128 to 255 of bank 2 from writing, new value"
+address_offset = 0x19C
+reset_mask = 0
+WRPSG22 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[SECBB2Rx]
+count = 8
+
+[PRIVBB2Rx]
+count = 8
+
+[SECWM2R_CUR]
+reset_mask = 0xFF00FF00
+SECWM2_STRT = { bits = { width = 8 } }
+SECWM2_END = { bits = { width = 8 } }
+
+[SECWM2R_PRG]
+reset_mask = 0xFF00FF00
+SECWM2_STRT = { bits = { width = 8 } }
+SECWM2_END = { bits = { width = 8 } }
+
+[WRP21R_CUR]
+description = "Protection of sectors 0 to 127 of bank 2 from writing, used value"
+address_offset = 0x1E8
+reset_mask = 0
+access = "read-only"
+WRPSG21 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP21R_PRG]
+description = "Protection of sectors 0 to 127 of bank 2 from writing, new value"
+address_offset = 0x1EC
+reset_mask = 0
+WRPSG21 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[EDATA2R_CUR]
+EDATA2_STRT = { bits = { width = 4 } }
+
+[EDATA2R_PRG]
+EDATA2_STRT = { bits = { width = 4 } }
+
+[HDP2R_CUR]
+HDP2_STRT = { bits = { width = 8 } }
+HDP2_END = { bits = { width = 8 } }
+
+[HDP2R_PRG]
+HDP2_STRT = { bits = { width = 8 } }
+HDP2_END = { bits = { width = 8 } }

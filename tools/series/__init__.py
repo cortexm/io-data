@@ -50,11 +50,15 @@ def modules():
 def add_rules(name, table):
     """Add one table of all modules to the one of the importer
 
-    The same key at two places is an error, one of them would be lost.
+    The same key at two places is an error, one of them would be lost. Tables of a whole series
+    can be divided to more modules, only their own keys must differ.
     """
     for module in modules():
         rules = getattr(module, name, {})
         both = table.keys() & rules.keys()
+        if name in ('HEADER_NAMES', 'DEVICES'):
+            both = {key for key in both if table[key].keys() & rules[key].keys()}
+            rules = {key: {**table.get(key, {}), **items} for key, items in rules.items()}
         if both:
             raise ValueError(
                 f"{module.__name__}.{name}: {sorted(both)[0]} is already known")

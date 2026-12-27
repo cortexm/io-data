@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4S9, STM32H5E5 and STM32H5F5 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see octospi_v1.
+#
+# OCTOSPI1 and OCTOSPI2 of STM32H5E4, H5E5, H5F4 and H5F5: as in STM32H543, and with a limit of the
+# transfer when both share one bus by OCTOSPIM. The flag of the bus error is described in registers
+# and it is in headers, but by table 245 these MCUs don't have it, so our data neither. The same with
+# the address offset (ADOFFEN and ADOFF).
+#
+# By RM0517 Rev 1, not measured.
+
+include = ["octospi_v1_h5_h543"]
+ref = "RM0517 26.7"
+
+[[original]]
+ref = "RM0517 26.7.1"
+name = { "CR.FSEL" = "MSEL" }
+
+[[original]]
+header = ["stm32h5*"]
+extra = ["CR.ADOFFEN", "CR.BERRIE", "SR.BERRF", "FCR.CBERRF", "DCR1.ADOFF"]
+name = { "CR.FSEL" = "MSEL" }
+
+[variants]
+# only in imported chips
+h5e5 = ["refresh", "maxtran"]
+
+[CR]
+BERRIE = false
+
+[SR]
+BERRF = false
+
+[FCR]
+CBERRF = false
