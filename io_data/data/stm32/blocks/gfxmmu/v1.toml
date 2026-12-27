@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4R9 of STMicroelectronics (Apache-2.0), changed: arrays of
+# the look-up table, constants and descriptions are ours.
+#
+# GFXMMU of STM32L4R9, L4S7 and L4S9. H7A3 and U5 have a newer one with a cache.
+#
+# SVD has also identification registers (VERR, IPIDR, SIDR), they aren't in the manual.
+#
+# By RM0432 Rev 9, not measured.
+
+description = "Graphic MMU, memory of a display without its not visible parts"
+features = []
+ref = "RM0432 14.5"
+original = [{ svd = ["STM32L4*"], extra = ["VERR", "IPIDR", "SIDR"] }]
+
+[variants]
+# only in imported chips
+l4r = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+BxOIE = { bits = { lsb = 0, count = 4 }, description = "Interrupt by BxOF" }
+AMEIE = { bits = { lsb = 4 }, description = "Interrupt by AMEF" }
+# a name can't start with a number
+BM192 = { bits = { lsb = 6 }, description = "Number of blocks in a line", values = { BLOCKS256 = 0, BLOCKS192 = 1 }, original = [{ svd = ["STM32L4*"], ref = "RM0432 14.5.1", name = "192BM" }] }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+BxOF = { bits = { lsb = 0, count = 4 }, description = "Overflow of the offset in buffer x" }
+AMEF = { bits = { lsb = 4 }, description = "Error of the AHB master" }
+
+[FCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x08
+access = "write-only"
+CBxOF = { bits = { lsb = 0, count = 4 } }
+CAMEF = { bits = { lsb = 4 } }
+
+[DVR]
+description = "Value read from an address without physical memory"
+address_offset = 0x10
+DV = { bits = { lsb = 0, width = 32 } }
+
+[BxCR]
+description = "Physical address of buffer x"
+address_offset = 0x20
+count = 4
+PBO = { bits = { lsb = 4, width = 19 }, description = "Offset, bits 22 to 4" }
+PBBA = { bits = { lsb = 23, width = 9 }, description = "Base address, bits 31 to 23" }
+
+[LUTxL]
+description = "Visible blocks of line x"
+address_offset = 0x1000
+count = 1024
+step = 8
+EN = { bits = { lsb = 0 }, description = "Line is used" }
+FVB = { bits = { lsb = 8, width = 8 }, description = "The first visible block" }
+LVB = { bits = { lsb = 16, width = 8 }, description = "The last visible block" }
+
+[LUTxH]
+description = "Offset of line x"
+address_offset = 0x1004
+count = 1024
+step = 8
+LO = { bits = { lsb = 4, width = 18 }, description = "Offset of block 0 of the line in the buffer, bits 21 to 4" }

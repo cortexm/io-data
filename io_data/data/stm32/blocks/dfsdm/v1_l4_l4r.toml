@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see dfsdm_v1.
+#
+# DFSDM of STM32L4+ (L4P5 to L4S9): dfsdm_v1 with skipping of samples. Other L4 have only 3
+# bits of JEXTSEL (dfsdm_v1_l4).
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["dfsdm_v1"]
+ref = "RM0432 28.7, 28.8"
+original = []
+
+[variants]
+# only in imported chips
+l4r = []
+
+[CHxDLYR]
+description = "Skipping of samples of channel"
+address_offset = 0x14
+count = 8
+step = 0x20
+PLSSKP = { bits = { lsb = 0, width = 6 }, description = "Number of samples to skip, 0 when it is done" }

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l496xx of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_l4_l49x.
+#
+# SYSCFG of STM32L4+ (L4P5 to L4S9): syscfg_l4_l49x with supply of analog switches by VDD.
+# Only the manual has this bit, neither headers nor SVD files.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["syscfg_l4_l49x"]
+ref = "RM0432 9.2"
+
+[variants]
+# only in imported chips
+l4r = []
+
+[CFGR1]
+ANASWVDD = { bits = { lsb = 9 }, description = "Analog switches are supplied by VDD, instead of VDDA or the booster" }

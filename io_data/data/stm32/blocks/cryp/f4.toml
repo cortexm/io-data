@@ -3,7 +3,8 @@
 # Derived from SVD file STM32F439 of STMicroelectronics (Apache-2.0), changed: verified in
 # the manual, constants and descriptions added, keys and vectors have one field.
 #
-# CRYP of STM32F415, F417, F43x, F479, H750 and H753. GCM and CCM are not in F415 and F417.
+# CRYP of STM32F215, F217, F415, F417, F43x, F479, H750 and H753. GCM and CCM are not in F21x,
+# F415 and F417.
 #
 # By RM0090 Rev 23, RM0386 Rev 6 (20.7) and RM0433 Rev 9 (35.7), not measured. Both 23.6.1 and
 # 23.6.2 of RM0090 have F415 and F417 in their titles, the second one is for F43x.

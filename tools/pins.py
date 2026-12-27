@@ -56,11 +56,13 @@ _COMPARED = {
     'f031': 'DocID025743 and DS9773', 'f051': 'DocID022265 and DS9773',
     'f052': 'DS9826', 'f091': 'DS9773 (only F030xC)',
     'f302': 'DS9895 and DS9896', 'f303': 'DS9118 and DS9911',
+    'f217': 'DS6329 and DocID17050',
     'f303e': 'DocID026900', 'f417': 'DS8626', 'f469': 'DS11118 and DS11189',
     'h747': 'DS12110, DS12117 and DS12556',
     'l152x8': 'DocID17659 and DocID024295',
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',
-    'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198'}
+    'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
+    'l4p': 'DS12902 and DS12903', 'l4rx': 'DS12023 and DS12024'}
 
 _VERSION = re.compile(r'STM32(\w+?)_gpio_v\d+_\d+')
 _PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
@@ -109,7 +111,7 @@ _ANALOG = re.compile(
     r'|RCC_(OSC\w+|CK_IN|LSCO)|PWR_(WKUP\d?|PVD_IN)|RTC_(TAMP\d|TS|AF\d)'
     r'|VREF_OUT|\w+_VBUS')
 # functions which have a number only in some silicons, or only at some pins
-_SOMETIMES_ANALOG = re.compile(r'USB_D[PM]|SWPMI1_IO|RTC_OUT')
+_SOMETIMES_ANALOG = re.compile(r'USB_D[PM]|SWPMI1_IO|RTC_OUT\d?')
 _ANALOG_IN_SERIES = {
     # touch sensing is only by analog switches of RI
     'l1': re.compile(r'TS_G\d+_IO\d|RTC_(REFIN|OUT)'),
@@ -123,6 +125,12 @@ _WITHOUT_EVENTOUT = {
     # DS10002, DS8576 and DS8669 tables of alternate functions
     'l1': ('PH0', 'PH1', 'PH2')}
 
+# L4+ has them at the same pins as L476 (DS12023, DS12903), CubeMX has only the ones with
+# a comparator
+_BREAK_INPUTS = {
+    ('PA6', 'TIM1_BKIN'): 1, ('PA6', 'TIM8_BKIN'): 3, ('PA11', 'TIM1_BKIN2'): 2,
+    ('PB6', 'TIM8_BKIN2'): 3, ('PB7', 'TIM8_BKIN'): 3, ('PB12', 'TIM1_BKIN'): 1,
+    ('PC9', 'TIM8_BKIN2'): 1, ('PE14', 'TIM1_BKIN2'): 2, ('PE15', 'TIM1_BKIN'): 1}
 # numbers which CubeMX doesn't have
 _FUNCTIONS_BY_MANUAL = {
     # ports without AFRL and AFRH have only AF0: DS9773 table 16, DocID022265
@@ -140,7 +148,12 @@ _FUNCTIONS_BY_MANUAL = {
         ('PC3', 'PWR_CSLEEP'): 0, ('PA4', 'PWR_D1PWREN'): 0,
         ('PA5', 'PWR_D2PWREN'): 0},
     # DS10002 table 9
-    'l162xe': {('PF6', 'TIM5_ETR'): 2}}
+    'l162xe': {('PF6', 'TIM5_ETR'): 2},
+    # table of alternate functions in DS12903
+    'l4p': {
+        ('PA12', 'OCTOSPIM_P2_NCS'): 6, ('PB2', 'RTC_OUT2'): 0,
+        **_BREAK_INPUTS},
+    'l4rx': _BREAK_INPUTS}
 
 
 def _version(mcu):
@@ -160,8 +173,12 @@ def table_name(mcu):
 
 @functools.cache
 def _numbers(directory, version):
-    """Dict {(pin, signal of CubeMX): number}"""
+    """Dict {(pin, signal of CubeMX): number}, and the same with comparators
+
+    TIM1_BKIN of L4+ has GPIO_AF12_TIM1_COMP1, the input is TIM1_BKIN_COMP1 in L476.
+    """
     result = {}
+    comparators = {}
     root = ET.parse(directory / 'IP' / f'GPIO-{version}_Modes.xml').getroot()
     for pin in root.iter(f'{_XMLNS}GPIO_Pin'):
         name = _PIN_NAME.match(pin.get('Name'))
@@ -170,9 +187,12 @@ def _numbers(directory, version):
                 if item.get('Name') != 'GPIO_AF' or not name:
                     continue
                 for value in item.iter(f'{_XMLNS}PossibleValue'):
-                    result[name[0], signal.get('Name')] = int(
-                        _NUMBER.match(value.text)[1])
-    return result
+                    key = name[0], signal.get('Name')
+                    result[key] = int(_NUMBER.match(value.text)[1])
+                    comparator = re.search(r'_TIM\d+(_COMP\d)$', value.text)
+                    if comparator and re.search(r'_BKIN2?$', key[1]):
+                        comparators[key] = comparator[1]
+    return result, comparators
 
 
 def _names(signal, table, peripherals):
@@ -219,7 +239,7 @@ def functions(mcu, peripherals):
         version = next(
             item.get('Version') for item in tree.iter(f'{_XMLNS}IP')
             if item.get('Name') == 'GPIO')
-        numbers = _numbers(mcu.pin_directory, version)
+        numbers, comparators = _numbers(mcu.pin_directory, version)
         for item in tree.iter(f'{_XMLNS}Pin'):
             match = _PIN_NAME.match(item.get('Name'))
             if not match:
@@ -233,6 +253,7 @@ def functions(mcu, peripherals):
                 if _SKIPPED.fullmatch(signal):
                     continue
                 for name in _names(signal, table, peripherals):
+                    name += comparators.get((match[0], signal), '')
                     number = _number(
                         name, numbers.get((match[0], signal)), mcu.series)
                     if pin.setdefault(name, number) != number:

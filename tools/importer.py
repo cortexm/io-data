@@ -63,14 +63,46 @@ _BY_MANUAL = (
 _REQUESTS = _BY_MANUAL / 'dma_requests.toml'
 _MEMORIES = _BY_MANUAL / 'memories.toml'
 
-# stm32f303xc.h, stm32l152xba.h, stm32f410cx.h
-_HEADER_NAME = re.compile(r'stm32([a-z]\d[0-9a-z]\d)([0-9a-z]{2,3})')
-# STM32F303CB, STM32L151CB-A
-_DEVICE = re.compile(r'STM32(\w{4})(\w)(\w)(?:-([AX]))?')
+# stm32f303xc.h, stm32l152xba.h, stm32f410cx.h, stm32wba52xx.h, stm32wb05.h
+_HEADER_NAME = re.compile(
+    r'stm32(wba\d[0-9a-wyz]|w[bl][0-9a-wyz]{2}|[a-z]\d[0-9a-z]\d)([0-9a-z]{2,3})?')
+# headers with another name than their MCUs have
+_SHARED_HEADERS = {
+    'stm32wl3xx': ('WL30', 'WL31', 'WL33'), 'stm32wl3rx': ('WL3R',)}
+_LINE = r'WBA\d\w|\w{4}'
+# STM32F303CB, STM32L151CB-A, STM32WBA52CG
+_DEVICE = re.compile(rf'STM32({_LINE})(\w)(\w)(?:-([AX]))?')
 # STM32F303C(B-C)Tx, STM32L151C(6-8-B)TxA
-_PIN_DEVICE = re.compile(r'STM32(\w{4})(\w)(?:\(([^)]+)\)|(\w))\w*?x([A-Z]?)')
-# codes of FLASH size, ordered by the size
-_FLASH_CODES = '3468BZCDEYFGHI'
+_PIN_DEVICE = re.compile(
+    rf'STM32({_LINE})(\w)(?:\(([^)]+)\)|(\w))\w*?x([A-Z]?)')
+# series which can't be found by the first two letters of the line (F3), or which has
+# other names of directories: {series: (pattern of the line, directory of headers in
+# _SOURCES, directory of SVD files)}
+_SERIES = {
+    'h7rs': (r'H7[RS]', 'cmsis-device-h7rs', 'STM32H7'),
+    'h7p': (r'H7P', 'stm32h7pxx-dfp', 'STM32H7P'),
+    'l4plus': (r'L4[P-S]', 'cmsis-device-l4', 'STM32L4PLUS'),
+    'wba': (r'WBA', 'cmsis-device-wba', 'STM32WBA'),
+    'wb0': (r'WB0', 'cmsis-device-wb0', 'STM32WB0'),
+    'wl3': (r'WL3', 'cmsis-device-wl3', 'STM32WL'),
+    'c5': (r'C5', 'stm32c5xx-dfp', 'STM32C5'),
+    'g5': (r'G5', 'stm32g5xx-dfp', 'STM32G5')}
+# series which has no described MCU, but it is an older or newer version of another one,
+# with the same triggers and DMA requests (L4+ has them by docs/import)
+_FAMILIES = {'f2': 'f4', 'l4plus': 'l4'}
+# cores of series without a described MCU: chip of another series with the same revision
+# of the core and what differs from it, number of interrupts and priority bits are from
+# the header
+_CORES = {
+    # 15000 by RM0033 8.1.2, bits SKEW and NOREF are as measured on F407
+    'f2': ('STM32L152xE', {
+        'SYSTICK': {'reset_value': {'CALIB': 0x40003A98}}}),
+    # RM0432 15.2
+    'l4plus': ('STM32L476', {
+        'SYSTICK': {'reset_value': {'CALIB': 0x40003A97}}}),
+}
+# codes of FLASH size, ordered by the size, 0 is without FLASH
+_FLASH_CODES = '03468BZCDEYFGHIKJ'
 # attributes of chip tables which are written as hexadecimal numbers
 _ADDRESSES = ('base', 'address', 'aliases')
 _HEXADECIMAL = (*_ADDRESSES, 'reset_value')
@@ -111,6 +143,8 @@ _FIXED_INTERRUPTS = {'cm0': 32, 'cm0plus': 32}
 _MAX_INCLUDED_PART = 0.5
 # how our data say that the chip was imported, the second one was changed by hand
 _IMPORTED = True
+# L4+, all of them are in RM0432
+_L4PLUS = ('P5', 'Q5', 'R5', 'R7', 'R9', 'S5', 'S7', 'S9')
 # what sources have wrong: {(chip, peripheral): block}
 _BLOCKS_BY_MANUAL = {
     # 5 backup registers in the header, 20 in RM0038 20.3.13 and DocID024330 3.5
@@ -203,6 +237,7 @@ _BLOCKS_BY_MANUAL = {
        for name, block in (
            ('ADC1', 'adc_l4_l49x'), ('ADC2', 'adc_l4_l49x'),
            ('LPTIM1', 'lptim_v1_l41x'), ('LPTIM2', 'lptim_v1_l41x'),
+           ('CRS', 'crs_f0_7bit'),
            ('TSC', 'tsc_v1_4g'))},
     # Compared in the manuals named in these blocks, F303xC is the only described F3
     **{(f'STM32F3{chip}', name): f'{name.lower()}_f3_{suffix}'
@@ -224,6 +259,31 @@ _BLOCKS_BY_MANUAL = {
            ('DBGMCU', 'dbgmcu_f3_f373'))},
     # two groups of lines (RM0364 12.3), the SVD file has only the first one
     ('STM32F334', 'EXTI'): 'exti_f3',
+    # RM0033 5.4 and 22.6. Its header has MODE0 and similar names in GPIO as F407 has only
+    # in aliases, registers are the same (6.4)
+    **{(f'STM32F2{chip}', name): block
+       for chip in ('05', '07', '15', '17')
+       for name, block in (
+           ('PWR', 'pwr_f4_f2xx'), ('RTC', 'rtc_v2_f4_f2xx'),
+           *((f'GPIO{port}', 'gpio_v2') for port in 'ABCDEFGHI'))},
+    # RM0432, manuals and headers are named in the blocks
+    **{(f'STM32L4{chip}', name): block
+       for chip in _L4PLUS
+       for name, block in (
+           ('RCC', 'rcc_l4_l4r'), ('PWR', 'pwr_l4_l4r'), ('FLASH', 'flash_l4_l4r'),
+           ('SYSCFG', 'syscfg_l4_l4r'), ('DBGMCU', 'dbgmcu_l4_l49x'),
+           ('EXTI', 'exti_l4_l4r'), ('DAC1', 'dac_l4_l4r'), ('FMC', 'fmc_l4_l4r'),
+           ('ADC1', 'adc_l4_l49x'), ('ADC2', 'adc_l4_l49x'),
+           ('DMA2D', 'dma2d_h7_l4r'), ('DMAMUX1', 'dmamux_l4r'),
+           ('DFSDM1', 'dfsdm_v1_l4_l4r'), ('CRC', 'crc_v2'),
+           ('LTDC', 'ltdc_v1_1layer' if chip in ('P5', 'Q5') else 'ltdc_v1'),
+           ('SDMMC1', 'sdmmc_v2'), ('SDMMC2', 'sdmmc_v2'),
+           ('SAI1', 'sai_h7_l4r'), ('SAI2', 'sai_h7_l4r'),
+           ('CRS', 'crs_f0_7bit' if chip in ('P5', 'Q5') else 'crs_f0'),
+           ('TIM1', 'tim_v2_advanced_l4r'), ('TIM8', 'tim_v2_advanced_l4r'),
+           ('TIM16', 'tim_v2_1ch_break_l4r'),
+           *((name, 'usart_v3') for name in (
+               'USART1', 'USART2', 'USART3', 'UART4', 'UART5')))},
 }
 # Blocks of peripherals which no described chip has: {(chip, peripheral): (block,
 # features)}. Sources can't be compared with a reference, so it is by the manual.
@@ -293,6 +353,31 @@ _BLOCKS_WITHOUT_REFERENCE = {
        for name, block, features in (
            ('CRYP', 'cryp_f4', ('gcm', 'npblb')),
            ('HASH', 'hash_f4', ('sha2',)))},
+    # RM0033 19.6 and 21.4
+    **{(chip, name): (block, ())
+       for chip in ('STM32F215', 'STM32F217')
+       for name, block in (('CRYP', 'cryp_f4'), ('HASH', 'hash_f4'))},
+    # RM0432, sections are in the blocks. AES, HASH and PKA by datasheets, tables of
+    # addresses in the manual have them for more MCUs
+    **{(f'STM32L4{chip}', name): (block, features)
+       for chips, names in (
+           (('Q5', 'S5', 'S7', 'S9'), (
+               ('AES', 'aes_f4', ('npblb',)), ('HASH', 'hash_f4', ('sha2',)))),
+           (('P5',), (('HASH', 'hash_f4', ('sha2',)),)),
+           (('Q5',), (('PKA', 'pka_v1', ()),)),
+           (('P5', 'Q5'), (
+               ('OCTOSPI1', 'octospi_v1', ('refresh', 'maxtran')),
+               ('OCTOSPI2', 'octospi_v1', ('refresh', 'maxtran')),
+               ('OCTOSPIM', 'octospim_v1', ('mux',)), ('PSSI', 'pssi_v1', ()),
+               ('RNG', 'rng_v2', ()), ('RTC', 'rtc_v3_binary', ()),
+               ('TAMP', 'tamp_v1_l4p5', ()))),
+           (('R5', 'R7', 'R9', 'S5', 'S7', 'S9'), (
+               ('OCTOSPI1', 'octospi_v1_l4r', ()),
+               ('OCTOSPI2', 'octospi_v1_l4r', ()), ('OCTOSPIM', 'octospim_v1', ()))),
+           (('R7', 'R9', 'S7', 'S9'), (('GFXMMU', 'gfxmmu_v1', ()),)),
+           (('R9', 'S9'), (('DSI', 'dsi_f4', ()),)))
+       for chip in chips
+       for name, block, features in names},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -336,9 +421,22 @@ _FEATURES_BY_MANUAL = {
                'DBGMCU': {'tim3', 'i2c2', 'i2c4', 'can'}}),
            (('52', '62'), {
                'PWR': {'usb'}, 'SYSCFG': {'i2c2', 'port_e'}, 'ADC1': {'dfsdm'},
-               'DBGMCU': {'tim3', 'i2c2', 'i2c4', 'can'}}))
+               'DBGMCU': {'tim3', 'i2c2', 'i2c4', 'can'}}),
+           (('P5', 'Q5'), {
+               'PWR': {'smps', 'ulp', 'rrs2'}, 'RCC': {'lsesysdis', 'lsiprediv'}}),
+           (_L4PLUS, {'ADC1': {'dfsdm'}, 'ADC2': {'dfsdm'}, 'SAI1': {'pdm'}}))
        for chip in chips
        for name, features in names.items()},
+}
+# features which only other instances have: {(chip, peripheral): features}
+_NOT_FEATURES_BY_MANUAL = {
+    # RM0432 table 373, the header has one type for both of them
+    (f'STM32L4{chip}', 'SAI2'): {'pdm'} for chip in _L4PLUS
+} | {
+    # RM0432 37.3.18 and 38.3.12, headers have the bit and SVD files don't
+    (f'STM32L4{chip}', name): {'occs'}
+    for chip in _L4PLUS
+    for name in ('TIM1', 'TIM2', 'TIM3', 'TIM4', 'TIM5', 'TIM8')
 }
 # reset values which the reference has different: {(chip, peripheral): values}
 _RESET_VALUES_BY_MANUAL = {
@@ -358,6 +456,15 @@ _RESET_VALUES_BY_MANUAL = {
 } | {
     # RM0430 6.3.19, with AES
     ('STM32F423', 'RCC'): {'AHB2LPENR': 0xD0},
+} | {
+    # RM0394 13.5.7, line 40 (I2C4) isn't counted there
+    (f'STM32L4{chip}', 'EXTI'): {'IMR2': 0x87} for chip in ('51', '52', '62')
+} | {
+    # RM0033 5.3.10, there is no CCM as in F4
+    (f'STM32F2{chip}', 'RCC'): {'AHB1ENR': 0} for chip in ('05', '07', '15', '17')
+} | {
+    # RM0432 56.15.16
+    (f'STM32L4{chip}', 'OTG_FS'): {'CID': 0x3000} for chip in _L4PLUS
 }
 # constants which depend on the chip and the reference has them different:
 # {(chip, peripheral): {field: constants}}
@@ -375,6 +482,37 @@ _VALUES_BY_MANUAL = {
         'RTC_TAMP2': 4, 'COMP1_OUT': 6}}
     for chip in ('STM32L412', 'STM32L422')
     for name in ('LPTIM1', 'LPTIM2')
+} | {
+    # RM0432 22.4.6
+    (f'STM32L4{chip}', 'DAC1'): {'CR.TSEL': {
+        'SOFTWARE': 0, 'TIM1_TRGO': 1, 'TIM2_TRGO': 2, 'TIM4_TRGO': 3,
+        'TIM5_TRGO': 4, 'TIM6_TRGO': 5, 'TIM7_TRGO': 6, 'TIM8_TRGO': 7,
+        'TIM15_TRGO': 8, 'LPTIM1_OUT': 11, 'LPTIM2_OUT': 12, 'EXTI9': 13}}
+    for chip in _L4PLUS
+} | {
+    # RM0432 28.4.2, table 187
+    (f'STM32L4{chip}', 'DFSDM1'): {'FLTxCR1.JEXTSEL': {
+        'TIM1_TRGO': 0, 'TIM1_TRGO2': 1, 'TIM8_TRGO': 2, 'TIM8_TRGO2': 3,
+        'TIM3_TRGO': 4, 'TIM4_TRGO': 5, 'TIM16_CC1': 6, 'TIM6_TRGO': 7,
+        'TIM7_TRGO': 8, 'EXTI11': 24, 'EXTI15': 25, 'LPTIM1_OUT': 26}}
+    for chip in _L4PLUS
+} | {
+    # RM0432 39.6.17
+    (f'STM32L4{chip}', 'TIM16'): {'OR1.TI1_RMP': {
+        'GPIO': 0, 'LSI': 1, 'LSE': 2, 'RTC_WKUP': 3, 'MSI': 4, 'HSE_DIV32': 5,
+        'MCO': 6}}
+    for chip in _L4PLUS
+} | {
+    # RM0432 tables 56 to 59, DSI is only in R9 and S9
+    (f'STM32L4{chip}', 'DMAMUX1'): {
+        field: {
+            **{f'EXTI{line}': line for line in range(16)},
+            **{f'DMAMUX1_EVT{event}': 16 + event for event in range(4)},
+            'LPTIM1_OUT': 20, 'LPTIM2_OUT': 21,
+            **({'DSI_TE': 22, 'DSI_ER': 23} if chip in ('R9', 'S9') else {}),
+            'DMA2D_TC': 24, 'LTDC_LI': 25}
+        for field in ('CxCR.SYNC_ID', 'RGxCR.SIG_ID')}
+    for chip in _L4PLUS
 }
 # Limits of clocks which are the same as in a described chip: {chip: (chip, ref)}
 _CLOCKS_BY_MANUAL = {
@@ -407,6 +545,20 @@ _NEWER_SVD = {
 }
 
 
+def series_of(line):
+    """Series of a line: f3 for F303, wba for WBA52"""
+    for series, (pattern, _, _) in _SERIES.items():
+        if re.match(pattern, line):
+            return series
+    return line[:2].lower()
+
+
+def _svd_dir(series):
+    """Directory with SVD files of a series"""
+    return _SVD_DIR / (
+        _SERIES[series][2] if series in _SERIES else f'STM32{series.upper()}')
+
+
 @functools.cache
 def _devices(series):
     """Dict {device: name of its SVD file} of a series (f0)
@@ -414,7 +566,7 @@ def _devices(series):
     MCUs with two cores are left out. Each core has its own SVD file and needs its
     own chip, the importer can't do it yet.
     """
-    path = _SVD_DIR / f'STM32{series.upper()}' / 'devices.json'
+    path = _svd_dir(series) / 'devices.json'
     if not path.exists():
         return {}
     return {
@@ -433,11 +585,16 @@ def _size_order(code):
 def header_paths(series):
     """Dict {(line, suffix): path}, line is F303 and suffix xc"""
     result = {}
-    directory = _SOURCES / f'cmsis-device-{series}' / 'Include'
-    for path in sorted(directory.glob('*.h')):
+    directory = _SOURCES / (
+        _SERIES[series][1] if series in _SERIES else f'cmsis-device-{series}')
+    for path in sorted((directory / 'Include').glob('*.h')):
         match = _HEADER_NAME.fullmatch(path.stem)
-        if match:
-            result[match[1].upper(), match[2]] = path
+        lines = _SHARED_HEADERS.get(
+            path.stem, (match[1].upper(),) if match else ())
+        for line in lines:
+            # headers of L4 are together with the ones of L4+
+            if series_of(line) == series:
+                result[line, match and match[2] or 'xx'] = path
     return result
 
 
@@ -455,18 +612,22 @@ def _pin_files(line):
 
 def chip_name(line, suffix):
     """Name of our chip: STM32F407, or STM32F303xC when a line has more MCUs"""
-    lines = [key for key in header_paths(line[:2].lower()) if key[0] == line]
+    lines = [key for key in header_paths(series_of(line)) if key[0] == line]
     if len(lines) == 1:
         return f'STM32{line}'
     return f'STM32{line}' + ''.join(
         letter if letter == 'x' else letter.upper() for letter in suffix)
 
 
-def chip_path(name, series):
-    """File of our chip: stm32/f3/03xC.toml for STM32F303xC"""
-    series = series.lower()
-    return _reader.DATA_DIR / 'stm32' / series / (
-        name.removeprefix(f'STM32{series.upper()}') + '.toml')
+def chip_path(name):
+    """File of our chip: stm32/f3/03xC.toml for STM32F303xC
+
+    Directories are only the ones which ST has in names of MCUs: H7R3 is in h7 and
+    WB05 in wb. WBA is not WB, it has one more letter.
+    """
+    series = 'WBA' if name.startswith('STM32WBA') else name[5:7]
+    return _reader.DATA_DIR / 'stm32' / series.lower() / (
+        name.removeprefix(f'STM32{series}') + '.toml')
 
 
 class Mcu:
@@ -474,6 +635,7 @@ class Mcu:
 
     Attributes:
         series: f3
+        family: series whose described MCUs are taken as the ones of this series
         header_name: stm32f303xc
         pin_directory: STM32_open_pin_data
     """
@@ -482,7 +644,8 @@ class Mcu:
     def __init__(self, name, line, suffix):
         self.name = name
         self.line = line
-        self.series = line[:2].lower()
+        self.series = series_of(line)
+        self.family = _FAMILIES.get(self.series, self.series)
         self._suffix = suffix
         self._path = header_paths(self.series)[line, suffix]
         self.header_name = self._path.stem
@@ -491,7 +654,8 @@ class Mcu:
     def header(self):
         """Parsed CMSIS header"""
         return _header.Header(
-            self._path.read_text(encoding='utf-8', errors='replace'))
+            self._path.read_text(encoding='utf-8', errors='replace'),
+            _header.device_defines(self.header_name))
 
     @functools.cached_property
     def with_i2s(self):
@@ -512,8 +676,11 @@ class Mcu:
     def with_afr(self):
         """Names of ports which must have AFRL and AFRH
 
-        At least one of their pins has a function with a number other than 0.
+        At least one of their pins has a function with a number other than 0. Empty
+        when STM32_open_pin_data doesn't have the MCU, or without numbers (F1).
         """
+        if not self.pin_trees or self.series == 'f1':
+            return set()
         return {
             f'GPIO{pin[1]}' for pin, items in _pins.functions(self, {}).items()
             if any(items.values())}
@@ -587,7 +754,7 @@ class Mcu:
         if name is None:
             return registers, interrupts
         document = _svd.load(
-            _SVD_DIR / f'STM32{self.series.upper()}' / f'{name}.svd')
+            _svd_dir(self.series) / f'{name}.svd')
         for base, irq, items in _compare.peripherals(document).values():
             for name, number in irq.items():
                 interrupts[number].add(name.upper())
@@ -653,8 +820,9 @@ class Mcu:
 
 def find_mcu(name):
     """Mcu by the name of our chip"""
-    line, series = name[5:9], name[5:7].lower()
-    for header_line, suffix in header_paths(series):
+    match = re.match(rf'STM32({_LINE})', name)
+    line = match and match[1]
+    for header_line, suffix in header_paths(series_of(line)) if line else ():
         if header_line == line and chip_name(line, suffix) == name:
             return Mcu(name, line, suffix)
     raise KeyError(f"no header of {name}")
@@ -941,7 +1109,7 @@ def _names(mcu, references):
         for reference in references:
             if name in reference.places:
                 our_name, distance = reference.places[name]
-                if (reference.mcu.series != mcu.series
+                if (reference.mcu.family != mcu.family
                         and (name in mcu.versions or name.endswith('_COMMON'))
                         and re.sub(r'\d', '', name)
                         == re.sub(r'\d', '', our_name)
@@ -1110,7 +1278,7 @@ def _score(mcu, instance, theirs, reference, name, block=None):
     peripheral = reference.chip.peripherals[name]
     is_other = block is not None
     block = block or peripheral.block
-    is_same_series = reference.mcu.series == mcu.series
+    is_same_series = reference.mcu.family == mcu.family
     version = (
         bool(theirs.versions & known.versions)
         if theirs.versions and known.versions else None)
@@ -1225,6 +1393,7 @@ def _reset_values(mcu, proposal):
 # interrupts which ST has with more names
 _IRQ_NAMES = {
     'TAMPER_STAMP': 'TAMP_STAMP', 'LPUART': 'LPUART1',
+    'DMAMUX1_OV': 'DMAMUX1_OVR', 'DMAMUX_OVR': 'DMAMUX1_OVR',
     'HRTIM1_MASTER': 'HRTIM1_MST', 'HRTIM_MASTER': 'HRTIM1_MST'}
 
 
@@ -1285,6 +1454,10 @@ def _assign_irq(mcu, proposals, references):
         if found & _CORE_PERIPHERALS:
             continue
         found = found & names.keys()
+        # HASH_CRS and DCMI_PSSI of L4+, SVD and the reference have only one of them
+        shared = set(_irq_owners(header_name)) & names.keys()
+        if found and found < shared:
+            name, found = _irq_name(header_name), shared
         if found:
             # HASH_RNG, when the reference has only one of them
             found |= set(_irq_owners(name)) & names.keys()
@@ -1342,11 +1515,16 @@ def propose(mcu, references):
             for block in (None, *(
                 _other_blocks().get(
                     reference.chip.peripherals[name].block.name, ())
-                if reference.mcu.series == mcu.series else ()))]
+                if reference.mcu.family == mcu.family else ()))]
         by_manual = _BLOCKS_BY_MANUAL.get((mcu.name, instance.name))
         if by_manual:
+            # a version of a block from another series is in none of the candidates
+            block = _reader.Data().block('stm32', by_manual)
             candidates = [
-                item for item in candidates if item.block.name == by_manual]
+                item for item in candidates if item.block.name == by_manual
+            ] or [
+                _score(mcu, instance, theirs, item.reference, item.model, block)
+                for item in candidates]
         if not candidates:
             result.append(Proposal(instance))
             continue
@@ -1360,8 +1538,10 @@ def propose(mcu, references):
         # min() returns the first one, so the most similar MCU wins
         best = min(candidates, key=lambda item: (
             item.difference, item.version is False))
-        features = mcu.own_features(instance.name, best.features) | set(
-            _FEATURES_BY_MANUAL.get((mcu.name, instance.name), ()))
+        features = (
+            mcu.own_features(instance.name, best.features)
+            | set(_FEATURES_BY_MANUAL.get((mcu.name, instance.name), ()))
+        ) - set(_NOT_FEATURES_BY_MANUAL.get((mcu.name, instance.name), ()))
         best.features = tuple(
             item for item in best.block.features if item in features)
         best.is_by_manual = bool(by_manual)
@@ -1493,9 +1673,19 @@ def _difference(base, table):
     return result
 
 
-def _core_table(mcu, reference):
-    """Core as in the most similar MCU of the series, changed by the header"""
-    core = _reader.Data().chip_table(reference.chip.name)['core']
+def _core_table(mcu, references):
+    """Core as in the most similar MCU of the series, changed by the header
+
+    Series without a described MCU is in _CORES.
+    """
+    if mcu.series in _CORES:
+        name, changes = _CORES[mcu.series]
+        core = _reader.Data().chip_table(name)['core'] | changes
+    else:
+        reference = max(
+            (item for item in references if item.mcu.series == mcu.series),
+            key=lambda item: item.similarity(mcu))
+        core = _reader.Data().chip_table(reference.chip.name)['core']
     count = _FIXED_INTERRUPTS.get(
         core['block'], max(mcu.header.interrupts) + 1)
     features = [
@@ -1720,9 +1910,6 @@ def chip_table(mcu, proposals, references):
     data = _reader.Data()
     usable = [item for item in proposals if item.is_usable]
     names = {item.instance.name for item in proposals}
-    nearest = max(
-        (item for item in references if item.mcu.series == mcu.series),
-        key=lambda item: item.similarity(mcu))
     remaps = {
         field.name for item in usable if item.instance.name == 'SYSCFG'
         for register in item.block.select(item.features)
@@ -1735,7 +1922,7 @@ def chip_table(mcu, proposals, references):
         result['incomplete'] = True
     if mcu.svd_name and mcu.svd_name != mcu.name:
         result['svd'] = mcu.svd_name
-    result['core'] = _core_table(mcu, nearest)
+    result['core'] = _core_table(mcu, references)
     group = _group(_MEMORIES, mcu.name)
     if group:
         result['memory'], result['factory'] = _memories_by_manual(
@@ -1909,7 +2096,7 @@ def _write(results, pool):
         if table.get('imported') and not includes:
             mcu = find_mcu(name)
             bases[mcu.series, mcu.dev_id].append(Result(
-                name, chip_path(name, mcu.series), (mcu.series, mcu.dev_id),
+                name, chip_path(name), (mcu.series, mcu.dev_id),
                 [], table=table))
     groups = collections.defaultdict(list)
     for item in results:
@@ -1960,7 +2147,7 @@ def _import(name, is_dry_run):
         + (f", missing {' '.join(missing)}" if missing else '')
         + (f", unknown interrupts {' '.join(unknown)}" if unknown else '')]
     result = Result(
-        name, chip_path(name, mcu.series), (mcu.series, mcu.dev_id), report)
+        name, chip_path(name), (mcu.series, mcu.dev_id), report)
     if is_dry_run:
         report += [
             f"  {item.instance.name}: {_describe(item)}" for item in proposals
@@ -1977,7 +2164,7 @@ def _import(name, is_dry_run):
 def _selected(patterns):
     """Names of chips which can be imported: STM32F4, F4 or STM32F405
 
-    MCUs without SVD file (L4+) are left out, header alone isn't enough: it has
+    MCUs without SVD file (H543) are left out, header alone isn't enough: it has
     one type for all instances of a peripheral.
     """
     data = _reader.Data()
@@ -1986,7 +2173,7 @@ def _selected(patterns):
         if data.chip_table(name).get('imported') is not _IMPORTED}
     names = [
         chip_name(*key)
-        for series in sorted({
+        for series in sorted(_SERIES.keys() | {
             path.name.removeprefix('cmsis-device-')
             for path in _SOURCES.glob('cmsis-device-*')})
         for key in header_paths(series)]

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4p5xx of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM16 of STM32L4+ (L4P5 to L4S9): tim_v2_1ch_break with more sources of TI1. The header of
+# L4R and L4S has only 2 bits of TI1_RMP, the manual has 3 bits for all of them.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["tim_v2_1ch_break"]
+ref = "RM0432 39.6"
+
+[variants]
+# only in imported chips
+l4r = ["ch1", "dma", "break", "or"]
+
+[OR1]
+TI1_RMP = { bits = { width = 3 } }

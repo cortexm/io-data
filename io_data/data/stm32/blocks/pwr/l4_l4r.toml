@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4R9 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see pwr_l4.
+#
+# PWR of STM32L4+ (L4P5 to L4S9): pwr_l4_l49x with retention of SRAM3, boost mode of the
+# main regulator (CR5) and pull-downs of DSI. L4P5 and L4Q5 have also features `smps`
+# (external supply), `ulp` and retention of a part of SRAM2 (`rrs2`).
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["pwr_l4_l49x"]
+features = ["smps", "ulp", "rrs2"]
+ref = "RM0432 5.4"
+original = []
+
+[variants]
+# both are only in imported chips
+l4r = []
+l4p = ["smps", "ulp", "rrs2"]
+
+[CR1]
+RRSTP = { bits = { lsb = 4 }, description = "SRAM3 is powered in Stop 2 mode" }
+
+[CR2]
+PVME4 = { description = "Monitoring of VDDA, 2.2 V" }
+
+[CR3]
+# two fields, the name of the higher one is by the number of its bit
+RRS = { description = "SRAM2 is powered in Standby mode" }
+RRS_1 = { bits = { lsb = 9 }, feature = "rrs2", description = "Only 4 KB of SRAM2 are powered in Standby mode, instead of RRS" }
+ENULP = { bits = { lsb = 11 }, feature = "ulp", description = "BOR and PVD are only sampled in Stop 2, Standby and Shutdown modes" }
+DSIPDEN = { bits = { lsb = 12 }, description = "Pull-downs on pins of DSI" }
+
+[CR4]
+EXT_SMPS_ON = { bits = { lsb = 13 }, feature = "smps", description = "External SMPS is connected, internal regulator has 0.95 V" }
+
+[SR1]
+EXT_SMPS_RDY = { bits = { lsb = 13 }, feature = "smps", description = "External SMPS can be connected, regulator is in range 2" }
+
+[CR5]
+description = "Mode of the main regulator"
+address_offset = 0x80
+reset_value = 0x00000100
+R1MODE = { bits = { lsb = 8 }, description = "Mode in range 1", values = { BOOST = { value = 0, description = "Needed above 80 MHz" }, NORMAL = 1 } }

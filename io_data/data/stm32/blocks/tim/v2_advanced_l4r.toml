@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM1 and TIM8 of STM32L4+ (L4P5 to L4S9): tim_v2_advanced without the watchdog of ADC3,
+# which these MCUs don't have. SMCR.OCCS is only in headers, ocref_clr_int is always ETRF
+# by the manual (the same in TIM2 to TIM5).
+#
+# The manual has also bidirectional break inputs in BDTR (BKBID, BK2BID, BKDSRM, BK2DSRM),
+# but neither headers nor SVD files have them, so they are not here.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["tim_v2_advanced"]
+ref = "RM0432 37.4"
+
+[variants]
+# only in imported chips
+l4r = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "sbif", "or"]
+
+[OR1]
+ETR_ADC1_RMP = { original = [{ ref = "RM0432 37.4.24", name = "ETR_ADC2_RMP" }] }
+ETR_ADC3_RMP = false

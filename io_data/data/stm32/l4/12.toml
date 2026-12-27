@@ -170,9 +170,9 @@ base = 0x40005C00
 features = ["wakeup", "smbus"]
 irq = { I2C3_EV = 72, I2C3_ER = 73 }
 
-# as STM32F072.CRS, differences: 2 in header
+# as STM32F072.CRS
 [CRS]
-block = "crs_f0"
+block = "crs_f0_7bit"
 base = 0x40006000
 irq = { CRS = 82 }
 

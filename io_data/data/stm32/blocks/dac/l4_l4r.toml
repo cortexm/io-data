@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see dac_h7.
+#
+# DAC of STM32L4+ (L4P5 to L4S9): dac_h7 with HFSEL. Other L4 have only 3 bits of TSEL
+# (dac_l4).
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["dac_h7"]
+ref = "RM0432 22.7"
+original = []
+
+[variants]
+# only in imported chips
+l4r = []
+
+[CR]
+HFSEL = { bits = { lsb = 15 }, description = "Mode for AHB above 80 MHz" }

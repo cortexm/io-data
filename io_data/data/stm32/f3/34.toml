@@ -12,6 +12,7 @@
 #
 # Included, but with other notes:
 #     TIM3: as STM32F303xC.TIM3, differences: 14 in SVD
+#     DAC2: as STM32F303xC.DAC1, differences: 92 in SVD
 #     COMP: as STM32F303xC.COMP, differences: 3 in SVD, 52 in header
 #     OPAMP: as STM32F303xC.OPAMP, differences: 80 in SVD, 4 in header
 #     not in the header: OPAMP2_CSR OPAMP3_CSR OPAMP4_CSR
@@ -42,18 +43,10 @@ size = { 4 = "16K", 6 = "32K", 8 = "64K" }
 UID = { ref = "RM0364 32.1" }
 FLASH_SIZE = { ref = "RM0364 32.2" }
 
-# as STM32F303xC.TIM7
-[TIM7]
-irq = { TIM7_DAC2 = 55, TIM7 = false }
-
 # as STM32F303xC.PWR, differences: 1 in header
 # not in the header: CSR.VREFINTRDYF
 [PWR]
 irq = { PVD = 1 }
-
-# as STM32F303xC.DAC1, differences: 92 in SVD
-[DAC2]
-irq = { TIM7_DAC2 = 55 }
 
 # as STM32F303xC.SYSCFG, differences: 18 in header
 [SYSCFG]

@@ -289,6 +289,19 @@ class TestProposal(unittest.TestCase):
                     importer._peripheral_table(
                         chip, proposal, None, {}, {}, {}).get('block'), block)
 
+    def test_features_by_manual(self):
+        """Features given or removed by a manual are so in the imported chips"""
+        data = _reader.Data()
+        for rules, expected in (
+                (importer._FEATURES_BY_MANUAL, True),
+                (importer._NOT_FEATURES_BY_MANUAL, False)):
+            for (chip, name), features in rules.items():
+                peripheral = data.chip(chip).peripherals.get(name)
+                for feature in features if peripheral else ():
+                    with self.subTest(chip=chip, name=name, feature=feature):
+                        self.assertEqual(
+                            feature in peripheral.features, expected)
+
     def test_values_by_manual(self):
         """Constants given by a manual are in the imported chips"""
         data = _reader.Data()
@@ -477,7 +490,7 @@ class TestNames(unittest.TestCase):
                 ('DMA1_Stream0', 'DMA1_STR0'), ('DMA2_Channel3', 'DMA2_CH3'),
                 ('DMA1_Channel2_3', 'DMA1_CH2_3'), ('LPUART', 'LPUART1'),
                 ('TAMPER_STAMP', 'TAMP_STAMP'), ('TAMP_STAMP', 'TAMP_STAMP'),
-                ('HRTIM1_Master', 'HRTIM1_MST')):
+                ('HRTIM1_Master', 'HRTIM1_MST'), ('DMAMUX1_OV', 'DMAMUX1_OVR')):
             with self.subTest(name):
                 self.assertEqual(importer._irq_name(name), expected)
 
@@ -523,6 +536,55 @@ class TestNames(unittest.TestCase):
                     importer._assign_irq(mcu, proposals, [reference]), [])
                 for proposal in proposals:
                     self.assertEqual(proposal.irq, {'HASH_RNG': 80})
+
+    def test_shared_irq_by_header(self):
+        """SVD and the reference have only CRS, the header HASH_CRS"""
+        reference = types.SimpleNamespace(chip=types.SimpleNamespace(
+            name='CHIP', all_peripherals={
+                'CRS': types.SimpleNamespace(name='CRS', irq={'CRS': 82})}))
+        mcu = types.SimpleNamespace(
+            header=types.SimpleNamespace(interrupts={82: 'HASH_CRS'}),
+            svd_interrupts={82: {'CRS'}})
+        for names, expected in (
+                (('CRS', 'HASH'), {'HASH_CRS': 82}), (('CRS',), {'CRS': 82})):
+            with self.subTest(names):
+                proposals = [
+                    types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
+                        name=name, header_names=()))
+                    for name in names]
+                importer._assign_irq(mcu, proposals, [reference])
+                for proposal in proposals:
+                    self.assertEqual(proposal.irq, expected)
+
+
+class TestSeries(unittest.TestCase):
+    """Lines of MCUs, their sources and names of our files"""
+
+    def test_series(self):
+        for line, expected in (
+                ('F303', 'f3'), ('L476', 'l4'), ('L4P5', 'l4plus'),
+                ('L4S9', 'l4plus'), ('WBA52', 'wba'), ('WB55', 'wb'),
+                ('H743', 'h7'), ('H7S3', 'h7rs')):
+            with self.subTest(line):
+                self.assertEqual(importer.series_of(line), expected)
+
+    def test_path(self):
+        """Only directories which ST has in names of MCUs"""
+        for name, expected in (
+                ('STM32L4P5', 'l4/P5'), ('STM32F303xC', 'f3/03xC'),
+                ('STM32WB55', 'wb/55'), ('STM32WBA52', 'wba/52')):
+            with self.subTest(name):
+                self.assertEqual(
+                    importer.chip_path(name),
+                    _reader.DATA_DIR / 'stm32' / f'{expected}.toml')
+
+    def test_without_pins(self):
+        """MCU which isn't in STM32_open_pin_data, and F1 with remaps"""
+        for mcu in (
+                types.SimpleNamespace(pin_trees=[], series='c5'),
+                types.SimpleNamespace(pin_trees=[None], series='f1')):
+            with self.subTest(mcu.series):
+                self.assertEqual(importer.Mcu.with_afr.func(mcu), set())
 
 
 class TestDevices(unittest.TestCase):

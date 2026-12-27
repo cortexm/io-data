@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32F407 of STMicroelectronics (Apache-2.0), changed: see
+# pwr_f4.
+#
+# PWR of STM32F205, F207, F215 and F217: pwr_f4 without voltage scaling.
+#
+# By RM0033 Rev 10, not measured.
+
+include = ["pwr_f4"]
+ref = "RM0033 4.4"
+
+[variants]
+# only in imported chips
+f2xx = []
+
+[CR]
+reset_value = 0
+original = []
+VOS = false
+
+[CSR]
+reset_mask = 0xFFFFFFF4
+VOSRDY = false

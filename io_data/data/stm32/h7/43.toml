@@ -30,7 +30,6 @@ unused = [
 "irq.ADC1_2" = "ADC"
 "irq.HASH_RNG" = "RNG"
 "irq.SPDIF" = "SPDIF_RX"
-"irq.DMAMUX1_OV" = "DMAMUX1_OVR"
 "irq.HRTIM1_MST" = "HRTIM1_MASTER"
 "irq.HSEM0" = "HSEM1"
 "irq.BDMA_CH?" = "BDMA_CHANNEL*"
@@ -354,7 +353,8 @@ irq = { DMA_STR2 = 13, DMA_STR3 = 14, DMA_STR4 = 15, DMA_STR5 = 16, DMA_STR6 = 1
 [DMAMUX1]
 block = "dmamux_h7"
 base = 0x40020800
-irq = { DMAMUX1_OV = 102 }
+irq = { DMAMUX1_OVR = 102 }
+original = [{ svd = ["STM32H743"], irq = { DMAMUX1_OV = 102 } }]
 measured = "DEV_ID 0x450, REV_ID 0x1003"
 outputs = ["DMA1", "DMA2"]
 

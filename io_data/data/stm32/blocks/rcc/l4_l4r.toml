@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4R9 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see rcc_l4.
+#
+# RCC of STM32L4+ (L4P5 to L4S9): rcc_l4_l49x with DMAMUX, GFXMMU, OCTOSPI, LTDC and
+# DSI, its own dividers of inputs of PLLSAI1 and PLLSAI2, SDMMC on AHB2 and the second
+# part of kernel clocks.
+#
+# The manual has one reset value of registers xxxSMENR for all these MCUs, bits of
+# SDMMC2 and PKA, which only L4P5 and L4Q5 have, are 0 there.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["rcc_l4_l49x"]
+features = ["lsesysdis", "lsiprediv"]
+ref = "RM0432 6.4"
+original = []
+
+[variants]
+# both are only in imported chips
+l4r = []
+l4p = ["lsesysdis", "lsiprediv"]
+
+[PLLCFGR]
+PLLSRC = { description = "Input of all PLLs" }
+PLLM = { bits = { lsb = 4, width = 4 }, description = "Divider of input of the main PLL - 1" }
+
+[PLLSAI1CFGR]
+PLLSAI1M = { bits = { lsb = 4, width = 4 }, description = "Divider of input of PLLSAI1 - 1" }
+
+[PLLSAI2CFGR]
+PLLSAI2M = { bits = { lsb = 4, width = 4 }, description = "Divider of input of PLLSAI2 - 1" }
+PLLSAI2QEN = { bits = { lsb = 20 }, description = "Output Q, PLLDSICLK for DSI" }
+PLLSAI2Q = { bits = { lsb = 21, width = 2 }, description = "Divider of output Q", values = { DIV2 = 0, DIV4 = 1, DIV6 = 2, DIV8 = 3 } }
+PLLSAI2REN = { description = "Output R, PLLLCDCLK for LTDC" }
+
+[AHB1RSTR]
+DMAMUX1RST = { bits = { lsb = 2 }, peripheral = "DMAMUX1" }
+GFXMMURST = { bits = { lsb = 18 }, peripheral = "GFXMMU" }
+
+[AHB2RSTR]
+DCMIRST = { peripheral = ["DCMI", "PSSI"] }
+PKARST = { bits = { lsb = 15 }, peripheral = "PKA" }
+OSPIMRST = { bits = { lsb = 20 }, peripheral = "OCTOSPIM" }
+SDMMC1RST = { bits = { lsb = 22 }, peripheral = "SDMMC1" }
+SDMMC2RST = { bits = { lsb = 23 }, peripheral = "SDMMC2" }
+
+[AHB3RSTR]
+QSPIRST = false
+OSPI1RST = { bits = { lsb = 8 }, peripheral = "OCTOSPI1" }
+OSPI2RST = { bits = { lsb = 9 }, peripheral = "OCTOSPI2" }
+
+[APB2RSTR]
+SDMMC1RST = false
+LTDCRST = { bits = { lsb = 26 }, peripheral = "LTDC" }
+DSIRST = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[AHB1ENR]
+DMAMUX1EN = { bits = { lsb = 2 }, peripheral = "DMAMUX1" }
+GFXMMUEN = { bits = { lsb = 18 }, peripheral = "GFXMMU" }
+
+[AHB2ENR]
+DCMIEN = { peripheral = ["DCMI", "PSSI"] }
+PKAEN = { bits = { lsb = 15 }, peripheral = "PKA" }
+OSPIMEN = { bits = { lsb = 20 }, peripheral = "OCTOSPIM" }
+SDMMC1EN = { bits = { lsb = 22 }, peripheral = "SDMMC1" }
+SDMMC2EN = { bits = { lsb = 23 }, peripheral = "SDMMC2" }
+
+[AHB3ENR]
+QSPIEN = false
+OSPI1EN = { bits = { lsb = 8 }, peripheral = "OCTOSPI1" }
+OSPI2EN = { bits = { lsb = 9 }, peripheral = "OCTOSPI2" }
+
+[APB2ENR]
+SDMMC1EN = false
+LTDCEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+DSIEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[AHB1SMENR]
+reset_value = 0x00071307
+DMAMUX1SMEN = { bits = { lsb = 2 }, peripheral = "DMAMUX1" }
+GFXMMUSMEN = { bits = { lsb = 18 }, peripheral = "GFXMMU" }
+
+[AHB2SMENR]
+reset_value = 0x005777FF
+SRAM3SMEN = { bits = { lsb = 10 } }
+DCMISMEN = { peripheral = ["DCMI", "PSSI"] }
+PKASMEN = { bits = { lsb = 15 }, peripheral = "PKA" }
+OSPIMSMEN = { bits = { lsb = 20 }, peripheral = "OCTOSPIM" }
+SDMMC1SMEN = { bits = { lsb = 22 }, peripheral = "SDMMC1" }
+SDMMC2SMEN = { bits = { lsb = 23 }, peripheral = "SDMMC2" }
+
+[AHB3SMENR]
+reset_value = 0x00000301
+QSPISMEN = false
+OSPI1SMEN = { bits = { lsb = 8 }, peripheral = "OCTOSPI1" }
+OSPI2SMEN = { bits = { lsb = 9 }, peripheral = "OCTOSPI2", original = [{ svd = ["STM32L4*"], ref = "RM0432 6.4.24", name = "OCTOSPI2" }] }
+
+[APB1SMENR1]
+reset_value = 0xF3FECC3F
+
+[APB1SMENR2]
+reset_value = 0x00000023
+
+[APB2SMENR]
+reset_value = 0x0D677801
+SDMMC1SMEN = false
+LTDCSMEN = { bits = { lsb = 26 }, peripheral = "LTDC" }
+DSISMEN = { bits = { lsb = 27 }, peripheral = "DSI" }
+
+[CCIPR]
+SAI1SEL = false
+SAI2SEL = false
+SWPMI1SEL = false
+DFSDM1SEL = false
+CLK48SEL = { peripheral = ["OTG_FS", "RNG", "SDMMC1", "SDMMC2"] }
+ADCSEL = { values = { PLLSAI2_R = false } }
+
+[CCIPR2]
+DFSDM1SEL = { bits = { lsb = 2 }, peripheral = "DFSDM1", description = "Kernel clock of DFSDM", values = { PCLK = 0, SYSCLK = 1 }, original = [{ svd = ["STM32L4*"], ref = "RM0432 6.4.32", name = "DFSDMSEL" }] }
+ADFSDM1SEL = { bits = { lsb = 3, width = 2 }, peripheral = "DFSDM1", description = "Audio clock of DFSDM", values = { SAI1 = 0, HSI = 1, MSI = 2 }, original = [{ svd = ["STM32L4*"], ref = "RM0432 6.4.32", name = "ADFSDMSEL" }] }
+SAI1SEL = { bits = { lsb = 5, width = 3 }, peripheral = "SAI1", values = { PLLSAI1_P = 0, PLLSAI2_P = 1, PLL_P = 2, EXTCLK = 3, HSI = 4 } }
+SAI2SEL = { bits = { lsb = 8, width = 3 }, peripheral = "SAI2", values = { PLLSAI1_P = 0, PLLSAI2_P = 1, PLL_P = 2, EXTCLK = 3, HSI = 4 } }
+DSISEL = { bits = { lsb = 12 }, peripheral = "DSI", description = "Clock of byte lanes", values = { DSI_PHY = 0, PLLSAI2_Q = { value = 1, description = "When PLL and PHY of DSI are off" } } }
+SDMMCSEL = { bits = { lsb = 14 }, peripheral = ["SDMMC1", "SDMMC2"], values = { CLK48 = { value = 0, description = "CCIPR.CLK48SEL" }, PLL_P = 1 } }
+PLLSAI2DIVR = { bits = { lsb = 16, width = 2 }, peripheral = "LTDC", description = "Divider of PLLSAI2_R for LTDC", values = { DIV2 = 0, DIV4 = 1, DIV8 = 2, DIV16 = 3 } }
+OSPISEL = { bits = { lsb = 20, width = 2 }, peripheral = ["OCTOSPI1", "OCTOSPI2"], values = { SYSCLK = 0, MSI = 1, PLL_Q = 2 } }
+
+[BDCR]
+LSESYSDIS = { bits = { lsb = 7 }, feature = "lsesysdis", description = "LSE isn't used outside of RTC, for low power" }
+
+[CSR]
+LSIPREDIV = { bits = { lsb = 4 }, feature = "lsiprediv", description = "Divider of LSI", values = { DIV1 = 0, DIV128 = 1 } }
+
+[DLYCFGR]
+description = "Delays of the sampling clock or of DQS of OCTOSPI"
+address_offset = 0xA4
+original = [{ svd = ["STM32L4*"], missing = true }]
+OCTOSPI1_DLY = { bits = { lsb = 0, width = 4 }, peripheral = "OCTOSPI1", description = "Number of unit delays - 1" }
+OCTOSPI2_DLY = { bits = { lsb = 4, width = 4 }, peripheral = "OCTOSPI2", description = "Number of unit delays - 1" }

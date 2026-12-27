@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see ltdc_v1.
+#
+# LTDC with only one layer, in STM32L4P5 and L4Q5 (DS12903, CMSIS headers). SVD
+# and RM0432 29.8 have both layers, the manual is shared with L4R and L4S. Not
+# measured.
+
+include = ["ltdc_v1"]
+ref = "RM0432 29.8"
+original = []
+
+[variants]
+# only in imported chips
+l4p5 = []
+
+[LxCR]
+count = 1
+
+[LxWHPCR]
+count = 1
+
+[LxWVPCR]
+count = 1
+
+[LxCKCR]
+count = 1
+
+[LxPFCR]
+count = 1
+
+[LxCACR]
+count = 1
+
+[LxDCCR]
+count = 1
+
+[LxBFCR]
+count = 1
+
+[LxCFBAR]
+count = 1
+
+[LxCFBLR]
+count = 1
+
+[LxCFBLNR]
+count = 1
+
+[LxCLUTWR]
+count = 1

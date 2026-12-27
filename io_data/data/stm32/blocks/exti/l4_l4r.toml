@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see exti_l4.
+#
+# EXTI of STM32L4+ (L4P5 to L4S9): exti_l4 with line 40, wake up by I2C4, and without
+# lines 34 and 39, SWPMI1 and LCD. The manual has them only in IMR2 and EMR2, its table 78
+# has them reserved and the header doesn't have them. L451, L452 and L462 have the same
+# lines (their headers).
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["exti_l4"]
+ref = "RM0432 16.5"
+original = [{ ref = "RM0432 16.5.7", extra = ["IMR2.IM34", "IMR2.IM39", "EMR2.EM34", "EMR2.EM39"] }]
+
+[variants]
+# only in imported chips
+l4r = []
+
+[IMR2]
+description = "Interrupts of lines 32 to 40"
+reset_value = 0x00000187
+original = []
+IM = { bits = { count = 9, skip = [34, 39] } }
+
+[EMR2]
+description = "Events of lines 32 to 40"
+EM = { bits = { count = 9, skip = [34, 39] } }

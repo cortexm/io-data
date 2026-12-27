@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412 and STM32L4P5 of STMicroelectronics (Apache-2.0),
+# changed: see rtc_v3.
+#
+# RTC with the binary mode: rtc_v3 with a free running counter of 32 bits. It is in
+# STM32L4P5 and L4Q5, other series were not compared yet.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["rtc_v3"]
+ref = "RM0432 47.6"
+original = []
+
+[variants]
+# only in imported chips
+l4p = []
+
+[SSR]
+SS = { bits = { width = 32 }, description = "Counter of synchronous prescaler, or all 32 bits in binary mode, counts down" }
+
+[ICSR]
+BIN = { bits = { lsb = 8, width = 2 }, description = "Mode", values = { BCD = 0, BINARY = 1, MIXED = { value = 2, description = "Both, the calendar is by BCDU" }, MIXED_3 = { value = 3, description = "The same as MIXED" } } }
+BCDU = { bits = { lsb = 10, width = 3 }, description = "Which bit of SSR.SS increments seconds in mixed mode, 0 is SS[7:0]" }
+
+[CR]
+SSRUIE = { bits = { lsb = 7 }, description = "Interrupt by SSRUF" }
+
+[TSSSR]
+SS = { bits = { width = 32 } }
+
+[ALRMASSR]
+MASKSS = { bits = { width = 6 }, description = "Number of compared bits, 0 is none, 32 and more all of them" }
+SSCLR = { bits = { lsb = 31 }, description = "Counter is reloaded by the alarm, only in binary mode" }
+
+[ALRMBSSR]
+MASKSS = { bits = { width = 6 }, description = "Number of compared bits, 0 is none, 32 and more all of them" }
+SSCLR = { bits = { lsb = 31 }, description = "Counter is reloaded by the alarm, only in binary mode" }
+
+[SR]
+SSRUF = { bits = { lsb = 6 }, description = "Underflow of the 32 bit counter" }
+
+[MISR]
+SSRUMF = { bits = { lsb = 6 }, description = "Underflow of the 32 bit counter" }
+
+[SCR]
+CSSRUF = { bits = { lsb = 6 } }
+
+[ALRABINR]
+description = "Alarm A in binary mode, its bits 14 to 0 are also in ALRMASSR"
+address_offset = 0x70
+SS = { bits = { lsb = 0, width = 32 }, description = "Value" }
+
+[ALRBBINR]
+description = "Alarm B in binary mode, its bits 14 to 0 are also in ALRMBSSR"
+address_offset = 0x74
+SS = { bits = { lsb = 0, width = 32 }, description = "Value" }

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics
+# (Apache-2.0), changed: see crs_h7.
+#
+# The same as crs_f0, but with 7 bits of TRIM, their middle is 64. Sources contradict each
+# other about it and it isn't measured:
+# - L4P5 and L4Q5: 7 bits by RM0432 table 39, 6 bits in headers, HAL and SVD
+# - L412 and L422: 7 bits in headers and HAL, 6 bits in RM0394 table 33 and SVD
+
+include = ["crs_f0"]
+ref = "RM0432 7.7"
+
+[variants]
+# only in imported chips
+l41x_l4p5 = []
+
+[CR]
+reset_value = 0x00004000
+TRIM = { bits = { width = 7 } }

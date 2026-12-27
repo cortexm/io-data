@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32l4q5xx of STMicroelectronics (Apache-2.0), changed:
+# access, constants and descriptions are ours.
+#
+# PSSI of STM32L4P5 and L4Q5. It shares pins, DMA request, interrupt and bits of RCC with
+# DCMI, only one of them can be enabled.
+#
+# Headers have also identification registers, they aren't in the manual.
+#
+# By RM0432 Rev 9, not measured.
+
+description = "Parallel synchronous slave interface"
+features = []
+ref = "RM0432 25.5"
+
+[[original]]
+header = ["stm32l4p5xx", "stm32l4q5xx"]
+extra = ["HWCFGR", "VERR", "IPIDR", "SIDR"]
+
+[variants]
+# only in imported chips
+l4p = []
+
+[CR]
+description = "Control, only ENABLE can be changed when it is 1"
+address_offset = 0x00
+reset_value = 0x40000000
+CKPOL = { bits = { lsb = 5 }, description = "Edge of the clock on which data are read, they are written on the other one", values = { FALLING = 0, RISING = 1 } }
+DEPOL = { bits = { lsb = 6 }, description = "Active level of PSSI_DE", values = { LOW = 0, HIGH = 1 } }
+RDYPOL = { bits = { lsb = 8 }, description = "Active level of PSSI_RDY", values = { LOW = 0, HIGH = 1 } }
+EDM = { bits = { lsb = 10, width = 2 }, description = "Width of data", values = { BITS8 = 0, BITS16 = 3 } }
+ENABLE = { bits = { lsb = 14 }, description = "Enable, FIFO is cleared when it is 0" }
+DMAEN = { bits = { lsb = 30 }, description = "DMA requests" }
+OUTEN = { bits = { lsb = 31 }, description = "Direction", values = { RECEIVE = 0, TRANSMIT = 1 } }
+
+[CR.DERDYCFG]
+description = "Which of signals PSSI_DE and PSSI_RDY are used, and on which pins"
+bits = { lsb = 18, width = 3 }
+
+[CR.DERDYCFG.values]
+NONE = 0
+RDY = 1
+DE = 2
+RDY_DE = 3
+BOTH_ON_RDY = { value = 4, description = "Bidirectional pin PSSI_RDY" }
+RDY_ON_DE = { value = 5, description = "PSSI_RDY is on pin PSSI_DE" }
+DE_ON_RDY = { value = 6, description = "PSSI_DE is on pin PSSI_RDY" }
+BOTH_ON_DE = { value = 7, description = "Bidirectional pin PSSI_DE" }
+
+[SR]
+description = "Status of FIFO"
+address_offset = 0x04
+access = "read-only"
+RTT4B = { bits = { lsb = 2 }, description = "4 bytes can be read or written" }
+RTT1B = { bits = { lsb = 3 }, description = "1 byte can be read or written" }
+
+[RIS]
+description = "Interrupt flags"
+address_offset = 0x08
+access = "read-only"
+OVR_RIS = { bits = { lsb = 1 }, description = "Overrun when receiving, underrun when transmitting" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x0C
+OVR_IE = { bits = { lsb = 1 } }
+
+[MIS]
+description = "Flags with enabled interrupt"
+address_offset = 0x10
+access = "read-only"
+OVR_MIS = { bits = { lsb = 1 } }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x14
+access = "write-only"
+OVR_ISC = { bits = { lsb = 1 } }
+
+[DR]
+description = "Data, reading takes them from FIFO"
+address_offset = 0x28
+read_action = "modify"
+BYTE = { bits = { lsb = 0, width = 8, count = 4 } }

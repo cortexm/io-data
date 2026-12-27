@@ -9,6 +9,7 @@
 # rest of its text says that 1 is a finished computation.
 
 include = ["aes_f4"]
+features = []
 ref = "RM0038 23.12"
 KEYR4 = false
 KEYR5 = false
@@ -24,6 +25,7 @@ l1 = []
 GCMPH = false
 CHMOD_2 = false
 KEYSIZE = false
+NPBLB = false
 
 [CR.CHMOD]
 description = "Chaining mode"

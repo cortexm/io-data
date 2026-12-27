@@ -11,10 +11,10 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1
-and L4, and H742, H750 and H753, are imported automatically by `tools/importer.py`, not
-reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and of
-clocks only the limit of the core (H7 all limits). All 95 chips have pins and their alternate
+limits of clocks, by manuals and datasheets (not measured). Other 94 MCUs of F0, F2, F3, F4,
+L1, L4 and L4+, and H742, H750 and H753, are imported automatically by `tools/importer.py`,
+not reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and
+of clocks only the limit of the core (H7 all limits). All 107 chips have pins and their alternate
 functions, by `STM32_open_pin_data`, a half of the tables is compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -150,9 +150,9 @@ Already here:
   have all memories (only the AXI SRAM of H7), so sizes which differ from
   stm32-data are marked as doubtful. The ones verified in a manual or datasheet
   are in `_RAM_BY_MANUAL` of the tool, with the number of the document.
-  Peripherals of 15 MCUs without SVD in the archive (L4+, H543, U335, ...) are
-  from CMSIS headers of ST in `docs/peripherals.toml`, updated only with
-  `--update-peripherals`
+  Peripherals of 7 MCUs without SVD in the archive (H543, U335, ...) are
+  from CMSIS headers of ST (`../_sources`) in `docs/peripherals.toml`, updated only
+  with `--update-peripherals`
 - `docs/import/read_action.toml`: registers of ST which reading changes
   (`readAction`), needed by pyswd to not break running firmware
 - `docs/import/cmsis_masks.toml`: fields with wrong masks in CMSIS headers
@@ -856,8 +856,24 @@ of peripherals which both have differ only in 14 cases: no PVD in 1.8 V versions
 registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 
 The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): all 4 034 peripherals have a
-block, so all these chips are complete. L4+ needs SVD first. New blocks of other series
-are drafted by `tools/draft.py`, then the importer is run again.
+block, so all these chips are complete. New blocks of other series are drafted by
+`tools/draft.py`, then the importer is run again.
+
+F2 (4 MCUs) and L4+ (8 MCUs) are complete, too. Most of F2 is as in F407, its own blocks are
+only `pwr_f4_f2xx` and `rtc_v2_f4_f2xx`. New blocks of L4+ have suffix `_l4r`. All registers
+and fields of F217, L4P5 and L4S9 were compared with their manuals. What is doubtful:
+
+- `CRS.CR.TRIM` of L4P5 and L4Q5 has 7 bits only by RM0432 (table 39), of L412 and L422 by their
+  headers and HAL drivers. RM0394 and SVD of L412 have 6 bits.
+- `SMCR.OCCS` of timers is in headers of L4+, but it is reserved in RM0432 (37.3.18, 38.3.12) and
+  not in SVD, so our data don't have it.
+- PDM of SAI2 in L4+ is only in the header, which has one type for both. RM0432 (table 373) has
+  it only in SAI1.
+- HASH of L4P5 is in its header, but the type of it only under `#if`, `device_defines()` of
+  `tools/header.py` says which macros to define.
+- L451, L452 and L462 have line 40 of EXTI (I2C4) and not 34 and 39, by their headers.
+- `PC9` of F2 has `I2S3_CKIN` (AF6) only in the datasheet, CubeMX and our data don't.
+- Masters which can access memories of F2 and L4+ are by figures of the bus matrix.
 
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
@@ -903,9 +919,9 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 29 chips were compared with tables of alternate functions in 25 datasheets, the header
-of each table says with which ones. 15 of 30 tables have no datasheet here (F042, F303x8, F373,
-small F4, F42x, F446, L100xC, and L4 except of L47x). Peripheral and number of each function
+Pins of 41 chips were compared with tables of alternate functions in 31 datasheets, the header
+of each table says with which ones. 15 of 33 tables have no datasheet here (F042, F303x8, F373,
+small F4, F42x, F446, L100xC, and L4 except of L47x and L4+). Peripheral and number of each function
 were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
 
 - CubeMX has `EVENTOUT` at PC13 to PC15 and PI8 of F405 to F417, DS8626 doesn't, our data
@@ -1049,11 +1065,12 @@ source of data, are in `../_sources/`, new ones belong there too:
 
 | repository | role |
 |---|---|
-| `svd-stm32` | archive of original ST SVD files (213 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
+| `svd-stm32` | archive of original ST SVD files (221 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
-| `_sources/cmsis-device-h7`, `-f0`, `-f1`, `-f3`, `-f4`, `-g4`, `-l1`, `-l4` | CMSIS device headers of ST from GitHub (Apache-2.0), for comparison and import |
+| `_sources/cmsis-device-*` | CMSIS device headers of ST from GitHub (Apache-2.0) of all series except of C5, G5 and H7P, for comparison and import |
+| `_sources/stm32{c5,g5,h7p}xx-dfp` | packs of the newest series from GitHub: headers, SVD, and pins in `Descriptors/pinout`, `STM32_open_pin_data` doesn't have them. Their license is to be checked before anything is used |
 | `_sources/STM32_open_pin_data` | XML files of STM32CubeMX from GitHub (BSD-3-Clause): version of each peripheral, pins, DEV_ID, sizes of memories |
-| `_sources/stm32f0xx-hal-driver`, `f1xx`, `f3xx`, `f4xx`, `g4xx`, `l1xx`, `l4xx` | HAL and LL drivers of ST from GitHub (BSD-3-Clause): numbers of DMA requests and triggers, not used yet |
+| `_sources/stm32*-hal-driver`, `stm32{c5,g5,h7p}xx-drivers` | HAL and LL drivers of ST from GitHub (BSD-3-Clause) of all series: numbers of DMA requests and triggers, only for comparison |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |
 | `io` | C++ register library, consumer. `gen/stm32_regs.py` generates headers `<kind>_<version>.hpp` from embassy stm32-data, to be switched to this data |
 
@@ -1062,8 +1079,7 @@ license, the download script, and `devices.json` (facts extracted from the
 pack description: device -> core, SVD, access port; `Dfpu`, `Dmpu` and `Dtz`
 are to be added). No patches, no builds, not on PyPI.
 
-Missing in `svd-stm32`: STM32L4+ (pack `stm32l4plusxx_dfp`), chips from newer
-packs (H543/H553, U335/U345).
+Missing in `svd-stm32`: chips from newer packs (H543/H553, U335/U345).
 
 Other sources worth importing once: [stm32-rs](https://github.com/stm32-rs/stm32-rs)
 (enumerated values, fixes) and

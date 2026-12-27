@@ -176,6 +176,29 @@ typedef struct
             [address for address, places in header.registers.items()
                 if places[0].instance == 'G'], [0x100, 0x104, 0x108, 0x10C])
 
+    def test_device_defines(self):
+        """Type which is only for one MCU, as HASH in stm32l4p5xx.h"""
+        text = self._replaced(HEADER, '#endif', '''
+            #if  STM32L4P5xx
+            typedef struct { __IO uint32_t HR; } HASH_TypeDef;
+            #endif
+            #define HASH ((HASH_TypeDef *) 0x100)
+            #endif''')
+        self.assertNotIn('HASH', _header.Header(text).instances)
+        defines = _header.device_defines('stm32l4p5xx')
+        self.assertEqual(defines, {'STM32L4P5xx': 1})
+        self.assertIn('HASH', _header.Header(text, defines).instances)
+
+    def test_library(self):
+        """Functions in ROM have tables of pointers, they are not registers"""
+        header = _header.Header(self._replaced(HEADER, '#endif', '''
+            typedef struct
+            {
+              uint32_t (*Start)(uint32_t a);
+            } RSSLIB_pFunc_TypeDef;
+            #endif'''))
+        self.assertIn('TEST1', header.instances)
+
     def test_same(self):
         self.assertEqual(self._compare(), [])
 

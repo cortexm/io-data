@@ -1,0 +1,254 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4P5 and STM32L4S9 of STMicroelectronics (Apache-2.0),
+# changed: missing registers and widths fixed, constants and descriptions are ours.
+#
+# Only in imported chips, not measured. Names, bits and constants are verified in RM0432
+# Rev 9. OCTOSPI of L4R and L4S has less features (table 119), see octospi_v1_l4r. The
+# same peripheral is in L5, U5, H5, H72x and H7Ax, FSEL is MSEL in the newest manuals.
+#
+# Registers for wrapped reads (WPxxx) and WRAPSIZE are not in headers of L4+, the manual
+# has them for all.
+
+description = "Octo-SPI memory interface"
+features = ["refresh", "maxtran"]
+ref = "RM0432 19.7"
+
+[[original]]
+svd = ["STM32L4*"]
+missing = [
+    "DCR1.DLYBYP", "DCR2.WRAPSIZE", "DCR3.MAXTRAN", "DCR4", "WPCCR", "WPTCR", "WPIR",
+    "WPABR"]
+extra = ["WCCR.SIOO", "HWCFGR", "VER", "ID", "MID"]
+width = { "DCR1.MTYP" = 2, "DCR1.CSHT" = 3 }
+access = { SR = "read-write" }
+name = { "CR.DMM" = "DQM" }
+
+[[original]]
+header = ["stm32l4*"]
+missing = ["DCR2.WRAPSIZE", "WPCCR.*", "WPTCR.*", "WPIR.*", "WPABR.*"]
+name = { "CR.DMM" = "DQM", "FCR.CTOF" = "TOF" }
+
+[variants]
+l4p = ["refresh", "maxtran"]
+
+[CR]
+description = "Control"
+address_offset = 0x000
+EN = { bits = { lsb = 0 }, description = "Enable" }
+ABORT = { bits = { lsb = 1 }, description = "Abort the command, cleared by hardware" }
+DMAEN = { bits = { lsb = 2 }, description = "Request to DMA by FTF" }
+TCEN = { bits = { lsb = 3 }, description = "Timeout releases NCS in memory-mapped mode" }
+DMM = { bits = { lsb = 6 }, description = "Two memories at once" }
+FSEL = { bits = { lsb = 7 }, description = "Which memory is used without DMM", values = { FLASH1 = 0, FLASH2 = 1 } }
+FTHRES = { bits = { lsb = 8, width = 5 }, description = "Number of bytes which sets FTF - 1" }
+TEIE = { bits = { lsb = 16 }, description = "Interrupt by TEF" }
+TCIE = { bits = { lsb = 17 }, description = "Interrupt by TCF" }
+FTIE = { bits = { lsb = 18 }, description = "Interrupt by FTF" }
+SMIE = { bits = { lsb = 19 }, description = "Interrupt by SMF" }
+TOIE = { bits = { lsb = 20 }, description = "Interrupt by TOF" }
+APMS = { bits = { lsb = 22 }, description = "Polling stops after match" }
+PMM = { bits = { lsb = 23 }, description = "Which bits must match in polling", values = { AND = 0, OR = 1 } }
+FMODE = { bits = { lsb = 28, width = 2 }, description = "Mode", values = { INDIRECT_WRITE = 0, INDIRECT_READ = 1, POLLING = 2, MEMORY_MAPPED = 3 } }
+
+[DCR1]
+description = "Configuration of memory 1"
+address_offset = 0x008
+CKMODE = { bits = { lsb = 0 }, description = "Level of clock between commands", values = { MODE0 = 0, MODE3 = 1 } }
+FRCK = { bits = { lsb = 1 }, description = "Free-running clock" }
+DLYBYP = { bits = { lsb = 3 }, description = "Delay block is bypassed" }
+CSHT = { bits = { lsb = 8, width = 6 }, description = "Clock cycles between commands - 1" }
+DEVSIZE = { bits = { lsb = 16, width = 5 }, description = "Number of address bits - 1" }
+
+[DCR1.MTYP]
+bits = { lsb = 24, width = 3 }
+description = "Type of memory, it selects order of bytes in DTR"
+
+[DCR1.MTYP.values]
+MICRON = 0
+MACRONIX = 1
+STANDARD = 2
+MACRONIX_RAM = 3
+HYPERBUS_MEMORY = 4
+HYPERBUS_REGISTER = 5
+
+[DCR2]
+description = "Configuration of memory 2"
+address_offset = 0x00C
+PRESCALER = { bits = { lsb = 0, width = 8 }, description = "Divider of clock - 1" }
+WRAPSIZE = { bits = { lsb = 16, width = 3 }, description = "Wrapped reads of the memory", values = { NONE = 0, BYTES16 = 2, BYTES32 = 3, BYTES64 = 4, BYTES128 = 5 } }
+
+[DCR3]
+description = "Configuration of memory 3"
+address_offset = 0x010
+MAXTRAN = { bits = { lsb = 0, width = 8 }, description = "NCS is released after this number of clock cycles + 1 when the other OCTOSPI waits, 0 is off", feature = "maxtran" }
+CSBOUND = { bits = { lsb = 16, width = 5 }, description = "NCS is released at each boundary of 2^n bytes, 0 is off" }
+
+[DCR4]
+description = "Configuration of memory 4"
+address_offset = 0x014
+feature = "refresh"
+REFRESH = { bits = { lsb = 0, width = 32 }, description = "NCS is released after this number of clock cycles + 1, 0 is off" }
+
+[SR]
+description = "Status"
+address_offset = 0x020
+access = "read-only"
+TEF = { bits = { lsb = 0 }, description = "Invalid address" }
+TCF = { bits = { lsb = 1 }, description = "Transfer complete" }
+FTF = { bits = { lsb = 2 }, description = "FIFO reached threshold" }
+SMF = { bits = { lsb = 3 }, description = "Match in polling" }
+TOF = { bits = { lsb = 4 }, description = "Timeout" }
+BUSY = { bits = { lsb = 5 }, description = "Command is running" }
+FLEVEL = { bits = { lsb = 8, width = 6 }, description = "Number of bytes in FIFO" }
+
+[FCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x024
+access = "write-only"
+CTEF = { bits = { lsb = 0 } }
+CTCF = { bits = { lsb = 1 } }
+CSMF = { bits = { lsb = 3 } }
+CTOF = { bits = { lsb = 4 } }
+
+[DLR]
+description = "Length of data"
+address_offset = 0x040
+DL = { bits = { lsb = 0, width = 32 }, description = "Number of bytes - 1, all ones is until the end of memory" }
+
+[AR]
+description = "Address, writing can start the command"
+address_offset = 0x048
+ADDRESS = { bits = { lsb = 0, width = 32 } }
+
+[DR]
+description = "Data, reading takes them from FIFO. Access can be also 8 and 16 bit"
+address_offset = 0x050
+read_action = "modify"
+DATA = { bits = { lsb = 0, width = 32 } }
+
+[PSMKR]
+description = "Mask of status in polling"
+address_offset = 0x080
+MASK = { bits = { lsb = 0, width = 32 }, description = "Which bits are compared" }
+
+[PSMAR]
+description = "Expected status in polling"
+address_offset = 0x088
+MATCH = { bits = { lsb = 0, width = 32 } }
+
+[PIR]
+description = "Interval of polling"
+address_offset = 0x090
+INTERVAL = { bits = { lsb = 0, width = 16 }, description = "Clock cycles between reads" }
+
+[CCR]
+description = "Format of commands"
+address_offset = 0x100
+IMODE = { bits = { lsb = 0, width = 3 }, description = "Lines of instruction", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+IDTR = { bits = { lsb = 3 }, description = "DTR in instruction" }
+ISIZE = { bits = { lsb = 4, width = 2 }, description = "Length of instruction", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ADMODE = { bits = { lsb = 8, width = 3 }, description = "Lines of address", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ADDTR = { bits = { lsb = 11 }, description = "DTR in address" }
+ADSIZE = { bits = { lsb = 12, width = 2 }, description = "Length of address", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ABMODE = { bits = { lsb = 16, width = 3 }, description = "Lines of alternate bytes", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ABDTR = { bits = { lsb = 19 }, description = "DTR in alternate bytes" }
+ABSIZE = { bits = { lsb = 20, width = 2 }, description = "Length of alternate bytes", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+DMODE = { bits = { lsb = 24, width = 3 }, description = "Lines of data", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+DDTR = { bits = { lsb = 27 }, description = "DTR in data" }
+DQSE = { bits = { lsb = 29 }, description = "Data strobe is used" }
+SIOO = { bits = { lsb = 31 }, description = "Instruction is sent only once" }
+
+[TCR]
+description = "Timing of commands"
+address_offset = 0x108
+DCYC = { bits = { lsb = 0, width = 5 }, description = "Number of dummy cycles" }
+DHQC = { bits = { lsb = 28 }, description = "Output is delayed by 1/4 of cycle" }
+SSHIFT = { bits = { lsb = 30 }, description = "Data are sampled half a cycle later, must be 0 with DDTR" }
+
+[IR]
+description = "Instruction, writing can start the command"
+address_offset = 0x110
+INSTRUCTION = { bits = { lsb = 0, width = 32 } }
+
+[ABR]
+description = "Alternate bytes"
+address_offset = 0x120
+ALTERNATE = { bits = { lsb = 0, width = 32 } }
+
+[LPTR]
+description = "Timeout in memory-mapped mode"
+address_offset = 0x130
+TIMEOUT = { bits = { lsb = 0, width = 16 }, description = "Clock cycles before NCS is released" }
+
+[WPCCR]
+description = "Format of wrapped reads"
+address_offset = 0x140
+IMODE = { bits = { lsb = 0, width = 3 }, description = "Lines of instruction", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+IDTR = { bits = { lsb = 3 }, description = "DTR in instruction" }
+ISIZE = { bits = { lsb = 4, width = 2 }, description = "Length of instruction", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ADMODE = { bits = { lsb = 8, width = 3 }, description = "Lines of address", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ADDTR = { bits = { lsb = 11 }, description = "DTR in address" }
+ADSIZE = { bits = { lsb = 12, width = 2 }, description = "Length of address", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ABMODE = { bits = { lsb = 16, width = 3 }, description = "Lines of alternate bytes", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ABDTR = { bits = { lsb = 19 }, description = "DTR in alternate bytes" }
+ABSIZE = { bits = { lsb = 20, width = 2 }, description = "Length of alternate bytes", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+DMODE = { bits = { lsb = 24, width = 3 }, description = "Lines of data", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+DDTR = { bits = { lsb = 27 }, description = "DTR in data" }
+DQSE = { bits = { lsb = 29 }, description = "Data strobe is used" }
+
+[WPTCR]
+description = "Timing of wrapped reads"
+address_offset = 0x148
+DCYC = { bits = { lsb = 0, width = 5 }, description = "Number of dummy cycles" }
+DHQC = { bits = { lsb = 28 }, description = "Output is delayed by 1/4 of cycle" }
+SSHIFT = { bits = { lsb = 30 }, description = "Data are sampled half a cycle later, must be 0 with DDTR" }
+
+[WPIR]
+description = "Instruction of wrapped reads"
+address_offset = 0x150
+INSTRUCTION = { bits = { lsb = 0, width = 32 } }
+
+[WPABR]
+description = "Alternate bytes of wrapped reads"
+address_offset = 0x160
+ALTERNATE = { bits = { lsb = 0, width = 32 } }
+
+[WCCR]
+description = "Format of writes in memory-mapped mode"
+address_offset = 0x180
+IMODE = { bits = { lsb = 0, width = 3 }, description = "Lines of instruction", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+IDTR = { bits = { lsb = 3 }, description = "DTR in instruction" }
+ISIZE = { bits = { lsb = 4, width = 2 }, description = "Length of instruction", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ADMODE = { bits = { lsb = 8, width = 3 }, description = "Lines of address", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ADDTR = { bits = { lsb = 11 }, description = "DTR in address" }
+ADSIZE = { bits = { lsb = 12, width = 2 }, description = "Length of address", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+ABMODE = { bits = { lsb = 16, width = 3 }, description = "Lines of alternate bytes", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+ABDTR = { bits = { lsb = 19 }, description = "DTR in alternate bytes" }
+ABSIZE = { bits = { lsb = 20, width = 2 }, description = "Length of alternate bytes", values = { BIT8 = 0, BIT16 = 1, BIT24 = 2, BIT32 = 3 } }
+DMODE = { bits = { lsb = 24, width = 3 }, description = "Lines of data", values = { NONE = 0, SINGLE = 1, DUAL = 2, QUAD = 3, OCTAL = 4 } }
+DDTR = { bits = { lsb = 27 }, description = "DTR in data" }
+DQSE = { bits = { lsb = 29 }, description = "Data strobe is used" }
+
+[WTCR]
+description = "Timing of writes in memory-mapped mode"
+address_offset = 0x188
+DCYC = { bits = { lsb = 0, width = 5 }, description = "Number of dummy cycles" }
+
+[WIR]
+description = "Instruction of writes in memory-mapped mode"
+address_offset = 0x190
+INSTRUCTION = { bits = { lsb = 0, width = 32 } }
+
+[WABR]
+description = "Alternate bytes of writes in memory-mapped mode"
+address_offset = 0x1A0
+ALTERNATE = { bits = { lsb = 0, width = 32 } }
+
+[HLCR]
+description = "Latency of HyperBus"
+address_offset = 0x200
+LM = { bits = { lsb = 0 }, description = "Latency of access", values = { VARIABLE = 0, FIXED = 1 } }
+WZL = { bits = { lsb = 1 }, description = "Writes are without latency" }
+TACC = { bits = { lsb = 8, width = 8 }, description = "Access time in clock cycles" }
+TRWR = { bits = { lsb = 16, width = 8 }, description = "Recovery time between read and write in clock cycles" }

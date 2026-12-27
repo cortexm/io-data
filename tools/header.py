@@ -86,6 +86,8 @@ _UNION = re.compile(
 # struct is used
 _UNION_STRUCT = re.compile(
     r'\bunion\s*\{[^{}]*\bstruct\s*\{([^{}]*)\}\s*;\s*\}\s*;')
+# functions in the boot ROM and their arguments: RSSLIB, NSSLIB, EXITHDPLIB
+_LIBRARY = re.compile(r'[A-Z]+LIB_\w+')
 _INSTANCE = re.compile(r'\(\(\s*(\w+)\s*\*\s*\)\s*(.+)\)$', re.S)
 _IRQ = re.compile(r'\b(\w+)_IRQn\s*=\s*(-?\d+)')
 _SIZES = {'uint8_t': 1, 'uint16_t': 2, 'uint32_t': 4}
@@ -176,6 +178,14 @@ def parts(name, lsb, mask):
     return fields
 
 
+def device_defines(name):
+    """Macro which selects the MCU, projects give it to the compiler
+
+    Types of HASH in stm32l4p5xx.h are only for `#if STM32L4P5xx`.
+    """
+    return {name.upper().replace('X', 'x'): 1}
+
+
 class Header:
     """Peripherals, registers and macros of one header
 
@@ -195,7 +205,8 @@ class Header:
         self._defines = self._preprocessor.defines
         self._types = {
             match[2]: self._members(match[1])
-            for match in _STRUCT.finditer(code)}
+            for match in _STRUCT.finditer(code)
+            if not _LIBRARY.match(match[2])}
         self.interrupts = {
             int(number): name for name, number in _IRQ.findall(code)
             if int(number) >= 0}
@@ -739,7 +750,9 @@ def main():
     header_name = os.path.splitext(os.path.basename(args.header))[0]
     is_core = header_name.startswith('core_')
     with open(args.header, encoding='utf-8', errors='replace') as file:
-        header = Header(file.read(), _cmsis.ALL_PRESENT if is_core else None)
+        header = Header(
+            file.read(),
+            _cmsis.ALL_PRESENT if is_core else device_defines(header_name))
     data = _reader.Data()
     if is_core and args.chip in data.core_names():
         chip = data.core(args.chip)

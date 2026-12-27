@@ -15,9 +15,9 @@
 #     TIM3: as STM32L476.TIM3, differences: 4 in SVD
 #     LPTIM1: as STM32L476.LPTIM1, differences: 16 in SVD
 #     LPTIM2: as STM32L476.LPTIM2, differences: 16 in SVD
-#     EXTI: as STM32L476.EXTI, differences: 22 in header
-#     not in the header: IMR1.IM30 EMR1.EM30 IMR2.IM34 IMR2.IM36 IMR2.IM39 EMR2.EM34
-#         EMR2.EM36 EMR2.EM39 RTSR2.RT36 FTSR2.FT36 SWIER2.SWI36 PR2.PIF36
+#     EXTI: as STM32L476.EXTI, differences: 16 in header
+#     not in the header: IMR1.IM30 EMR1.EM30 IMR2.IM36 EMR2.EM36 RTSR2.RT36 FTSR2.FT36
+#         SWIER2.SWI36 PR2.PIF36
 #     TIM1: as STM32L476.TIM1, differences: 4 in SVD
 #     TIM15: as STM32L476.TIM15, differences: 36 in SVD
 #     RCC: as STM32L476.RCC, differences: 56 in SVD, 51 in header

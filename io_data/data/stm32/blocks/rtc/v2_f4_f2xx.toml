@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F407 of STMicroelectronics (Apache-2.0),
+# changed: see rtc_v2.
+#
+# RTC of STM32F205, F207, F215 and F217, older than rtc_v2_f4: without subseconds, shift,
+# smooth calibration and reading without shadow registers, with one tamper without a
+# filter. It is the same as rtc_v2_l1_cat1, but pins of tamper and timestamp can be
+# selected.
+#
+# By RM0033 Rev 10, not measured.
+
+include = ["rtc_v2_f4"]
+ref = "RM0033 22.6"
+SSR = false
+SHIFTR = false
+TSSSR = false
+CALR = false
+ALRMASSR = false
+ALRMBSSR = false
+
+[variants]
+# only in imported chips
+f2xx = []
+
+[CR]
+BYPSHAD = false
+COSEL = false
+
+[ISR]
+SHPF = false
+RECALPF = false
+TAMPxF = { bits = { count = 1 } }
+
+[PRER]
+PREDIV_S = { bits = { width = 13 } }
+
+[TAFCR]
+TAMPxE = { bits = { lsb = [0] } }
+TAMPxTRG = { bits = { lsb = [1] }, description = "Edge, LOW is a rising one" }
+TAMPTS = false
+TAMPFREQ = false
+TAMPFLT = false
+TAMPPRCH = false
+TAMPPUDIS = false

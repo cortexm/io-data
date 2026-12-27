@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see dmamux_h7.
+#
+# DMAMUX of STM32L4+ (L4P5 to L4S9): dmamux_h7 with 14 channels, 0 to 6 are for DMA1 and 7
+# to 13 for DMA2, with 4 generators and more signals.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["dmamux_h7"]
+ref = "RM0432 12.6"
+original = []
+
+[variants]
+# only in imported chips
+l4r = []
+
+[CxCR]
+count = 14
+original = []
+SYNC_ID = { bits = { width = 5 } }
+
+[CSR]
+original = []
+SOF = { bits = { count = 14 } }
+
+[CFR]
+original = []
+CSOF = { bits = { count = 14 } }
+
+[RGxCR]
+count = 4
+original = []
+SIG_ID = { bits = { width = 5 } }
+
+[RGSR]
+OF = { bits = { count = 4 } }
+
+[RGCFR]
+COF = { bits = { count = 4 } }

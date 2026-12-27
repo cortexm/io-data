@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32l4q5xx of STMicroelectronics (Apache-2.0), changed:
+# access, constants and descriptions are ours.
+#
+# PKA of STM32L4Q5, other series were not compared yet.
+#
+# By RM0432 Rev 9, not measured. The size of RAM is by the header (0x400 to 0x11F4), it is
+# 3576 bytes in the manual, too.
+
+description = "Public key accelerator: RSA and elliptic curves"
+features = []
+ref = "RM0432 36.7"
+
+[[original]]
+header = ["stm32l4q5xx"]
+missing = ["RAMx.*"]
+
+[variants]
+# only in imported chips
+l4q5 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable, RAM can be accessed also without it" }
+START = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start the operation, always read as 0" }
+PROCENDIE = { bits = { lsb = 17 }, description = "Interrupt by PROCENDF" }
+RAMERRIE = { bits = { lsb = 19 }, description = "Interrupt by RAMERRF" }
+ADDRERRIE = { bits = { lsb = 20 }, description = "Interrupt by ADDRERRF" }
+
+[CR.MODE]
+description = "Operation"
+bits = { lsb = 8, width = 6 }
+
+[CR.MODE.values]
+MODULAR_EXP = { value = 0x00, description = "Modular exponentiation with its Montgomery parameter" }
+MONTGOMERY_PARAMETER = 0x01
+MODULAR_EXP_FAST = { value = 0x02, description = "The Montgomery parameter must be in RAM" }
+RSA_CRT_EXP = 0x07
+MODULAR_INVERSION = 0x08
+ADDITION = 0x09
+SUBTRACTION = 0x0A
+MULTIPLICATION = 0x0B
+COMPARISON = 0x0C
+MODULAR_REDUCTION = 0x0D
+MODULAR_ADDITION = 0x0E
+MODULAR_SUBTRACTION = 0x0F
+MONTGOMERY_MULTIPLICATION = 0x10
+ECC_MULTIPLICATION = { value = 0x20, description = "Scalar multiplication with its Montgomery parameter" }
+ECC_MULTIPLICATION_FAST = { value = 0x22, description = "The Montgomery parameter must be in RAM" }
+ECDSA_SIGN = 0x24
+ECDSA_VERIFICATION = 0x26
+POINT_CHECK = { value = 0x28, description = "Is the point on the curve" }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+BUSY = { bits = { lsb = 16 }, description = "Operation is running" }
+PROCENDF = { bits = { lsb = 17 }, description = "Operation is finished" }
+RAMERRF = { bits = { lsb = 19 }, description = "RAM was accessed while an operation was running" }
+ADDRERRF = { bits = { lsb = 20 }, description = "Access to an address which doesn't exist" }
+
+[CLRFR]
+description = "Clear flags, by writing 1"
+address_offset = 0x08
+access = "write-only"
+PROCENDFC = { bits = { lsb = 17 } }
+RAMERRFC = { bits = { lsb = 19 } }
+ADDRERRFC = { bits = { lsb = 20 } }
+
+[RAMx]
+description = "Operands and results, only 32 bit access"
+address_offset = 0x400
+count = 894
+# content is random after power on
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 32 } }

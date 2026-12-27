@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4S9 of STMicroelectronics (Apache-2.0), changed: see
+# octospi_v1.
+#
+# OCTOSPI of L4R and L4S: octospi_v1 with only 3 bits of CSHT, without refresh and
+# communication regulation (RM0432 table 119). Only in imported chips, not measured.
+
+include = ["octospi_v1"]
+ref = "RM0432 19.3, 19.7"
+
+[variants]
+l4r = []
+
+[DCR1]
+CSHT = { bits = { width = 3 } }

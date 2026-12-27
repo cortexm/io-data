@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4R9 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see flash_l4.
+#
+# FLASH of STM32L4+ (L4P5 to L4S9): flash_l4_l49x with 128 bits of data in the mode with
+# one bank (flags ECCC2 and ECCD2), more addresses and wait states and the low voltage of
+# an external SMPS. All MCUs can have one or two banks: L4R and L4S with 2 MB of FLASH by
+# DBANK, others by DB1M.
+#
+# The manual has WRP2AR at 0x30 and WRP1BR at 0x4C, SVD files, headers and L47x have them
+# in the other order. Headers of L4P5 and L4Q5 have only 7 bits of pages (CR.PNB, WRPxyR),
+# it is the size of their banks.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["flash_l4_l49x"]
+ref = "RM0432 3.7"
+original = [{ ref = "RM0432 3.7.12, 3.7.15", address_offset = { WRP2AR = 0x30, WRP1BR = 0x4C } }]
+
+[variants]
+# only in imported chips
+l4r = []
+
+[ACR]
+LATENCY = { bits = { width = 4 }, description = "Number of wait states, 0 to 5" }
+
+[SR]
+PEMPTY = { bits = { lsb = 17 }, write_action = "oneToToggle", description = "Main memory was empty when options were loaded, the system memory is booted" }
+
+[ECCR]
+ADDR_ECC = { bits = { width = 21 }, description = "Address in the bank, or in the whole memory when there is only one bank" }
+BK_ECC = { bits = { lsb = 21 } }
+SYSF_ECC = { bits = { lsb = 22 } }
+ECCC2 = { bits = { lsb = 28 }, write_action = "oneToClear", description = "One bit of the higher 64 bits was corrected, only with one bank" }
+ECCD2 = { bits = { lsb = 29 }, write_action = "oneToClear", description = "Two wrong bits of the higher 64 bits, only with one bank, it is NMI" }
+
+[OPTR]
+DUALBANK = false
+DB1M = { bits = { lsb = 21 }, description = "Two banks, only MCUs with less than 2 MB" }
+DBANK = { bits = { lsb = 22 }, description = "Two banks with 64 bits of data, only MCUs with 2 MB", values = { SINGLE = { value = 0, description = "128 bits of data" }, DUAL = 1 } }
+
+[PCROPxSR]
+reset_value = 0xFFFE0000
+reset_mask = 0xFFFE0000
+PCROP_STRT = { bits = { width = 17 }, description = "The first double word, or two of them when there is only one bank" }
+
+[PCROPxER]
+reset_value = [0x7FFE0000, 0xFFFE0000]
+reset_mask = 0x7FFE0000
+PCROP_END = { bits = { width = 17 }, description = "The last double word, or two of them when there is only one bank" }
+
+[CFGR]
+description = "Configuration"
+address_offset = 0x130
+original = [{ svd = ["STM32L4*"], missing = true }]
+LVEN = { bits = { lsb = 0 }, description = "Low voltage from an external SMPS, only in range 2" }

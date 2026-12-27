@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4s9xx of STMicroelectronics
+# (Apache-2.0), changed: see dma2d_h7.
+#
+# DMA2D of STM32L4+ (L4P5 to L4S9): dma2d_h7 without YCbCr. The SVD file describes an
+# older version, without LOM, SB and modes with fixed color.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["dma2d_h7"]
+ref = "RM0432 13.5"
+original = []
+
+[variants]
+# only in imported chips
+l4r = []
+
+[FGPFCCR]
+CSS = false
+
+[FGPFCCR.CM.values]
+YCBCR = false

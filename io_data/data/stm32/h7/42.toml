@@ -534,7 +534,7 @@ irq = { DMA2_STR0 = 56, DMA2_STR1 = 57, DMA2_STR2 = 58, DMA2_STR3 = 59, DMA2_STR
 [DMAMUX1]
 block = "dmamux_h7"
 base = 0x40020800
-irq = { DMAMUX1_OV = 102 }
+irq = { DMAMUX1_OVR = 102 }
 outputs = ["DMA1", "DMA2"]
 
 [DMAMUX1.values]

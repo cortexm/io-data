@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32l4q5xx of STMicroelectronics
+# (Apache-2.0), changed: see rng_v1.
+#
+# RNG with configuration of conditioning and health tests: rng_v1 with more fields in CR
+# and with HTCR. It is in STM32L4P5 and L4Q5, other series were not compared yet.
+#
+# By RM0432 Rev 9, not measured.
+
+include = ["rng_v1"]
+features = []
+ref = "RM0432 33.7"
+
+[variants]
+# only in imported chips
+l4p = []
+
+# changed only by a write with CONDRST and when CONFIGLOCK is 0, except of RNGEN and IE
+[CR]
+reset_value = 0x00800000
+CED = { feature = [] }
+RNG_CONFIG3 = { bits = { lsb = 8, width = 4 }, description = "Used only with NISTC, by the manual" }
+NISTC = { bits = { lsb = 12 }, description = "Conditioning", values = { DEFAULT = { value = 0, description = "By NIST, two loops for 128 bits" }, CUSTOM = { value = 1, description = "By RNG_CONFIGx" } } }
+RNG_CONFIG2 = { bits = { lsb = 13, width = 3 }, description = "By the manual" }
+CLKDIV = { bits = { lsb = 16, width = 4 }, description = "Clock is divided by 2 to the power of this number" }
+RNG_CONFIG1 = { bits = { lsb = 20, width = 6 }, description = "By the manual" }
+CONDRST = { bits = { lsb = 30 }, description = "Reset of conditioning, 1 and then 0" }
+CONFIGLOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "Configuration is locked until reset of RNG" }
+
+[HTCR]
+description = "Health tests, 0x17590ABC must be written before each access"
+address_offset = 0x10
+reset_value = 0x00005A4E
+HTCFG = { bits = { lsb = 0, width = 32 }, description = "Only the value from the manual" }

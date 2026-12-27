@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4P5 and STM32L4S9 of STMicroelectronics (Apache-2.0),
+# changed: missing register added, constants and descriptions are ours.
+#
+# It connects two OCTOSPI to two ports of pins. Only in imported chips, not measured.
+# Names, bits and constants are verified in RM0432 Rev 9, the multiplexed mode is only in
+# headers of L4P5 and L4Q5, not of L4R and L4S.
+
+description = "I/O manager of OCTOSPI"
+features = ["mux"]
+ref = "RM0432 20.5"
+
+[[original]]
+svd = ["STM32L4*"]
+missing = ["CR"]
+
+[[original]]
+header = ["stm32l4*"]
+name = { "P?CR.*" = "*" }
+
+[variants]
+l4p = ["mux"]
+l4r = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+feature = "mux"
+MUXEN = { bits = { lsb = 0 }, description = "Both OCTOSPI share one bus" }
+REQ2ACK_TIME = { bits = { lsb = 16, width = 8 }, description = "Clock cycles between two transactions - 1, with MUXEN" }
+
+[PxCR]
+description = "Which OCTOSPI is connected to a port, with MUXEN only OCTOSPI1 is a source"
+address_offset = 0x04
+count = 2
+first = 1
+reset_value = [0x03010111, 0x07050333]
+CLKEN = { bits = { lsb = 0 }, description = "CLK is enabled" }
+CLKSRC = { bits = { lsb = 1 }, description = "Source of CLK", values = { OCTOSPI1 = 0, OCTOSPI2 = 1 } }
+DQSEN = { bits = { lsb = 4 }, description = "DQS is enabled" }
+DQSSRC = { bits = { lsb = 5 }, description = "Source of DQS", values = { OCTOSPI1 = 0, OCTOSPI2 = 1 } }
+NCSEN = { bits = { lsb = 8 }, description = "NCS is enabled" }
+NCSSRC = { bits = { lsb = 9 }, description = "Source of NCS", values = { OCTOSPI1 = 0, OCTOSPI2 = 1 } }
+IOLEN = { bits = { lsb = 16 }, description = "IO0 to IO3 are enabled" }
+IOLSRC = { bits = { lsb = 17, width = 2 }, description = "Source of IO0 to IO3", values = { OCTOSPI1_IO3_0 = 0, OCTOSPI1_IO7_4 = 1, OCTOSPI2_IO3_0 = 2, OCTOSPI2_IO7_4 = 3 } }
+IOHEN = { bits = { lsb = 24 }, description = "IO4 to IO7 are enabled" }
+IOHSRC = { bits = { lsb = 25, width = 2 }, description = "Source of IO4 to IO7", values = { OCTOSPI1_IO3_0 = 0, OCTOSPI1_IO7_4 = 1, OCTOSPI2_IO3_0 = 2, OCTOSPI2_IO7_4 = 3 } }

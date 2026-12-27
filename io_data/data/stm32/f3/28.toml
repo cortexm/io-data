@@ -99,7 +99,7 @@ irq = { TIM6_DAC1 = 54 }
 block = "tim_v2_basic"
 base = 0x40001400
 features = ["trgo", "dma"]
-irq = { TIM7 = 55 }
+irq = { TIM7_DAC2 = 55 }
 
 # as STM32F303xC.RTC
 [RTC]
@@ -164,6 +164,7 @@ irq = { TIM6_DAC1 = 54 }
 [DAC2]
 block = "dac_v1"
 base = 0x40009800
+irq = { TIM7_DAC2 = 55 }
 values = "DAC1"
 
 # as STM32F303xC.SYSCFG, differences: 14 in header

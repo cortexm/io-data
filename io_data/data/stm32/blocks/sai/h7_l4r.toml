@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed:
+# see sai_h7.
+#
+# SAI of L4+ is the one of H7, not of other L4: it has OSR, 6 bits of MCKDIV and
+# PDM (only SAI1 of L4R and L4S, RM0432 table 373). Only constants of SYNCIN
+# differ, there are two of them.
+#
+# Bits are verified in RM0432 Rev 9, not measured.
+
+include = ["sai_h7"]
+ref = "RM0432 53.6"
+original = []
+
+[variants]
+# only in imported chips
+l4r = ["pdm"]
+
+[GCR.SYNCIN]
+values = { SAI3 = false, SAI4 = false }

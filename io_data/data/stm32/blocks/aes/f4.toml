@@ -3,17 +3,19 @@
 # Derived from CMSIS header stm32f423xx of STMicroelectronics (Apache-2.0), changed:
 # descriptions, constants, access and reset values are ours.
 #
-# AES of STM32F423. ST calls this version aes3_v1_0, L1 and L4 have older ones.
+# AES of STM32F423 and L4+. ST calls this version aes3_v1_0, L1 and L4 have older ones.
+# Only L4+ has the size of padding (`npblb`).
 #
-# By RM0430 Rev 9, not measured.
+# By RM0430 Rev 9 and RM0432 Rev 9 (34.7), not measured.
 
 description = "AES hardware accelerator"
-features = []
+features = ["npblb"]
 ref = "RM0430 24.7"
 
 [variants]
-# only in imported chips
+# both are only in imported chips
 f423 = []
+l4q5 = ["npblb"]
 
 # CHMOD_2 is the highest bit of CHMOD: CCM is 0 in CHMOD and 1 in CHMOD_2
 [CR]
@@ -32,6 +34,7 @@ DMAOUTEN = { bits = { lsb = 12 }, description = "DMA of output data" }
 GCMPH = { bits = { lsb = 13, width = 2 }, description = "Phase of GCM, GMAC and CCM", values = { INIT = 0, HEADER = 1, PAYLOAD = 2, FINAL = 3 } }
 CHMOD_2 = { bits = { lsb = 16 }, description = "Chaining mode, the highest bit, only for CCM" }
 KEYSIZE = { bits = { lsb = 18 }, description = "Size of key", values = { BITS128 = 0, BITS256 = 1 } }
+NPBLB = { bits = { lsb = 20, width = 4 }, feature = "npblb", description = "Number of padding bytes in the last block of payload" }
 
 [SR]
 description = "Status"
