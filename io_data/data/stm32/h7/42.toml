@@ -829,7 +829,7 @@ base = 0x58000400
 [LPUART1]
 block = "lpuart_v3"
 base = 0x58000C00
-irq = { LPUART = 142 }
+irq = { LPUART1 = 142 }
 
 # as STM32H743.SPI6
 [SPI6]

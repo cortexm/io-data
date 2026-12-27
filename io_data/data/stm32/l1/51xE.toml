@@ -134,7 +134,7 @@ irq = { TIM7 = 44 }
 [RTC]
 block = "rtc_v2_l1"
 base = 0x40002800
-irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
+irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
 # as STM32L152xE.WWDG
 [WWDG]
@@ -374,7 +374,7 @@ irq = { FLASH = 4 }
 [DMA1]
 block = "bdma_v1"
 base = 0x40026000
-irq = { DMA1_CHANNEL1 = 11, DMA1_CHANNEL2 = 12, DMA1_CHANNEL3 = 13, DMA1_CHANNEL4 = 14, DMA1_CHANNEL5 = 15, DMA1_CHANNEL6 = 16, DMA1_CHANNEL7 = 17 }
+irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
 
 [DMA1.requests]
 ADC1 = { 1 = true }
@@ -416,7 +416,7 @@ TIM7_UP = { 3 = true }
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40026400
-irq = { DMA2_CHANNEL1 = 50, DMA2_CHANNEL2 = 51, DMA2_CHANNEL3 = 52, DMA2_CHANNEL4 = 53, DMA2_CHANNEL5 = 54 }
+irq = { DMA2_CH1 = 50, DMA2_CH2 = 51, DMA2_CH3 = 52, DMA2_CH4 = 53, DMA2_CH5 = 54 }
 
 [DMA2.requests]
 SPI3_RX = { 1 = true }

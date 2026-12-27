@@ -128,7 +128,7 @@ irq = { LCD = 24 }
 [RTC]
 block = "rtc_v2_l1_cat1_bkp5"
 base = 0x40002800
-irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
+irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 
 # as STM32L152xE.WWDG
 [WWDG]
@@ -330,7 +330,7 @@ irq = { FLASH = 4 }
 [DMA1]
 block = "bdma_v1"
 base = 0x40026000
-irq = { DMA1_CHANNEL1 = 11, DMA1_CHANNEL2 = 12, DMA1_CHANNEL3 = 13, DMA1_CHANNEL4 = 14, DMA1_CHANNEL5 = 15, DMA1_CHANNEL6 = 16, DMA1_CHANNEL7 = 17 }
+irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
 
 [DMA1.requests]
 ADC1 = { 1 = true }

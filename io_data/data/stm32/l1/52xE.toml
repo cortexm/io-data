@@ -23,6 +23,7 @@ extra = ["AES", "FSMC", "SDIO", "USB_SRAM"]
 header = ["stm32l152xe"]
 extra = ["OB.*"]
 unused = ["GPIO_OSPEEDER_*", "USB_EP*", "USB_ADDR*", "USB_COUNT*"]
+name = { "irq.DMA?_CH?" = "DMA*_CHANNEL*", "irq.TAMP_STAMP" = "TAMPER_STAMP" }
 
 # r2p0, number of interrupts and priority bits by RM0038 10.1. The core was measured
 # (DEV_ID 0x437, REV_ID 0x1000), what is different is in arm/cores/cm3.toml.
@@ -230,7 +231,7 @@ measured = "DEV_ID 0x437, REV_ID 0x1000"
 [DMA1]
 block = "bdma_v1"
 base = 0x40026000
-irq = { DMA1_CHANNEL1 = 11, DMA1_CHANNEL2 = 12, DMA1_CHANNEL3 = 13, DMA1_CHANNEL4 = 14, DMA1_CHANNEL5 = 15, DMA1_CHANNEL6 = 16, DMA1_CHANNEL7 = 17 }
+irq = { DMA1_CH1 = 11, DMA1_CH2 = 12, DMA1_CH3 = 13, DMA1_CH4 = 14, DMA1_CH5 = 15, DMA1_CH6 = 16, DMA1_CH7 = 17 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], irq = { DMA1_Channel1 = 11, DMA1_Channel2 = 12, DMA1_Channel3 = 13, DMA1_Channel4 = 14, DMA1_Channel5 = 15, DMA1_Channel6 = 16, DMA1_Channel7 = 17 } }]
 
@@ -274,9 +275,8 @@ TIM7_UP = { 3 = true }
 [DMA2]
 block = "bdma_v1_5ch"
 base = 0x40026400
-irq = { DMA2_CHANNEL1 = 50, DMA2_CHANNEL2 = 51, DMA2_CHANNEL3 = 52, DMA2_CHANNEL4 = 53, DMA2_CHANNEL5 = 54 }
+irq = { DMA2_CH1 = 50, DMA2_CH2 = 51, DMA2_CH3 = 52, DMA2_CH4 = 53, DMA2_CH5 = 54 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
-original = [{ svd = ["STM32L152"], irq = { DMA2_CH1 = 50, DMA2_CH2 = 51, DMA2_CH3 = 52, DMA2_CH4 = 53, DMA2_CH5 = 54 } }]
 
 # RM0038 table 56, without SDIO and AES
 [DMA2.requests]
@@ -484,7 +484,7 @@ measured = "DEV_ID 0x437, REV_ID 0x1000"
 [RTC]
 block = "rtc_v2_l1"
 base = 0x40002800
-irq = { TAMPER_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
+irq = { TAMP_STAMP = 2, RTC_WKUP = 3, RTC_ALARM = 41 }
 measured = "DEV_ID 0x437, REV_ID 0x1000"
 original = [{ svd = ["STM32L152"], irq = { RTC_WKUP = 3, RTC_Alarm = 41 } }]
 

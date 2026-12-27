@@ -719,6 +719,12 @@ Open questions:
 - Names: use the name from the reference manual, or the one ST uses in most
   SVD files. Don't invent names and don't take renames made for Rust by
   stm32-rs or stm32-data.
+- The same interrupt has one name in all series, also when manuals differ, so a handler
+  can be used in all of them: `DMA1_STR0` (F4 has `DMA1_Stream0`), `DMA1_CH1`,
+  `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`. Short names are the ones of newer manuals
+  (`GPDMA1_CH0`). Interrupt shared by more peripherals keeps all of them in its name
+  (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
+  is in `_irq_name()` of the importer, a test checks all chips.
 - Core, FPU, MPU and TrustZone come from the pack description (`.pdsc`:
   `Dcore`, `Dfpu`, `Dmpu`, `Dtz`), not from `<cpu>` in SVD, which is wrong in
   some files (C0 and G0 say CM0 instead of CM0+).
@@ -826,7 +832,7 @@ The result of `--check` (2026-12-26, 10 chips, each hidden from the others): for
 peripherals which block is in another chip, the block is right for 94 % and also its
 features for 78 %. When two sources agree and none is against it (`is_sure`), 96 % of
 175 are right. Wrong ones are mostly what only the manual says (SMBus of I2C2, `TRGO` of
-TIM6). 19 peripherals have a wrong reset value and 35 wrong interrupts.
+TIM6). 19 peripherals have a wrong reset value and 26 wrong interrupts.
 
 MCUs with the same silicon (F318 and F301, F328 and F303x8, L443 and L433, ...) must have
 the same blocks. In 54 compared pairs of such or closely related MCUs, blocks and features

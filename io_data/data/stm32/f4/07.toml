@@ -20,7 +20,7 @@ unused = [
     "USB_OTG_PCGCR_*", "USB_OTG_NPTXF*", "USB_OTG_TX0F*", "USB_OTG_CHNUM",
     "USB_OTG_BCNT", "USB_OTG_DPID", "USB_OTG_PKTSTS", "USB_OTG_EPNUM",
     "USB_OTG_FRMNUM"]
-name = { "irq.HASH_RNG" = "RNG" }
+name = { "irq.HASH_RNG" = "RNG", "irq.DMA?_STR?" = "DMA*_STREAM*" }
 
 # r0p1 (ES0182), number of interrupts and priority bits by RM0090 12.1.1. The core
 # was measured (DEV_ID 0x413, REV_ID 0x1001).
@@ -404,7 +404,7 @@ original = [{ svd = ["STM32F407"], irq = { RTC_WKUP = 3, RTC_Alarm = 41 } }]
 block = "dma_v1"
 base = 0x40026000
 features = ["chsel"]
-irq = { DMA1_STREAM0 = 11, DMA1_STREAM1 = 12, DMA1_STREAM2 = 13, DMA1_STREAM3 = 14, DMA1_STREAM4 = 15, DMA1_STREAM5 = 16, DMA1_STREAM6 = 17, DMA1_STREAM7 = 47 }
+irq = { DMA1_STR0 = 11, DMA1_STR1 = 12, DMA1_STR2 = 13, DMA1_STR3 = 14, DMA1_STR4 = 15, DMA1_STR5 = 16, DMA1_STR6 = 17, DMA1_STR7 = 47 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 original = [{ svd = ["STM32F407"], irq = { DMA1_Stream0 = 11, DMA1_Stream1 = 12, DMA1_Stream2 = 13, DMA1_Stream3 = 14, DMA1_Stream4 = 15, DMA1_Stream5 = 16, DMA1_Stream6 = 17, DMA1_Stream7 = 47 } }]
 
@@ -464,7 +464,7 @@ TIM7_UP = { 2 = 1, 4 = 1 }
 block = "dma_v1"
 base = 0x40026400
 features = ["chsel"]
-irq = { DMA2_STREAM0 = 56, DMA2_STREAM1 = 57, DMA2_STREAM2 = 58, DMA2_STREAM3 = 59, DMA2_STREAM4 = 60, DMA2_STREAM5 = 68, DMA2_STREAM6 = 69, DMA2_STREAM7 = 70 }
+irq = { DMA2_STR0 = 56, DMA2_STR1 = 57, DMA2_STR2 = 58, DMA2_STR3 = 59, DMA2_STR4 = 60, DMA2_STR5 = 68, DMA2_STR6 = 69, DMA2_STR7 = 70 }
 measured = "DEV_ID 0x413, REV_ID 0x1001"
 original = [{ svd = ["STM32F407"], irq = { DMA2_Stream0 = 56, DMA2_Stream1 = 57, DMA2_Stream2 = 58, DMA2_Stream3 = 59, DMA2_Stream4 = 60, DMA2_Stream5 = 68, DMA2_Stream6 = 69, DMA2_Stream7 = 70 } }]
 

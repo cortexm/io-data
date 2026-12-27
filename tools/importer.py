@@ -1222,10 +1222,20 @@ def _reset_values(mcu, proposal):
     return result
 
 
+# interrupts which ST has with more names
+_IRQ_NAMES = {
+    'TAMPER_STAMP': 'TAMP_STAMP', 'LPUART': 'LPUART1',
+    'HRTIM1_MASTER': 'HRTIM1_MST', 'HRTIM_MASTER': 'HRTIM1_MST'}
+
+
 def _irq_name(name):
-    """Name of an interrupt as in our data: DMA1_CH1 for DMA1_Channel1"""
+    """Name of an interrupt as in our data: DMA1_CH1 for DMA1_Channel1
+
+    The same interrupt has one name in all series.
+    """
     name = name.upper().replace('_CHANNEL', '_CH').replace('_STREAM', '_STR')
-    return name.replace('SPDIF_RX', 'SPDIF')
+    name = name.replace('SPDIF_RX', 'SPDIF')
+    return _IRQ_NAMES.get(name, name)
 
 
 def _irq_owners(name):
@@ -1262,11 +1272,15 @@ def _assign_irq(mcu, proposals, references):
         header_name = header_name.upper()
         candidates = [
             header_name, _irq_name(header_name),
-            *sorted(mcu.svd_interrupts.get(number, ()))]
+            *sorted(map(_irq_name, mcu.svd_interrupts.get(number, ())))]
+        # owner which the MCU doesn't have isn't the right one: I2C4_EV in SVD is
+        # FMPI2C1_EV of F410
         name, found = next((
             (name, owners[name, reference.chip.name])
             for reference in references for name in candidates
-            if (name, reference.chip.name) in owners),
+            if (name, reference.chip.name) in owners
+            and owners[name, reference.chip.name]
+            & (names.keys() | _CORE_PERIPHERALS)),
             (_irq_name(header_name), set()))
         if found & _CORE_PERIPHERALS:
             continue

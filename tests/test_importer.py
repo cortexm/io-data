@@ -471,6 +471,40 @@ class TestNames(unittest.TestCase):
             importer._irq_owners('USART3_6'),
             ['USART3', 'USART4', 'USART5', 'USART6'])
 
+    def test_irq_name(self):
+        """The same interrupt has one name in all series"""
+        for name, expected in (
+                ('DMA1_Stream0', 'DMA1_STR0'), ('DMA2_Channel3', 'DMA2_CH3'),
+                ('DMA1_Channel2_3', 'DMA1_CH2_3'), ('LPUART', 'LPUART1'),
+                ('TAMPER_STAMP', 'TAMP_STAMP'), ('TAMP_STAMP', 'TAMP_STAMP'),
+                ('HRTIM1_Master', 'HRTIM1_MST')):
+            with self.subTest(name):
+                self.assertEqual(importer._irq_name(name), expected)
+
+    def test_irq_names_of_chips(self):
+        """No chip has another name, also the ones described by hand"""
+        data = _reader.Data()
+        for name in data.chip_names():
+            for key, table in data.chip_table(name).items():
+                if isinstance(table, dict):
+                    for irq in table.get('irq', ()):
+                        with self.subTest(chip=name, peripheral=key):
+                            self.assertEqual(importer._irq_name(irq), irq)
+
+    def test_irq_of_missing_peripheral(self):
+        """Name from SVD isn't used when its owner isn't in the MCU"""
+        reference = types.SimpleNamespace(chip=types.SimpleNamespace(
+            name='CHIP', all_peripherals={'I2C4': types.SimpleNamespace(
+                name='I2C4', irq={'I2C4_EV': 83})}))
+        mcu = types.SimpleNamespace(
+            header=types.SimpleNamespace(interrupts={95: 'FMPI2C1_EV'}),
+            svd_interrupts={95: {'I2C4_EV'}})
+        proposal = types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
+            name='FMPI2C1', header_names=()))
+        self.assertEqual(
+            importer._assign_irq(mcu, [proposal], [reference]), [])
+        self.assertEqual(proposal.irq, {'FMPI2C1_EV': 95})
+
     def test_shared_irq(self):
         """All peripherals in the name, although the reference has only one"""
         rng = types.SimpleNamespace(name='RNG', irq={'HASH_RNG': 80})

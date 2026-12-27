@@ -34,7 +34,6 @@ unused = [
 "irq.HRTIM1_MST" = "HRTIM1_MASTER"
 "irq.HSEM0" = "HSEM1"
 "irq.BDMA_CH?" = "BDMA_CHANNEL*"
-"irq.LPUART" = "LPUART1"
 "irq.WKUP" = "WAKEUP_PIN"
 
 # PM0253 table 14, RM0433 19.1
@@ -729,8 +728,9 @@ measured = "DEV_ID 0x450, REV_ID 0x1003"
 [LPUART1]
 block = "lpuart_v3"
 base = 0x58000C00
-irq = { LPUART = 142 }
+irq = { LPUART1 = 142 }
 measured = "DEV_ID 0x450, REV_ID 0x1003"
+original = [{ svd = ["STM32H743"], irq = { LPUART = 142 } }]
 
 # Interrupt 27 is TIM_CC in RM0433 and in SVD, the number of timer is ours.
 [TIM1]
