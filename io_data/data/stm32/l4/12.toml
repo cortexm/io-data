@@ -127,6 +127,7 @@ base = 0x40003000
 [TAMP]
 block = "tamp_v1"
 base = 0x40003400
+irq = { TAMP_STAMP = 2 }
 
 # as STM32L476.SPI2
 [SPI2]

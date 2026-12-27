@@ -43,6 +43,7 @@ irq = { AES = 79 }
 block = "hash_f4"
 base = 0x50060400
 features = ["sha2"]
+irq = { HASH_RNG = 80 }
 
 # as STM32L476.RNG
 [RNG]

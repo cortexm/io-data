@@ -243,12 +243,13 @@ scale = "SCALE3"
 "ACR.LATENCY" = [45, 90, 135, 180, 225]
 "ACR.WRHIGHFREQ" = [45, 135, 225]
 
+# TS_CAL2 of revision Y (REV_ID 0x1003) is at 110 °C (DS12110 table 83)
 [factory]
 UID = { address = 0x1FF1E800, size = 12, description = "Unique ID", ref = "RM0433 61.1" }
 FLASH_SIZE = { address = 0x1FF1E880, size = 2, description = "Size of flash in KB", ref = "RM0433 61.2" }
 VREFINT_CAL = { address = 0x1FF1E860, size = 2, temperature = 30, vdda = 3300, ref = "DS12110" }
-TS_CAL1 = { address = 0x1FF1E820, size = 2, temperature = 30, vdda = 3300, ref = "DS12110 table 83" }
-TS_CAL2 = { address = 0x1FF1E840, size = 2, temperature = 110, vdda = 3300, ref = "DS12110 table 83" }
+TS_CAL1 = { address = 0x1FF1E820, size = 2, temperature = 30, vdda = 3300, ref = "DS12110 table 181" }
+TS_CAL2 = { address = 0x1FF1E840, size = 2, temperature = 130, vdda = 3300, ref = "DS12110 table 181" }
 
 [pins]
 table = "h747"

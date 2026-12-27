@@ -3,19 +3,24 @@
 # Derived from SVD file STM32F439 of STMicroelectronics (Apache-2.0), changed: verified in
 # the manual, constants and descriptions added, keys and vectors have one field.
 #
-# CRYP of STM32F415, F417, F43x and F479. GCM and CCM are only in F43x and F479.
+# CRYP of STM32F415, F417, F43x, F479, H750 and H753. GCM and CCM are not in F415 and F417.
 #
-# By RM0090 Rev 23 and RM0386 Rev 6 (20.7), not measured. Both 23.6.1 and 23.6.2 have F415 and F417 in their
-# titles, the second one is for F43x.
+# By RM0090 Rev 23, RM0386 Rev 6 (20.7) and RM0433 Rev 9 (35.7), not measured. Both 23.6.1 and
+# 23.6.2 of RM0090 have F415 and F417 in their titles, the second one is for F43x.
+#
+# CR.NPBLB of H750 and H753 is in their CMSIS headers and in RM0399 37.7.1, which is for
+# H755 and H757 with the same DEV_ID. RM0433 has these bits reserved, so older revisions
+# probably don't have them.
 
 description = "Cryptographic processor: DES, TDES and AES"
 ref = "RM0090 23.6"
-features = ["gcm"]
+features = ["gcm", "npblb"]
 
 [variants]
 # only in imported chips
 f41x = []
 f43x = ["gcm"]
+h75x = ["gcm", "npblb"]
 
 # ALGOMODE is in two parts. With ALGOMODE_3: 0 is GCM (and GMAC), 1 is CCM (and CMAC).
 [CR]
@@ -29,6 +34,7 @@ FFLUSH = { bits = { lsb = 14 }, access = "write-only", description = "Flush both
 CRYPEN = { bits = { lsb = 15 }, description = "Enable, cleared by hardware after preparation of key and after init phase of GCM and CCM" }
 GCM_CCMPH = { bits = { lsb = 16, width = 2 }, feature = "gcm", description = "Phase of GCM and CCM", values = { INIT = 0, HEADER = 1, PAYLOAD = 2, FINAL = 3 } }
 ALGOMODE_3 = { bits = { lsb = 19 }, feature = "gcm", description = "The highest bit of ALGOMODE" }
+NPBLB = { bits = { lsb = 20, width = 4 }, feature = "npblb", ref = "RM0399 37.7.1", description = "Number of padding bytes in the last block, for encryption by GCM and decryption by CCM" }
 
 [SR]
 description = "Status"

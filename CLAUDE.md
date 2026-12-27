@@ -4,7 +4,7 @@ Register, peripheral and MCU data for ARM Cortex-M microcontrollers, in our
 own format. This repository is the **only source of truth**: vendor SVD files
 are just an input for import and a reference for comparison.
 
-Status (2026-12-26): pilot of the format is in progress on STM32F407 and
+Status (2026-12-27): pilot of the format is in progress on STM32F407 and
 STM32L476 (real MCUs are available for measuring). All peripherals of STM32H743
 (RAMECC is only by the manual), STM32L476, STM32F407, STM32F303xB/xC, STM32L152xE and
 STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manuals, SVD and
@@ -12,10 +12,10 @@ headers, they will be measured when a board is available. All cores of MCUs in t
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
 limits of clocks, by manuals and datasheets (not measured). Other 82 MCUs of F0, F3, F4, L1
-and L4 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
-peripherals, DMA requests, memories and vendor values, and of clocks only the limit of the
-core. All 92 chips have pins and their alternate functions, by `STM32_open_pin_data`, a half
-of the tables is compared with datasheets.
+and L4, and H742, H750 and H753, are imported automatically by `tools/importer.py`, not
+reviewed, all of them have all peripherals, DMA requests, memories and vendor values, and of
+clocks only the limit of the core (H7 all limits). All 95 chips have pins and their alternate
+functions, by `STM32_open_pin_data`, a half of the tables is compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -812,7 +812,8 @@ How `tools/importer.py` does it:
    by adding its groups.
 11. Of clocks only the limit of the core is imported, from `STM32_open_pin_data`. It agrees
    with `RCC_MAX_FREQUENCY` in headers of F4, other series don't have it there. Limits of
-   buses, voltage scales and wait states are only in manuals, they are not imported yet.
+   buses, voltage scales and wait states are only in manuals, they are imported only when
+   they are the same as in a chip described by hand (`_CLOCKS_BY_MANUAL` of the tool).
 12. What differs between instances of one MCU isn't in types of headers and SVD mostly has all
    of them the same. I2S of SPI is by the macro `IS_I2S_ALL_INSTANCE` of the header, it agrees
    with all chips described by hand. Port has `AFRL` and `AFRH` when some of its pins has a
@@ -835,6 +836,20 @@ registers of L100, PCROP and banks of L1, 7 bits of data in USART1 of F070x6.
 The first wave (F0, F3, F4, L1 and L4 with SVD, 82 MCUs): all 4 034 peripherals have a
 block, so all these chips are complete. L4+ needs SVD first. New blocks of other series
 are drafted by `tools/draft.py`, then the importer is run again.
+
+H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
+Other sources agree with it, what is doubtful:
+
+- `CRYP.CR.NPBLB` of H750 and H753 is in their headers and in RM0399 (H755, H757), RM0433 has
+  these bits reserved. Older revisions probably don't have it.
+- `FLASH.OPTCR.SWAP_BANK` of H750 is in our data, its header doesn't have it. RM0433 says that
+  it must stay 0. Registers of bank 2 are there, too.
+- H742 has no SRAM3 (DS12110 table 7), so also no `RCC.AHB2ENR.SRAM3EN`, its header has it.
+- `TS_CAL2` of all of them is at 130 °C, only in revision Y at 110 °C.
+
+Other H7, by the number of missing blocks: H72x and H73x 10 to 14, H7A3, H7B0 and H7B3 15 to
+19. G4 has 19 to 35. MCUs with two cores (H745, H747, H755, H757) are left out by the tool,
+each core needs its own chip.
 
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
@@ -866,7 +881,7 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 26 chips were compared with tables of alternate functions in 23 datasheets, the header
+Pins of 29 chips were compared with tables of alternate functions in 25 datasheets, the header
 of each table says with which ones. 15 of 30 tables have no datasheet here (F042, F303x8, F373,
 small F4, F42x, F446, L100xC, and L4 except of L47x). Peripheral and number of each function
 were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:

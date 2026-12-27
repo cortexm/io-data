@@ -4,6 +4,7 @@ import fnmatch
 import tomllib
 import types
 import unittest
+from unittest import mock
 
 from io_data import reader as _reader
 from tools import importer
@@ -45,6 +46,18 @@ class TestToml(unittest.TestCase):
             with self.subTest(value=value):
                 text = f'key = {importer._toml(value)}'
                 self.assertEqual(tomllib.loads(text)['key'], value)
+
+    def test_lists_of_clocks(self):
+        """Wait states of FLASH, their keys have a dot"""
+        clocks = {
+            'ref': '1.2', 'max': {'SYSCLK': {'SCALE1': 400}},
+            'scales': {'SCALE1': {'description': '105 °C'}},
+            'flash': [
+                {'scale': 'SCALE1', 'ACR.LATENCY': [70, 140]},
+                {'vdd': 2700, 'ACR.LATENCY': [30]}]}
+        text = '\n'.join(importer._table_lines('clocks', clocks))
+        self.assertEqual(tomllib.loads(text), {'clocks': clocks})
+        self.assertIn('°', text)
 
     def test_hexadecimal(self):
         """Addresses and reset values are hexadecimal"""
@@ -457,6 +470,42 @@ class TestNames(unittest.TestCase):
         self.assertEqual(
             importer._irq_owners('USART3_6'),
             ['USART3', 'USART4', 'USART5', 'USART6'])
+
+    def test_shared_irq(self):
+        """All peripherals in the name, although the reference has only one"""
+        rng = types.SimpleNamespace(name='RNG', irq={'HASH_RNG': 80})
+        reference = types.SimpleNamespace(chip=types.SimpleNamespace(
+            name='CHIP', all_peripherals={'RNG': rng}))
+        mcu = types.SimpleNamespace(
+            header=types.SimpleNamespace(interrupts={80: 'HASH_RNG'}),
+            svd_interrupts={})
+        for names in (('RNG',), ('HASH', 'RNG'), ('HASH',)):
+            with self.subTest(names):
+                proposals = [
+                    types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
+                        name=name, header_names=()))
+                    for name in names]
+                self.assertEqual(
+                    importer._assign_irq(mcu, proposals, [reference]), [])
+                for proposal in proposals:
+                    self.assertEqual(proposal.irq, {'HASH_RNG': 80})
+
+
+class TestDevices(unittest.TestCase):
+    """Which header a device belongs to"""
+
+    def test_any_size(self):
+        """x is any code of FLASH size which doesn't have its own header"""
+        paths = {('H745', 'xg'): None, ('H745', 'xx'): None}
+        with mock.patch.object(importer, 'header_paths', lambda _: paths):
+            for suffix, code, expected in (
+                    ('xg', 'G', True), ('xx', 'G', False), ('xg', 'I', False),
+                    ('xx', 'I', True)):
+                with self.subTest(suffix=suffix, code=code):
+                    mcu = types.SimpleNamespace(
+                        series='h7', line='H745', _suffix=suffix)
+                    self.assertEqual(
+                        importer.Mcu._is_mine(mcu, 'Z', code, ''), expected)
 
 
 class TestRequests(unittest.TestCase):

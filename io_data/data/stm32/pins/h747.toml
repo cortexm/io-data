@@ -4,7 +4,7 @@
 # STMicroelectronics (BSD-3-Clause), changed: names are the ones of our peripherals,
 # analog functions don't have any number.
 #
-# Numbers were compared with DS12110.
+# Numbers were compared with DS12110, DS12117 and DS12556.
 #
 # Written by tools/pins.py. Who fixes something here must remove imported, then it
 # isn't written again.

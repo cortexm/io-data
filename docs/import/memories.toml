@@ -609,3 +609,31 @@ SRAM1 = { size = "256K" }
 SRAM2 = { size = "64K", aliases = [0x20040000] }
 FLASH = { size = { E = "512K", G = "1M" } }
 factory = { TS_CAL2 = { temperature = 130 } }
+
+# H7
+
+# RM0433 has only sizes of H743, the ones of H742 are in the datasheet. There is a hole
+# between SRAM1 and SRAM2.
+[[memories]]
+chips = ["STM32H742"]
+base = "STM32H743"
+ref = "RM0433 2.1, 2.3, 2.4, 4.3.4, 4.3.9, DS12110 3.3.2, table 7"
+calibration = "DS12110"
+AXISRAM = { size = "384K" }
+SRAM1 = { size = "32K" }
+SRAM2 = { size = "16K" }
+SRAM3 = false
+
+[[memories]]
+chips = ["STM32H753"]
+base = "STM32H743"
+ref = "RM0433 2.1, 2.3, 2.4, 4.3.4, 4.3.9, DS12117 3.3.3"
+calibration = "DS12117"
+
+# one sector of one bank, the system memory has two banks also here
+[[memories]]
+chips = ["STM32H750"]
+base = "STM32H743"
+ref = "RM0433 2.1, 2.3, 2.4, 4.3.4 (table 14), 4.3.9, DS12556 3.3.3"
+calibration = "DS12556"
+FLASH = { size = { B = "128K" }, banks = false, sectors = [{ count = 1, size = "128K" }] }

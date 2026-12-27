@@ -287,6 +287,12 @@ _BLOCKS_WITHOUT_REFERENCE = {
        for chip in ('STM32F373', 'STM32F378')
        for name, features in (
            ('SDADC1', ('master',)), ('SDADC2', ()), ('SDADC3', ()))},
+    # RM0433 35.7 and 36.6, NPBLB is in the header and in RM0399 37.7.1
+    **{(chip, name): (block, features)
+       for chip in ('STM32H750', 'STM32H753')
+       for name, block, features in (
+           ('CRYP', 'cryp_f4', ('gcm', 'npblb')),
+           ('HASH', 'hash_f4', ('sha2',)))},
 }
 # features which the SVD file doesn't have: {(chip, peripheral): features}
 _FEATURES_BY_MANUAL = {
@@ -370,6 +376,18 @@ _VALUES_BY_MANUAL = {
     for chip in ('STM32L412', 'STM32L422')
     for name in ('LPTIM1', 'LPTIM2')
 }
+# Limits of clocks which are the same as in a described chip: {chip: (chip, ref)}
+_CLOCKS_BY_MANUAL = {
+    # the same silicon, one manual and errata for all of them, datasheets have the same
+    # tables
+    chip: (
+        'STM32H743',
+        f'RM0433 4.3.8, 6.6.2, 8.5.9, {tables}, ES0392 2.2.21')
+    for chip, tables in (
+        ('STM32H742', 'DS12110 tables 112 and 113'),
+        ('STM32H750', 'DS12556 tables 110 and 111'),
+        ('STM32H753', 'DS12117 tables 111 and 112'))
+}
 # Pins of these MCUs are for two of them: Cat.3 has 0x427 (RM0038 30.6.1), only the
 # ones with suffix A or with more than 100 pins 0x436, they have own headers (xCA)
 _DEV_ID_BY_MANUAL = {
@@ -391,13 +409,24 @@ _NEWER_SVD = {
 
 @functools.cache
 def _devices(series):
-    """Dict {device: name of its SVD file} of a series (f0)"""
+    """Dict {device: name of its SVD file} of a series (f0)
+
+    MCUs with two cores are left out. Each core has its own SVD file and needs its
+    own chip, the importer can't do it yet.
+    """
     path = _SVD_DIR / f'STM32{series.upper()}' / 'devices.json'
     if not path.exists():
         return {}
     return {
         device: next(iter(cores.values()))['svd']
-        for device, cores in json.loads(path.read_text()).items()}
+        for device, cores in json.loads(path.read_text()).items()
+        if len(cores) == 1}
+
+
+def _size_order(code):
+    """Order of a code of FLASH size, x (H745xx next to H745xG) is any other one"""
+    return (
+        len(_FLASH_CODES) if code in 'xX' else _FLASH_CODES.index(code.upper()))
 
 
 @functools.cache
@@ -514,11 +543,9 @@ class Mcu:
         candidates = [
             suffix for suffix in suffixes
             if suffix[2:].upper() == revision
-            and _FLASH_CODES.index(suffix[1].upper())
-            >= _FLASH_CODES.index(code)]
+            and _size_order(suffix[1]) >= _size_order(code)]
         return bool(candidates) and self._suffix == min(
-            candidates,
-            key=lambda suffix: _FLASH_CODES.index(suffix[1].upper()))
+            candidates, key=lambda suffix: _size_order(suffix[1]))
 
     @functools.cached_property
     def devices(self):
@@ -1244,6 +1271,9 @@ def _assign_irq(mcu, proposals, references):
         if found & _CORE_PERIPHERALS:
             continue
         found = found & names.keys()
+        if found:
+            # HASH_RNG, when the reference has only one of them
+            found |= set(_irq_owners(name)) & names.keys()
         for candidate in (name, header_name):
             found = found or set(_irq_owners(candidate)) & names.keys()
         # USBWakeUp, OTG_FS_WKUP
@@ -1345,6 +1375,11 @@ def load_references(without=None):
         for name in _described_names() if name != without]
 
 
+def _key(name):
+    """Key in TOML, ACR.LATENCY is one key"""
+    return json.dumps(name) if '.' in name else name
+
+
 def _toml(value, is_hexadecimal=False):
     """Value in TOML, addresses are always hexadecimal"""
     if isinstance(value, bool):
@@ -1352,10 +1387,11 @@ def _toml(value, is_hexadecimal=False):
     if isinstance(value, int):
         return f'0x{value:08X}' if is_hexadecimal else str(value)
     if isinstance(value, str):
-        return json.dumps(value)
+        return json.dumps(value, ensure_ascii=False)
     if isinstance(value, dict):
         items = ', '.join(
-            f'{key} = {_toml(item, is_hexadecimal or key in _ADDRESSES)}'
+            f'{_key(key)} ='
+            f' {_toml(item, is_hexadecimal or key in _ADDRESSES)}'
             for key, item in value.items())
         return f'{{ {items} }}'
     return f"[{', '.join(_toml(item, is_hexadecimal) for item in value)}]"
@@ -1365,8 +1401,11 @@ def _table_lines(name, table, notes=()):
     """Lines of the core, memories or of one peripheral, notes are its comments
 
     Tables of the core, memories, clocks, constants and requests have own
-    headers.
+    headers, also the ones in a list (clocks.flash).
     """
+    lists = {
+        key: value for key, value in table.items()
+        if name == 'clocks' and isinstance(value, list)}
     inner = {
         key: value for key, value in table.items()
         if isinstance(value, dict) and (
@@ -1374,7 +1413,7 @@ def _table_lines(name, table, notes=()):
             or key in ('values', 'requests'))}
     lines = [
         f"{key} = {_toml(value, key in _HEXADECIMAL)}"
-        for key, value in table.items() if key not in inner]
+        for key, value in table.items() if key not in {**inner, **lists}]
     result = ['', *(f'# {note}' for note in notes)]
     if lines:
         result += [f'[{name}]', *lines]
@@ -1383,9 +1422,13 @@ def _table_lines(name, table, notes=()):
             result.append('')
         result.append(f'[{name}.{key}]')
         result += [
-            f"{_toml(item) if '.' in item else item} ="
-            f" {_toml(value, item in _HEXADECIMAL)}"
+            f"{_key(item)} = {_toml(value, item in _HEXADECIMAL)}"
             for item, value in items.items()]
+    for key, tables in lists.items():
+        for items in tables:
+            result += ['', f'[[{name}.{key}]]', *(
+                f'{_key(item)} = {_toml(value)}'
+                for item, value in items.items())]
     return result
 
 
@@ -1462,7 +1505,11 @@ def _core_table(mcu, reference):
         if name == 'SCNSCB':
             # number of registers for interrupts
             table = {'reset_value': {'ICTR': (count - 1) // 32}}
-        result[name] = table
+        # it was measured only on the reference
+        table = {
+            key: value for key, value in table.items() if key != 'measured'}
+        if table:
+            result[name] = table
     return result
 
 
@@ -1679,7 +1726,10 @@ def chip_table(mcu, proposals, references):
     if group:
         result['memory'], result['factory'] = _memories_by_manual(
             group, codes, names)
-    if mcu.frequency:
+    if mcu.name in _CLOCKS_BY_MANUAL:
+        name, ref = _CLOCKS_BY_MANUAL[mcu.name]
+        result['clocks'] = data.chip_table(name)['clocks'] | {'ref': ref}
+    elif mcu.frequency:
         # limits of buses and wait states are only in manuals
         result['clocks'] = {
             'ref': 'STM32_open_pin_data', 'max': {'SYSCLK': mcu.frequency}}

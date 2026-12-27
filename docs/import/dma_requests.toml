@@ -456,3 +456,15 @@ DCMI = { 5 = 4, 6 = 0 }
 HASH_IN = { 7 = 6 }
 I2C4_RX = { 1 = 0 }
 I2C4_TX = { 2 = 0 }
+
+# H7
+
+[[requests]]
+chips = ["STM32H742", "STM32H750", "STM32H753"]
+base = "STM32H743"
+ref = "RM0433 17.3.2, tables 124 and 128"
+
+[requests.DMAMUX1]
+CRYP_IN = 76
+CRYP_OUT = 77
+HASH_IN = 78

@@ -57,7 +57,8 @@ _COMPARED = {
     'f052': 'DS9826', 'f091': 'DS9773 (only F030xC)',
     'f302': 'DS9895 and DS9896', 'f303': 'DS9118 and DS9911',
     'f303e': 'DocID026900', 'f417': 'DS8626', 'f469': 'DS11118 and DS11189',
-    'h747': 'DS12110', 'l152x8': 'DocID17659 and DocID024295',
+    'h747': 'DS12110, DS12117 and DS12556',
+    'l152x8': 'DocID17659 and DocID024295',
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198'}
 
