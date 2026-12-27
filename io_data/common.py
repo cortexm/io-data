@@ -30,6 +30,29 @@ class Setting:
     value: int
 
 
+def settings(peripherals, owner, items, where):
+    """Settings of one peripheral by a text: FIELD=CONSTANT, FIELD=CONSTANT
+
+    Owner is the name of the peripheral with these fields, all of them are needed.
+    """
+    result = []
+    for part in items.split(','):
+        name, _, constant = part.strip().partition('=')
+        found = [
+            Setting(
+                owner, register.name, field.name,
+                peripherals[owner].base + register.address_offset, field.lsb,
+                field.width, value.value)
+            for register in (
+                peripherals[owner].registers if owner in peripherals else ())
+            for field in register.fields if field.name == name
+            for value in field.values if value.name == constant]
+        if len(found) != 1:
+            raise DataError(f"{where}: unknown setting '{part.strip()}'")
+        result += found
+    return tuple(result)
+
+
 def split(table, allowed, where, name=NAME):
     """Split table to (attributes, named items) and check the keys"""
     if not isinstance(table, dict):

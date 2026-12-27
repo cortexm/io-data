@@ -10,6 +10,7 @@ import unittest
 from io_data import cli as _cli
 from io_data import pin as _pin
 from io_data import reader as _reader
+from io_data.common import Setting
 from tools import pins as _pins
 
 TABLE = {
@@ -103,11 +104,45 @@ class TestParse(unittest.TestCase):
                 ({'PA1': {'EVENTOUT': 16}}, 'number of alternate'),
                 ({'PA1': {'EVENTOUT': False}}, 'number of alternate'),
                 ({'PA1': {'EVENTOUT': '1'}}, 'number of alternate'),
+                ({'PA1': {'EVENTOUT': []}}, 'number of alternate'),
+                ({'PA1': {'EVENTOUT': ['A=B', 1]}}, 'number of alternate'),
                 ({'PA1': {'swdio': 1}}, 'not a known attribute'),
                 ({'PA1': 5}, 'table expected')):
             with self.subTest(table), self.assertRaisesRegex(
                     _reader.DataError, message):
                 _parse({}, {}, table=table)
+
+    def test_remap(self):
+        """Functions of F1 are moved by fields of AFIO, not by numbers"""
+        values = [
+            types.SimpleNamespace(name=name, value=value)
+            for value, name in enumerate(('NONE', 'PARTIAL'))]
+        afio = _peripheral('AFIO')
+        afio.base = 0x40010000
+        afio.registers = [types.SimpleNamespace(
+            name='MAPR', address_offset=4, fields=[types.SimpleNamespace(
+                name='TIM1_REMAP', lsb=6, width=2, values=values)])]
+        none, partial = [
+            Setting('AFIO', 'MAPR', 'TIM1_REMAP', 0x40010004, 6, 2, value)
+            for value in (0, 1)]
+        table = {'PA6': {
+            'TIM1_BKIN': 'TIM1_REMAP=PARTIAL', 'ADC1_IN6': True,
+            'TIM1_ETR': ['TIM1_REMAP=NONE', 'TIM1_REMAP=PARTIAL'],
+            # not checked, the chip doesn't have it
+            'TIM2_CH1': 'TIM2_REMAP=NONE'}}
+        peripherals = _peripherals('TIM1', 'ADC1', GPIOA=((), ('CRL',)))
+        pins = _parse({}, peripherals | {'AFIO': afio}, table=table)
+        self.assertEqual(pins, {'PA6': {
+            'TIM1_BKIN': ((partial,),), 'ADC1_IN6': None,
+            'TIM1_ETR': ((none,), (partial,))}})
+        with self.assertRaisesRegex(_reader.DataError, 'PA6.TIM1_BKIN: unknown'):
+            _parse({}, peripherals, table=table)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            _cli._print_pins(types.SimpleNamespace(pins=pins))
+        self.assertIn(
+            'PA6: TIM1_BKIN(TIM1_REMAP=1) ADC1_IN6'
+            ' TIM1_ETR(TIM1_REMAP=0 or TIM1_REMAP=1)', output.getvalue())
 
     def test_register(self):
         """Number needs a register, only 0 is possible without it"""

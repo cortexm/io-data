@@ -55,13 +55,25 @@ def _print_requests(chip):
         print(f"  {dma} {channel}: {' '.join(requests)}")
 
 
+def _selection(number):
+    """Number of an alternate function, or values of fields: (USART1_REMAP=1)"""
+    if number is None:
+        return ''
+    if isinstance(number, tuple):
+        remaps = [
+            ' '.join(f'{item.field}={item.value}' for item in items)
+            for items in number]
+        return f"({' or '.join(remaps)})"
+    return f'={number}'
+
+
 def _print_pins(chip):
     """Functions of each pin, =7 is the number of the alternate function"""
     if chip.pins:
         print("pins:")
     for pin, functions in chip.pins.items():
         print(f"  {pin}:", ' '.join(
-            function if number is None else f'{function}={number}'
+            f'{function}{_selection(number)}'
             for function, number in functions.items()))
 
 

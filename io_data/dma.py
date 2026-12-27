@@ -12,6 +12,7 @@ Requests are at the peripheral which selects them (DMA, or its multiplexer):
 import dataclasses
 
 from io_data.common import DataError, Setting, name_list, split
+from io_data.common import settings as _settings
 
 # peripheral with the fields which move requests to other channels
 _REMAP = 'SYSCFG'
@@ -67,26 +68,6 @@ def _selection(peripheral, channel, value, where):
     raise DataError(f"{where}: {peripheral.name} doesn't select requests")
 
 
-def _remap(peripherals, text, where):
-    """Settings by text: FIELD=CONSTANT, FIELD=CONSTANT"""
-    settings = []
-    for part in text.split(','):
-        name, _, constant = part.strip().partition('=')
-        found = [
-            Setting(
-                _REMAP, register.name, field.name,
-                peripherals[_REMAP].base + register.address_offset, field.lsb,
-                field.width, value.value)
-            for register in (
-                peripherals[_REMAP].registers if _REMAP in peripherals else ())
-            for field in register.fields if field.name == name
-            for value in field.values if value.name == constant]
-        if len(found) != 1:
-            raise DataError(f"{where}: unknown setting '{part.strip()}'")
-        settings += found
-    return tuple(settings)
-
-
 def _routes(request, channel, target, item, peripheral, peripherals, where):
     """Routes of one request at one channel, item can be a list of them"""
     result = []
@@ -94,7 +75,7 @@ def _routes(request, channel, target, item, peripheral, peripherals, where):
         if value is True:
             settings, value = (), None
         elif isinstance(value, str):
-            settings, value = _remap(peripherals, value, where), None
+            settings, value = _settings(peripherals, _REMAP, value, where), None
         elif type(value) is int and value >= 0:
             settings = (_selection(peripheral, channel, value, where),)
         else:

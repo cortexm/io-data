@@ -318,7 +318,8 @@ class Chip:
 
     Pins are a dict {'PA9': {'USART1_TX': 7}} of all pins which at least one package
     has. Number is the alternate function, None when the function doesn't have any
-    (analog ones).
+    (analog ones). F1 has a tuple of remaps instead of the number, one of them is
+    enough, each is a tuple of Setting.
     """
     name: str
     description: str

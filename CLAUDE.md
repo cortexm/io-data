@@ -490,6 +490,10 @@ missing = ["COMP3_*", "COMP5_*", "COMP7_*", "DAC1_OUT2", "OPAMP3_*", "OPAMP4_*"]
 - Name of a function is the name of our peripheral and the signal, as in DMA requests. The
   number is the one for `AFRL` and `AFRH`, `true` is without a number: analog functions, and
   the ones turned on by the peripheral itself (`PWR_WKUP`, `RCC_OSC_IN`).
+- F1 has no numbers, fields of AFIO move functions of a whole peripheral. Instead of the number
+  there is a text with settings, as in DMA requests: `USART1_TX = "USART1_REMAP=..."`, or a list
+  of them when more remaps have the function at the same pin. `Chip.pins` has a tuple of
+  possibilities then, each of them is a tuple of `Setting`.
 - Functions of peripherals and pins of ports which the chip doesn't have are left out
   automatically, `I2S2_*` belongs to `SPI2` with the feature `i2s`. `missing` is only what
   can't be known from it: patterns of pins (`PC1[0-3]`), functions, or `PIN.FUNCTION`

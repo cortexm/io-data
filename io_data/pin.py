@@ -8,6 +8,13 @@ directory `pins` of the vendor:
 Number is the alternate function (AFRL and AFRH of GPIO). True is a function without
 any number: an analog one, or one which its peripheral turns on by itself.
 
+F1 has no numbers, pins of a whole peripheral are moved by fields of AFIO. Text is a
+list of these settings, all of them are needed. A list has more texts, one of them is
+enough:
+
+    PB6 = { USART1_TX = "USART1_REMAP=PB6_PB7" }
+    PA12 = { TIM1_ETR = ["TIM1_REMAP=NONE", "TIM1_REMAP=PARTIAL"] }
+
 Chip refers to the table and says what it doesn't have:
 
     [pins]
@@ -21,13 +28,15 @@ which the chip doesn't have don't exist automatically, the same as its bits in R
 import fnmatch
 import re
 
-from io_data.common import COMMON, DataError, split, text
+from io_data.common import COMMON, DataError, settings, split, text
 
 PIN = re.compile(r'P([A-Z])(\d|1[0-5])')
 
 _TABLE = COMMON | {'description', 'imported'}
 _PINS = COMMON | {'table', 'missing'}
 _NUMBERS = 16
+# peripheral with the fields which move functions to other pins
+_REMAP = 'AFIO'
 
 # functions which don't belong to any peripheral of the vendor
 _SYSTEM = re.compile(
@@ -77,8 +86,22 @@ def owner(function, peripherals):
     return None
 
 
+def _selection(item, where):
+    """What selects a function: number, None, or a tuple of texts with settings"""
+    if item is True:
+        return None
+    if type(item) is int and 0 <= item < _NUMBERS:
+        return item
+    items = [item] if isinstance(item, str) else item
+    if isinstance(items, list) and items and all(
+            isinstance(value, str) and '=' in value for value in items):
+        return tuple(items)
+    raise DataError(
+        f"{where}: number of alternate function, true or settings expected")
+
+
 def parse_table(table, where):
-    """Dict {pin: {function: number or None}} from the shared table"""
+    """Dict {pin: {function: number, None or texts}} from the shared table"""
     _, items = split(table, _TABLE, where)
     result = {}
     for pin, functions in items.items():
@@ -86,15 +109,9 @@ def parse_table(table, where):
         if not PIN.fullmatch(pin):
             raise DataError(f"{place}: wrong name of a pin")
         _, functions = split(functions, (), place)
-        for function, number in functions.items():
-            if number is not True and (
-                    type(number) is not int or not 0 <= number < _NUMBERS):
-                raise DataError(
-                    f"{place}.{function}: number of alternate function or true"
-                    " expected")
         result[pin] = {
-            function: None if number is True else number
-            for function, number in functions.items()}
+            function: _selection(item, f"{place}.{function}")
+            for function, item in functions.items()}
     return result
 
 
@@ -137,10 +154,11 @@ def _check_number(pin, function, number, port, where):
 
 
 def parse_pins(attributes, load, peripherals, incomplete, where):
-    """Pins of a chip: dict {pin: {function: number or None}}
+    """Pins of a chip: dict {pin: {function: number, None or settings}}
 
-    Load returns the shared table by its name. Incomplete chip has also functions
-    of peripherals which aren't described yet.
+    Settings are a tuple of possibilities, each of them is a tuple of Setting. Load
+    returns the shared table by its name. Incomplete chip has also functions of
+    peripherals which aren't described yet.
     """
     attributes, items = split(attributes, _PINS, where)
     if items:
@@ -157,5 +175,11 @@ def parse_pins(attributes, load, peripherals, incomplete, where):
             function: number for function, number in functions.items()
             if incomplete or owner(function, peripherals) is not None}
         for function, number in result[pin].items():
-            _check_number(pin, function, number, port, where)
+            if isinstance(number, tuple):
+                result[pin][function] = tuple(
+                    settings(
+                        peripherals, _REMAP, item, f"{where}: {pin}.{function}")
+                    for item in number)
+            else:
+                _check_number(pin, function, number, port, where)
     return result
