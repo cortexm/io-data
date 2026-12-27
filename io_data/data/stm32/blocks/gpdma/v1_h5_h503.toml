@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see gpdma_v1.
+#
+# GPDMA1 and GPDMA2 of STM32H503: gpdma_v1_h5 without TrustZone.
+#
+# By RM0492 Rev 4 (tables 84, 87 and 88), not measured.
+
+include = ["gpdma_v1_h5"]
+ref = "RM0492 15.8"
+
+SECCFGR = false
+RCFGLOCKR = false
+SMISR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[MISR]
+description = "Interrupts of channels"
+
+[CxTR1]
+SSEC = false
+DSEC = false

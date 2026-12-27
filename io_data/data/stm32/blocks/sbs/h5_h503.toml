@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see sbs_h5.
+#
+# SBS of STM32H503: sbs_h5 without TrustZone, Ethernet, keys and pin PB9. SVD has more bits which
+# the manual doesn't: PMCR.BOOSTEN and BOOSTVDDSEL.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["sbs_h5"]
+features = []
+ref = "RM0492 13.5"
+
+NEXTHDPLCR = false
+RSSCMDR = false
+EPOCHSELCR = false
+SECCFGR = false
+CSLCKR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[DBGCR]
+DBG_AUTH_SEC = false
+
+[PMCR]
+description = "Configuration of pins"
+PB6_FMP = { original = [{ ref = "RM0492 13.5.5", name = "PB6_FMPLUS" }] }
+PB7_FMP = { original = [{ ref = "RM0492 13.5.5", name = "PB7_FMPLUS" }] }
+PB8_FMP = { original = [{ ref = "RM0492 13.5.5", name = "PB8_FMPLUS" }] }
+PB9_FMP = false
+ETH_SEL_PHY = false
+
+[MESR]
+MCLR = { description = "Memories were erased after power on, tamper or regression" }
+IPMEE = { description = "RAM of ICACHE was erased after tamper or regression" }
+
+[CNSLCKR]
+description = "Locks of the core, until reset"
+
+[ECCNMIR]
+description = "NMI of flash, only for privileged access"

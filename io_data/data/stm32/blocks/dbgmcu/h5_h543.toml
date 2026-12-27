@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see dbgmcu_u5.
+#
+# DBGMCU of STM32H543 and H553: dbgmcu_h5 with EDBGRQ.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["dbgmcu_h5"]
+ref = "RM0481 66.12.4"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[EDBGRQ]
+description = "Stop of the core by a debugger, the core can only read it"
+address_offset = 0x080
+CPU = { bits = { lsb = 0 }, description = "The core stops, also right after reset" }

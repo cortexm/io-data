@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H523 and STM32H533 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: see flash_h5.
+#
+# FLASH of STM32H523 and H533: flash_h5 with two banks of 32 sectors, by notes at each register
+# in the manual. SRAM3 has no ECC (RM0481 table 43 and headers).
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["flash_h5"]
+ref = "RM0481 7.11"
+
+[variants]
+# only in imported chips
+h523 = []
+
+[NSCR]
+SNB = { bits = { width = 5 } }
+
+[SECCR]
+SNB = { bits = { width = 5 } }
+
+[HDPEXTR]
+HDP1_EXT = { bits = { width = 5 } }
+HDP2_EXT = { bits = { width = 5 } }
+
+[OPTSR2_CUR]
+SRAM3_ECC = false
+
+[OPTSR2_PRG]
+SRAM3_ECC = false
+
+[SECBB1Rx]
+count = 1
+
+[PRIVBB1Rx]
+count = 1
+
+[SECWM1R_CUR]
+SECWM1_STRT = { bits = { width = 5 } }
+SECWM1_END = { bits = { width = 5 } }
+
+[SECWM1R_PRG]
+SECWM1_STRT = { bits = { width = 5 } }
+SECWM1_END = { bits = { width = 5 } }
+
+[WRP1R_CUR]
+WRPSG1 = { bits = { width = 8 } }
+
+[WRP1R_PRG]
+WRPSG1 = { bits = { width = 8 } }
+
+[HDP1R_CUR]
+HDP1_STRT = { bits = { width = 5 } }
+HDP1_END = { bits = { width = 5 } }
+
+[HDP1R_PRG]
+HDP1_STRT = { bits = { width = 5 } }
+HDP1_END = { bits = { width = 5 } }
+
+[SECBB2Rx]
+count = 1
+
+[PRIVBB2Rx]
+count = 1
+
+[SECWM2R_CUR]
+SECWM2_STRT = { bits = { width = 5 } }
+SECWM2_END = { bits = { width = 5 } }
+
+[SECWM2R_PRG]
+SECWM2_STRT = { bits = { width = 5 } }
+SECWM2_END = { bits = { width = 5 } }
+
+[WRP2R_CUR]
+WRPSG2 = { bits = { width = 8 } }
+
+[WRP2R_PRG]
+WRPSG2 = { bits = { width = 8 } }
+
+[HDP2R_CUR]
+HDP2_STRT = { bits = { width = 5 } }
+HDP2_END = { bits = { width = 5 } }
+
+[HDP2R_PRG]
+HDP2_STRT = { bits = { width = 5 } }
+HDP2_END = { bits = { width = 5 } }

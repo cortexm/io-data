@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see flash_h5.
+#
+# FLASH of STM32H543 and H553: flash_h5 with two banks of 64 sectors (RM0481 table 52).
+#
+# The manual has all bits of flash_h5 also for these MCUs, widths of sector numbers and of groups
+# are by headers. HDP has 7 bits in both of them.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["flash_h5"]
+ref = "RM0481 7.11"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[NSCR]
+SNB = { bits = { width = 6 } }
+
+[SECCR]
+SNB = { bits = { width = 6 } }
+
+[SECBB1Rx]
+count = 2
+
+[PRIVBB1Rx]
+count = 2
+
+[SECWM1R_CUR]
+SECWM1_STRT = { bits = { width = 6 } }
+SECWM1_END = { bits = { width = 6 } }
+
+[SECWM1R_PRG]
+SECWM1_STRT = { bits = { width = 6 } }
+SECWM1_END = { bits = { width = 6 } }
+
+[WRP1R_CUR]
+WRPSG1 = { bits = { width = 16 } }
+
+[WRP1R_PRG]
+WRPSG1 = { bits = { width = 16 } }
+
+[SECBB2Rx]
+count = 2
+
+[PRIVBB2Rx]
+count = 2
+
+[SECWM2R_CUR]
+SECWM2_STRT = { bits = { width = 6 } }
+SECWM2_END = { bits = { width = 6 } }
+
+[SECWM2R_PRG]
+SECWM2_STRT = { bits = { width = 6 } }
+SECWM2_END = { bits = { width = 6 } }
+
+[WRP2R_CUR]
+WRPSG2 = { bits = { width = 16 } }
+
+[WRP2R_PRG]
+WRPSG2 = { bits = { width = 16 } }

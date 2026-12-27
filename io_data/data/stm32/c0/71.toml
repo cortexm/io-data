@@ -157,7 +157,7 @@ irq = { I2C2 = 24 }
 block = "usb_v2_c0"
 base = 0x40005C00
 features = ["host"]
-irq = { USB_DRD_FS = 8 }
+irq = { USB = 8 }
 
 # by the manual, not compared with a described chip
 [CRS]

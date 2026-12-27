@@ -1,0 +1,161 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h543xx of STMicroelectronics (Apache-2.0), changed: arrays,
+# access, constants and descriptions are ours.
+#
+# Programmable logic array of STM32H543 and H553: 16 inputs with filters, 16 logic elements
+# (a table with four inputs and a register) and 16 outputs.
+#
+# Signals of FILTxCFG.PREMUXSEL are different for each input (RM0481 table 183) and an array
+# has only one set of constants, so they are not here.
+#
+# Registers from CFGCR to OUTxCFG can be protected by bit 0 of SECCFGR and PRIVCFGR, the others
+# by bit 1. SWIN and FLCTL are in the clock domain of PLAY: another write is ignored until the
+# flag in MSR is 0.
+#
+# By RM0481 Rev 6, not measured.
+
+description = "Programmable logic array"
+ref = "RM0481 22.6"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[CFGCR]
+description = "Lock of configuration"
+address_offset = 0x000
+reset_value = 0x00000001
+UNLOCK = { bits = { lsb = 0 }, description = "Configuration can be written, 0 is needed for registers of logic elements to work" }
+
+[SECCFGR]
+description = "Secure access, can be written only by secure privileged code"
+address_offset = 0x004
+SEC = { bits = { lsb = 0, width = 2 }, description = "Registers which are only secure", values = { NONE = 0, CONFIGURATION = 1, ALL = 3 } }
+
+[PRIVCFGR]
+description = "Privileged access, can be written only by privileged code"
+address_offset = 0x008
+PRIV = { bits = { lsb = 0, width = 2 }, description = "Registers which are only privileged", values = { NONE = 0, CONFIGURATION = 1, ALL = 3 } }
+
+[FILTxCFG]
+description = "Input"
+address_offset = 0x020
+count = 16
+WIDTH = { bits = { lsb = 0, width = 8 }, description = "Shorter pulses are ignored, in clocks of PLAY, 0 is without filter" }
+EDGEDET = { bits = { lsb = 8, width = 2 }, description = "Edge which makes a pulse", values = { NONE = { value = 0, description = "Input is used directly" }, RISING = 1, FALLING = 2, BOTH = 3 } }
+PREMUXSEL = { bits = { lsb = 16, width = 3 }, description = "Signal, 0 is the pin" }
+
+[LExCFG1]
+description = "Logic element, table"
+address_offset = 0x060
+count = 16
+LUT = { bits = { lsb = 0, width = 16 }, description = "Output for each combination of inputs, input 0 is the lowest bit of its number" }
+
+# sources: 0 to 15 are direct outputs of logic elements (only some of them, table 187), 16 to
+# 31 their registers, 32 to 47 inputs and 48 to 63 bits of SWIN
+[LExCFG2]
+description = "Logic element, sources"
+address_offset = 0x0A0
+count = 16
+reset_value = 0x00FFFFFF
+IN0_SEL = { bits = { lsb = 0, width = 6 }, description = "Input 0" }
+IN1_SEL = { bits = { lsb = 6, width = 6 }, description = "Input 1" }
+IN2_SEL = { bits = { lsb = 12, width = 6 }, description = "Input 2" }
+IN3_SEL = { bits = { lsb = 18, width = 6 }, description = "Input 3" }
+
+[LExCFG2.CK_SEL]
+bits = { lsb = 24, width = 6 }
+description = "Clock enable of the register, numbers from 16 are as for inputs"
+values = { OFF = 0, ON = 1, SWIN_WE = { value = 2, description = "Pulse by a write to SWIN" } }
+
+[OUTxCFG]
+description = "Output"
+address_offset = 0x100
+count = 16
+SEL = { bits = { lsb = 0, width = 5 }, description = "Source, 0 to 15 are direct outputs of logic elements, 16 to 31 their registers" }
+
+[SWIN]
+description = "Inputs set by software"
+address_offset = 0x200
+SWIN = { bits = { lsb = 0, count = 16 } }
+
+[SWINSET]
+description = "Set bits of SWIN"
+address_offset = 0x204
+access = "write-only"
+SWIN = { bits = { lsb = 0, count = 16 } }
+
+[SWINCLR]
+description = "Clear bits of SWIN"
+address_offset = 0x208
+access = "write-only"
+SWIN = { bits = { lsb = 0, count = 16 } }
+
+[OSR]
+description = "Outputs of logic elements"
+address_offset = 0x210
+access = "read-only"
+LEOUTD = { bits = { lsb = 0, count = 16 }, description = "Direct output" }
+LEOUTR = { bits = { lsb = 16, count = 16 }, description = "Register" }
+
+[FLSTAT]
+description = "Flags of outputs"
+address_offset = 0x220
+access = "read-only"
+FLAGD = { bits = { lsb = 0, count = 16 }, description = "Edge of the direct output" }
+FLAGR = { bits = { lsb = 16, count = 16 }, description = "Edge of the register" }
+
+[FLSET]
+description = "Set flags"
+address_offset = 0x224
+access = "write-only"
+FLAGD_SET = { bits = { lsb = 0, count = 16 } }
+FLAGR_SET = { bits = { lsb = 16, count = 16 } }
+
+[FLCLR]
+description = "Clear flags"
+address_offset = 0x228
+access = "write-only"
+FLAGD_CLR = { bits = { lsb = 0, count = 16 } }
+FLAGR_CLR = { bits = { lsb = 16, count = 16 } }
+
+[FLIER]
+description = "Interrupts by flags"
+address_offset = 0x22C
+FLAGD_IEN = { bits = { lsb = 0, count = 16 } }
+FLAGR_IEN = { bits = { lsb = 16, count = 16 } }
+
+[FLCTL]
+description = "Edge which sets the flag"
+address_offset = 0x230
+FLAGD_EDGE = { bits = { lsb = 0, count = 16 }, values = { FALLING = 0, RISING = 1 } }
+FLAGR_EDGE = { bits = { lsb = 16, count = 16 }, values = { FALLING = 0, RISING = 1 } }
+
+[MSR]
+description = "Pending writes"
+address_offset = 0x234
+access = "read-only"
+SWINWBFS = { bits = { lsb = 0 }, description = "Write to SWIN, SWINSET or SWINCLR isn't finished" }
+FLCTLWBFS = { bits = { lsb = 1 }, description = "Write to FLCTL isn't finished" }
+
+[ISR]
+description = "Interrupt flags"
+address_offset = 0x238
+access = "read-only"
+SWINWC = { bits = { lsb = 0 }, description = "Write to SWIN is finished" }
+FLCTLWC = { bits = { lsb = 1 }, description = "Write to FLCTL is finished" }
+FLAGS = { bits = { lsb = 2 }, description = "Any enabled flag in FLSTAT" }
+
+[ICR]
+description = "Clear flags of ISR"
+address_offset = 0x23C
+access = "write-only"
+SWINWC_CLR = { bits = { lsb = 0 } }
+FLCTLWC_CLR = { bits = { lsb = 1 } }
+
+[IER]
+description = "Interrupts"
+address_offset = 0x240
+SWINWC_IEN = { bits = { lsb = 0 }, description = "Interrupt by SWINWC" }
+FLCTLWC_IEN = { bits = { lsb = 1 }, description = "Interrupt by FLCTLWC" }

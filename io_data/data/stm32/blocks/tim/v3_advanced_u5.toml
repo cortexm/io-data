@@ -28,6 +28,10 @@ h503 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "
 h563 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs"]
 # only in imported chips, H543 and H553, input 3 of break is PLAY (RM0481 tables 458 and 459)
 h543 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp1", "comp2", "cmp3"]
+# only in imported chips, TIM1 of STM32WBA54 and WBA55 (RM0493 tables 261 and 262)
+wba54 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp1", "comp2"]
+# only in imported chips, TIM1 of STM32WBA64 (RM0515 tables 274 and 275)
+wba64 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp1", "adsync"]
 
 [RCR.REP]
 bits = { width = 16 }

@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H523, STM32H533, STM32H562, STM32H563 and STM32H573 and from CMSIS
+# headers of STM32H5 of STMicroelectronics (Apache-2.0), changed: see ramcfg_v1.
+#
+# RAMCFG of STM32H523, H533, H562, H563 and H573: ramcfg_v1 with memories 1 to 3 (SRAM1 to SRAM3)
+# and 5 (backup SRAM), without wait states. H503 has ramcfg_v1_h5_h503.
+#
+# ECC is in SRAM2, in the backup SRAM, and in SRAM3 of H562, H563 and H573: only its first 256 KB,
+# the last 64 KB hold it. In H543 and H553 it is the first 64 KB and the last 16 KB. H523 and H533
+# don't have it in SRAM3.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["ramcfg_v1"]
+# wpr3: SRAM2 has 80 KB
+features = ["wpr3"]
+ref = "RM0481 6.6"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "RAMCFG_"
+extra = ["RAMCFG_M3*", "RAMCFG_M4ERKEYR"]
+access = { "M?ISR" = "read-write", "M?SEAR" = "read-write", "M?DEAR" = "read-write", "M?ECCKEYR" = "read-write", "M?ERKEYR" = "read-write" }
+
+# page 56 is missing there and the next ones are shifted
+[[original]]
+header = ["stm32h5*"]
+missing = ["M2WPR2.P56WP"]
+extra = ["WPR2", "M2WPR1.P16WP"]
+
+[original.name]
+"M2WPR2.P57WP" = "P56WP"
+"M2WPR2.P58WP" = "P57WP"
+"M2WPR2.P59WP" = "P58WP"
+"M2WPR2.P60WP" = "P59WP"
+"M2WPR2.P61WP" = "P60WP"
+"M2WPR2.P62WP" = "P61WP"
+
+[variants]
+# only in imported chips
+h563 = []
+h523 = ["wpr3"]
+
+[MxCR]
+count = 5
+skip = [4]
+ECCE = { description = "ECC, not in SRAM1. Turned off only after ECCKEYR" }
+ALE = { description = "Address of error is stored in SEAR and DEAR, not in SRAM1" }
+WSC = false
+
+[MxISR]
+count = 5
+skip = [4]
+SEDC = { description = "One error was corrected by ECC, not in SRAM1" }
+DED = { description = "Two errors were found by ECC, not in SRAM1" }
+
+[MxERKEYR]
+count = 5
+skip = [4]
+
+[M2WPR3]
+description = "Write protection of SRAM2, pages 64 to 79"
+address_offset = 0x60
+write_action = "oneToSet"
+feature = "wpr3"
+PxWP = { bits = { lsb = 0, count = 16, first = 64 } }

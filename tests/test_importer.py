@@ -506,7 +506,8 @@ class TestNames(unittest.TestCase):
                 ('DMA1_Channel2_3', 'DMA1_CH2_3'), ('LPUART', 'LPUART1'),
                 ('TAMPER_STAMP', 'TAMP_STAMP'), ('TAMP_STAMP', 'TAMP_STAMP'),
                 ('HRTIM1_Master', 'HRTIM1_MST'), ('DMAMUX1_OV', 'DMAMUX1_OVR'),
-                ('USBWakeUp', 'USB_WKUP'), ('USB_FS_WKUP', 'USB_WKUP')):
+                ('USBWakeUp', 'USB_WKUP'), ('USB_FS_WKUP', 'USB_WKUP'),
+                ('USB_FS', 'USB'), ('USB_DRD_FS', 'USB')):
             with self.subTest(name):
                 self.assertEqual(importer._irq_name(name), expected)
 

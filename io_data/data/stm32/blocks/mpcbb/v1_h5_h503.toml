@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see mpcbb_v1.
+#
+# mpcbb_v1 without TrustZone, for 16 KB of SRAM (one super-block): GTZC1_MPCBB1 (SRAM1) and
+# GTZC1_MPCBB2 (SRAM2) of STM32H503. Only privileged access can be set, nothing can be locked.
+#
+# By RM0492 Rev 4 (6.6 and table 16), not measured.
+
+include = ["mpcbb_v1"]
+features = []
+description = "Privileged access to blocks of SRAM"
+ref = "RM0492 6.6"
+
+CR = false
+CFGLOCKR1 = false
+SECCFGRx = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[PRIVCFGRx]
+count = 1
+feature = []
+reset_value = 0
+reset_mask = 0xFFFFFFFF

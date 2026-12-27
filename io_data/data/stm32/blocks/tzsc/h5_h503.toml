@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see tzsc_h5.
+#
+# GTZC1_TZSC of STM32H503: tzsc_h5 without TrustZone, only privileged access to peripherals and to
+# the backup SRAM. The number 4 of its registers is kept as in other STM32H5. MPCBB of SRAM1 and
+# SRAM2 is mpcbb_v1_h5_h503.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["tzsc_h5"]
+features = []
+description = "Privileged access to peripherals and to the backup SRAM"
+ref = "RM0492 6.5"
+
+CR = false
+SECCFGR1 = false
+SECCFGR2 = false
+SECCFGR3 = false
+MPCWMxBCFGR = false
+MPCWMxBR = false
+MPCWM3BCFGR = false
+MPCWM3BR = false
+MPCWM4BCFGR = false
+MPCWM4BR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[PRIVCFGR2]
+OPAMPPRIV = { bits = { lsb = 3 }, peripheral = "OPAMP" }
+
+[PRIVCFGR3]
+ADC12PRIV = false
+ADC1PRIV = { bits = { lsb = 14 }, peripheral = "ADC1" }
+
+[MPCWMxACFGR]
+description = "Sub-region of the backup SRAM"
+address_offset = 0x070
+count = 1
+first = 4
+SEC = false
+
+[MPCWMxAR]
+description = "Position of the sub-region of the backup SRAM, units of 32 bytes"
+address_offset = 0x074
+count = 1
+first = 4
+reset_mask = 0xFFFFFFFF

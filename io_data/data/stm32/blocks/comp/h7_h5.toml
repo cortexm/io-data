@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h543xx of STMicroelectronics
+# (Apache-2.0), changed: see comp_h7.
+#
+# COMP1 and COMP2 of STM32H543 and H553: comp_h7 without OR, with more inputs, and with window
+# mode in both comparators. The non-inverting input is selected by two bits, INPSEL1 and
+# INPSEL0: 0 is INP1, 1 is INP2 and 2 is DAC. H503 has comp_h7_h5_h503.
+#
+# Pins are by the HAL driver, not compared with the datasheet.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["comp_h7"]
+ref = "RM0481 32.7, tables 318 to 323"
+# INPSEL is the name of INPSEL0 in macros of the first comparator, too
+original = [{ header = ["stm32h5*"], extra = ["CFGR1.INPSEL"] }]
+OR = false
+
+[variants]
+# only in imported chips
+h543 = []
+
+[ICFR]
+original = []
+
+[CFGR1]
+INPSEL = false
+INPSEL0 = { bits = { lsb = 20 }, description = "Non-inverting input is INP2 (PB2), 0 is INP1 (PA7)" }
+INPSEL1 = { bits = { lsb = 22 }, description = "Non-inverting input is channel 1 of DAC1, INPSEL0 must be 0" }
+WINMODE = { bits = { lsb = 4 }, description = "Window mode, non-inverting input is the one of COMP2" }
+WINOUT = { bits = { lsb = 14 }, description = "Output", values = { COMP1 = 0, XOR = { value = 1, description = "COMP1 xor COMP2, for window mode" } } }
+LOCK = { description = "CFGR1 is read-only until reset" }
+
+[CFGR1.INMSEL]
+bits = { width = 4 }
+
+[CFGR1.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH2 = 4
+DAC1_CH1 = 5
+INM1 = { value = 6, description = "PA6" }
+INM2 = { value = 7, description = "PE10" }
+TS = { value = 8, description = "Temperature sensor" }
+VBAT_DIV4 = { value = 9, description = "Quarter of VBAT" }
+
+[CFGR1.BLANKING.values]
+TIM8_OC5 = false
+TIM15_OC1 = false
+LPTIM1_CH2 = 5
+LPTIM2_CH2 = 6
+
+[CFGR2]
+INPSEL = false
+INPSEL0 = { bits = { lsb = 20 }, description = "Non-inverting input is INP2 (PE7), 0 is INP1 (PB0)" }
+INPSEL1 = { bits = { lsb = 22 }, description = "Non-inverting input is channel 2 of DAC1, INPSEL0 must be 0" }
+WINOUT = { bits = { lsb = 14 }, description = "Output", values = { COMP2 = 0, XOR = { value = 1, description = "COMP1 xor COMP2, for window mode" } } }
+LOCK = { description = "CFGR2 is read-only until reset" }
+
+[CFGR2.INMSEL]
+bits = { width = 4 }
+
+[CFGR2.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH2 = 4
+DAC1_CH1 = 5
+VDDCORE = 6
+INM1 = { value = 7, description = "PB1" }
+INM2 = { value = 8, description = "PE9" }
+INM3 = { value = 9, description = "PE14" }
+
+[CFGR2.BLANKING.values]
+TIM1_OC5 = false
+TIM1_OC6 = 1
+TIM15_OC1 = false
+TIM15_OC2 = 6

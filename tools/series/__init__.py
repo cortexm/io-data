@@ -24,6 +24,8 @@ only data, it has some of these tables:
     MISSING         {chip: peripherals}, what only the header has
     DEV_IDS         {chip: DEV_ID}, when STM32_open_pin_data doesn't know it
     NEWER_SVD       {chip: SVD file of the same silicon, which is newer}
+    DEVICES         {series: {device: SVD file, or None}}, devices which are in no pack
+    NOTES           {chip: text}, added to the comment at the beginning of its table
 
 Names of chips are the ones of our data (STM32F103xB). Each table has a comment with the
 chapter of the manual.
@@ -34,7 +36,8 @@ import pkgutil
 
 TABLES = (
     'BLOCKS', 'RESET_VALUES', 'VALUES', 'CORES', 'CLOCKS', 'IRQ_OWNERS', 'IRQ_NAMES',
-    'IRQS', 'OUTPUTS', 'HEADER_NAMES', 'BASES', 'MISSING', 'DEV_IDS', 'NEWER_SVD')
+    'IRQS', 'OUTPUTS', 'HEADER_NAMES', 'BASES', 'MISSING', 'DEV_IDS', 'NEWER_SVD',
+    'DEVICES', 'NOTES')
 
 
 def modules():

@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see flash_h5.
+#
+# FLASH of STM32H503: flash_h5 with two banks of 8 sectors, without TrustZone, keys (OBK),
+# high-cycle data and secure boot. Each sector has its own protection from writing, and SRAM1 has
+# ECC.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["flash_h5"]
+ref = "RM0492 7.10"
+
+SECKEYR = false
+NSOBKKEYR = false
+SECOBKKEYR = false
+SECSR = false
+SECCR = false
+SECCCR = false
+NSOBKCFGR = false
+SECOBKCFGR = false
+NSEPOCHR_CUR = false
+SECEPOCHR_CUR = false
+SECBOOTR_CUR = false
+SECBOOTR_PRG = false
+SECBB1Rx = false
+SECWM1R_CUR = false
+SECWM1R_PRG = false
+EDATA1R_CUR = false
+EDATA1R_PRG = false
+SECBB2Rx = false
+SECWM2R_CUR = false
+SECWM2R_PRG = false
+EDATA2R_CUR = false
+EDATA2R_PRG = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[OPSR]
+DATA_OP = false
+OTP_OP = { description = "In the area of OTP" }
+CODE_OP = { values = { OBK_ERASE = false, OBK_SWAP = false } }
+
+[NSSR]
+OBKERR = false
+OBKWERR = false
+
+[NSCR]
+SNB = { bits = { width = 3 } }
+OBKERRIE = false
+OBKWERRIE = false
+
+[NSCCR]
+CLR_OBKERR = false
+CLR_OBKWERR = false
+
+[PRIVCFGR]
+SPRIV = false
+NSPRIV = { description = "All registers" }
+
+[HDPEXTR]
+HDP1_EXT = { bits = { width = 3 } }
+HDP2_EXT = { bits = { width = 3 } }
+
+[OPTSR_CUR]
+PRODUCT_STATE = { values = { NS_REGRESSION = false, TZ_CLOSED = false } }
+BOOT_UBE = false
+
+[OPTSR_PRG]
+PRODUCT_STATE = { values = { NS_REGRESSION = false, TZ_CLOSED = false } }
+BOOT_UBE = false
+
+[OPTSR2_CUR]
+SRAM1_3_RST = false
+SRAM3_ECC = false
+USBPD_DIS = false
+TZEN = false
+SRAM1_RST = { bits = { lsb = 9 }, description = "SRAM1 after system reset", values = { ERASED = 0, KEPT = 1 } }
+SRAM1_ECC = { bits = { lsb = 10 }, description = "ECC of SRAM1", values = { ENABLED = 0, DISABLED = 1 } }
+
+[OPTSR2_PRG]
+SRAM1_3_RST = false
+SRAM3_ECC = false
+USBPD_DIS = false
+TZEN = false
+SRAM1_RST = { bits = { lsb = 9 }, description = "SRAM1 after system reset", values = { ERASED = 0, KEPT = 1 } }
+SRAM1_ECC = { bits = { lsb = 10 }, description = "ECC of SRAM1", values = { ENABLED = 0, DISABLED = 1 } }
+
+[NSBOOTR_CUR]
+description = "Address of boot, used value"
+NSBOOT_LOCK = { description = "Changes of NSBOOTADD and SWAP_BANK" }
+
+[NSBOOTR_PRG]
+description = "Address of boot, new value"
+NSBOOT_LOCK = { description = "Changes of NSBOOTADD and SWAP_BANK" }
+
+[PRIVBB1Rx]
+count = 1
+PRIVBB1 = { bits = { width = 8 } }
+
+[WRP1R_CUR]
+WRPSG1 = { bits = { width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[WRP1R_PRG]
+WRPSG1 = { bits = { width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[HDP1R_CUR]
+HDP1_STRT = { bits = { width = 3 } }
+HDP1_END = { bits = { width = 3 } }
+
+[HDP1R_PRG]
+HDP1_STRT = { bits = { width = 3 } }
+HDP1_END = { bits = { width = 3 } }
+
+[ECCCORR]
+OBK_ECC = false
+EDATA_ECC = false
+
+[ECCDETR]
+OBK_ECC = false
+EDATA_ECC = false
+
+[PRIVBB2Rx]
+count = 1
+PRIVBB2 = { bits = { width = 8 } }
+
+[WRP2R_CUR]
+WRPSG2 = { bits = { width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[WRP2R_PRG]
+WRPSG2 = { bits = { width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[HDP2R_CUR]
+HDP2_STRT = { bits = { width = 3 } }
+HDP2_END = { bits = { width = 3 } }
+
+[HDP2R_PRG]
+HDP2_STRT = { bits = { width = 3 } }
+HDP2_END = { bits = { width = 3 } }

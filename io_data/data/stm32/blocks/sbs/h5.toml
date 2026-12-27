@@ -1,0 +1,171 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H523, STM32H533, STM32H562, STM32H563 and STM32H573 and from CMSIS
+# headers of STM32H5 of STMicroelectronics (Apache-2.0), changed: names and bits fixed,
+# constants and descriptions are ours.
+#
+# SBS (system configuration, boot and security) of STM32H523, H533, H562, H563 and H573, it is
+# in the place of SYSCFG. H503 has `sbs_h5_h503`.
+#
+# H543 and H553 have in PMCR 4 bits of ETH_SEL_PHY and more bits of ETH (RM0481 14.5.10), these
+# aren't here.
+#
+# HDPL is the level of temporal isolation: 0 is the code of ST in system memory, 1 the immutable
+# and 2 the updatable root of trust, 3 the application. It can be only increased until reset.
+#
+# SVD has more bits which the manual doesn't: PMCR.BOOSTEN and BOOSTVDDSEL (they are in PWR), and
+# SECCFGR.SDCE_SEC_EN.
+#
+# By RM0481 Rev 6, not measured.
+
+description = "System configuration, boot and security"
+features = ["eth"]
+ref = "RM0481 14.5"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "SBS_"
+extra = ["PMCR.BOOSTEN", "PMCR.BOOSTVDDSEL", "PMCR.ETH_SEL_PHY", "SECCFGR.SDCE_SEC_EN"]
+access = { HDPLSR = "read-write", CCVALR = "read-write" }
+name = { "PMCR.PB?_FMP" = "PB*_FMPLUS" }
+
+[variants]
+# only in imported chips, H523, H533 and H562 have no Ethernet
+h563 = ["eth"]
+h523 = []
+
+[HDPLCR]
+description = "Next level of temporal isolation"
+address_offset = 0x010
+reset_value = 0x000000B4
+INCR_HDPL = { bits = { lsb = 0, width = 8 }, description = "All values except of NONE increase it by one", values = { INCREMENT = 0x6A, NONE = 0xB4 } }
+
+# depends on what was booted
+[HDPLSR]
+description = "Level of temporal isolation"
+address_offset = 0x014
+reset_mask = 0xFFFFFF00
+access = "read-only"
+HDPL = { bits = { lsb = 0, width = 8 }, values = { HDPL1 = 0x51, HDPL3 = 0x6F, HDPL2 = 0x8A, HDPL0 = 0xB4 } }
+
+[NEXTHDPLCR]
+description = "Level used for access to keys in FLASH (OBK)"
+address_offset = 0x018
+NEXTHDPL = { bits = { lsb = 0, width = 2 }, description = "Added to the current level" }
+
+[DBGCR]
+description = "Opening of debug, only in HDPL0 and HDPL1. Reset only by a debug reset"
+address_offset = 0x020
+AP_UNLOCK = { bits = { lsb = 0, width = 8 }, description = "Access port, all other values are closed", values = { OPEN = 0xB4 } }
+DBG_UNLOCK = { bits = { lsb = 8, width = 8 }, description = "Debug from the level DBG_AUTH_HDPL, all other values are closed", values = { OPEN = 0xB4 } }
+DBG_AUTH_HDPL = { bits = { lsb = 16, width = 8 }, description = "Level where the debug opens", values = { HDPL1 = 0x51, HDPL3 = 0x6F, HDPL2 = 0x8A } }
+DBG_AUTH_SEC = { bits = { lsb = 24, width = 8 }, description = "Debug of secure code, too, all other values are only for non-secure", values = { SECURE = 0xB4 } }
+
+[DBGLOCKR]
+description = "Lock of DBGCR, only in HDPL0 and HDPL1. Reset only by a debug reset"
+address_offset = 0x024
+reset_value = 0x000000B4
+DBGCFG_LOCK = { bits = { lsb = 0, width = 8 }, description = "All values except of UNLOCKED lock it, then it is read as 0x6A", values = { UNLOCKED = 0xB4, LOCKED = 0xC3 } }
+
+# reset only by power on
+[RSSCMDR]
+description = "Command for the secure firmware of ST in system memory, only by secure access"
+address_offset = 0x034
+RSSCMD = { bits = { lsb = 0, width = 16 }, description = "Executed after the next reset" }
+
+[EPOCHSELCR]
+description = "Counter used by SAES"
+address_offset = 0x0A0
+EPOCH_SEL = { bits = { lsb = 0, width = 2 }, description = "3 is the same as 2", values = { NS_EPOCH = 0, SEC_EPOCH = 1, ZERO = 2 } }
+
+[SECCFGR]
+description = "Registers only for secure access"
+address_offset = 0x0C0
+SBSSEC = { bits = { lsb = 0 }, description = "MESR, CCCSR, CCVALR and CCSWCR, and the clock of SBS in RCC" }
+CLASSBSEC = { bits = { lsb = 1 }, description = "CFGR2" }
+FPUSEC = { bits = { lsb = 3 }, description = "FPUIMR" }
+
+# access depends on security of ETH and pins
+[PMCR]
+description = "Configuration of pins and of Ethernet"
+address_offset = 0x100
+PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+ETH_SEL_PHY = { bits = { lsb = 21, width = 3 }, feature = "eth", description = "Interface to PHY of Ethernet", values = { MII = 0, RMII = 4 } }
+
+[FPUIMR]
+description = "Interrupts of FPU, only for privileged access"
+address_offset = 0x104
+reset_value = 0x0000001F
+FPU_IE = { bits = { lsb = 0, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+# MCLR isn't changed by a system reset. IPMEE is 0 after reset only by the text of RM0492
+[MESR]
+description = "Status of memory erase"
+address_offset = 0x108
+reset_mask = 0xFFFFFFFE
+write_action = "oneToClear"
+MCLR = { bits = { lsb = 0 }, description = "SRAM2, backup RAM and RAM of ICACHE, DCACHE1 and PKA were erased after power on, tamper or regression" }
+IPMEE = { bits = { lsb = 16 }, description = "RAM of ICACHE and PKA was erased after tamper or regression" }
+
+# the manual says in descriptions of CS1 and CS2 that they are 1 after reset, but the value of
+# the register is 0
+[CCCSR]
+description = "Compensation cells of pins"
+address_offset = 0x110
+EN1 = { bits = { lsb = 0 }, description = "Enable the cell of VDD" }
+CS1 = { bits = { lsb = 1 }, description = "Code for pins of VDD", values = { CELL = { value = 0, description = "CCVALR" }, REGISTER = { value = 1, description = "CCSWCR" } } }
+EN2 = { bits = { lsb = 2 }, description = "Enable the cell of VDDIO2" }
+CS2 = { bits = { lsb = 3 }, description = "Code for pins of VDDIO2", values = { CELL = { value = 0, description = "CCVALR" }, REGISTER = { value = 1, description = "CCSWCR" } } }
+RDY1 = { bits = { lsb = 8 }, access = "read-only", description = "Code of the cell of VDD is ready" }
+RDY2 = { bits = { lsb = 9 }, access = "read-only", description = "Code of the cell of VDDIO2 is ready" }
+
+[CCVALR]
+description = "Codes measured by compensation cells"
+address_offset = 0x114
+reset_value = 0x00000088
+access = "read-only"
+ANSRC1 = { bits = { lsb = 0, width = 4 }, description = "NMOS, VDD" }
+APSRC1 = { bits = { lsb = 4, width = 4 }, description = "PMOS, VDD" }
+ANSRC2 = { bits = { lsb = 8, width = 4 }, description = "NMOS, VDDIO2" }
+APSRC2 = { bits = { lsb = 12, width = 4 }, description = "PMOS, VDDIO2" }
+
+[CCSWCR]
+description = "Codes for pins from software, used with CCCSR.CS"
+address_offset = 0x118
+reset_value = 0x00007878
+SW_ANSRC1 = { bits = { lsb = 0, width = 4 }, description = "NMOS, VDD" }
+SW_APSRC1 = { bits = { lsb = 4, width = 4 }, description = "PMOS, VDD" }
+SW_ANSRC2 = { bits = { lsb = 8, width = 4 }, description = "NMOS, VDDIO2" }
+SW_APSRC2 = { bits = { lsb = 12, width = 4 }, description = "PMOS, VDDIO2" }
+
+[CFGR2]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x120
+write_action = "oneToSet"
+CLL = { bits = { lsb = 0 }, description = "Lockup of the core" }
+SEL = { bits = { lsb = 1 }, description = "Error of two bits in ECC of SRAM" }
+PVDL = { bits = { lsb = 2 }, description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, description = "Error of two bits in ECC of flash" }
+
+[CNSLCKR]
+description = "Locks of the non-secure state of the core, until reset"
+address_offset = 0x144
+write_action = "oneToSet"
+LOCKNSVTOR = { bits = { lsb = 0 }, description = "VTOR" }
+LOCKNSMPU = { bits = { lsb = 1 }, description = "MPU" }
+
+[CSLCKR]
+description = "Locks of the secure state of the core, until reset"
+address_offset = 0x148
+write_action = "oneToSet"
+LOCKSVTAIRCR = { bits = { lsb = 0 }, description = "VTOR, and AIRCR.PRIS and BFHFNMINS" }
+LOCKSMPU = { bits = { lsb = 1 }, description = "MPU" }
+LOCKSAU = { bits = { lsb = 2 }, description = "SAU" }
+
+[ECCNMIR]
+description = "NMI of flash, only for secure privileged access"
+address_offset = 0x14C
+ECCNMI_MASK_EN = { bits = { lsb = 0 }, description = "No NMI by an error of two bits in data" }

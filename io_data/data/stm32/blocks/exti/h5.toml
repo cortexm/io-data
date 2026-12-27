@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H562, STM32H563 and STM32H573 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: arrays, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# EXTI of STM32H562, H563 and H573, the same generation as exti_l5 with other lines.
+# `exti_h5_h523` is for H523 and H533, `exti_h5_h503` for H503. Lines without RTSR and FTSR are
+# direct, their flag is in the peripheral.
+#
+# Lines: 0 to 15 are pins, 16 PVD and AVD, 17 RTC, 18 RTC secure, 19 TAMP, 20 TAMP secure,
+# 21 to 23 I2C1 to I2C3, 24 I3C1, 25 to 27 USART1 to USART3, 28 UART4, 29 UART5, 30 USART6,
+# 31 UART7, 32 UART8, 33 UART9, 34 USART10, 35 USART11, 36 UART12, 37 LPUART1, 38 LPTIM1,
+# 39 LPTIM2, 40 to 45 SPI1 to SPI6, 46 ETH, 47 USB, 48 UCPD1, 50 DTS, 51 CEC, 52 I2C4,
+# 53 monitor of the core voltage (UVM), 54 to 57 LPTIM3 to LPTIM6. Line 49 is in the table only
+# for H543 and H553, but its bit of IMR2 is set after reset here, too, so it is as a direct one.
+#
+# EMR have only lines with RTSR in the manual, headers and SVD have all of them.
+#
+# H543 and H553 have also lines 58, 59, 61 and 64 to 66 with registers at 0x40 to 0x58, 0xA0 and
+# 0xA4 (RTSR3, ...), they aren't here.
+#
+# Bits of a secure line read as 0 and ignore writes of non-secure access, the same is valid for a
+# privileged line.
+#
+# By RM0481 Rev 6 (lines by table 157), not measured.
+
+description = "Extended interrupts and events"
+ref = "RM0481 18.7"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "EXTI_"
+extra = ["EMR?.EM*"]
+
+# they have EXTI of H563
+[[original]]
+svd = ["STM32H523", "STM32H533"]
+extra = ["*CFGR?.SEC*", "*CFGR?.PRIV*", "*.RT46", "*.FT46", "*.SWI46", "*.RPIF46", "*.FPIF46", "IMR?.IM*"]
+missing = ["*CFGR2.SEC58", "*CFGR2.PRIV58"]
+reset_value = { IMR1 = 0xFFFE0000, IMR2 = 0x07DBBFFF }
+
+[[original]]
+svd = ["STM32H503"]
+reset_value = { IMR1 = 0xFFFE0000, EMR1 = 0xFFFE0000, IMR2 = 0x00DBBFFF, EMR2 = 0x00DBBFFF }
+
+# the manual has 8 bits for each pin and events only of configurable lines
+[[original]]
+header = ["stm32h5*"]
+extra = ["EMR?.EM*"]
+mask = ["*TSR2.*", "*PR2.*", "IMR2.*", "EMR2.*"]
+bits = { "EXTICR?.EXTI*" = { width = 4 } }
+name = { "SWIER2.SWI*" = "SWIER*" }
+
+[variants]
+# only in imported chips
+h563 = []
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 17 }, description = "Rising edge of line x" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 17 }, description = "Falling edge of line x" }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 17 }, description = "Event of line x" }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 17 }, description = "Rising edge of line x" }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 17 }, description = "Falling edge of line x" }
+
+# written only by secure access, locked by LOCKR
+[SECCFGR1]
+description = "Lines only for secure access"
+address_offset = 0x14
+SEC = { bits = { lsb = 0, count = 32 }, description = "Line x is secure" }
+
+# written only by privileged access, locked by LOCKR
+[PRIVCFGR1]
+description = "Lines only for privileged access"
+address_offset = 0x18
+PRIV = { bits = { lsb = 0, count = 32 }, description = "Line x is privileged" }
+
+[RTSR2]
+description = "Rising edge of lines, part 2"
+address_offset = 0x20
+RT46 = { bits = { lsb = 14 } }
+RT50 = { bits = { lsb = 18 } }
+RT53 = { bits = { lsb = 21 } }
+
+[FTSR2]
+description = "Falling edge of lines, part 2"
+address_offset = 0x24
+FT46 = { bits = { lsb = 14 } }
+FT50 = { bits = { lsb = 18 } }
+FT53 = { bits = { lsb = 21 } }
+
+[SWIER2]
+description = "Rising edge by software, part 2, cleared by hardware"
+address_offset = 0x28
+SWI46 = { bits = { lsb = 14 } }
+SWI50 = { bits = { lsb = 18 } }
+SWI53 = { bits = { lsb = 21 } }
+
+[RPR2]
+description = "Pending rising edges, part 2, cleared by writing 1"
+address_offset = 0x2C
+write_action = "oneToClear"
+RPIF46 = { bits = { lsb = 14 } }
+RPIF50 = { bits = { lsb = 18 } }
+RPIF53 = { bits = { lsb = 21 } }
+
+[FPR2]
+description = "Pending falling edges, part 2, cleared by writing 1"
+address_offset = 0x30
+write_action = "oneToClear"
+FPIF46 = { bits = { lsb = 14 } }
+FPIF50 = { bits = { lsb = 18 } }
+FPIF53 = { bits = { lsb = 21 } }
+
+[SECCFGR2]
+description = "Lines only for secure access, part 2"
+address_offset = 0x34
+SEC = { bits = { lsb = 0, count = 26, first = 32 }, description = "Line x is secure" }
+
+[PRIVCFGR2]
+description = "Lines only for privileged access, part 2"
+address_offset = 0x38
+PRIV = { bits = { lsb = 0, count = 26, first = 32 }, description = "Line x is privileged" }
+
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PI = 8 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7 } }
+
+[LOCKR]
+description = "Lock of SECCFGR and PRIVCFGR, only by secure access"
+address_offset = 0x70
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Locked until reset" }
+
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+reset_value = 0xFFFE0000
+IM = { bits = { lsb = 0, count = 32 }, description = "Interrupt of line x" }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 17 }, description = "Event of line x" }
+
+# the manual has 0x07DBBFFF for H56x and H573, also with bit 26, but these MCUs don't have line
+# 58. SVD has the value without it
+[IMR2]
+description = "Interrupts of lines, also wake up, part 2"
+address_offset = 0x90
+reset_value = 0x03DBBFFF
+IM = { bits = { lsb = 0, count = 26, first = 32 }, description = "Interrupt of line x" }
+
+[EMR2]
+description = "Events of lines, also wake up, part 2"
+address_offset = 0x94
+EM46 = { bits = { lsb = 14 } }
+EM50 = { bits = { lsb = 18 } }
+EM53 = { bits = { lsb = 21 } }

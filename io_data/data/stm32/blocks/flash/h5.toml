@@ -1,0 +1,538 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H562, STM32H563 and STM32H573 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, constants and descriptions are
+# ours.
+#
+# FLASH of STM32H562, H563 and H573: two banks of 128 sectors of 8 KB, 128 bits are programmed at
+# once. `flash_h5_h523` is for H523 and H533, `flash_h5_h503` for H503.
+#
+# Options have two registers: *_CUR is the used value, *_PRG the new one, programmed by OPTSTRT.
+# All of them are loaded from the memory, so they have no reset value here.
+#
+# Other values than 0xB4 and 0xC3 in fields which have only these two aren't described. OBK are
+# keys stored in a special area of the memory.
+#
+# By RM0481 Rev 6, not measured.
+
+description = "Flash memory interface"
+ref = "RM0481 7.11"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "FLASH_"
+access = { "*KEYR" = "read-write", "*SR" = "read-write", "*CCR" = "read-write", "*_CUR" = "read-write", ECCDR = "read-write" }
+name = { "SECWM2R_*.SECWM2_*" = "SECWM_*2", "OPTSR2_*.SRAM1_3_RST" = "SRAM13_RST", SECBOOTR_PRG = "FLASH_BOOTR_PRG" }
+
+# they have FLASH of H563
+[[original]]
+svd = ["STM32H523", "STM32H533"]
+extra = ["OPTSR2_*.SRAM3_ECC", "FLASH_SECBB?R[2-4]", "FLASH_PRIVBB?R[2-4]"]
+width = { "*CR.SNB" = 7, "HDPEXTR.HDP?_EXT" = 7, "SECWM?R_*.SECWM?_*" = 7, "HDP?R_*.HDP?_*" = 7, "WRP?R_*.WRPSG?" = 32 }
+
+[[original]]
+svd = ["STM32H503"]
+extra = ["ACR.S_PRFTEN", "FLASH_SECSR", "OPTSR_*.NRST_SHDW"]
+missing = ["PRIVBB2R1"]
+access = { "PRIVCFGR.NSPRIV" = "write-only", "HDP1R_PRG.HDP1_*" = "read-only" }
+name = { PRIVBB1R1 = "FLASH_PRIVBB1R", "WRP?R_*" = "FLASH_WRPSGN*R_*" }
+
+# EPOCHR_PRG are only in the register map of the manual, without a description
+[[original]]
+header = ["stm32h5*"]
+extra = ["NSEPOCHR_CUR", "NSEPOCHR_PRG", "SECEPOCHR_PRG"]
+name = { "OPTCR.OPTSTRT" = "OPTSTART", "PRIVBB?R?.PRIVBB?" = "PRIVBB", "ECCDR.DATA_ECC" = "FAIL_DATA" }
+
+[variants]
+# only in imported chips
+h563 = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x000
+reset_value = 0x00000013
+LATENCY = { bits = { lsb = 0, width = 4 }, description = "Number of wait states, by HCLK and the voltage scale" }
+WRHIGHFREQ = { bits = { lsb = 4, width = 2 }, description = "Delay of programming, by HCLK and the voltage scale, not to be changed during programming" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch, only with at least one wait state" }
+
+[NSKEYR]
+description = "Unlocks NSCR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x004
+access = "write-only"
+NSKEY = { bits = { lsb = 0, width = 32 } }
+
+[SECKEYR]
+description = "Unlocks SECCR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x008
+access = "write-only"
+SECKEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlocks OPTCR: 0x08192A3B, 0x4C5D6E7F"
+address_offset = 0x00C
+access = "write-only"
+OPTKEY = { bits = { lsb = 0, width = 32 } }
+
+[NSOBKKEYR]
+description = "Unlocks NSOBKCFGR: 0x192A083B, 0x6E7F4C5D"
+address_offset = 0x010
+access = "write-only"
+NSOBKKEY = { bits = { lsb = 0, width = 32 } }
+
+[SECOBKKEYR]
+description = "Unlocks SECOBKCFGR: 0x192A083B, 0x6E7F4C5D"
+address_offset = 0x014
+access = "write-only"
+SECOBKKEY = { bits = { lsb = 0, width = 32 } }
+
+[OPSR]
+description = "Operation interrupted by the last reset"
+address_offset = 0x018
+reset_mask = 0
+access = "read-only"
+ADDR_OP = { bits = { lsb = 0, width = 20 }, description = "Address of the operation" }
+DATA_OP = { bits = { lsb = 21 }, description = "In the area of high-cycle data" }
+BK_OP = { bits = { lsb = 22 }, description = "Bank of the operation", values = { BANK1 = 0, BANK2 = 1 } }
+SYSF_OP = { bits = { lsb = 23 }, description = "In the system memory" }
+OTP_OP = { bits = { lsb = 24 }, description = "In the area of OTP or OBK" }
+CODE_OP = { bits = { lsb = 29, width = 3 }, values = { NONE = 0, PROGRAM = 1, OBK_ERASE = 2, SECTOR_ERASE = 3, BANK_ERASE = 4, MASS_ERASE = 5, OPTIONS = 6, OBK_SWAP = 7 } }
+
+# SWAP_BANK is from options
+[OPTCR]
+description = "Control of options"
+address_offset = 0x01C
+reset_value = 0x00000001
+reset_mask = 0x7FFFFFFF
+OPTLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "OPTCR and *_PRG are locked, unlocked by OPTKEYR" }
+OPTSTRT = { bits = { lsb = 1 }, description = "Start programming of options" }
+SWAP_BANK = { bits = { lsb = 31 }, access = "read-only", description = "Addresses of banks are exchanged, OPTSR_CUR.SWAP_BANK loaded by reset" }
+
+[NSSR]
+description = "Status, non-secure"
+address_offset = 0x020
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+BSY = { bits = { lsb = 0 }, description = "Operation is running" }
+WBNE = { bits = { lsb = 1 }, description = "Write buffer waits for more data" }
+DBNE = { bits = { lsb = 3 }, description = "Buffer of data with ECC of 6 bits is used" }
+EOP = { bits = { lsb = 16 }, description = "End of operation" }
+WRPERR = { bits = { lsb = 17 }, description = "Place is protected from writing" }
+PGSERR = { bits = { lsb = 18 }, description = "Wrong sequence of programming" }
+STRBERR = { bits = { lsb = 19 }, description = "The same byte was written more than once to the write buffer" }
+INCERR = { bits = { lsb = 20 }, description = "Inconsistent writing" }
+OBKERR = { bits = { lsb = 21 }, description = "Wrong HDPL for access to OBK, or change of ALT_SECT during it" }
+OBKWERR = { bits = { lsb = 22 }, description = "Programmed place of OBK was not erased" }
+OPTCHANGEERR = { bits = { lsb = 23 }, description = "Options were not changed" }
+
+[SECSR]
+description = "Status, secure"
+address_offset = 0x024
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+BSY = { bits = { lsb = 0 }, description = "Operation is running" }
+WBNE = { bits = { lsb = 1 }, description = "Write buffer waits for more data" }
+DBNE = { bits = { lsb = 3 }, description = "Buffer of data with ECC of 6 bits is used" }
+EOP = { bits = { lsb = 16 }, description = "End of operation" }
+WRPERR = { bits = { lsb = 17 }, description = "Place is protected from writing" }
+PGSERR = { bits = { lsb = 18 }, description = "Wrong sequence of programming" }
+STRBERR = { bits = { lsb = 19 }, description = "The same byte was written more than once to the write buffer" }
+INCERR = { bits = { lsb = 20 }, description = "Inconsistent writing" }
+OBKERR = { bits = { lsb = 21 }, description = "Wrong HDPL for access to OBK, or change of ALT_SECT during it" }
+OBKWERR = { bits = { lsb = 22 }, description = "Programmed place of OBK was not erased" }
+
+[NSCR]
+description = "Control, non-secure, unlocked by NSKEYR"
+address_offset = 0x028
+reset_value = 0x00000001
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "NSCR is locked" }
+PG = { bits = { lsb = 1 }, description = "Programming" }
+SER = { bits = { lsb = 2 }, description = "Erase of a sector" }
+BER = { bits = { lsb = 3 }, description = "Erase of a bank" }
+FW = { bits = { lsb = 4 }, description = "Program the write buffer although it isn't full, other bits are 1" }
+STRT = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Start erase" }
+SNB = { bits = { lsb = 6, width = 7 }, description = "Number of the sector to erase" }
+MER = { bits = { lsb = 15 }, description = "Erase of both banks" }
+EOPIE = { bits = { lsb = 16 } }
+WRPERRIE = { bits = { lsb = 17 } }
+PGSERRIE = { bits = { lsb = 18 } }
+STRBERRIE = { bits = { lsb = 19 } }
+INCERRIE = { bits = { lsb = 20 } }
+OBKERRIE = { bits = { lsb = 21 } }
+OBKWERRIE = { bits = { lsb = 22 } }
+OPTCHANGEERRIE = { bits = { lsb = 23 } }
+BKSEL = { bits = { lsb = 31 }, description = "Bank to erase, physical one, without SWAP_BANK", values = { BANK1 = 0, BANK2 = 1 } }
+
+[SECCR]
+description = "Control, secure, unlocked by SECKEYR"
+address_offset = 0x02C
+reset_value = 0x00000001
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "SECCR is locked" }
+PG = { bits = { lsb = 1 }, description = "Programming" }
+SER = { bits = { lsb = 2 }, description = "Erase of a sector" }
+BER = { bits = { lsb = 3 }, description = "Erase of a bank" }
+FW = { bits = { lsb = 4 }, description = "Program the write buffer although it isn't full, other bits are 1" }
+STRT = { bits = { lsb = 5 }, write_action = "oneToSet", description = "Start erase" }
+SNB = { bits = { lsb = 6, width = 7 }, description = "Number of the sector to erase" }
+MER = { bits = { lsb = 15 }, description = "Erase of both banks" }
+EOPIE = { bits = { lsb = 16 } }
+WRPERRIE = { bits = { lsb = 17 } }
+PGSERRIE = { bits = { lsb = 18 } }
+STRBERRIE = { bits = { lsb = 19 } }
+INCERRIE = { bits = { lsb = 20 } }
+OBKERRIE = { bits = { lsb = 21 } }
+OBKWERRIE = { bits = { lsb = 22 } }
+INV = { bits = { lsb = 29 }, description = "Security of flash is inverted" }
+BKSEL = { bits = { lsb = 31 }, description = "Bank to erase, physical one, without SWAP_BANK", values = { BANK1 = 0, BANK2 = 1 } }
+
+[NSCCR]
+description = "Clear flags of NSSR, by writing 1"
+address_offset = 0x030
+access = "write-only"
+CLR_EOP = { bits = { lsb = 16 } }
+CLR_WRPERR = { bits = { lsb = 17 } }
+CLR_PGSERR = { bits = { lsb = 18 } }
+CLR_STRBERR = { bits = { lsb = 19 } }
+CLR_INCERR = { bits = { lsb = 20 } }
+CLR_OBKERR = { bits = { lsb = 21 } }
+CLR_OBKWERR = { bits = { lsb = 22 } }
+CLR_OPTCHANGEERR = { bits = { lsb = 23 } }
+
+[SECCCR]
+description = "Clear flags of SECSR, by writing 1"
+address_offset = 0x034
+access = "write-only"
+CLR_EOP = { bits = { lsb = 16 } }
+CLR_WRPERR = { bits = { lsb = 17 } }
+CLR_PGSERR = { bits = { lsb = 18 } }
+CLR_STRBERR = { bits = { lsb = 19 } }
+CLR_INCERR = { bits = { lsb = 20 } }
+CLR_OBKERR = { bits = { lsb = 21 } }
+CLR_OBKWERR = { bits = { lsb = 22 } }
+
+[PRIVCFGR]
+description = "What can be accessed only by privileged code"
+address_offset = 0x03C
+SPRIV = { bits = { lsb = 0 }, description = "Secure registers" }
+NSPRIV = { bits = { lsb = 1 }, description = "Non-secure registers" }
+
+# LOCK of both OBKCFGR is 0 after reset by the manual, so they aren't locked, although there are
+# keys for them. It has rw, not rs as LOCK of NSCR
+[NSOBKCFGR]
+description = "Keys in OBK, non-secure, only with TrustZone disabled. Unlocked by NSOBKKEYR"
+address_offset = 0x040
+reset_value = 0x01FF0000
+LOCK = { bits = { lsb = 0 }, description = "NSOBKCFGR is locked" }
+SWAP_SECT_REQ = { bits = { lsb = 1 }, description = "Start copying of keys to the alternate sector and exchange both of them" }
+ALT_SECT = { bits = { lsb = 2 }, description = "Sector at the addresses of OBK", values = { CURRENT = 0, ALTERNATE = 1 } }
+ALT_SECT_ERASE = { bits = { lsb = 3 }, description = "Start erase of the alternate sector" }
+SWAP_OFFSET = { bits = { lsb = 16, width = 9 }, description = "How many keys of 16 bytes are copied" }
+
+[SECOBKCFGR]
+description = "Keys in OBK, secure. Unlocked by SECOBKKEYR"
+address_offset = 0x044
+reset_value = 0x01FF0000
+LOCK = { bits = { lsb = 0 }, description = "SECOBKCFGR is locked" }
+SWAP_SECT_REQ = { bits = { lsb = 1 }, description = "Start copying of keys to the alternate sector and exchange both of them" }
+ALT_SECT = { bits = { lsb = 2 }, description = "Sector at the addresses of OBK", values = { CURRENT = 0, ALTERNATE = 1 } }
+ALT_SECT_ERASE = { bits = { lsb = 3 }, description = "Start erase of the alternate sector" }
+SWAP_OFFSET = { bits = { lsb = 16, width = 9 }, description = "How many keys of 16 bytes are copied" }
+
+[HDPEXTR]
+description = "Bigger hidden areas, can be only increased"
+address_offset = 0x048
+HDP1_EXT = { bits = { lsb = 0, width = 7 }, description = "Number of sectors added after HDP1_END" }
+HDP2_EXT = { bits = { lsb = 16, width = 7 }, description = "Number of sectors added after HDP2_END" }
+
+[OPTSR_CUR]
+description = "User options 1, used values"
+address_offset = 0x050
+reset_mask = 0
+access = "read-only"
+BOR_LEV = { bits = { lsb = 0, width = 2 }, description = "Level of brown-out reset, 3 is as 0", values = { LEVEL1 = { value = 0, description = "2.1 V" }, LEVEL2 = { value = 1, description = "2.4 V" }, LEVEL3 = { value = 2, description = "2.7 V" } } }
+BORH_EN = { bits = { lsb = 2 }, description = "Brown-out reset by BOR_LEV" }
+IWDG_SW = { bits = { lsb = 3 }, description = "What starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+WWDG_SW = { bits = { lsb = 4 }, description = "What starts WWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 6 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 7 }, description = "No reset when Standby mode is entered" }
+PRODUCT_STATE = { bits = { lsb = 8, width = 8 }, description = "Life cycle of the product, it limits debugging and changes of options", values = { PROVISIONING = 0x17, IROT_PROVISIONED = 0x2E, LOCKED = 0x5C, CLOSED = 0x72, REGRESSION = 0x9A, NS_REGRESSION = 0xA3, TZ_CLOSED = 0xC6, OPEN = 0xED } }
+IO_VDD_HSLV = { bits = { lsb = 16 }, description = "High speed of pins with low VDD can be turned on, only below 2.7 V" }
+IO_VDDIO2_HSLV = { bits = { lsb = 17 }, description = "High speed of pins with low VDDIO2 can be turned on, only below 2.7 V" }
+IWDG_STOP = { bits = { lsb = 20 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 21 }, description = "IWDG runs in Standby mode" }
+BOOT_UBE = { bits = { lsb = 22, width = 8 }, description = "Secure boot, only in MCUs with cryptography", values = { OEM_IROT = { value = 0xB4, description = "User flash, or bootloader in the open state" }, ST_IROT = { value = 0xC3, description = "System memory" } } }
+SWAP_BANK = { bits = { lsb = 31 }, description = "Addresses of banks are exchanged" }
+
+[OPTSR_PRG]
+description = "User options 1, new values"
+address_offset = 0x054
+reset_mask = 0
+BOR_LEV = { bits = { lsb = 0, width = 2 }, description = "Level of brown-out reset, 3 is as 0", values = { LEVEL1 = { value = 0, description = "2.1 V" }, LEVEL2 = { value = 1, description = "2.4 V" }, LEVEL3 = { value = 2, description = "2.7 V" } } }
+BORH_EN = { bits = { lsb = 2 }, description = "Brown-out reset by BOR_LEV" }
+IWDG_SW = { bits = { lsb = 3 }, description = "What starts IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+WWDG_SW = { bits = { lsb = 4 }, description = "What starts WWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 6 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 7 }, description = "No reset when Standby mode is entered" }
+PRODUCT_STATE = { bits = { lsb = 8, width = 8 }, description = "Life cycle of the product, it limits debugging and changes of options", values = { PROVISIONING = 0x17, IROT_PROVISIONED = 0x2E, LOCKED = 0x5C, CLOSED = 0x72, REGRESSION = 0x9A, NS_REGRESSION = 0xA3, TZ_CLOSED = 0xC6, OPEN = 0xED } }
+IO_VDD_HSLV = { bits = { lsb = 16 }, description = "High speed of pins with low VDD can be turned on, only below 2.7 V" }
+IO_VDDIO2_HSLV = { bits = { lsb = 17 }, description = "High speed of pins with low VDDIO2 can be turned on, only below 2.7 V" }
+IWDG_STOP = { bits = { lsb = 20 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 21 }, description = "IWDG runs in Standby mode" }
+BOOT_UBE = { bits = { lsb = 22, width = 8 }, description = "Secure boot, only in MCUs with cryptography", values = { OEM_IROT = { value = 0xB4, description = "User flash, or bootloader in the open state" }, ST_IROT = { value = 0xC3, description = "System memory" } } }
+SWAP_BANK = { bits = { lsb = 31 }, description = "Addresses of banks are exchanged" }
+
+[NSEPOCHR_CUR]
+description = "Counter of epochs, non-secure"
+address_offset = 0x060
+reset_mask = 0
+access = "read-only"
+NS_EPOCH = { bits = { lsb = 0, width = 24 } }
+
+[SECEPOCHR_CUR]
+description = "Counter of epochs, secure"
+address_offset = 0x068
+reset_mask = 0
+access = "read-only"
+SEC_EPOCH = { bits = { lsb = 0, width = 24 } }
+
+[OPTSR2_CUR]
+description = "User options 2, used values"
+address_offset = 0x070
+reset_mask = 0
+access = "read-only"
+SRAM1_3_RST = { bits = { lsb = 2 }, description = "SRAM1 and SRAM3 after system reset", values = { ERASED = 0, KEPT = 1 }, original = [{ ref = "RM0481 7.11.23", name = "SRAM13_RST" }] }
+SRAM2_RST = { bits = { lsb = 3 }, description = "SRAM2 after system reset", values = { ERASED = 0, KEPT = 1 } }
+BKPRAM_ECC = { bits = { lsb = 4 }, description = "ECC of backup RAM", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM3_ECC = { bits = { lsb = 5 }, description = "ECC of SRAM3, stored in its last 64 KB", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM2_ECC = { bits = { lsb = 6 }, description = "ECC of SRAM2", values = { ENABLED = 0, DISABLED = 1 } }
+USBPD_DIS = { bits = { lsb = 8 }, description = "No pull-down for dead battery at CC1 after power on" }
+TZEN = { bits = { lsb = 24, width = 8 }, description = "TrustZone", values = { ENABLED = 0xB4, DISABLED = 0xC3 } }
+
+[OPTSR2_PRG]
+description = "User options 2, new values"
+address_offset = 0x074
+reset_mask = 0
+SRAM1_3_RST = { bits = { lsb = 2 }, description = "SRAM1 and SRAM3 after system reset", values = { ERASED = 0, KEPT = 1 } }
+SRAM2_RST = { bits = { lsb = 3 }, description = "SRAM2 after system reset", values = { ERASED = 0, KEPT = 1 } }
+BKPRAM_ECC = { bits = { lsb = 4 }, description = "ECC of backup RAM", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM3_ECC = { bits = { lsb = 5 }, description = "ECC of SRAM3, stored in its last 64 KB", values = { ENABLED = 0, DISABLED = 1 } }
+SRAM2_ECC = { bits = { lsb = 6 }, description = "ECC of SRAM2", values = { ENABLED = 0, DISABLED = 1 } }
+USBPD_DIS = { bits = { lsb = 8 }, description = "No pull-down for dead battery at CC1 after power on" }
+TZEN = { bits = { lsb = 24, width = 8 }, description = "TrustZone", values = { ENABLED = 0xB4, DISABLED = 0xC3 } }
+
+[NSBOOTR_CUR]
+description = "Non-secure address of boot, used value"
+address_offset = 0x080
+reset_mask = 0
+access = "read-only"
+NSBOOT_LOCK = { bits = { lsb = 0, width = 8 }, description = "Changes of NSBOOTADD, and of SWAP_BANK without TrustZone", values = { LOCKED = 0xB4, UNLOCKED = 0xC3 } }
+NSBOOTADD = { bits = { lsb = 8, width = 24 }, description = "Address in units of 256 bytes" }
+
+[NSBOOTR_PRG]
+description = "Non-secure address of boot, new value"
+address_offset = 0x084
+reset_mask = 0
+NSBOOT_LOCK = { bits = { lsb = 0, width = 8 }, description = "Changes of NSBOOTADD, and of SWAP_BANK without TrustZone", values = { LOCKED = 0xB4, UNLOCKED = 0xC3 } }
+NSBOOTADD = { bits = { lsb = 8, width = 24 }, description = "Address in units of 256 bytes" }
+
+[SECBOOTR_CUR]
+description = "Secure address of boot, used value"
+address_offset = 0x088
+reset_mask = 0
+access = "read-only"
+SECBOOT_LOCK = { bits = { lsb = 0, width = 8 }, description = "Changes of SECBOOTADD and BOOT_UBE, and of SWAP_BANK with TrustZone", values = { LOCKED = 0xB4, UNLOCKED = 0xC3 } }
+SECBOOTADD = { bits = { lsb = 8, width = 24 }, description = "Address in units of 256 bytes" }
+
+[SECBOOTR_PRG]
+description = "Secure address of boot, new value"
+address_offset = 0x08C
+reset_mask = 0
+original = [{ ref = "RM0481 7.11.28", name = "BOOTR_PRG" }, { svd = ["STM32H5*"], name = "BOOTR_PRG" }]
+SECBOOT_LOCK = { bits = { lsb = 0, width = 8 }, description = "Changes of SECBOOTADD and BOOT_UBE, and of SWAP_BANK with TrustZone", values = { LOCKED = 0xB4, UNLOCKED = 0xC3 } }
+SECBOOTADD = { bits = { lsb = 8, width = 24 }, description = "Address in units of 256 bytes" }
+
+[OTPBLR_CUR]
+description = "Locked blocks of OTP, used value"
+address_offset = 0x090
+reset_mask = 0
+access = "read-only"
+LOCKBL = { bits = { lsb = 0, width = 32 }, description = "One bit for each block of 64 bytes" }
+
+[OTPBLR_PRG]
+description = "Locked blocks of OTP, new value, can't be unlocked"
+address_offset = 0x094
+reset_mask = 0
+LOCKBL = { bits = { lsb = 0, width = 32 }, write_action = "oneToSet", description = "One bit for each block of 64 bytes" }
+
+[SECBB1Rx]
+description = "Secure sectors of bank 1"
+address_offset = 0x0A0
+count = 4
+first = 1
+SECBB1 = { bits = { lsb = 0, width = 32 }, description = "One bit for each sector" }
+
+[PRIVBB1Rx]
+description = "Privileged sectors of bank 1"
+address_offset = 0x0C0
+count = 4
+first = 1
+PRIVBB1 = { bits = { lsb = 0, width = 32 }, description = "One bit for each sector" }
+
+[SECWM1R_CUR]
+description = "Secure area of bank 1, used values"
+address_offset = 0x0E0
+reset_mask = 0xFF80FF80
+access = "read-only"
+SECWM1_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+SECWM1_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[SECWM1R_PRG]
+description = "Secure area of bank 1, new values"
+address_offset = 0x0E4
+reset_mask = 0xFF80FF80
+SECWM1_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+SECWM1_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[WRP1R_CUR]
+description = "Protection of bank 1 from writing, used value"
+address_offset = 0x0E8
+reset_mask = 0
+access = "read-only"
+WRPSG1 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP1R_PRG]
+description = "Protection of bank 1 from writing, new value"
+address_offset = 0x0EC
+reset_mask = 0
+WRPSG1 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[EDATA1R_CUR]
+description = "High-cycle data in bank 1, used values"
+address_offset = 0x0F0
+reset_mask = 0
+access = "read-only"
+EDATA1_STRT = { bits = { lsb = 0, width = 3 }, description = "Number of the last sectors used for data - 1" }
+EDATA1_EN = { bits = { lsb = 15 } }
+
+[EDATA1R_PRG]
+description = "High-cycle data in bank 1, new values"
+address_offset = 0x0F4
+reset_mask = 0
+EDATA1_STRT = { bits = { lsb = 0, width = 3 }, description = "Number of the last sectors used for data - 1" }
+EDATA1_EN = { bits = { lsb = 15 } }
+
+[HDP1R_CUR]
+description = "Hidden area of bank 1, used values"
+address_offset = 0x0F8
+reset_mask = 0
+access = "read-only"
+HDP1_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+HDP1_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[HDP1R_PRG]
+description = "Hidden area of bank 1, new values"
+address_offset = 0x0FC
+reset_mask = 0
+HDP1_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+HDP1_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+# ECCC and ECCD have only rw in the row of bits, by their text they are cleared by writing 1
+[ECCCORR]
+description = "Error of one bit, corrected by ECC"
+address_offset = 0x100
+ADDR_ECC = { bits = { lsb = 0, width = 16 }, access = "read-only", description = "Address of the first error, in its area" }
+OBK_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in OBK" }
+EDATA_ECC = { bits = { lsb = 21 }, access = "read-only", description = "Error is in high-cycle data" }
+BK_ECC = { bits = { lsb = 22 }, access = "read-only", description = "Bank of the error", values = { BANK1 = 0, BANK2 = 1 } }
+SYSF_ECC = { bits = { lsb = 23 }, access = "read-only", description = "Error is in system memory" }
+OTP_ECC = { bits = { lsb = 24 }, access = "read-only", description = "Error is in OTP or in the read-only area" }
+ECCCIE = { bits = { lsb = 25 } }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "Error was corrected" }
+
+[ECCDETR]
+description = "Error of two bits, found by ECC"
+address_offset = 0x104
+ADDR_ECC = { bits = { lsb = 0, width = 16 }, access = "read-only", description = "Address of the first error, in its area" }
+OBK_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in OBK" }
+EDATA_ECC = { bits = { lsb = 21 }, access = "read-only", description = "Error is in high-cycle data" }
+BK_ECC = { bits = { lsb = 22 }, access = "read-only", description = "Bank of the error", values = { BANK1 = 0, BANK2 = 1 } }
+SYSF_ECC = { bits = { lsb = 23 }, access = "read-only", description = "Error is in system memory" }
+OTP_ECC = { bits = { lsb = 24 }, access = "read-only", description = "Error is in OTP or in the read-only area" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Error of two bits, NMI" }
+
+[ECCDR]
+description = "Data with an error"
+address_offset = 0x108
+access = "read-only"
+DATA_ECC = { bits = { lsb = 0, width = 16 }, description = "Only for areas with 16 bits of data. It says whether the place was only erased" }
+
+[SECBB2Rx]
+description = "Secure sectors of bank 2"
+address_offset = 0x1A0
+count = 4
+first = 1
+SECBB2 = { bits = { lsb = 0, width = 32 }, description = "One bit for each sector" }
+
+[PRIVBB2Rx]
+description = "Privileged sectors of bank 2"
+address_offset = 0x1C0
+count = 4
+first = 1
+PRIVBB2 = { bits = { lsb = 0, width = 32 }, description = "One bit for each sector" }
+
+[SECWM2R_CUR]
+description = "Secure area of bank 2, used values"
+address_offset = 0x1E0
+reset_mask = 0xFF80FF80
+access = "read-only"
+SECWM2_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+SECWM2_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[SECWM2R_PRG]
+description = "Secure area of bank 2, new values"
+address_offset = 0x1E4
+reset_mask = 0xFF80FF80
+SECWM2_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+SECWM2_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[WRP2R_CUR]
+description = "Protection of bank 2 from writing, used value"
+address_offset = 0x1E8
+reset_mask = 0
+access = "read-only"
+WRPSG2 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[WRP2R_PRG]
+description = "Protection of bank 2 from writing, new value"
+address_offset = 0x1EC
+reset_mask = 0
+WRPSG2 = { bits = { lsb = 0, width = 32 }, description = "One bit for each 4 sectors, 0 is protected" }
+
+[EDATA2R_CUR]
+description = "High-cycle data in bank 2, used values"
+address_offset = 0x1F0
+reset_mask = 0
+access = "read-only"
+EDATA2_STRT = { bits = { lsb = 0, width = 3 }, description = "Number of the last sectors used for data - 1" }
+EDATA2_EN = { bits = { lsb = 15 } }
+
+[EDATA2R_PRG]
+description = "High-cycle data in bank 2, new values"
+address_offset = 0x1F4
+reset_mask = 0
+EDATA2_STRT = { bits = { lsb = 0, width = 3 }, description = "Number of the last sectors used for data - 1" }
+EDATA2_EN = { bits = { lsb = 15 } }
+
+[HDP2R_CUR]
+description = "Hidden area of bank 2, used values"
+address_offset = 0x1F8
+reset_mask = 0
+access = "read-only"
+HDP2_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+HDP2_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }
+
+[HDP2R_PRG]
+description = "Hidden area of bank 2, new values"
+address_offset = 0x1FC
+reset_mask = 0
+HDP2_STRT = { bits = { lsb = 0, width = 7 }, description = "The first sector" }
+HDP2_END = { bits = { lsb = 16, width = 7 }, description = "The last sector" }

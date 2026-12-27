@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H523 and STM32H533 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: see pwr_h5.
+#
+# PWR of STM32H523 and H533: pwr_h5 with other bits of memories in PMCR, without Ethernet and
+# SMPS. H543 and H553 have the same layout by RM0481 10.11.3, with ETHERNETSO.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["pwr_h5"]
+ref = "RM0481 10.11"
+
+[variants]
+# only in imported chips
+h523 = []
+
+[PMCR]
+ETHERNETSO = false
+SRAM2_16SO = false
+SRAM2_16LSO = { bits = { lsb = 24 }, description = "Low 16 KB of SRAM2 are off in Stop mode" }
+SRAM2_16HSO = { bits = { lsb = 25 }, description = "High 16 KB of SRAM2 are off in Stop mode" }
+SRAM2_48SO = { bits = { lsb = 26 } }
+SRAM1SO = { bits = { lsb = 27 } }
+
+[SCCR]
+reset_value = 0x00000100
+reset_mask = 0xFFFFFFFF
+SMPSEN = false

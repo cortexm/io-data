@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see pwr_h5.
+#
+# PWR of STM32H503: pwr_h5 without SRAM3, Ethernet, SMPS, UCPD, supply of USB and TrustZone, and
+# with 5 wake up pins.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["pwr_h5"]
+ref = "RM0492 9.11"
+
+UCPDR = false
+USBSCR = false
+SECCFGR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[PMCR]
+ETHERNETSO = false
+SRAM3SO = false
+SRAM2_16SO = false
+SRAM2_48SO = false
+SRAM2SO = { bits = { lsb = 25 }, description = "SRAM2 is off in Stop mode" }
+
+[SCCR]
+reset_value = 0x00000100
+reset_mask = 0xFFFFFFFF
+SMPSEN = false
+
+[VMSR]
+USB33RDY = false
+
+[WUSCR]
+CWUF = { bits = { count = 5 } }
+
+[WUSR]
+WUF = { bits = { count = 5 } }
+
+[WUCR]
+WUPEN = { bits = { count = 5 } }
+WUPP = { bits = { count = 5 } }
+WUPPUPD = { bits = { count = 5 } }
+
+# both bits are 1 in the text and in the register map, SVD has 0
+[IORETR]
+reset_value = 0x00010001
+
+[PRIVCFGR]
+SPRIV = false
+NSPRIV = { description = "All bits of PWR" }

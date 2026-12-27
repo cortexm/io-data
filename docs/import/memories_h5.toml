@@ -1,0 +1,415 @@
+# Memories and values of the vendor of STM32H5, see memories.toml for the format.
+#
+# Addresses `secure` are for the secure state of TrustZone, H503 doesn't have it. SRAM1 to SRAM3
+# are also in the code region, 0x0A000000 is non-secure and 0x0E000000 secure. FLASH always has
+# two banks, the second one is right after the first one. A smaller size has only the first
+# sectors of each bank.
+#
+# ECC of SRAM2, SRAM3 and BKPSRAM (of both SRAM in H503) is off after delivery. With it, the last
+# 64 KB of SRAM3 of H562, H563 and H573 can't be used. High-cycle data (0x09000000, up to 96 KB of
+# FLASH, turned on by option bytes), keys (OBK, 0x0BFD0000) and the read-only area are not here.
+
+[[memories]]
+chips = ["STM32H503"]
+base = "STM32L476"
+ref = "RM0492 2.1, 2.2.2 (figure 2, table 1), 5.3.1, 7.3.5, 7.3.9, 7.3.10 (table 23)"
+calibration = "DS14053 tables 22 and 69"
+
+[memories.FLASH]
+size = { B = "128K" }
+sectors = [{ count = 8, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM1]
+description = "Optional ECC"
+aliases = [0x0A000000]
+size = "16K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20004000
+aliases = [0x0A004000]
+size = "16K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "64K"
+banks = false
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0492 42.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0492 42.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32H523", "STM32H533"]
+base = "STM32L476"
+ref = "RM0481 2.1, 2.3.2 (figure 3, table 5), 6.3.1 (table 42), 7.3.5, 7.3.9, 7.3.11 (table 53)"
+calibration = "DS14540 tables 25 and 95, DS14539 tables 26 and 96"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 32, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "128K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20020000
+secure = 0x30020000
+aliases = [0x0A020000, 0x0E020000]
+size = "80K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM3]
+base = 0x20034000
+secure = 0x30034000
+aliases = [0x0A034000, 0x0E034000]
+size = "64K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "128K"
+banks = false
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 1696
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0481 67.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0481 67.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32H543", "STM32H553"]
+base = "STM32L476"
+ref = "RM0481 2.1, 2.3.2 (figure 4, table 7), 2.3.3, 6.3.1 (table 42), 7.3.5, 7.3.9, 7.3.11 (table 52)"
+calibration = "DS15168 tables 23 and 96, DS15167 tables 24 and 97"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { E = "512K", G = "1M" }
+sectors = [{ count = 64, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "128K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20020000
+secure = 0x30020000
+aliases = [0x0A020000, 0x0E020000]
+size = "80K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.SRAM3]
+description = "Optional ECC of the first 64 KB, the last 16 KB are lost then"
+base = 0x20034000
+secure = 0x30034000
+aliases = [0x0A034000, 0x0E034000]
+size = "96K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "2K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "192K"
+banks = false
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "ETH"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 1696
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0481 67.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0481 67.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }
+
+# without ETH, SDMMC2 and FDCAN2
+[[memories]]
+chips = ["STM32H562"]
+base = "STM32L476"
+ref = "RM0481 2.1, 2.3.2 (figure 2, table 5), 6.3.1 (table 42), 7.3.5, 7.3.9, 7.3.11 (table 51)"
+calibration = "DS14258 tables 27 and 101"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { G = "1M", I = "2M" }
+sectors = [{ count = 128, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "256K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20040000
+secure = 0x30040000
+aliases = [0x0A040000, 0x0E040000]
+size = "64K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.SRAM3]
+description = "Optional ECC, the last 64 KB are lost then"
+base = 0x20050000
+secure = 0x30050000
+aliases = [0x0A050000, 0x0E050000]
+size = "320K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "4K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "128K"
+banks = false
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0481 67.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0481 67.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32H563", "STM32H573"]
+base = "STM32L476"
+ref = "RM0481 2.1, 2.3.2 (figure 2, table 5), 6.3.1 (table 42), 7.3.5, 7.3.9, 7.3.11 (table 51)"
+calibration = "DS14258 tables 27 and 101, DS14121 tables 28 and 102"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { G = "1M", I = "2M" }
+sectors = [{ count = 128, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "256K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20040000
+secure = 0x30040000
+aliases = [0x0A040000, 0x0E040000]
+size = "64K"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.SRAM3]
+description = "Optional ECC, the last 64 KB are lost then"
+base = 0x20050000
+secure = 0x30050000
+aliases = [0x0A050000, 0x0E050000]
+size = "320K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM, writing needs PWR.DBPCR.DBP, optional ECC"
+base = 0x40036400
+secure = 0x50036400
+size = "4K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+backup = true
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "128K"
+banks = false
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 1696
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0481 67.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0481 67.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 130, vdda = 3300 }

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H563 and from CMSIS headers of STM32H5 of STMicroelectronics
+# (Apache-2.0), changed: see fmc_h7.
+#
+# FMC of STM32H562, H563 and H573: banks of SRAM, NOR and NAND are the same as in fmc_l4_u5, SDRAM as
+# in fmc_h7, only its data bus has at most 16 bits, MRD 13 bits, the clock can be the same as HCLK
+# and the shortest times are longer. H523 and H533 have no SDRAM (RM0481 23.1), they have
+# fmc_l4_u5. Their SVD has SDRAM.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["fmc_h7"]
+ref = "RM0481 23.6.6, 23.7.7, 23.8.5"
+original = []
+
+[variants]
+# only in imported chips
+h563 = []
+
+[BCRx]
+BMAP = false
+MWID = { values = { BITS32 = false } }
+CPSIZE = { values = { BYTES512 = 3 } }
+NBLSET = { bits = { lsb = 22, width = 2 }, description = "Setup of byte lanes in clock cycles" }
+
+[BTRx]
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles, one more for writes" }
+
+[BWTRx]
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles - 1" }
+
+[PCSCNTR]
+description = "Limit of the time when PSRAM is selected"
+address_offset = 0x20
+CSCOUNT = { bits = { lsb = 0, width = 16 }, description = "Number of clock cycles, then the access is split" }
+CNTBxEN = { bits = { lsb = 16, count = 4, first = 1 }, description = "Bank uses the limit" }
+
+[PCR]
+PTYP = { bits = { lsb = 3 }, description = "Type of memory, must be kept 1", values = { NAND = 1 } }
+
+[SDCRx]
+MWID = { values = { BITS32 = false } }
+SDCLK = { description = "Memory clock from HCLK, only in SDCR1", values = { DIV1 = 1 } }
+
+[SDTRx]
+TMRD = { description = "Load mode register to active - 3" }
+TXSR = { description = "Exit of self-refresh - 2" }
+TRC = { description = "Row cycle - 2, only in SDTR1" }
+TWR = { description = "Recovery of write - 2" }
+TRP = { description = "Row precharge - 2, only in SDTR1" }
+TRCD = { description = "Row to column - 2" }
+
+[SDCMR]
+MRD = { bits = { width = 13 } }
+
+[SDSR]
+BUSY = { bits = { lsb = 5 }, description = "Command from SDCMR isn't finished" }

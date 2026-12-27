@@ -1,0 +1,372 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H503 and STM32H563 of STMicroelectronics (Apache-2.0), changed:
+# names, access, arrays, constants and descriptions are ours.
+#
+# The first version, as it is in H503, H523, H533, H562, H563 and H573. The newer one is i3c_v2.
+#
+# RM0481 has MISR, CFGR.FCFDIS, two bits of TIMINGR1.SDA_HD and TIMINGR2.STALLR, STALLS and
+# STALLL also in the chapter of H523, H533, H562, H563 and H573 (55.15). Their headers, SVD and
+# conditions in the HAL driver don't have them, and RM0492 neither, so they are only in i3c_v2.
+# To be measured.
+#
+# By RM0492 Rev 4 and RM0481 Rev 6, not measured.
+
+description = "Improved inter-integrated circuit"
+ref = "RM0492 35.15, RM0481 55.15"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "I3C_"
+
+[[original]]
+svd = ["STM32H5*"]
+name = { "CFGR.SMODE" = "RMODE" }
+access = { IER = "read-only" }
+
+[[original]]
+header = ["stm32h5*"]
+name = { "DEVRx.*" = "*" }
+extra = ["BCR.BCR", "BCR.BCR[1345]"]
+
+[variants]
+# only in imported chips
+h5 = []
+
+[CR]
+description = "Message, all types but CCC"
+address_offset = 0x00
+access = "write-only"
+DCNT = { bits = { lsb = 0, width = 16 }, description = "Number of bytes" }
+RNW = { bits = { lsb = 16 }, description = "Direction (controller)", values = { WRITE = 0, READ = 1 } }
+ADD = { bits = { lsb = 17, width = 7 }, description = "Address of the target (controller)" }
+MEND = { bits = { lsb = 31 }, description = "End of the message (controller)", values = { RESTART = { value = 0, description = "Repeated start, another message follows" }, STOP = 1 } }
+
+[CR.MTYPE]
+bits = { lsb = 27, width = 4 }
+description = "Type of the message"
+
+[CR.MTYPE.values]
+RELEASE = { value = 0, description = "Clock is stopped until the next control word" }
+HEADER = { value = 1, description = "Only the header" }
+PRIVATE = { value = 2, description = "Private message" }
+DIRECT = { value = 3, description = "Second part of a direct CCC" }
+I2C = { value = 4, description = "Legacy I2C message" }
+HOT_JOIN = { value = 8, description = "Request of the target to join" }
+CONTROLLER_ROLE = { value = 9, description = "Request of the target to be the controller" }
+IBI = { value = 10, description = "In-band interrupt of the target" }
+
+# name as in SVD files, both are CR in the manual
+[CR_ALTERNATE]
+description = "Message, common command code (controller)"
+address_offset = 0x00
+alternative = "CR"
+access = "write-only"
+DCNT = { bits = { lsb = 0, width = 16 }, description = "Number of bytes after the code" }
+CCC = { bits = { lsb = 16, width = 8 }, description = "Command code" }
+MTYPE = { bits = { lsb = 27, width = 4 }, description = "Type of the message", values = { CCC = 6 } }
+MEND = { bits = { lsb = 31 }, description = "End of the message", values = { RESTART = { value = 0, description = "Repeated start, another message follows" }, STOP = 1 } }
+
+[CFGR]
+description = "Configuration"
+address_offset = 0x04
+EN = { bits = { lsb = 0 }, description = "Enable" }
+CRINIT = { bits = { lsb = 1 }, description = "Initial role, can be written only without EN", values = { TARGET = 0, CONTROLLER = 1 } }
+NOARBH = { bits = { lsb = 2 }, description = "No arbitrable header after a start (controller)" }
+RSTPTRN = { bits = { lsb = 3 }, description = "HDR reset pattern before the stop of a frame with RSTACT (controller)" }
+EXITPTRN = { bits = { lsb = 4 }, description = "HDR exit pattern after a message with only the header (controller)" }
+HKSDAEN = { bits = { lsb = 5 }, description = "High-keeper of SDA, can be written only without EN (controller)" }
+HJACK = { bits = { lsb = 7 }, description = "Acknowledge requests to join (controller)" }
+RXDMAEN = { bits = { lsb = 8 }, description = "DMA requests of RX FIFO" }
+RXFLUSH = { bits = { lsb = 9 }, access = "write-only", description = "Flush RX FIFO" }
+RXTHRES = { bits = { lsb = 10 }, description = "Threshold of RX FIFO", values = { BYTE = 0, WORD = 1 } }
+TXDMAEN = { bits = { lsb = 12 }, description = "DMA requests of TX FIFO" }
+TXFLUSH = { bits = { lsb = 13 }, access = "write-only", description = "Flush TX FIFO" }
+TXTHRES = { bits = { lsb = 14 }, description = "Threshold of TX FIFO", values = { BYTE = 0, WORD = 1 } }
+SDMAEN = { bits = { lsb = 16 }, description = "DMA requests of status FIFO (controller)" }
+SFLUSH = { bits = { lsb = 17 }, access = "write-only", description = "Flush status FIFO (controller)" }
+SMODE = { bits = { lsb = 18 }, description = "Use status FIFO (controller)" }
+TMODE = { bits = { lsb = 19 }, description = "Fill control and TX FIFO before a frame starts (controller)" }
+CDMAEN = { bits = { lsb = 20 }, description = "DMA requests of control FIFO (controller)" }
+CFLUSH = { bits = { lsb = 21 }, access = "write-only", description = "Flush control FIFO (controller)" }
+TSFSET = { bits = { lsb = 30 }, access = "write-only", description = "Start a frame, it sets CFNFF (controller)" }
+
+[RDR]
+description = "Received byte"
+address_offset = 0x10
+access = "read-only"
+read_action = "modify"
+RDB0 = { bits = { lsb = 0, width = 8 } }
+
+[RDWR]
+description = "Received word"
+address_offset = 0x14
+access = "read-only"
+read_action = "modify"
+RDB = { bits = { lsb = 0, width = 8, count = 4 }, description = "Byte, 0 was received first" }
+
+[TDR]
+description = "Transmitted byte"
+address_offset = 0x18
+access = "write-only"
+TDB0 = { bits = { lsb = 0, width = 8 } }
+
+[TDWR]
+description = "Transmitted word"
+address_offset = 0x1C
+access = "write-only"
+TDB = { bits = { lsb = 0, width = 8, count = 4 }, description = "Byte, 0 is transmitted first" }
+
+[IBIDR]
+description = "Data of in-band interrupt"
+address_offset = 0x20
+IBIDB = { bits = { lsb = 0, width = 8, count = 4 }, description = "Byte, 0 is the mandatory one" }
+
+[TGTTDR]
+description = "Transmit of the target"
+address_offset = 0x24
+TGTTDCNT = { bits = { lsb = 0, width = 16 }, description = "Number of bytes, the remaining ones when read" }
+PRELOAD = { bits = { lsb = 16 }, description = "Load TX FIFO, cleared by hardware when all bytes are there" }
+
+[SR]
+description = "Status of a message, in status FIFO mode reading takes it from the FIFO"
+address_offset = 0x30
+access = "read-only"
+read_action = "modify"
+XDCNT = { bits = { lsb = 0, width = 16 }, description = "Number of transferred bytes" }
+ABT = { bits = { lsb = 17 }, description = "Target ended a private read earlier (controller)" }
+DIR = { bits = { lsb = 18 }, description = "Direction", values = { WRITE = 0, READ = 1 } }
+MID = { bits = { lsb = 24, width = 8 }, description = "Number of the message in its frame (controller)" }
+
+[SER]
+description = "Status of errors"
+address_offset = 0x34
+access = "read-only"
+PERR = { bits = { lsb = 4 }, description = "Protocol error, its type is in CODERR" }
+STALL = { bits = { lsb = 5 }, description = "SCL was stopped too long (target)" }
+DOVR = { bits = { lsb = 6 }, description = "Overrun of RX FIFO or underrun of TX FIFO" }
+COVR = { bits = { lsb = 7 }, description = "Underrun of control FIFO or overrun of status FIFO (controller)" }
+ANACK = { bits = { lsb = 8 }, description = "Address isn't acknowledged (controller)" }
+DNACK = { bits = { lsb = 9 }, description = "Data aren't acknowledged (controller)" }
+DERR = { bits = { lsb = 10 }, description = "Wrong data when the role is handed off (controller)" }
+
+[SER.CODERR]
+bits = { lsb = 0, width = 4 }
+description = "Type of the protocol error"
+
+[SER.CODERR.values]
+CE0 = { value = 0, description = "Transaction after CCC" }
+CE1 = { value = 1, description = "Monitoring" }
+CE2 = { value = 2, description = "No response to the broadcast address" }
+CE3 = { value = 3, description = "Hand-off of the role failed" }
+TE0 = { value = 8, description = "Wrong broadcast address" }
+TE1 = { value = 9, description = "Command code" }
+TE2 = { value = 10, description = "Written data" }
+TE3 = { value = 11, description = "Assigned address in dynamic arbitration" }
+TE4 = { value = 12, description = "Missing header after a repeated start in dynamic arbitration" }
+TE5 = { value = 13, description = "Transaction after detected CCC" }
+TE6 = { value = 14, description = "Monitoring" }
+
+[RMR]
+description = "Received message"
+address_offset = 0x40
+access = "read-only"
+IBIRDCNT = { bits = { lsb = 0, width = 3 }, description = "Number of bytes of in-band interrupt (controller)" }
+RCODE = { bits = { lsb = 8, width = 8 }, description = "Command code (target)" }
+RADD = { bits = { lsb = 17, width = 7 }, description = "Address of the target (controller)" }
+
+[EVR]
+description = "Flags of events"
+address_offset = 0x50
+access = "read-only"
+reset_value = 0x00000003
+CFEF = { bits = { lsb = 0 }, description = "Control FIFO is empty (controller)" }
+TXFEF = { bits = { lsb = 1 }, description = "TX FIFO is empty" }
+CFNFF = { bits = { lsb = 2 }, description = "Control FIFO isn't full (controller)" }
+SFNEF = { bits = { lsb = 3 }, description = "Status FIFO isn't empty (controller)" }
+TXFNFF = { bits = { lsb = 4 }, description = "TX FIFO isn't full" }
+RXFNEF = { bits = { lsb = 5 }, description = "RX FIFO isn't empty" }
+TXLASTF = { bits = { lsb = 6 }, description = "The last data are to be written to TX FIFO" }
+RXLASTF = { bits = { lsb = 7 }, description = "The last data are to be read from RX FIFO (controller)" }
+FCF = { bits = { lsb = 9 }, description = "Frame is complete" }
+RXTGTENDF = { bits = { lsb = 10 }, description = "Target ended a read (controller)" }
+ERRF = { bits = { lsb = 11 }, description = "Error, more is in SER" }
+IBIF = { bits = { lsb = 15 }, description = "Request of in-band interrupt (controller)" }
+IBIENDF = { bits = { lsb = 16 }, description = "In-band interrupt is finished (target)" }
+CRF = { bits = { lsb = 17 }, description = "Request of the controller role (controller)" }
+CRUPDF = { bits = { lsb = 18 }, description = "Controller role was taken (target)" }
+HJF = { bits = { lsb = 19 }, description = "Request to join (controller)" }
+WKPF = { bits = { lsb = 21 }, description = "Wake up, or a missed start (target)" }
+GETF = { bits = { lsb = 22 }, description = "Any GET command but GETSTATUS (target)" }
+STAF = { bits = { lsb = 23 }, description = "GETSTATUS (target)" }
+DAUPDF = { bits = { lsb = 24 }, description = "Dynamic address was changed (target)" }
+MWLUPDF = { bits = { lsb = 25 }, description = "SETMWL, maximum write length was changed (target)" }
+MRLUPDF = { bits = { lsb = 26 }, description = "SETMRL, maximum read length was changed (target)" }
+RSTF = { bits = { lsb = 27 }, description = "Reset pattern (target)" }
+ASUPDF = { bits = { lsb = 28 }, description = "ENTAS, activity state was changed (target)" }
+INTUPDF = { bits = { lsb = 29 }, description = "ENEC or DISEC, allowed requests were changed (target)" }
+DEFF = { bits = { lsb = 30 }, description = "DEFTGTS (target)" }
+GRPF = { bits = { lsb = 31 }, description = "DEFGRPA (target)" }
+
+[IER]
+description = "Interrupts, by flags of EVR"
+address_offset = 0x54
+CFNFIE = { bits = { lsb = 2 } }
+SFNEIE = { bits = { lsb = 3 } }
+TXFNFIE = { bits = { lsb = 4 } }
+RXFNEIE = { bits = { lsb = 5 } }
+FCIE = { bits = { lsb = 9 } }
+RXTGTENDIE = { bits = { lsb = 10 } }
+ERRIE = { bits = { lsb = 11 } }
+IBIIE = { bits = { lsb = 15 } }
+IBIENDIE = { bits = { lsb = 16 } }
+CRIE = { bits = { lsb = 17 } }
+CRUPDIE = { bits = { lsb = 18 } }
+HJIE = { bits = { lsb = 19 } }
+WKPIE = { bits = { lsb = 21 } }
+GETIE = { bits = { lsb = 22 } }
+STAIE = { bits = { lsb = 23 } }
+DAUPDIE = { bits = { lsb = 24 } }
+MWLUPDIE = { bits = { lsb = 25 } }
+MRLUPDIE = { bits = { lsb = 26 } }
+RSTIE = { bits = { lsb = 27 } }
+ASUPDIE = { bits = { lsb = 28 } }
+INTUPDIE = { bits = { lsb = 29 } }
+DEFIE = { bits = { lsb = 30 } }
+GRPIE = { bits = { lsb = 31 } }
+
+[CEVR]
+description = "Clear flags of EVR"
+address_offset = 0x58
+access = "write-only"
+CFCF = { bits = { lsb = 9 } }
+CRXTGTENDF = { bits = { lsb = 10 } }
+CERRF = { bits = { lsb = 11 } }
+CIBIF = { bits = { lsb = 15 } }
+CIBIENDF = { bits = { lsb = 16 } }
+CCRF = { bits = { lsb = 17 } }
+CCRUPDF = { bits = { lsb = 18 } }
+CHJF = { bits = { lsb = 19 } }
+CWKPF = { bits = { lsb = 21 } }
+CGETF = { bits = { lsb = 22 } }
+CSTAF = { bits = { lsb = 23 } }
+CDAUPDF = { bits = { lsb = 24 } }
+CMWLUPDF = { bits = { lsb = 25 } }
+CMRLUPDF = { bits = { lsb = 26 } }
+CRSTF = { bits = { lsb = 27 } }
+CASUPDF = { bits = { lsb = 28 } }
+CINTUPDF = { bits = { lsb = 29 } }
+CDEFF = { bits = { lsb = 30 } }
+CGRPF = { bits = { lsb = 31 } }
+
+[DEVR0]
+description = "Own device"
+address_offset = 0x60
+DAVAL = { bits = { lsb = 0 }, description = "Dynamic address is valid (target)" }
+DA = { bits = { lsb = 1, width = 7 }, description = "Dynamic address" }
+IBIEN = { bits = { lsb = 16 }, description = "Allow in-band interrupts, changed also by the bus (target)" }
+CREN = { bits = { lsb = 17 }, description = "Allow requests of the controller role, changed also by the bus (target)" }
+HJEN = { bits = { lsb = 19 }, description = "Allow requests to join, changed also by the bus (target)" }
+AS = { bits = { lsb = 20, width = 2 }, access = "read-only", description = "Activity state set by the bus (target)" }
+RSTACT = { bits = { lsb = 22, width = 2 }, access = "read-only", description = "What to do by the reset pattern (target)", values = { NONE = 0, PERIPHERAL = { value = 1, description = "Reset of I3C" }, SYSTEM = { value = 2, description = "Reset of the whole MCU" } } }
+RSTVAL = { bits = { lsb = 24 }, access = "read-only", description = "RSTACT is valid (target)" }
+
+[DEVRx]
+description = "Device on the bus (controller)"
+address_offset = 0x64
+count = 4
+first = 1
+DA = { bits = { lsb = 1, width = 7 }, description = "Dynamic address" }
+IBIACK = { bits = { lsb = 16 }, description = "Acknowledge its in-band interrupts" }
+CRACK = { bits = { lsb = 17 }, description = "Acknowledge its requests of the controller role" }
+IBIDEN = { bits = { lsb = 18 }, description = "In-band interrupt has data" }
+SUSP = { bits = { lsb = 19 }, description = "Stop the transfer and flush FIFO after its in-band interrupt" }
+DIS = { bits = { lsb = 31 }, access = "read-only", description = "DA and IBIDEN can't be written now" }
+
+[MAXRLR]
+description = "Maximum read length (target)"
+address_offset = 0x90
+MRL = { bits = { lsb = 0, width = 16 }, description = "Number of bytes, changed also by SETMRL" }
+IBIP = { bits = { lsb = 16, width = 3 }, description = "Maximum number of bytes of in-band interrupt, 0 to 4" }
+
+[MAXWLR]
+description = "Maximum write length (target)"
+address_offset = 0x94
+MWL = { bits = { lsb = 0, width = 16 }, description = "Number of bytes, changed also by SETMWL" }
+
+[TIMINGR0]
+description = "Timing of SCL in kernel clocks (controller), one is added to all numbers"
+address_offset = 0xA0
+SCLL_PP = { bits = { lsb = 0, width = 8 }, description = "Low, push-pull" }
+SCLH_I3C = { bits = { lsb = 8, width = 8 }, description = "High, I3C" }
+SCLL_OD = { bits = { lsb = 16, width = 8 }, description = "Low, open-drain and I2C" }
+SCLH_I2C = { bits = { lsb = 24, width = 8 }, description = "High, I2C" }
+
+[TIMINGR1]
+description = "Other timing in kernel clocks"
+address_offset = 0xA4
+AVAL = { bits = { lsb = 0, width = 8 }, description = "Clocks in 1 us" }
+ASNCR = { bits = { lsb = 8, width = 2 }, description = "Activity state of the new controller, how long to wait for it (controller)" }
+FREE = { bits = { lsb = 16, width = 7 }, description = "Time when the bus is free, one is added (controller)" }
+
+[TIMINGR1.SDA_HD]
+bits = { lsb = 28 }
+description = "Hold time of SDA (controller)"
+values = { CYCLES_0_5 = 0, CYCLES_1_5 = 1 }
+
+[TIMINGR2]
+description = "Stopping of SCL (controller)"
+address_offset = 0xA8
+STALLT = { bits = { lsb = 0 }, description = "In T-bit of read data" }
+STALLD = { bits = { lsb = 1 }, description = "In parity of written data" }
+STALLC = { bits = { lsb = 2 }, description = "In parity of CCC" }
+STALLA = { bits = { lsb = 3 }, description = "In acknowledge of the address" }
+STALL = { bits = { lsb = 8, width = 8 }, description = "Time in kernel clocks" }
+
+[BCR]
+description = "Bus characteristics"
+address_offset = 0xC0
+BCR0 = { bits = { lsb = 0 }, description = "Limited speed, by GETMXDSR" }
+BCR2 = { bits = { lsb = 2 }, description = "In-band interrupt has data" }
+BCR6 = { bits = { lsb = 6 }, description = "Can be a controller" }
+
+[DCR]
+description = "Device characteristics"
+address_offset = 0xC4
+DCR = { bits = { lsb = 0, width = 8 }, description = "Kind of the device by MIPI, 0 is generic" }
+
+[GETCAPR]
+description = "Capabilities"
+address_offset = 0xC8
+CAPPEND = { bits = { lsb = 14 }, description = "In-band interrupt can announce a pending read" }
+
+[CRCAPR]
+description = "Capabilities in the controller role"
+address_offset = 0xCC
+CAPDHOFF = { bits = { lsb = 3 }, description = "Hand-off of the role needs more time" }
+CAPGRP = { bits = { lsb = 9 }, description = "Groups are supported" }
+
+[GETMXDSR]
+description = "Maximum data speed"
+address_offset = 0xD0
+HOFFAS = { bits = { lsb = 0, width = 2 }, description = "Activity state after the hand-off of the role" }
+RDTURN = { bits = { lsb = 16, width = 8 }, description = "One byte of the turnaround time of read, which one is in FMT" }
+TSCO = { bits = { lsb = 24 }, description = "Turnaround time of data is longer than 12 ns" }
+
+[GETMXDSR.FMT]
+bits = { lsb = 8, width = 2 }
+description = "Format of the response"
+
+[GETMXDSR.FMT.values]
+FORMAT1 = { value = 0, description = "Without the turnaround time" }
+FORMAT2_LSB = { value = 1, description = "RDTURN is the lowest byte" }
+FORMAT2_MID = { value = 2, description = "RDTURN is the middle byte" }
+FORMAT2_MSB = { value = 3, description = "RDTURN is the highest byte" }
+
+[EPIDR]
+description = "Provisioned ID"
+address_offset = 0xD4
+reset_value = 0x02080000
+MIPIID = { bits = { lsb = 12, width = 4 }, description = "Number of the instance" }
+IDTSEL = { bits = { lsb = 16 }, access = "read-only", description = "Type of the ID" }
+MIPIMID = { bits = { lsb = 17, width = 15 }, access = "read-only", description = "Manufacturer by MIPI" }

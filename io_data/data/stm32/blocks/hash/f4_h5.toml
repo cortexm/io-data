@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F439 and STM32U575 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see hash_f4 and hash_f4_u5.
+#
+# HASH of STM32H5 (H503 has hash_f4_h5_h503): hash_f4_u5 with SHA-384 and SHA-512, without MD5.
+# Digest and context are longer. HR0 to HR41 are at 0x310, HRA0 to HRA4 are the same registers
+# as HR0 to HR4 at the old address, they read as 0 with SHA-3. Features:
+#   sha3: SHA-3 and SHAKE, only in H543 and H553 (RM0481 table 397)
+#
+# HR16 to HR41 are only for SHAKE, headers of the others have only HR0 to HR15.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["hash_f4_u5"]
+description = "Hash processor: SHA-1, SHA-2 and SHA-3, also with HMAC"
+features = ["sha3"]
+ref = "RM0481 40.6"
+CSR5x = false
+HR5 = false
+HR6 = false
+HR7 = false
+
+# 5 bits aren't enough for 33 words of SHA-512
+[[original]]
+header = ["stm32h523xx", "stm32h533xx", "stm32h562xx", "stm32h563xx", "stm32h573xx"]
+bits = { "SR.NBWP" = { width = 5 }, "SR.NBWE" = { width = 5 } }
+missing = ["HR1[6-9]", "HR[234]?"]
+
+[variants]
+# only in imported chips
+h563 = []
+h543 = ["sha3"]
+
+[CR]
+LKEY = { description = "Key of HMAC is longer than the block of the algorithm" }
+
+[CR.ALGO]
+bits = { width = 4 }
+
+[CR.ALGO.values]
+MD5 = false
+SHA3_224 = { value = 4, feature = "sha3" }
+SHA3_256 = { value = 5, feature = "sha3" }
+SHA3_384 = { value = 6, feature = "sha3" }
+SHA3_512 = { value = 7, feature = "sha3" }
+SHAKE128 = { value = 8, feature = "sha3" }
+SHAKE256 = { value = 9, feature = "sha3" }
+SHA384 = 12
+SHA512_224 = 13
+SHA512_256 = 14
+SHA512 = 15
+
+[HRAx]
+description = "Digest, copy of HR0 to HR4"
+address_offset = 0x0C
+count = 5
+access = "read-only"
+H = { bits = { lsb = 0, width = 32 } }
+
+[HRx]
+address_offset = 0x310
+count = 42
+
+[SR]
+reset_value = 0x00110001
+NBWP = { bits = { width = 6 } }
+NBWE = { bits = { width = 6 } }
+
+[CSRx]
+count = 103
+reset_value = [0x00220002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

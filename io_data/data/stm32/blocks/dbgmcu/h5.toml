@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H503, STM32H523, STM32H533, STM32H562, STM32H563 and STM32H573 and
+# from CMSIS headers of STM32H5 of STMicroelectronics (Apache-2.0), changed: see dbgmcu_u5.
+#
+# DBGMCU of all STM32H5. It is reset only by power on, and it has no secure alias. A debugger has it
+# also at 0xE00E4000 by the access port of AHB.
+#
+# Registers DBG_AUTH are a mailbox between the debugger and the code of ST which opens debug. The
+# debugger can write DBG_AUTH_HOST, the core only DBG_AUTH_DEVICE.
+#
+# DBG_I3C2_STOP is only in H543 and H553 by RM0481, but in H503 by RM0492, and headers of H523 and
+# H533 have it, too. It is linked to I3C2, so all MCUs with I3C2 have it here. H543 and H553 have
+# also EDBGRQ at 0x80, which isn't here.
+#
+# SVD has 16 channels of both GPDMA in AHB1FZR, RM0481 only 8.
+#
+# By RM0481 Rev 6 and RM0492 Rev 4, not measured.
+
+include = ["dbgmcu_u5"]
+ref = "RM0481 66.12.4, RM0492 41.12.4"
+AHB3FZR = false
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "DBGMCU_"
+extra = ["AHB1FZR.DBG_GPDMA?_8_STOP", "AHB1FZR.DBG_GPDMA?_9_STOP", "AHB1FZR.DBG_GPDMA?_1[0-5]_STOP"]
+access = { IDCODE = "read-write", SR = "read-write", "SR.AP_*" = "write-only", "DBG_AUTH_DEVICE.MESSAGE" = "read-only", DBG_AUTH_ACK = "read-write", "PIDR?" = "read-write", "CIDR?" = "read-write" }
+reset_value = { IDCODE = 0x6000 }
+
+# they have DBGMCU of H563
+[[original]]
+svd = ["STM32H523", "STM32H533"]
+extra = ["APB1LFZR.DBG_TIM1[34]_STOP", "APB2FZR.DBG_TIM1[67]_STOP", "APB3FZR.DBG_I2C4_STOP", "APB3FZR.DBG_LPTIM[3-6]_STOP"]
+missing = ["APB3FZR.DBG_I3C2_STOP"]
+
+[[original]]
+header = ["stm32h5*"]
+extra = ["PIDR[567]", "DBG_AUTH_ACK.*"]
+
+[original.name]
+"APB1LFZR" = "APB1FZR1"
+"APB1HFZR" = "APB1FZR2"
+"CR.TRACE_EN" = "TRACE_CLKEN"
+"AHB1FZR.DBG_GPDMA?_?_STOP" = "DBG_GPDMA*_CH*_STOP"
+"SR.AP_PRESENT" = "ACC_PORT_PRES"
+"SR.AP_ENABLED" = "ACC_PORT_ENBL"
+"DBG_AUTH_*.MESSAGE" = ["AUTH_HOST", "AUTH_DEV"]
+"DBG_AUTH_ACK.*_ACK" = "*"
+"PIDR4.SIZE" = "4KCOUNT"
+
+[variants]
+# only in imported chips
+h5 = []
+
+[IDCODE]
+reset_value = 0x00006484
+DEV_ID = { description = "Device, 0x484 in H562, H563 and H573, 0x478 in H523 and H533, 0x474 in H503, 0x47C in H543 and H553" }
+
+[CR]
+DCRT = { bits = { lsb = 16 }, description = "Reset which closes debug opened by authentication", values = { SYSTEM = 0, POWER = 1 } }
+
+[APB1LFZR]
+DBG_TIM12_STOP = { bits = { lsb = 6 }, peripheral = "TIM12" }
+DBG_TIM13_STOP = { bits = { lsb = 7 }, peripheral = "TIM13" }
+DBG_TIM14_STOP = { bits = { lsb = 8 }, peripheral = "TIM14" }
+DBG_I3C1_STOP = { bits = { lsb = 23 }, peripheral = "I3C1", description = "Timeout of stalled SCL" }
+
+[APB1HFZR]
+DBG_I2C4_STOP = false
+DBG_I2C5_STOP = false
+DBG_I2C6_STOP = false
+
+[APB3FZR]
+DBG_I2C4_STOP = { bits = { lsb = 11 }, peripheral = "I2C4", description = "Timeout of SMBus" }
+DBG_I3C2_STOP = { bits = { lsb = 12 }, peripheral = "I3C2", description = "Timeout of stalled SCL" }
+DBG_LPTIM5_STOP = { bits = { lsb = 20 }, peripheral = "LPTIM5" }
+DBG_LPTIM6_STOP = { bits = { lsb = 21 }, peripheral = "LPTIM6" }
+
+[AHB1FZR]
+description = "Channels of GPDMA1 and GPDMA2 stopped when the core is halted"
+DBG_GPDMAx_STOP = false
+DBG_GPDMA1_x_STOP = { bits = { lsb = 0, count = 8 }, peripheral = "GPDMA1", description = "Channel x" }
+DBG_GPDMA2_x_STOP = { bits = { lsb = 16, count = 8 }, peripheral = "GPDMA2", description = "Channel x" }
+
+[SR]
+reset_value = 0x00010003
+reset_mask = 0xFFFF00FF
+
+[DBG_AUTH_HOST]
+description = "Message from the debugger, only it can write it"
+access = "read-write"
+AUTH_KEY = false
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[DBG_AUTH_DEVICE]
+description = "Message to the debugger, only the core can write it"
+access = "read-write"
+AUTH_ID = false
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[DBG_AUTH_ACK]
+description = "Status of messages"
+address_offset = 0x108
+access = "read-only"
+HOST_ACK = { bits = { lsb = 0 }, description = "DBG_AUTH_HOST has a message which the core didn't read" }
+DEV_ACK = { bits = { lsb = 1 }, description = "DBG_AUTH_DEVICE has a message which the debugger didn't read" }

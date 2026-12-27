@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see sbs_h5.
+#
+# SBS of STM32H543 and H553: sbs_h5 with more bits of Ethernet in PMCR.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["sbs_h5"]
+ref = "RM0481 14.5"
+
+# headers have the width of the others
+[[original]]
+header = ["stm32h5*"]
+bits = { "PMCR.ETH_SEL_PHY" = { width = 3 } }
+
+[variants]
+# only in imported chips
+h543 = ["eth"]
+
+# the text has 0x40000000 after reset, but bit 30 is reserved and the register map has 0
+[PMCR]
+ETH_SEL_PHY = { bits = { width = 4 } }
+ETHINTPOL = { bits = { lsb = 25 }, feature = "eth", description = "Interrupt from PHY", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+ETHPDACK = { bits = { lsb = 26 }, feature = "eth", access = "read-only", description = "Ethernet is powered down, its clocks can be stopped" }
+ETHTXLPI = { bits = { lsb = 27 }, feature = "eth", access = "read-only", description = "Transmitter is in low-power idle" }

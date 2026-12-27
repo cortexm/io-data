@@ -211,7 +211,7 @@ irq = { I2C2_3_4 = 24 }
 [USB]
 block = "usb_v2_c0"
 base = 0x40005C00
-irq = { USB_DRD_FS = 8 }
+irq = { USB = 8 }
 
 # by the manual, not compared with a described chip
 [CRS]

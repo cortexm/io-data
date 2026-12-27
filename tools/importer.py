@@ -186,7 +186,8 @@ _NOT_PERIPHERALS = {'OB', 'HASH_DIGEST', 'FDCAN_CONFIG', 'USB_DRD_PMA_BUFF'}
 _MISSING_PERIPHERALS = {'STM32F768': {'ETH'}, 'STM32F778': {'ETH'}}
 # Devices which are in no pack of ST, and the SVD file of the same silicon. It is in the
 # table of devices of DS11532. The pack has H730AB and H730IB without Q, table 1 of DS15315
-# and STM32_open_pin_data have them only with it.
+# and STM32_open_pin_data have them only with it. SVD is None when there isn't any (H543), all
+# peripherals must be given by the manual then.
 _MISSING_DEVICES = {
     'f7': {'STM32F768AI': 'STM32F769'},
     'h7': {'STM32H730AB-Q': 'STM32H730', 'STM32H730IB-Q': 'STM32H730'}}
@@ -1535,7 +1536,8 @@ _IRQ_NAMES = {
     'TAMPER_STAMP': 'TAMP_STAMP', 'LPUART': 'LPUART1',
     'DMAMUX1_OV': 'DMAMUX1_OVR', 'DMAMUX_OVR': 'DMAMUX1_OVR',
     'HRTIM1_MASTER': 'HRTIM1_MST', 'HRTIM_MASTER': 'HRTIM1_MST',
-    'USBWAKEUP': 'USB_WKUP', 'USBWAKEUP_RMP': 'USB_WKUP_RMP', 'USB_FS_WKUP': 'USB_WKUP'}
+    'USBWAKEUP': 'USB_WKUP', 'USBWAKEUP_RMP': 'USB_WKUP_RMP', 'USB_FS_WKUP': 'USB_WKUP',
+    'USB_FS': 'USB', 'USB_DRD_FS': 'USB'}
 # peripherals which share an interrupt and its name doesn't have their numbers:
 # {(series, interrupt): peripherals}
 _IRQ_OWNERS_BY_MANUAL = {
@@ -1558,6 +1560,8 @@ _OUTPUTS_BY_MANUAL = {}
 # addresses of peripherals which headers have elsewhere, or only as a number without any type:
 # {(chip, peripheral): address}
 _BASES_BY_MANUAL = {}
+# what is said at the beginning of a chip table, when sources of the MCU aren't the usual ones
+_NOTES = {}
 # rules of other series are in their own modules
 for _name, _table in (
         ('BLOCKS', _BLOCKS_WITHOUT_REFERENCE), ('RESET_VALUES', _RESET_VALUES_BY_MANUAL),
@@ -1566,7 +1570,7 @@ for _name, _table in (
         ('IRQS', _IRQS_BY_MANUAL), ('OUTPUTS', _OUTPUTS_BY_MANUAL),
         ('HEADER_NAMES', _HEADER_NAMES), ('BASES', _BASES_BY_MANUAL),
         ('MISSING', _MISSING_PERIPHERALS), ('DEV_IDS', _DEV_ID_BY_MANUAL),
-        ('NEWER_SVD', _NEWER_SVD)):
+        ('NEWER_SVD', _NEWER_SVD), ('DEVICES', _MISSING_DEVICES), ('NOTES', _NOTES)):
     _series.add_rules(_name, _table)
 
 
@@ -3090,6 +3094,8 @@ def _comment(mcu, proposals, unknown):
         " fixes",
         "something here must change imported to \"changed\", then it isn't"
         " written again."]
+    if mcu.name in _NOTES:
+        comment += ["", *textwrap.wrap(_NOTES[mcu.name], 82)]
     if missing:
         comment += ["", "Not described, no block is similar enough:"]
         comment += [
@@ -3290,8 +3296,9 @@ def _import(name, is_dry_run):
 def _selected(patterns):
     """Names of chips which can be imported: STM32F4, F4 or STM32F405
 
-    MCUs without SVD file (H543) are left out, header alone isn't enough: it has
-    one type for all instances of a peripheral.
+    MCUs which are in no pack (U335) are left out, header alone isn't enough: it has
+    one type for all instances of a peripheral. The ones described by the manual are in
+    DEVICES of their series.
     """
     data = _reader.Data()
     done = {
@@ -3308,7 +3315,7 @@ def _selected(patterns):
     return [
         name for name in names
         if name.upper().startswith(prefixes) and name not in done
-        and find_mcu(name).svd_name]
+        and find_mcu(name).devices]
 
 
 def _describe(proposal):

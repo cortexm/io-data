@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32H5 of STMicroelectronics
+# (Apache-2.0), changed: see spi_v3.
+#
+# The same as spi_v4, but data and CRC have only up to 16 bits: SPI4 to SPI6 of STM32H5. FIFO
+# has 8 bytes there, the others have 16 (RM0481 table 645). These instances aren't the limited
+# ones of STM32U5 (spi_v4_limited), although headers call them so.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["spi_v4"]
+description = "Serial peripheral interface, frames up to 16 bits"
+ref = "RM0481 58.11, table 645"
+
+[variants]
+# only in imported chips
+h563 = []
+# SPI4 of H543 and H553
+h543 = ["drds"]
+
+[CFG1.DSIZE]
+bits = { width = 4 }
+
+[CFG1.CRCSIZE]
+bits = { width = 4 }

@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see tamp_v1 and tamp_v1_u5.
+#
+# TAMP of STM32H503: two inputs, internal tampers as in tamp_v1_h5, and CFGR instead of SECCFGR,
+# because H503 has no TrustZone. Zones of backup registers are only for privileged access.
+#
+# Device secrets are backup registers, SRAM2 and ICACHE (RM0492 table 247).
+#
+# RM0492 has also OR (0x50, IN3_RMP and OUT3_RMP), and ATOSEL3 and ATOSEL4 in ATCR1. The header doesn't
+# have them, and H503 has neither the third tamper nor port E, so they aren't here.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0492 33.6"
+SECCFGR = false
+SMISR = false
+
+[[original]]
+ref = "RM0492 33.6.2, 33.6.3, 33.6.17"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG0" = "RPCFG0" }
+
+[[original]]
+svd = ["STM32H503"]
+prefix = "TAMP_"
+name = { "CR2.TAMP?NOERASE" = "TAMP*NOER", "CR3.ITAMP*NOERASE" = "ITAMP*NOER" }
+
+[[original]]
+header = ["stm32h503xx"]
+name = { "CR3.ITAMP*NOERASE" = "ITAMP*NOER", "CFGR" = "SECCFGR", "CFGR.BKPRW" = "BKPRWSEC", "CFGR.BKPW" = "BKPWSEC" }
+
+[variants]
+# only in imported chips
+h503 = []
+
+[CR1]
+TAMPxE = { bits = { count = 2 } }
+ITAMP1E = { description = "Voltage of the backup domain, needs PWR.BDCR.MONEN" }
+ITAMP2E = { description = "Temperature, needs PWR.BDCR.MONEN" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE" }
+ITAMP6E = { description = "Access by JTAG or SWD when the product state doesn't allow it" }
+ITAMP7E = { description = "Analog watchdog 1 of ADC1" }
+ITAMP9E = { description = "Fault of RNG" }
+ITAMP12E = { description = "Analog watchdog 2 of ADC1" }
+ITAMP13E = { description = "Analog watchdog 3 of ADC1" }
+ITAMP15E = { bits = { lsb = 30 }, description = "System fault" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 2 } }
+TAMPxMSK = { bits = { count = 2 } }
+TAMPxTRG = { bits = { count = 2 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { count = 15, skip = [10, 14] } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 2 } }
+ATOSEL = { bits = { count = 2 } }
+
+[ATCR2]
+ATOSEL = { bits = { count = 2 } }
+
+[CFGR]
+description = "Zones of backup registers"
+address_offset = 0x20
+BKPRW = { bits = { lsb = 0, width = 8 }, description = "First register of zone 2" }
+BKPW = { bits = { lsb = 16, width = 8 }, description = "First register of zone 3" }
+
+[IER]
+TAMPxIE = { bits = { count = 2 } }
+ITAMPxIE = { bits = { count = 15, skip = [10, 14] } }
+
+[SR]
+TAMPxF = { bits = { count = 2 } }
+ITAMPxF = { bits = { count = 15, skip = [10, 14] } }
+
+[MISR]
+description = "Flags with enabled interrupt"
+TAMPxMF = { bits = { count = 2 } }
+ITAMPxMF = { bits = { count = 15, skip = [10, 14] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 2 } }
+CITAMPxF = { bits = { count = 15, skip = [10, 14] } }

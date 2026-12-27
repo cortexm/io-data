@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see exti_h5.
+#
+# EXTI of STM32H543 and H553: exti_h5 without lines 33 to 36 (UART9 to UART12), 44 and 45 (SPI5 and
+# SPI6), 52 (I2C4) and 54 to 57 (LPTIM3 to LPTIM6), and without port I. What is different or new:
+# line 49 is LPTIM2_CH1 (configurable), 58 COMP1, 59 COMP2, 61 I3C2 (direct), 64 PLAY1_OUT14,
+# 65 IWDG (direct), 66 monitor of VDDIO2.
+#
+# By RM0481 Rev 6 (lines by table 157), not measured.
+
+include = ["exti_h5"]
+ref = "RM0481 18.7"
+
+# as in exti_h5, IMR2.IM is a mask without the last lines
+[[original]]
+header = ["stm32h543xx", "stm32h553xx"]
+extra = ["EMR?.EM*", "IMR2.IM"]
+mask = ["*TSR2.*", "*PR2.*", "IMR2.*", "EMR2.*"]
+bits = { "EXTICR?.EXTI*" = { width = 4 } }
+name = { "SWIER2.SWI*" = "SWIER*", "SWIER3.SWI*" = "SWIER*" }
+
+[variants]
+# only in imported chips
+h543 = []
+
+[RTSR2]
+RT49 = { bits = { lsb = 17 } }
+RT58 = { bits = { lsb = 26 } }
+RT59 = { bits = { lsb = 27 } }
+
+[FTSR2]
+FT49 = { bits = { lsb = 17 } }
+FT58 = { bits = { lsb = 26 } }
+FT59 = { bits = { lsb = 27 } }
+
+[SWIER2]
+SWI49 = { bits = { lsb = 17 } }
+SWI58 = { bits = { lsb = 26 } }
+SWI59 = { bits = { lsb = 27 } }
+
+[RPR2]
+RPIF49 = { bits = { lsb = 17 } }
+RPIF58 = { bits = { lsb = 26 } }
+RPIF59 = { bits = { lsb = 27 } }
+
+[FPR2]
+FPIF49 = { bits = { lsb = 17 } }
+FPIF58 = { bits = { lsb = 26 } }
+FPIF59 = { bits = { lsb = 27 } }
+
+[SECCFGR2]
+SEC = { bits = { count = 30, skip = [33, 34, 35, 36, 44, 45, 52, 54, 55, 56, 57, 60] } }
+
+[PRIVCFGR2]
+PRIV = { bits = { count = 30, skip = [33, 34, 35, 36, 44, 45, 52, 54, 55, 56, 57, 60] } }
+
+[RTSR3]
+description = "Rising edge of lines, part 3"
+address_offset = 0x40
+RT64 = { bits = { lsb = 0 } }
+RT66 = { bits = { lsb = 2 } }
+
+[FTSR3]
+description = "Falling edge of lines, part 3"
+address_offset = 0x44
+FT64 = { bits = { lsb = 0 } }
+FT66 = { bits = { lsb = 2 } }
+
+[SWIER3]
+description = "Rising edge by software, part 3, cleared by hardware"
+address_offset = 0x48
+SWI64 = { bits = { lsb = 0 } }
+SWI66 = { bits = { lsb = 2 } }
+
+[RPR3]
+description = "Pending rising edges, part 3, cleared by writing 1"
+address_offset = 0x4C
+write_action = "oneToClear"
+RPIF64 = { bits = { lsb = 0 } }
+RPIF66 = { bits = { lsb = 2 } }
+
+[FPR3]
+description = "Pending falling edges, part 3, cleared by writing 1"
+address_offset = 0x50
+write_action = "oneToClear"
+FPIF64 = { bits = { lsb = 0 } }
+FPIF66 = { bits = { lsb = 2 } }
+
+[SECCFGR3]
+description = "Lines only for secure access, part 3"
+address_offset = 0x54
+SEC = { bits = { lsb = 0, count = 3, first = 64 }, description = "Line x is secure" }
+
+[PRIVCFGR3]
+description = "Lines only for privileged access, part 3"
+address_offset = 0x58
+PRIV = { bits = { lsb = 0, count = 3, first = 64 }, description = "Line x is privileged" }
+
+[EXTICR1]
+EXTI = { values = { PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PI = false } }
+
+# the manual has 0x23D9BFFF, also with bits of lines which these MCUs don't have
+[IMR2]
+reset_value = 0x20098FE1
+IM = { bits = { count = 30, skip = [33, 34, 35, 36, 44, 45, 52, 54, 55, 56, 57, 60] } }
+
+[EMR2]
+EM49 = { bits = { lsb = 17 } }
+EM58 = { bits = { lsb = 26 } }
+EM59 = { bits = { lsb = 27 } }
+
+[IMR3]
+description = "Interrupts of lines, also wake up, part 3"
+address_offset = 0xA0
+reset_value = 0x00000002
+IM = { bits = { lsb = 0, count = 3, first = 64 }, description = "Interrupt of line x" }
+
+[EMR3]
+description = "Events of lines, also wake up, part 3"
+address_offset = 0xA4
+EM64 = { bits = { lsb = 0 } }
+EM66 = { bits = { lsb = 2 } }

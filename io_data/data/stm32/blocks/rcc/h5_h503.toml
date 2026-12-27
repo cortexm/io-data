@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see rcc_h5.
+#
+# RCC of STM32H503: rcc_h5 without PLL3, AHB4 and TrustZone. PLL2 is used where the others have
+# PLL3, and it has COMP and OPAMP.
+#
+# All bits of LPENR registers are 1 after reset, also the reserved ones, by the manual and SVD.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["rcc_h5"]
+ref = "RM0492 10.8"
+
+PLL3CFGR = false
+PLL3DIVR = false
+PLL3FRACR = false
+AHB4RSTR = false
+AHB4ENR = false
+AHB4LPENR = false
+SECCFGR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[CR]
+PLL3ON = false
+PLL3RDY = false
+
+[CFGR2]
+AHB4DIS = false
+
+[CIER]
+PLL3RDYIE = false
+
+[CIFR]
+PLL3RDYF = false
+
+[CICR]
+PLL3RDYC = false
+
+[APB1LRSTR]
+OPAMPRST = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPRST = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[AHB1ENR]
+reset_value = 0x90000100
+TZSC1EN = { original = [{ ref = "RM0492 10.8.22", name = "GTZC1EN" }] }
+
+[AHB2ENR]
+reset_value = 0x40000000
+DAC1EN = { original = [{ ref = "RM0492 10.8.23", name = "DAC12EN" }] }
+
+[APB1LENR]
+OPAMPEN = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[AHB1LPENR]
+reset_value = 0xFFFFFFFF
+TZSC1LPEN = { original = [{ ref = "RM0492 10.8.28", name = "GTZC1LPEN" }] }
+
+[AHB2LPENR]
+reset_value = 0xFFFFFFFF
+DAC1LPEN = { original = [{ ref = "RM0492 10.8.29", name = "DAC12LPEN" }] }
+
+[APB1LLPENR]
+reset_value = 0xFFFFFFFF
+OPAMPLPEN = { bits = { lsb = 13 }, peripheral = "OPAMP" }
+COMPLPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB1HLPENR]
+reset_value = 0xFFFFFFFF
+
+[APB2LPENR]
+reset_value = 0xFFFFFFFF
+
+[APB3LPENR]
+reset_value = 0xFFFFFFFF
+
+[CCIPR1]
+description = "Kernel clocks of USART"
+USART1SEL = { values = { PLL3_Q = false } }
+USART2SEL = { values = { PLL3_Q = false } }
+USART3SEL = { values = { PLL3_Q = false } }
+TIMICSEL = { description = "HSI / 1024, HSI / 8 and CSI / 128 are connected to inputs of TIM2, TIM3 and LPTIM2" }
+
+[CCIPR2]
+description = "Kernel clocks of LPTIM"
+LPTIM1SEL = { values = { PLL3_R = false } }
+LPTIM2SEL = { values = { PLL3_R = false } }
+
+[CCIPR3]
+SPI1SEL = { values = { PLL3_P = false } }
+SPI2SEL = { values = { PLL3_P = false } }
+SPI3SEL = { values = { PLL3_P = false } }
+LPUART1SEL = { values = { PLL3_Q = false } }
+
+[CCIPR4]
+description = "Kernel clocks of SysTick, USB, I2C and I3C"
+USBSEL = { values = { PLL3_Q = false, PLL2_Q = 2 } }
+I2C1SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I2C2SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I3C1SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I3C2SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+
+[CCIPR5]
+description = "Kernel clocks of ADC, DAC, RNG and FDCAN, and per_ck"
+
+[PRIVCFGR]
+SPRIV = false
+NSPRIV = false
+PRIV = { bits = { lsb = 1 }, description = "All bits of RCC" }

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4S9 and CMSIS header stm32h543xx of STMicroelectronics
+# (Apache-2.0), changed: see octospi_v1.
+#
+# OCTOSPI1 of STM32H543 and H553: octospi_v1 with two chip selects, a switch of prefetch and a
+# flag of the bus error. FSEL is at another bit, the manual says that it is also at bit 7. RM0481
+# describes also ADOFFEN and ADOFF, but its table 240 says that there is no address offset, so
+# our data don't have them. Other STM32H5 have octospi_v1 with refresh.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["octospi_v1"]
+ref = "RM0481 25.7, table 240"
+
+[[original]]
+ref = "RM0481 25.7.1"
+name = { "CR.FSEL" = "MSEL" }
+
+[[original]]
+header = ["stm32h5*"]
+extra = ["CR.ADOFFEN", "DCR1.ADOFF"]
+name = { "CR.FSEL" = "MSEL" }
+
+[variants]
+# only in imported chips
+h543 = ["refresh"]
+
+[CR]
+FSEL = { bits = { lsb = 30 } }
+BERRIE = { bits = { lsb = 21 }, description = "Interrupt by BERRF" }
+CSSEL = { bits = { lsb = 24 }, description = "Chip select when DCR1.EXTENDMEM is 0", values = { NCS1 = 0, NCS2 = 1 } }
+NOPREF = { bits = { lsb = 25 }, description = "No prefetch" }
+
+[DCR1]
+EXTENDMEM = { bits = { lsb = 21 }, description = "Two memories one after another, chip select is given by the address" }
+
+[SR]
+BERRF = { bits = { lsb = 6 }, description = "Bus error" }
+
+[FCR]
+CBERRF = { bits = { lsb = 6 } }
+
+[CCR]
+SIOO = false

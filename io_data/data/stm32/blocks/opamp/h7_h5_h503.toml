@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see opamp_h7.
+#
+# OPAMP1 of STM32H503: opamp_h7 with only one amplifier and with one more input.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["opamp_h7"]
+description = "Operational amplifier"
+ref = "RM0492 23.6, table 148"
+
+[[original]]
+header = ["stm32h503xx"]
+
+[original.name]
+"OPAMP?_CSR.OPAEN" = "OPAMPXEN"
+"OPAMP?_CSR.FORCE_VP" = "FORCEVP"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.PGA_GAIN" = "PGGAIN"
+
+[variants]
+# only in imported chips
+h503 = []
+
+[OPAMPx_CSR]
+count = 1
+
+[OPAMPx_CSR.VP_SEL.values]
+GPIO = false
+INP0 = { value = 0, description = "PB0" }
+DAC = { description = "Channel 1 of DAC1" }
+INP2 = { value = 2, description = "PA0" }
+
+[OPAMPx_CSR.VM_SEL.values]
+INM0 = { value = 0, description = "PC5" }
+INM1 = { value = 1, description = "PB1" }
+
+[OPAMPx_OTR]
+count = 1
+
+[OPAMPx_HSOTR]
+count = 1

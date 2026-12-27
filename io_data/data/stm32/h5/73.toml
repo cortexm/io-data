@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32H573, CMSIS header stm32h573xx (Apache-2.0)
+# and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32H562 is here, both have the same DEV_ID.
+
+include = ["STM32H562"]
+devices = ["STM32H573xI"]
+imported = true
+incomplete = false
+svd = "STM32H573"
+
+[memory.FLASH]
+size = "2M"
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.SRAM1]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.SRAM2]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.SYSTEM]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.OTP]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.SRAM3]
+dma = ["GPDMA1", "GPDMA2", "SDMMC1", "SDMMC2", "ETH"]
+
+[memory.FDCANRAM]
+description = "Message RAM of both FDCAN"
+size = 1696
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[factory]
+VREFINT_CAL = { ref = "DS14258 tables 27 and 101, DS14121 tables 28 and 102" }
+TS_CAL1 = { ref = "DS14258 tables 27 and 101, DS14121 tables 28 and 102" }
+TS_CAL2 = { ref = "DS14258 tables 27 and 101, DS14121 tables 28 and 102" }
+
+# by the manual, not compared with a described chip
+[TIM2.values]
+"AF1.ETRSEL" = { ETH_PPS = 14 }
+"TISEL.TI1SEL" = { GPIO = 0, ETH_PPS = 1 }
+
+# by the manual, not compared with a described chip
+[TIM3.values]
+"AF1.ETRSEL" = { ETH_PPS = 14 }
+"TISEL.TI1SEL" = { GPIO = 0, ETH_PPS = 1 }
+
+# by the manual, not compared with a described chip
+[FDCAN2]
+block = "fdcan_v1"
+base = 0x4000A800
+irq = { FDCAN2_IT0 = 109, FDCAN2_IT1 = 110 }
+
+# by the manual, not compared with a described chip
+[GPDMA1.requests]
+AES_OUT = 109
+AES_IN = 110
+SAES_OUT = 118
+SAES_IN = 119
+
+# by the manual, not compared with a described chip
+[GPDMA2.requests]
+AES_OUT = 109
+AES_IN = 110
+SAES_OUT = 118
+SAES_IN = 119
+
+# by the manual, not compared with a described chip
+[ETH]
+block = "eth_h7"
+base = 0x40028000
+irq = { ETH = 106, ETH_WKUP = 107 }
+reset_value = { MACVR = 0x00003242 }
+
+# by the manual, not compared with a described chip
+[AES]
+block = "aes_f4_u5"
+base = 0x420C0000
+irq = { AES = 116 }
+
+# by the manual, not compared with a described chip
+[SAES]
+block = "saes_v1"
+base = 0x420C0C00
+features = ["gcm"]
+irq = { SAES = 36 }
+
+# by the manual, not compared with a described chip
+[SBS]
+features = ["eth"]
+
+# by the manual, not compared with a described chip
+[OTFDEC1]
+block = "otfdec_v1_l5"
+base = 0x46005000
+irq = { OTFDEC1 = 115 }
+
+# by the manual, not compared with a described chip
+[DLYB_SDMMC2]
+block = "dlyb_v1"
+base = 0x46008800
+
+# by the manual, not compared with a described chip
+[SDMMC2]
+block = "sdmmc_v3"
+base = 0x46008C00
+irq = { SDMMC2 = 102 }

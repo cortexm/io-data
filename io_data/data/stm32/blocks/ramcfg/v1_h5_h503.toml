@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see ramcfg_v1.
+#
+# RAMCFG of STM32H503: ramcfg_v1_h5 without the memory 3 (SRAM3), and SRAM2 has only 16 KB.
+#
+# SRAM1 has ECC, too (RM0492 5.3.1 and the option bit SRAM1_ECC), but 5.6 has its bits as reserved
+# and there are no interrupts and addresses of errors for it. To be measured.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["ramcfg_v1_h5"]
+features = []
+ref = "RM0492 5.6"
+
+M2WPR2 = false
+M2WPR3 = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[MxCR]
+skip = [3, 4]
+
+[MxISR]
+skip = [3, 4]
+
+[MxERKEYR]
+skip = [3, 4]
+
+[MxIER]
+skip = [3, 4]
+
+[MxSEAR]
+skip = [3, 4]
+
+[MxDEAR]
+skip = [3, 4]
+
+[MxICR]
+skip = [3, 4]
+
+[MxECCKEYR]
+skip = [3, 4]
+
+[M2WPR1]
+PxWP = { bits = { count = 16 } }

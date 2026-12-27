@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h543xx of STMicroelectronics (Apache-2.0), changed: see eth_h7.
+#
+# Ethernet of STM32H543 and H553, a newer version (0x54) of eth_h7: jabber timeout, presentation
+# time, latency of timestamps, mapping of packet types to queues, idle timer and count of the
+# receive interrupt, and DMACMFCR at another address. H563 and H573 have eth_h7.
+#
+# The header has also registers of frame preemption (MACFPECSR, MMCFPE*, MMCRPA*), RM0481 doesn't.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["eth_h7"]
+ref = "RM0481 64.11"
+# it is MACWJBTR here
+MACWTR = false
+
+# names are the same as in the header of H743, and MCGREN0 has a wrong mask
+[[original]]
+header = ["stm32h543xx", "stm32h553xx"]
+extra = [
+    "MMCFPE*", "MMCTHRCR", "MMCRPA*", "MMCRPSMDER", "MACCSRSWCR.SEEN", "MACA0HR.MBC", "MACA0HR.SA",
+    "MACTSCR.EPCSL", "MACTSCR.ECPD", "MACTSCR.LITA", "MTLTXQOMR.TXQEN.AVMODE"]
+missing = ["MACPPSCR*.MCGREN0"]
+mask = ["MACPPSCR.MCGREN0"]
+bits = { "MACHWF0R.ACTPHYSEL" = { width = 3 } }
+
+[original.name]
+"MAC_*" = "MAC*"
+"MACQTXFCR" = "MACTFCR"
+"MACRXFCR" = "MACRFCR"
+"MMC_CONTROL" = "MMCCR"
+"MMC_?X_INTERRUPT" = "MMC*IR"
+"MMC_?X_INTERRUPT_MASK" = "MMC*IMR"
+"TX_SINGLE_COLLISION_GOOD_PACKETS" = "MMCTSCGPR"
+"TX_MULTIPLE_COLLISION_GOOD_PACKETS" = "MMCTMCGPR"
+"TX_PACKET_COUNT_GOOD" = "MMCTPCGR"
+"RX_CRC_ERROR_PACKETS" = "MMCRCRCEPR"
+"RX_ALIGNMENT_ERROR_PACKETS" = "MMCRAEPR"
+"RX_UNICAST_PACKETS_GOOD" = "MMCRUPGR"
+"?X_LPI_USEC_CNTR" = "MMC*LPIMSTR"
+"?X_LPI_TRAN_CNTR" = "MMC*LPITCR"
+"MACTXTSS?R" = "MACTTSS*R"
+"MTL?XQ*" = "MTL*Q*"
+"DMAC?XCR" = "DMAC*CR"
+"DMAC?XDLAR" = "DMAC*DLAR"
+"DMAC?XDTPR" = "DMAC*DTPR"
+"DMAC?XRLR" = "DMAC*DRLR"
+"DMACRXIWTR" = "DMACRIWTR"
+"DMACCA?X*" = "DMACCA**"
+"MACCR.ARPEN" = "ARP"
+"MACISR.MDIOIS" = "MDIOIE"
+"MACQTXFCR.FCB_BPA" = "FCB"
+"MAC1USTCR.TIC_1US_CNTR" = "TIC1USCNTR"
+"MACMDIOAR.GOC" = "MOC"
+"MACL3L4C?R.*[01]" = "*"
+"MACL4A?R.*[01]" = "*"
+"MACL3A??R.*[01]" = "*"
+"MTLISR.Q0IS" = "QIS"
+"MTLTXQUR.UFFRMCNT" = "UFPKTCNT"
+"MTLRXQOMR.DIS_TCP_EF" = "DISTCPEF"
+"DMAISR.DC0IS" = "DMACIS"
+"DMADSR.?PS0" = "*PS"
+"DMACTXCR.OSF" = "OSP"
+"DMAC?XCR.?XPBL" = "*PBL"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[MACECR]
+APDIM = { bits = { lsb = 30 }, description = "Drop ARP packets for another IP address" }
+
+[MACWJBTR]
+description = "Timeouts of received and transmitted packets"
+address_offset = 0x00C
+WTO = { bits = { lsb = 0, width = 4 }, description = "The longest received packet", values = { KBYTES2 = 0, KBYTES3 = 1, KBYTES4 = 2, KBYTES5 = 3, KBYTES6 = 4, KBYTES7 = 5, KBYTES8 = 6, KBYTES9 = 7, KBYTES10 = 8, KBYTES11 = 9, KBYTES12 = 10, KBYTES13 = 11, KBYTES14 = 12, KBYTES15 = 13, BYTES16383 = 14 } }
+PWE = { bits = { lsb = 8 }, description = "Use WTO, when MACCR.WD is 0" }
+JTO = { bits = { lsb = 16, width = 4 }, description = "The longest transmitted packet", values = { KBYTES2 = 0, KBYTES3 = 1, KBYTES4 = 2, KBYTES5 = 3, KBYTES6 = 4, KBYTES7 = 5, KBYTES8 = 6, KBYTES9 = 7, KBYTES10 = 8, KBYTES11 = 9, KBYTES12 = 10, KBYTES13 = 11, KBYTES14 = 12, KBYTES15 = 13, BYTES16383 = 14 } }
+PJE = { bits = { lsb = 24 }, description = "Use JTO, when MACCR.JD is 0" }
+
+[MACISR]
+MDIOIS = { bits = { lsb = 18 }, description = "MDIO operation is finished" }
+
+[MACIER]
+MDIOIE = { bits = { lsb = 18 }, description = "MDIO operation is finished" }
+
+[MACVR]
+reset_value = 0x00003454
+
+[MACHWF1R]
+reset_value = 0x11041924
+SPRAM = { bits = { lsb = 5 }, description = "FIFO are in RAM with one port" }
+
+[MACHWF3R]
+PDUPSEL = { bits = { lsb = 9 }, description = "Copies of broadcast and multicast packets" }
+FRPSEL = { bits = { lsb = 10 }, description = "Flexible receive parser" }
+FRPBS = { bits = { lsb = 11, width = 2 }, description = "Buffer of the parser", values = { BYTES64 = 0, BYTES128 = 1, BYTES256 = 2 } }
+FRPES = { bits = { lsb = 13, width = 2 }, description = "Table of the parser", values = { ENTRIES64 = 0, ENTRIES128 = 1, ENTRIES256 = 2 } }
+ESTSEL = { bits = { lsb = 16 }, description = "Scheduled traffic" }
+ESTDEP = { bits = { lsb = 17, width = 3 }, description = "Length of the gate control list", values = { NONE = 0, ENTRIES64 = 1, ENTRIES128 = 2, ENTRIES256 = 3, ENTRIES512 = 4, ENTRIES1024 = 5 } }
+ESTWID = { bits = { lsb = 20, width = 2 }, description = "Width of time in the gate control list", values = { NONE = 0, BITS16 = 1, BITS20 = 2, BITS24 = 3 } }
+FPESEL = { bits = { lsb = 26 }, description = "Frame preemption" }
+TBSSEL = { bits = { lsb = 27 }, description = "Scheduling by time" }
+ASP = { bits = { lsb = 28, width = 2 }, description = "Automotive safety package", values = { NONE = 0, ECC = 1, AS_NPPE = 2, AS_PPE = 3 } }
+
+[MACPRSTIMR]
+description = "Presentation time"
+address_offset = 0x240
+MPTN = { bits = { lsb = 0, width = 32 }, description = "System time in ns with binary rollover" }
+
+[MACPRSTIMUR]
+description = "Update of presentation time"
+address_offset = 0x244
+MPTU = { bits = { lsb = 0, width = 32 }, description = "Used by MACTSCR.TSINIT, added by MACTSCR.TSUPDT, in ns" }
+
+# MACIACR and MACTMRQR in the header
+[MAC_IACR]
+description = "Indirect access to MAC_TMRQR"
+address_offset = 0xA70
+OB = { bits = { lsb = 0 }, description = "Start of the operation, 0 when it is finished" }
+COM = { bits = { lsb = 1 }, description = "Operation", values = { WRITE = 0, READ = 1 } }
+AUTO = { bits = { lsb = 5 }, description = "Increment AOFF after each access" }
+AOFF = { bits = { lsb = 8, width = 8 }, description = "Number of the register, 0 to 7" }
+MSEL = { bits = { lsb = 16, width = 4 }, description = "Kind of registers, 0 is the mapping of types" }
+
+[MAC_TMRQR]
+description = "Mapping of a packet type to a receive queue, eight registers selected by MAC_IACR"
+address_offset = 0xA74
+TYP = { bits = { lsb = 0, width = 16 }, description = "Type of packets, at least 0x600" }
+TMRQ = { bits = { lsb = 16, width = 3 }, description = "Number of the queue" }
+
+[MACTSCR]
+PTGE = { bits = { lsb = 6 }, description = "Presentation time" }
+
+# bits of both are rc_r in the manual, but by its text they are to be programmed
+[MACRXDTI]
+description = "Increment of PTP time in the receive clock domain"
+address_offset = 0xB24
+RXNS = { bits = { lsb = 16, width = 16 }, description = "Increment in ns, 0 is by the speed" }
+
+[MACTXDTI]
+description = "Increment of PTP time in the transmit clock domain"
+address_offset = 0xB28
+TXNS = { bits = { lsb = 16, width = 16 }, description = "Increment in ns, 0 is by the speed" }
+
+[MACTSILR]
+description = "Latency of received timestamps"
+address_offset = 0xB68
+access = "read-only"
+ITLSNS = { bits = { lsb = 8, width = 8 }, description = "Parts of ns" }
+ITLNS = { bits = { lsb = 16, width = 12 }, description = "In ns" }
+
+[MACTSELR]
+description = "Latency of transmitted timestamps"
+address_offset = 0xB6C
+access = "read-only"
+ETLSNS = { bits = { lsb = 8, width = 8 }, description = "Parts of ns" }
+ETLNS = { bits = { lsb = 16, width = 12 }, description = "In ns" }
+
+[MACPPSCR]
+MCGREN0 = { bits = { lsb = 7 }, description = "Media clock generation and recovery instead of PPS" }
+TIMESEL = { bits = { lsb = 28 }, description = "Time captured by the trigger", values = { PRESENTATION = 0, PTP = 1 } }
+
+[MACPPSCR_ALTERNATE]
+MCGREN0 = { bits = { lsb = 7 }, description = "Media clock generation and recovery instead of PPS" }
+TIMESEL = { bits = { lsb = 28 }, description = "Time captured by the trigger", values = { PRESENTATION = 0, PTP = 1 } }
+
+[MACPOCR]
+PDRDIS = { bits = { lsb = 7 }, description = "Don't send responses to peer delay requests" }
+
+[DMACCR]
+DRO = { bits = { lsb = 26 }, description = "Read a descriptor owned by software once more before suspend" }
+
+[DMACRXIWTR]
+ITW = { bits = { lsb = 8, width = 5 }, description = "Idle timer in units of ITCU, 0 is off" }
+ITCU = { bits = { lsb = 18, width = 2 }, description = "Unit of ITW in clock cycles", values = { CYCLES256 = 0, CYCLES512 = 1, CYCLES1024 = 2, CYCLES2048 = 3 } }
+RBCT = { bits = { lsb = 20, width = 10 }, description = "Interrupt after this number of packets or kilobytes, 0 is off" }
+PSEL = { bits = { lsb = 31 }, description = "Unit of RBCT", values = { KBYTES = 0, PACKETS = 1 } }
+
+# 0x116C in eth_h7
+[DMACMFCR]
+address_offset = 0x1164

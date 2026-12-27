@@ -1,0 +1,147 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see rcc_h5.
+#
+# RCC of STM32H543 and H553: rcc_h5 without PLL3, PLL2 is used in its place. It has ADC3, COMP,
+# PLAY1 and CCB, and more clocks of ETH.
+#
+# All bits of LPENR registers are 1 after reset, also the reserved ones, by the manual.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["rcc_h5"]
+ref = "RM0481 11.8"
+
+PLL3CFGR = false
+PLL3DIVR = false
+PLL3FRACR = false
+
+[[original]]
+header = ["stm32h5*"]
+extra = ["AHB1RSTR.TZSC1RST"]
+
+[original.name]
+"AHB1*.BKPSRAM*" = "BKPRAM*"
+"CCIPR3.PLAY1DIVSEL" = "PLAY1DIV"
+"CCIPR4.OCTOSPI1SEL" = "OCTOSPISEL"
+"CCIPR5.CKPERSEL" = "CKERPSEL"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[CR]
+PLL3ON = false
+PLL3RDY = false
+
+[CIER]
+PLL3RDYIE = false
+
+[CIFR]
+PLL3RDYF = false
+
+[CICR]
+PLL3RDYC = false
+
+[AHB2RSTR]
+CCBRST = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3RST = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+
+[APB1LRSTR]
+COMPRST = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+# PLAY1RST and PLAY1POR are at bits 22 and 21 in 11.8.25 of the manual, its register map and
+# headers have 23 and 22, as bits in APB3ENR
+[APB3RSTR]
+PLAY1POR = { bits = { lsb = 22 }, peripheral = "PLAY1", description = "Also the configuration and the matrix" }
+PLAY1RST = { bits = { lsb = 23 }, peripheral = "PLAY1", description = "Without the configuration and the matrix" }
+
+[AHB1ENR]
+ETHCKEN = { bits = { lsb = 18 }, peripheral = "ETH", description = "Internal clock" }
+
+[AHB2ENR]
+CCBEN = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3EN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+
+[APB1LENR]
+COMPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB3ENR]
+PLAY1APBEN = { bits = { lsb = 22 }, peripheral = "PLAY1", description = "Registers" }
+PLAY1EN = { bits = { lsb = 23 }, peripheral = "PLAY1", description = "Kernel clock" }
+
+[AHB1LPENR]
+reset_value = 0xFFFFFFFF
+ETHCKLPEN = { bits = { lsb = 18 }, peripheral = "ETH", description = "Internal clock" }
+
+[AHB2LPENR]
+reset_value = 0xFFFFFFFF
+CCBLPEN = { bits = { lsb = 21 }, peripheral = "CCB" }
+ADC3LPEN = { bits = { lsb = 24 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+
+[AHB4LPENR]
+reset_value = 0xFFFFFFFF
+
+[APB1LLPENR]
+reset_value = 0xFFFFFFFF
+COMPLPEN = { bits = { lsb = 16 }, peripheral = "COMP" }
+
+[APB1HLPENR]
+reset_value = 0xFFFFFFFF
+
+[APB2LPENR]
+reset_value = 0xFFFFFFFF
+
+[APB3LPENR]
+reset_value = 0xFFFFFFFF
+PLAY1LPEN = { bits = { lsb = 23 }, peripheral = "PLAY1" }
+
+[CCIPR1]
+USART1SEL = { values = { PLL3_Q = false } }
+USART2SEL = { values = { PLL3_Q = false } }
+USART3SEL = { values = { PLL3_Q = false } }
+UART4SEL = { values = { PLL3_Q = false } }
+UART5SEL = { values = { PLL3_Q = false } }
+USART6SEL = { values = { PLL3_Q = false } }
+UART7SEL = { values = { PLL3_Q = false } }
+UART8SEL = { values = { PLL3_Q = false } }
+
+[CCIPR2]
+LPTIM1SEL = { values = { PLL3_R = false } }
+LPTIM2SEL = { values = { PLL3_R = false } }
+
+# the text of LPUART1SEL has PLL3 also for H543 and H553, but they don't have it
+[CCIPR3]
+description = "Kernel clocks of SPI, LPUART1 and PLAY1"
+reset_value = 0x00100000
+SPI1SEL = { values = { PLL3_P = false } }
+SPI2SEL = { values = { PLL3_P = false } }
+SPI3SEL = { values = { PLL3_P = false } }
+SPI4SEL = { values = { PLL3_Q = false } }
+LPUART1SEL = { values = { PLL3_Q = false } }
+PLAY1DIVSEL = { bits = { lsb = 20, width = 4 }, peripheral = "PLAY1", description = "Clock of PLAY1 is divided by 2^PLAY1DIVSEL" }
+PLAY1SEL = { bits = { lsb = 29, width = 3 }, peripheral = "PLAY1", values = { PCLK3 = 0, PLL2_P = 1, LSE = 3, LSI = 4, PER = 5 } }
+
+[CCIPR4]
+USBSEL = { values = { PLL3_Q = false, PLL2_Q = 2 } }
+ETHCLKSEL = { bits = { lsb = 8 }, peripheral = "ETH", description = "Clock on pin ETH_CLK", values = { HSE = 0, PLL1_Q = 1 } }
+I2C1SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I2C2SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I2C3SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I3C1SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+I3C2SEL = { values = { PLL3_R = false, PLL2_R = 1 } }
+ETHPTPDIV = { bits = { lsb = 28, width = 4 }, peripheral = "ETH", description = "Divider of the PTP clock - 1" }
+
+[CCIPR5]
+description = "Kernel clocks of ADC, DAC, RNG, CEC, FDCAN and ETH, and per_ck"
+ADCDACSEL = { peripheral = ["ADC1", "ADC2", "ADC12_COMMON", "ADC3", "ADC3_COMMON", "DAC1"] }
+ETHPTPCLKSEL = { bits = { lsb = 10, width = 2 }, peripheral = "ETH", description = "PTP clock", values = { HCLK = 0, PLL1_R = 1, PLL1_Q = 2, PLL2_P = 3 } }
+ETHREFCLKSEL = { bits = { lsb = 23 }, peripheral = "ETH", description = "Reference clock of RMII, it must be PIN in other modes", values = { PIN = { value = 0, description = "ETH_RMII_REF_CLK" }, FEEDBACK = { value = 1, description = "eth_clk_fb" } } }
+
+# LSEEXT is 1 after a reset of the backup domain
+[BDCR]
+reset_value = 0x00000080
+
+[SECCFGR]
+PLL3SEC = false

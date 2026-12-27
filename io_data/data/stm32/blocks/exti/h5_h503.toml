@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see exti_h5.
+#
+# EXTI of STM32H503: exti_h5 without TrustZone, with less lines and ports.
+#
+# Lines: 0 to 15 are pins, 16 PVD and AVD, 17 RTC, 19 TAMP, 21 I2C1, 22 I2C2, 24 I3C1,
+# 25 to 27 USART1 to USART3, 28 I3C2, 29 COMP1, 37 LPUART1, 38 LPTIM1, 39 LPTIM2,
+# 40 to 42 SPI1 to SPI3, 47 USB, 49 LPTIM2, 50 DTS, 53 monitor of the core voltage (not in the
+# table, but in registers).
+#
+# Masks have reset values by the register map, the text has 0xFFFE0000 and 0x001BFFFF, also with
+# reserved bits. EMR have all lines, in H563 only the ones with RTSR.
+#
+# By RM0492 Rev 4 (lines by table 99), not measured.
+
+include = ["exti_h5"]
+ref = "RM0492 17.6"
+
+SECCFGR1 = false
+SECCFGR2 = false
+LOCKR = false
+
+[variants]
+# only in imported chips
+h503 = []
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 30, skip = [18, 20, 23] } }
+
+[RTSR2]
+RT46 = false
+
+[FTSR2]
+FT46 = false
+
+[SWIER2]
+SWI46 = false
+
+[RPR2]
+RPIF46 = false
+
+[FPR2]
+FPIF46 = false
+
+[PRIVCFGR2]
+PRIV = { bits = { lsb = 5, count = 17, first = 37, skip = [43, 44, 45, 46, 48, 51, 52] } }
+
+[EXTICR1]
+EXTI = { values = { PE = false, PF = false, PG = false, PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PD = false, PE = false, PF = false, PG = false, PH = false, PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PD = false, PE = false, PF = false, PG = false, PH = false, PI = false } }
+
+[EXTICR4]
+EXTI = { values = { PD = false, PE = false, PF = false, PG = false, PH = false } }
+
+[IMR1]
+reset_value = 0x3F6A0000
+IM = { bits = { count = 30, skip = [18, 20, 23] } }
+
+[EMR1]
+EM = { bits = { count = 30, skip = [18, 20, 23] } }
+
+[IMR2]
+reset_value = 0x000287E0
+IM = { bits = { lsb = 5, count = 17, first = 37, skip = [43, 44, 45, 46, 48, 51, 52] } }
+
+[EMR2]
+EM46 = false
+EM50 = false
+EM53 = false
+EM = { bits = { lsb = 5, count = 17, first = 37, skip = [43, 44, 45, 46, 48, 51, 52] }, description = "Event of line x" }

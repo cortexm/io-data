@@ -18,6 +18,8 @@ ref = "RM0456 63.6"
 [variants]
 # only in imported chips
 u5 = []
+# only in imported chips, STM32H5 without H503
+h5 = ["or"]
 # only in imported chips, STM32U3 (RM0487 46.6)
 u3 = ["tampts"]
 

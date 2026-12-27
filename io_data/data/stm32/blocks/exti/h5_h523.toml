@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H523 and STM32H533 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: see exti_h5.
+#
+# EXTI of STM32H523 and H533: exti_h5 without lines 31 (UART7), 32 to 36 (UART8 to UART12),
+# 44 and 45 (SPI5 and SPI6), 46 (ETH), 52 (I2C4) and 54 to 57 (LPTIM3 to LPTIM6), with line 58
+# (I3C2), and without port I. Reset values are the ones of H563 with bits of these lines, the
+# manual has none for these MCUs and SVD has the ones of H563.
+#
+# By RM0481 Rev 6 (lines by table 157), not measured.
+
+include = ["exti_h5"]
+ref = "RM0481 18.7"
+
+[variants]
+# only in imported chips
+h523 = []
+
+[SECCFGR1]
+SEC = { bits = { count = 31 } }
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 31 } }
+
+[RTSR2]
+RT46 = false
+
+[FTSR2]
+FT46 = false
+
+[SWIER2]
+SWI46 = false
+
+[RPR2]
+RPIF46 = false
+
+[FPR2]
+FPIF46 = false
+
+[SECCFGR2]
+SEC = { bits = { lsb = 5, count = 22, first = 37, skip = [44, 45, 46, 52, 54, 55, 56, 57] } }
+
+[PRIVCFGR2]
+PRIV = { bits = { lsb = 5, count = 22, first = 37, skip = [44, 45, 46, 52, 54, 55, 56, 57] } }
+
+[EXTICR1]
+EXTI = { values = { PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PI = false } }
+
+[IMR1]
+reset_value = 0x7FFE0000
+IM = { bits = { count = 31 } }
+
+[IMR2]
+reset_value = 0x040B8FE0
+IM = { bits = { lsb = 5, count = 22, first = 37, skip = [44, 45, 46, 52, 54, 55, 56, 57] } }
+
+[EMR2]
+EM46 = false

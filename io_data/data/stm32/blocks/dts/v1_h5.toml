@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H503 and STM32H563 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see dts_v1.
+#
+# DTS of all STM32H5: dts_v1 with other triggers, they are compare outputs of LPTIM.
+#
+# By RM0481 Rev 6 (table 299) and RM0492 Rev 4 (table 124), not measured.
+
+include = ["dts_v1"]
+# lptim3: LPTIM3 as a trigger, H503, H523 and H533 don't have it. RM0481 doesn't say it for the
+# last two, but they have no LPTIM3
+features = ["quick", "lptim3"]
+ref = "RM0481 29.6, RM0492 20.6"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "DTS_"
+extra = ["OR.TS_OP*"]
+access = { T0VALR1 = "read-write", RAMPVALR = "read-write", SR = "read-write" }
+name = { "OR.TS_OP" = "TS_OP0" }
+width = { "OR.TS_OP" = 1 }
+
+[variants]
+# only in imported chips
+h563 = ["quick", "lptim3"]
+h503 = ["quick"]
+
+[CFGR1.TS1_INTRIG_SEL.values]
+LPTIM1_OUT = false
+LPTIM2_OUT = false
+LPTIM3_OUT = false
+LPTIM1_CH1 = 1
+LPTIM2_CH1 = 2
+LPTIM3_CH1 = { value = 3, feature = "lptim3" }

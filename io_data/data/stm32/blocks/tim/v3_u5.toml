@@ -57,6 +57,9 @@ h563 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"
 h5 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
 # only in imported chips, TIM3 of H543 and H553 (RM0481 table 482)
 h543 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "comp2"]
+# only in imported chips, TIM3 of STM32WBA6 (RM0515 31.4.2, 31.5.2), WBA64 has only COMP1
+wba62 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "comp2", "adsync"]
+wba64 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "adsync"]
 
 [CR1]
 DITHEN = { bits = { lsb = 12 }, description = "Dithering, can be changed only when the counter is disabled" }
@@ -198,7 +201,7 @@ BK2CMP4P = { bits = { lsb = 13 }, feature = ["break2", "cmp4"], description = "I
 description = "Source of OCREF_CLR"
 bits = { lsb = 16, width = 3 }
 feature = "occs"
-values = { COMP1_OUT = 0, COMP2_OUT = { value = 1, feature = "comp2" } }
+values = { COMP1_OUT = { value = 0, feature = "comp1" }, COMP2_OUT = { value = 1, feature = "comp2" } }
 
 [DCR]
 address_offset = 0x3DC

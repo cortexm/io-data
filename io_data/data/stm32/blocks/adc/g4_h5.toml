@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32G474 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see adc_l4 and adc_g4.
+#
+# ADC of STM32H5: adc_g4 without gain compensation, with 20 channels and with a register which
+# connects some of them. Features:
+#   op1: OR has two bits, only in H503. The others have OP0 of ADC2 instead of it
+#
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its table.
+#
+# By RM0481 Rev 6 and RM0492 Rev 4 (19.6), not measured.
+
+include = ["adc_g4"]
+features = ["op1"]
+ref = "RM0481 28.6"
+GCOMP = false
+
+[variants]
+# only in imported chips
+h563 = []
+h503 = ["op1"]
+
+[CFGR2]
+GCOMP = false
+
+[SMPR2]
+description = "Sampling time of channels 10 to 19"
+SMP = { bits = { count = 10 } }
+
+[AWD2CR]
+AWD2CH = { bits = { width = 20 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 20 } }
+
+[DIFSEL]
+DIFSEL = { bits = { width = 20 } }
+
+[OR]
+description = "Connection of channels"
+address_offset = 0xC8
+OP0 = { bits = { lsb = 0 }, description = "ADC1: pins of INP0 and INN1, also for ADC2. ADC2: VDDCORE, also for ADC3. ADC3: pin of INP0" }
+OP1 = { bits = { lsb = 1 }, feature = "op1", description = "VDDCORE" }

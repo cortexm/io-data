@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 226 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U5, WB and WL are imported
-automatically by `tools/importer.py`, not reviewed, all of them have all peripherals, DMA
-requests, memories and vendor values, and most of them of clocks only the limit of the core (C0,
-F1, G4, H7, L5, U0, U5, WB and WL have all limits). All 236 chips have pins and their alternate
-functions, by `STM32_open_pin_data`, 32 of 72 tables are compared with datasheets.
+limits of clocks, by manuals and datasheets (not measured). Other 234 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U5, WB
+and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
+peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
+the core (C0, F1, G4, H5, H7, L5, U0, U5, WB and WL have all limits). All 244 chips have pins and
+their alternate functions, by `STM32_open_pin_data`, 36 of 76 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -744,9 +744,9 @@ Open questions:
   stm32-rs or stm32-data.
 - The same interrupt has one name in all series, also when manuals differ, so a handler
   can be used in all of them: `DMA1_STR0` (F4 has `DMA1_Stream0`), `DMA1_CH1`,
-  `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`, `USB_WKUP`. Short names are the ones of newer
-  manuals (`GPDMA1_CH0`). Interrupt shared by more peripherals keeps all of them in its name
-  (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
+  `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`, `USB_WKUP`, `USB` (`USB_FS`,
+  `USB_DRD_FS`). Short names are the ones of newer manuals (`GPDMA1_CH0`). Interrupt shared
+  by more peripherals keeps all of them in its name (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
   is in `_irq_name()` of the importer, a test checks all chips.
 - The same bit has one name in all series, too, although manuals of older ones have another
   one. It is the name of newer manuals, or the one which most series have:
@@ -1192,6 +1192,31 @@ and U3. Errata wasn't used. What is doubtful:
 - Revision X of U575 and U585 differs (`CALFACT` of ADC, `TAMP.ATCKSEL`, no LSECSS in EXTI).
 - Ports without any pin in CubeMX aren't in chips (GPIOJ of U595, GPIOF of U5F7, ...), headers have them.
 
+H5 (8 MCUs, without H5E and H5F) is complete, by RM0481, RM0492 (H503) and their datasheets. There are four
+silicons: H503 (DEV_ID 0x474, without TrustZone), H523 and H533 (0x478), H543 and H553 (0x47C), H562, H563
+and H573 (0x484). New blocks have suffix `_h5` (H562 to H573), `_h5_h503`, `_h5_h523` and `_h5_h543`. H543 and
+H553 have no SVD, neither in the archive nor in a pack. What is doubtful:
+
+- `GPDMA.CxTR2.TRIGSEL` of H543 and H553 has 6 bits in RM0481 and in headers, but the trigger of PLAY has
+  number 72, so it is left out. The trigger of DTS from PLAY, too: table 299, table 184 and HAL disagree.
+- `EXTI.IMR2` after reset has bits of missing lines in the text, ours are only the existing ones. `LPENR`
+  registers of RCC in H523 and H533 are computed in the same way. To be measured.
+- `RCC.APB3RSTR.PLAY1RST` and `PLAY1POR` are at bits 23 and 22 in the register map and in headers (ours), at 22
+  and 21 in the text. `SBS.PMCR` of H543 is 0 after reset in the register map (ours), 0x40000000 in the text.
+- FLASH of H523, H533, H543 and H553 has fewer bits of sectors by headers (ours), the manual has the widths of
+  H563.
+- I3C (not of H543 and H553) is without `MISR`, `FCFDIS` and `STALL*`, which only RM0481 55.15 has.
+- SPI4 to SPI6 are full featured in table 645 (ours), HAL has them limited.
+- H562 has no SDMMC2 and FDCAN2 by the header and `STM32_open_pin_data`, by table 1 only Ethernet is missing.
+- DCMI and PSSI of H543 and H553 are only in headers, our data don't have them.
+- `OCTOSPI` of H543 and H553 has `ADOFF` in 25.7, but table 240 says that it isn't supported (ours).
+- SRAM1 of H503 has ECC by RM0492 5.3.1, its bits in RAMCFG are reserved in 5.6.
+- Sizes of memories are without ECC, as after delivery. With it the end of SRAM3 is lost.
+- `PWR_CSTOP` and `PWR_CSLEEP` of H503 are only in CubeMX, `ETH_10BT1S_*` of H543 and H553 only in datasheets.
+- PKA of H523, H543, H562 and H563 can only verify ECDSA, its registers are the same.
+- `SCB.CPUID` is `unverified`, revision of the core is only by headers (r0p0).
+- High-cycle data of FLASH (EDATA) and OBK aren't in memories.
+
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
 
@@ -1224,8 +1249,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 128 chips were compared with tables of alternate functions in 68 datasheets, the header
-of each table says with which ones. The other 40 of 72 tables weren't (C0, F042, F1, F303x8,
+Pins of 135 chips were compared with tables of alternate functions in 75 datasheets, the header
+of each table says with which ones. The other 40 of 76 tables weren't (C0, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

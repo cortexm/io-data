@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v3 and rtc_v3_binary.
+#
+# RTC of STM32H503: rtc_v3_u5 without registers for secure access (SECCFGR, SMISR) and without OR,
+# RTC_OUT2 is only on one pin. Other STM32H5 have rtc_v3_u5 with `or`.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["rtc_v3_binary"]
+ref = "RM0492 32.6"
+
+[variants]
+# only in imported chips
+h503 = []
+
+[CR]
+ALRAFCLR = { bits = { lsb = 27 }, description = "SR.ALRAF is cleared by hardware, the alarm is only a trigger" }
+ALRBFCLR = { bits = { lsb = 28 }, description = "SR.ALRBF is cleared by hardware, the alarm is only a trigger" }
+
+# written only by privileged access
+[PRIVCFGR]
+description = "What can be changed only by privileged access"
+address_offset = 0x1C
+ALRAPRIV = { bits = { lsb = 0 }, description = "Alarm A and SSRUF" }
+ALRBPRIV = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTPRIV = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSPRIV = { bits = { lsb = 3 }, description = "Timestamp" }
+CALPRIV = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITPRIV = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+PRIV = { bits = { lsb = 15 }, description = "All registers" }

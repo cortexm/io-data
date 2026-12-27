@@ -58,6 +58,7 @@ imported = true
 _COMPARED = {
     'f031': 'DocID025743 and DS9773', 'f051': 'DocID022265 and DS9773',
     'f052': 'DS9826', 'f091': 'DS9773 (only F030xC)',
+    'u37x': 'DS14830 and DS14861', 'u3bx': 'DS15096 and DS15097',
     'f302': 'DS9895 and DS9896', 'f303': 'DS9118 and DS9911',
     'f217': 'DS6329 and DocID17050',
     'f303e': 'DocID026900', 'f417': 'DS8626', 'f469': 'DS11118 and DS11189',
@@ -65,6 +66,9 @@ _COMPARED = {
     # their functions of F722 and F732. FMC_INT at PG11 is only in DS11853
     'f72x': 'DS11853, DS11854 and DS12536',
     'f746': 'DS10915, DS10916 and DS12535', 'f76x': 'DS11243 and DS11532',
+    # PWR_CSTOP at PA5 and PWR_CSLEEP at PA7 aren't in DS14053
+    'h50': 'DS14053', 'h52x': 'DS14539 and DS14540', 'h56x': 'DS14121 and DS14258',
+    'h54x': 'DS15167 and DS15168',
     # SAI1_D1 at PC1 isn't in DS13315, others have it
     'h723': 'DS13311, DS13312, DS13313, DS13314 and DS13315',
     'h747': 'DS12110, DS12117, DS12556, DS12919, DS12923, DS12930 and DS12931',
@@ -87,13 +91,14 @@ _COMPARED = {
     # I2C1_SDA at PA15 in DS14084 is an error, others have I2C2_SDA
     'wl': 'DS13105, DS13293 and DS14084'}
 
-_VERSION = re.compile(r'STM32(\w+?)_gpio_v\d+_\d+')
+_VERSION = re.compile(r'STM32([\w()-]+?)_gpio_v\d+_\d+')
 # names in CubeMX which don't say the MCU, the second one is by DEV_ID. The one with the name
 # of WB35 is for WB10 and WB15, and WB5M has the silicon of WB55
 _TABLE_NAMES = {
     'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
-    'c091xx': 'c091', 'h72': 'h723', 'h7a2': 'h7a3', 'wb35x': 'wb15', 'wb3x': 'wb35',
-    'wb55x': 'wb55', 'wb5mx': 'wb55'}
+    'c091xx': 'c091', 'h5(4-5)3x': 'h54x', 'h72': 'h723', 'h7a2': 'h7a3',
+    'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
+    'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55'}
 _PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
 _NUMBER = re.compile(r'GPIO_AF(\d+)')
 # F1 has fields of AFIO instead of numbers: macros of the HAL driver and our constants
@@ -122,6 +127,9 @@ _NAMES = {
     'VREF_OUT_PB0': ('VREF_OUT',),
     'VREF_OUT_PB1': ('VREF_OUT',),
     'PVD_IN': ('PWR_PVD_IN',),
+    # H5, RM0481 62.4.1 has the name of other series
+    'UCPD1_DB1': ('UCPD1_DBCC1',),
+    'UCPD1_DB2': ('UCPD1_DBCC2',),
     # U5, clock of SAI, MDF and ADF, it is a signal of RCC (RM0456 table 112)
     'AUDIOCLK': ('RCC_AUDIOCLK',),
     # WL, the supply of TCXO is turned on by RCC, others are for debugging of the radio
@@ -254,6 +262,20 @@ _FUNCTIONS_BY_MANUAL = {
         ('PA12', 'OCTOSPIM_P2_NCS'): 6, ('PB2', 'RTC_OUT2'): 0,
         **_BREAK_INPUTS},
     'l4rx': _BREAK_INPUTS,
+    # DS14540 tables 14 and 15, DS14539 tables 15 and 16. These pins have ALE and CLE of NAND
+    # without A17 and A16
+    'h52x': {('PC7', 'TRGIO'): 0, ('PC8', 'FMC_ALE'): 11, ('PC9', 'FMC_CLE'): 11},
+    # DS14258 table 16 and DS14121 table 17
+    'h56x': {('PC8', 'FMC_ALE'): 11, ('PC9', 'FMC_CLE'): 11},
+    # tables of alternate functions in DS15168 and DS15167, neither RM0481 nor CubeMX has 10BT1S
+    'h54x': {
+        ('PC8', 'FMC_ALE'): 11, ('PC9', 'FMC_CLE'): 11,
+        ('PA0', 'ETH_10BT1S_ED'): 12, ('PD5', 'ETH_10BT1S_ED'): 11,
+        ('PD10', 'ETH_10BT1S_ED'): 10, ('PB2', 'ETH_10BT1S_RX'): 8,
+        ('PC4', 'ETH_10BT1S_RX'): 10, ('PD8', 'ETH_10BT1S_RX'): 10,
+        ('PE4', 'ETH_10BT1S_RX'): 7, ('PA5', 'ETH_10BT1S_TX'): 12,
+        ('PD3', 'ETH_10BT1S_TX'): 11, ('PD9', 'ETH_10BT1S_TX'): 10,
+        ('PG7', 'ETH_10BT1S_TX'): 10},
     # DS12737 and DS12736 tables 22 and 23
     'l55x': {
         ('PB5', 'UART5_CTS'): 8, ('PB7', 'UART4_CTS'): 8,
@@ -264,7 +286,9 @@ _FUNCTIONS_BY_MANUAL = {
     # DS13737 tables 26 and 28, DS13086 tables 27 and 29: pins of USB are additional functions
     'u5x': {
         ('PA11', 'OTG_FS_DM'): None, ('PA12', 'OTG_FS_DP'): None, **_LPGPIO_PINS},
-    'u59x': _LPGPIO_PINS, 'u5fg': _LPGPIO_PINS}
+    'u59x': _LPGPIO_PINS, 'u5fg': _LPGPIO_PINS,
+    # DS14830 and DS14861 table 23, CubeMX has it only at PC9
+    'u37x': {('PA13', 'USB_NOE'): 10}}
 # the same, but only in MCUs with two cores. State of Cortex-M4 of H745, DS12923 table 10
 _FUNCTIONS_OF_TWO_CORES = {
     'h747': {('PC4', 'PWR_C2DSLEEP'): 0, ('PC5', 'PWR_C2SLEEP'): 0}}

@@ -24,6 +24,10 @@ u575 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2"
 u3 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "comp2", "adsync"]
 # only in imported chips, TIM2 and TIM5 of STM32H5. TIM2 of H543 and H553 is as in U575
 h5 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+# only in imported chips, TIM2 and TIM4 of STM32WBA64 (RM0515 31.4.2, 31.5.2)
+wba64 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "comp1", "adsync"]
+# only in imported chips, TIM2 of STM32WBA2 (RM0521 28.4.2, 28.5.2)
+wba2 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs", "adsync"]
 
 [CNT]
 UIFCPY = false

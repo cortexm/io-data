@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM13 and TIM14 of STM32H5: tim_v3_u5 with one channel, without DMA, triggers,
+# complementary output and break. It is tim_v2_1ch with dithering. Features are in tim_v3_u5.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["tim_v3_u5"]
+description = "Timer, one channel"
+ref = "RM0481 46.8"
+# it would be empty
+CR2 = false
+AF1 = false
+AF2 = false
+
+[variants]
+# only in imported chips
+h5 = ["ch1"]
+
+# there is no OCREF_CLR
+[CCMR1_OUTPUT]
+OC1CE = false

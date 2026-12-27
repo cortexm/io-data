@@ -171,6 +171,6 @@ IRQ_OWNERS = {
     # lines 16 and 35 to 38 of EXTI, table 112
     ('l5', 'PVD_PVM'): ('EXTI',), ('l5', 'GTZC'): ('GTZC_TZIC',),
     ('l5', 'ADC1_2'): ('ADC1', 'ADC2'), ('l5', 'DAC'): ('DAC1',), ('l5', 'COMP'): ('COMP',),
-    ('l5', 'USB_FS'): ('USB',)}
+    ('l5', 'USB'): ('USB',)}
 
 IRQ_NAMES = {'DMAMUX1_S': 'DMAMUX1_OVR_S'}

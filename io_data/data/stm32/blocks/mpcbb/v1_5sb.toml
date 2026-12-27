@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32H5 of STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# mpcbb_v1 for 80 KB of SRAM, 5 super-blocks: GTZC1_MPCBB2 (SRAM2) of STM32H523 and H533.
+#
+# By RM0481 Rev 6 (5.8 and table 35), not measured.
+
+include = ["mpcbb_v1"]
+ref = "RM0481 5.8"
+
+[variants]
+# only in imported chips
+priv = ["priv"]
+
+[CFGLOCKR1]
+SPLCK = { bits = { count = 5 } }
+
+[SECCFGRx]
+count = 5
+
+[PRIVCFGRx]
+count = 5

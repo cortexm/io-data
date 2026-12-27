@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F439 and STM32U575 of STMicroelectronics (Apache-2.0), changed:
+# see hash_f4 and hash_f4_u5.
+#
+# HASH of STM32H503: hash_f4_u5 without MD5 and with other values after reset. Other STM32H5
+# have hash_f4_h5.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["hash_f4_u5"]
+description = "Hash processor: SHA-1, SHA-224 and SHA-256, also with HMAC"
+ref = "RM0492 25.6"
+
+[variants]
+# only in imported chips
+h503 = []
+
+[CR.ALGO.values]
+MD5 = false
+
+[SR]
+reset_value = 0x00110001
+
+[CSRx]
+reset_value = [0x00220002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

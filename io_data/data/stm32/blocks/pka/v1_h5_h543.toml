@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32l4q5xx, stm32u5a9xx and stm32h553xx of STMicroelectronics
+# (Apache-2.0), changed: see pka_v1 and pka_v1_u5.
+#
+# PKA of STM32H543 and H553: pka_v1_u5 with flags of the chaining mode, in which CCB connects it
+# with SAES and RNG. Only H553 has CCB. PKA of H543 can only verify ECDSA (SR.LMF is 1). Other
+# STM32H5 have pka_v1_u5 by their headers, RM0481 has only one description for all.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["pka_v1_u5"]
+ref = "RM0481 41.3, 41.8"
+
+[[original]]
+header = ["stm32h5*"]
+missing = ["RAMx.*"]
+
+[variants]
+# only in imported chips
+h5 = []
+
+[CR]
+CMFIE = { bits = { lsb = 22 }, description = "Interrupt by CMF" }
+
+# flags at bits 8 to 14 are used only when CCEN is 1, all of them are cleared by CLRFR.CMFC
+[SR]
+LMF = { bits = { lsb = 1 }, description = "Only verification of ECDSA is available, valid after CR.EN is set" }
+CCEN = { bits = { lsb = 2 }, description = "Chaining mode, turned on by CCB" }
+RNGOKF = { bits = { lsb = 8 }, description = "All random numbers were transferred" }
+DATAOKF = { bits = { lsb = 9 }, description = "All data were transferred" }
+INCRERRF = { bits = { lsb = 10 }, description = "Address was not incremented properly" }
+DATAZF = { bits = { lsb = 11 }, description = "All written data are 0" }
+TRZERRF = { bits = { lsb = 12 }, description = "Data don't have the needed zeros at the end" }
+MDERRF = { bits = { lsb = 13 }, description = "CR.MODE doesn't agree with the operation of CCB" }
+RNGERRF = { bits = { lsb = 14 }, description = "Random number can't be used as a private key" }
+CMF = { bits = { lsb = 22 }, description = "Any flag at bits 8 to 14" }
+
+[CLRFR]
+CMFC = { bits = { lsb = 22 } }

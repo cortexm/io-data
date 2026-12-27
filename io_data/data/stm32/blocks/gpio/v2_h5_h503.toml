@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H503 and from CMSIS header stm32h503xx of STMicroelectronics
+# (Apache-2.0), changed: see gpio_v2.
+#
+# Port of STM32H503: gpio_v2_u5 without SECCFGR, H503 has no TrustZone. Other STM32H5 have
+# gpio_v2_u5. All ports have LCKR, AFRL and AFRH. Reset values of ports are in the chip.
+#
+# By RM0492 Rev 4, not measured.
+
+include = ["gpio_v2"]
+ref = "RM0492 12.4"
+original = []
+
+[variants]
+# only in imported chips
+h503 = ["brr", "lckr", "afr"]
+
+# only with options IO_VDD_HSLV or IO_VDDIO2_HSLV, a supply above 2.7 V can damage the pin
+[HSLVR]
+description = "Fast pins with a supply below 2.7 V"
+address_offset = 0x2C
+HSLV = { bits = { lsb = 0, count = 16 }, description = "Pin x is optimized for a low supply, not all pins have it" }

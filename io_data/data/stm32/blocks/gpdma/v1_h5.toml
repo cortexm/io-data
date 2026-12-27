@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H562, STM32H563 and STM32H573 and from CMSIS headers of STM32H5 of
+# STMicroelectronics (Apache-2.0), changed: see gpdma_v1.
+#
+# GPDMA1 and GPDMA2 of STM32H523, H533, H562, H563 and H573: gpdma_v1 with 8 channels, 8 bits of
+# REQSEL and 6 bits of TRIGSEL, and with PFREQ. Channels 0 to 3 have FIFO of 8 bytes, channels 4 to 7
+# of 32 bytes, 6 and 7 also 2D addressing. PFREQ works only in channels 0 and 7 (table 144). H503 has
+# gpdma_v1_h5_h503.
+#
+# Both instances have the same requests and triggers. Requests of LPTIM must have BREQ = BLOCK
+# (table 143).
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0481 16.8"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "GPDMA_"
+
+[variants]
+# only in imported chips
+h563 = []
+
+[SECCFGR]
+SEC = { bits = { count = 8 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 8 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 8 } }
+
+[MISR]
+MIS = { bits = { count = 8 } }
+
+[SMISR]
+MIS = { bits = { count = 8 } }
+
+[CxLBAR]
+count = 8
+
+[CxFCR]
+count = 8
+
+[CxSR]
+count = 8
+
+[CxCR]
+count = 8
+
+[CxTR1]
+count = 8
+
+[CxTR2]
+count = 8
+REQSEL = { bits = { width = 8 } }
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channels 0 and 7, for reception of I3C" }
+TRIGSEL = { bits = { width = 6 } }
+
+[CxBR1]
+count = 8
+
+[CxSAR]
+count = 8
+
+[CxDAR]
+count = 8
+
+[CxTR3]
+address_offset = 0x3A4
+count = 2
+first = 6
+
+[CxBR2]
+address_offset = 0x3A8
+count = 2
+first = 6
+
+[CxLLR]
+count = 8

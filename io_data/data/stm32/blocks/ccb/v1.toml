@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h553xx of STMicroelectronics (Apache-2.0), changed: constants
+# and descriptions are ours.
+#
+# Coupling and chaining bridge of STM32H553: it connects PKA with SAES and RNG, so a private key
+# is decrypted into PKA and never visible for software. RM0481 says that the chapter is for H543,
+# too, but only H553 has it (header, H543 has no SAES).
+#
+# By RM0481 Rev 6, not measured.
+
+description = "Coupling and chaining bridge of PKA, SAES and RNG"
+ref = "RM0481 35.7"
+
+[[original]]
+header = ["stm32h5*"]
+name = { "SR.CCB_BUSY" = "BUSY" }
+
+[variants]
+# only in imported chips
+h553 = []
+
+[CR]
+description = "Control"
+address_offset = 0x000
+IPRST = { bits = { lsb = 31 }, description = "Reset, it aborts the operation. Set also by an error, to be cleared when SR.OPSTEP and SR.CCB_BUSY are 0" }
+
+# blob: encrypted private key or its part, which only this MCU can use
+[CR.CCOP]
+bits = { lsb = 0, width = 8 }
+description = "Operation, can be changed only when SR.CCB_BUSY is 0"
+
+[CR.CCOP.values]
+MODULAR_EXP_CREATE_CPU = { value = 0x44, description = "Create a blob for modular exponentiation, key from software" }
+MODULAR_EXP_USE = { value = 0x45, description = "Modular exponentiation with a blob" }
+ECC_MULTIPLICATION_CREATE_CPU = { value = 0x80, description = "Create a blob for scalar multiplication, key from software" }
+ECC_MULTIPLICATION_USE = { value = 0x81, description = "Scalar multiplication with a blob, or public key of a blob for ECDSA" }
+ECC_MULTIPLICATION_CREATE_RNG = { value = 0x82, description = "Create a blob for scalar multiplication, random key" }
+ECDSA_SIGN_CREATE_CPU = { value = 0xC0, description = "Create a blob for ECDSA, key from software" }
+ECDSA_SIGN_CREATE_RNG = { value = 0xC2, description = "Create a blob for ECDSA, random key" }
+ECDSA_SIGN_USE = { value = 0xC3, description = "Sign by ECDSA with a blob" }
+
+# cleared by the system reset or by the end of CR.IPRST, not by the reset in RCC
+[SR]
+description = "Status"
+address_offset = 0x004
+access = "read-only"
+OPSTEP = { bits = { lsb = 0, width = 5 }, description = "Step of the operation, 0x1F when CR.IPRST is in progress" }
+OPERR = { bits = { lsb = 8, width = 6 }, description = "Number of error, 0 is none. The list is in the manual" }
+CCB_BUSY = { bits = { lsb = 16 }, description = "Operation is running, or RAM of PKA is being cleared" }
+TAMP_EVT = { bits = { lsb = 24, count = 6 }, description = "Tamper event of RNG (0), SAES (1), PKA registers (2) and operations (3), CCB (4), AES (5)" }
+
+[REFTAGRx]
+description = "Reference tag of GCM of the blob, can be written only in step 0x12"
+address_offset = 0x010
+count = 4
+REFTAG = { bits = { lsb = 0, width = 32 } }

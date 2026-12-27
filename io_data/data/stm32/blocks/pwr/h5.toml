@@ -1,0 +1,184 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H562, STM32H563 and STM32H573 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, constants and descriptions are
+# ours.
+#
+# PWR of STM32H562, H563 and H573. Others have memories at other bits of PMCR: `pwr_h5_h523` is
+# for H523 and H533, `pwr_h5_h503` for H503.
+#
+# VOS has the scales in the opposite order than H743, 0 is the slowest one.
+#
+# BDCR and BDSR are in the backup domain, a system reset doesn't change them.
+#
+# By RM0481 Rev 6, not measured.
+
+description = "Power control"
+ref = "RM0481 10.11"
+
+[[original]]
+svd = ["STM32H5*"]
+prefix = "PWR_"
+access = { PMSR = "read-write", VOSSR = "read-write", BDSR = "read-write", VMSR = "read-write", WUSCR = "read-write", WUSR = "read-write", "SCCR.BYPASS" = "read-writeOnce" }
+reset_value = { VOSSR = 0x8, IORETR = 0 }
+
+[[original]]
+svd = ["STM32H562"]
+missing = ["PMCR.ETHERNETSO"]
+
+# registers of H563, there are also the ones of H523 as PMCR_ALTERNATE1
+[[original]]
+svd = ["STM32H523", "STM32H533"]
+extra = ["PMCR.ETHERNETSO", "PWR_PMCR_ALTERNATE1*", "SCCR.SMPSEN"]
+missing = ["PMCR.SRAM1SO"]
+access = { SCCR = "read-writeOnce" }
+name = { "PMCR.SRAM2_16LSO" = "SRAM2_16SO", "PMCR.SRAM2_16HSO" = "SRAM2_48SO", "PMCR.SRAM2_48SO" = "SRAM1SO" }
+
+[[original]]
+header = ["stm32h5*"]
+name = { "VMCR.PVDE" = "PVDEN", "PRIVCFGR.NSPRIV" = "PRIV" }
+
+[variants]
+# only in imported chips
+h563 = []
+
+[PMCR]
+description = "Control of low-power modes"
+address_offset = 0x00
+reset_value = 0x0000000C
+LPMS = { bits = { lsb = 0 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 1 } }
+SVOS = { bits = { lsb = 2, width = 2 }, description = "Voltage scale in Stop mode", values = { SCALE5 = 1, SCALE4 = 2, SCALE3 = 3 } }
+CSSF = { bits = { lsb = 7 }, description = "Clear flags STOPF and SBF, always read as 0" }
+FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode, always in scale 5" }
+BOOSTE = { bits = { lsb = 12 }, description = "Booster of analog switches for low supply voltage, needs AVD_READY" }
+AVD_READY = { bits = { lsb = 13 }, description = "Analog voltage is ready, set by software for BOOSTE" }
+ETHERNETSO = { bits = { lsb = 16 }, description = "Memory of ETH is off in Stop mode" }
+SRAM3SO = { bits = { lsb = 23 }, description = "SRAM3 is off in Stop mode" }
+SRAM2_16SO = { bits = { lsb = 24 }, description = "16 KB of SRAM2 are off in Stop mode" }
+SRAM2_48SO = { bits = { lsb = 25 }, description = "48 KB of SRAM2 are off in Stop mode" }
+SRAM1SO = { bits = { lsb = 26 }, description = "SRAM1 is off in Stop mode" }
+
+[PMSR]
+description = "Status of low-power modes"
+address_offset = 0x04
+access = "read-only"
+STOPF = { bits = { lsb = 5 }, description = "MCU was in Stop mode" }
+SBF = { bits = { lsb = 6 }, description = "MCU was in Standby mode" }
+
+[VOSCR]
+description = "Voltage scale of the core"
+address_offset = 0x10
+VOS = { bits = { lsb = 4, width = 2 }, description = "Higher one must be ready before the clock is faster", values = { SCALE3 = 0, SCALE2 = 1, SCALE1 = 2, SCALE0 = 3 } }
+
+[VOSSR]
+description = "Status of the voltage scale"
+address_offset = 0x14
+reset_value = 0x00002008
+access = "read-only"
+VOSRDY = { bits = { lsb = 3 }, description = "Voltage is ready for VOS, only for a change to a higher one" }
+ACTVOSRDY = { bits = { lsb = 13 }, description = "Voltage is ready for ACTVOS" }
+ACTVOS = { bits = { lsb = 14, width = 2 }, description = "Used voltage scale", values = { SCALE3 = 0, SCALE2 = 1, SCALE1 = 2, SCALE0 = 3 } }
+
+[BDCR]
+description = "Backup domain, not changed by system reset. BREN and MONEN are written only with DBPCR.DBP"
+address_offset = 0x20
+BREN = { bits = { lsb = 0 }, description = "Regulator of backup RAM, it keeps its content in Standby and VBAT modes" }
+MONEN = { bits = { lsb = 1 }, description = "Monitoring of VBAT voltage and temperature" }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor for charging of battery", values = { R5K = 0, R1K5 = 1 } }
+
+[DBPCR]
+description = "Protection of the backup domain"
+address_offset = 0x24
+DBP = { bits = { lsb = 0 }, description = "Enable writing to the backup domain" }
+
+[BDSR]
+description = "Status of the backup domain, not changed by system reset"
+address_offset = 0x28
+access = "read-only"
+BRRDY = { bits = { lsb = 16 }, description = "Regulator of backup RAM is ready" }
+VBATL = { bits = { lsb = 20 }, description = "VBAT is too low" }
+VBATH = { bits = { lsb = 21 }, description = "VBAT is too high" }
+TEMPL = { bits = { lsb = 22 }, description = "Temperature is too low" }
+TEMPH = { bits = { lsb = 23 }, description = "Temperature is too high" }
+
+[UCPDR]
+description = "USB Type-C, not changed by Standby mode"
+address_offset = 0x2C
+UCPD_DBDIS = { bits = { lsb = 0 }, description = "Disable pull-down resistors for dead battery at CC1 and CC2" }
+UCPD_STBY = { bits = { lsb = 1 }, description = "Keep configuration of UCPD in Standby mode, must be cleared after it" }
+
+# SMPSEN and LDOEN depend on the package
+[SCCR]
+description = "Supply of the core, reset only by power on"
+address_offset = 0x30
+reset_mask = 0xFFFFFCFF
+BYPASS = { bits = { lsb = 0 }, description = "External supply of the core, can be written only once after power on" }
+LDOEN = { bits = { lsb = 8 }, access = "read-only", description = "The package uses LDO" }
+SMPSEN = { bits = { lsb = 9 }, access = "read-only", description = "The package uses SMPS" }
+
+[VMCR]
+description = "Voltage detectors, PVDE and PLS can be locked by SBS.CFGR2.PVDL"
+address_offset = 0x34
+PVDE = { bits = { lsb = 0 }, description = "Detector of supply voltage (PVD)" }
+PLS = { bits = { lsb = 1, width = 3 }, description = "Level of PVD", values = { MV1950 = 0, MV2100 = 1, MV2250 = 2, MV2400 = 3, MV2550 = 4, MV2700 = 5, MV2850 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN" } } }
+AVDEN = { bits = { lsb = 8 }, description = "Detector of analog voltage (AVD)" }
+ALS = { bits = { lsb = 9, width = 2 }, description = "Level of AVD", values = { MV1700 = 0, MV2100 = 1, MV2500 = 2, MV2800 = 3 } }
+
+[USBSCR]
+description = "Supply of USB"
+address_offset = 0x38
+USB33DEN = { bits = { lsb = 24 }, description = "Detector of USB supply voltage" }
+USB33SV = { bits = { lsb = 25 }, description = "USB supply voltage is valid, needed for USB" }
+
+# it depends on supply voltages, the manual has 0x00X00000
+[VMSR]
+description = "Status of voltage detectors"
+address_offset = 0x3C
+reset_mask = 0xFE0FFFFF
+access = "read-only"
+AVDO = { bits = { lsb = 19 }, description = "VDDA is lower than ALS" }
+VDDIO2RDY = { bits = { lsb = 20 }, description = "VDDIO2 is ready" }
+PVDO = { bits = { lsb = 22 }, description = "VDD is lower than PLS" }
+USB33RDY = { bits = { lsb = 24 }, description = "USB supply voltage is ready" }
+
+[WUSCR]
+description = "Clear flags of wake up pins, by writing 1"
+address_offset = 0x40
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUSR]
+description = "Flags of wake up pins"
+address_offset = 0x44
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 8, first = 1 } }
+
+[WUCR]
+description = "Configuration of wake up pins, WUPP and WUPPUPD are changed before WUPEN"
+address_offset = 0x48
+WUPEN = { bits = { lsb = 0, count = 8, first = 1 } }
+WUPP = { bits = { lsb = 8, count = 8, first = 1 }, description = "Edge", values = { RISING = 0, FALLING = 1 } }
+WUPPUPD = { bits = { lsb = 16, width = 2, count = 8, first = 1 }, values = { NONE = 0, UP = 1, DOWN = 2 } }
+
+[IORETR]
+description = "Pins keep their output in Standby mode, without DBGMCU.CR.DBG_STANDBY"
+address_offset = 0x50
+IORETEN = { bits = { lsb = 0 }, description = "All pins, except of PA13 to PA15, PB4 and the ones working in Standby mode" }
+JTAGIORETEN = { bits = { lsb = 16 }, description = "Pins PA13 to PA15 and PB4" }
+
+[SECCFGR]
+description = "What can be accessed only by secure code"
+address_offset = 0x100
+WUPxSEC = { bits = { lsb = 0, count = 8, first = 1 }, description = "Bits of the wake up pin in WUSCR and WUCR" }
+RETSEC = { bits = { lsb = 11 }, description = "IORETR" }
+LPMSEC = { bits = { lsb = 12 }, description = "PMCR" }
+SCMSEC = { bits = { lsb = 13 }, description = "SCCR and VMCR" }
+VBSEC = { bits = { lsb = 14 }, description = "BDCR and DBPCR" }
+VUSBSEC = { bits = { lsb = 15 }, description = "USBSCR" }
+
+[PRIVCFGR]
+description = "What can be accessed only by privileged code"
+address_offset = 0x104
+SPRIV = { bits = { lsb = 0 }, description = "Secure bits of PWR" }
+NSPRIV = { bits = { lsb = 1 }, description = "Non-secure bits of PWR" }

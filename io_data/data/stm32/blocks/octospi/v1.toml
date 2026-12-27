@@ -31,6 +31,8 @@ name = { "CR.DMM" = "DQM", "FCR.CTOF" = "TOF" }
 
 [variants]
 l4p = ["refresh", "maxtran"]
+# only in imported chips, STM32H5 without H543 and H553 (RM0481 24.7)
+h563 = ["refresh"]
 
 [CR]
 description = "Control"

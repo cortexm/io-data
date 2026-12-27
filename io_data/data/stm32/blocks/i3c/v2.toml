@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32h543xx of STMicroelectronics (Apache-2.0), changed: arrays,
+# access, constants and descriptions are ours.
+#
+# The version of STM32H543 and H553 (also of U3 by its headers, not compared with RM0487):
+# status of enabled interrupts, more stopping of SCL and longer hold time of SDA.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["i3c_v1"]
+ref = "RM0481 54.15"
+
+[[original]]
+header = ["stm32h5*"]
+name = { "DEVRx.*" = "*" }
+missing = ["I2CCFGR", "TIMINGR2.STALL[SL]"]
+mask = ["TIMINGR2.STALL[SL]"]
+extra = ["BCR.BCR", "BCR.BCR[1345]"]
+
+[variants]
+# only in imported chips
+h543 = []
+
+[CFGR]
+FCFDIS = { bits = { lsb = 23 }, description = "FCF isn't set (controller)" }
+
+[MISR]
+description = "Flags of EVR with enabled interrupts"
+address_offset = 0x5C
+access = "read-only"
+CFNFMIS = { bits = { lsb = 2 } }
+SFNEMIS = { bits = { lsb = 3 } }
+TXFNFMIS = { bits = { lsb = 4 } }
+RXFNEMIS = { bits = { lsb = 5 } }
+FCMIS = { bits = { lsb = 9 } }
+RXTGTENDMIS = { bits = { lsb = 10 } }
+ERRMIS = { bits = { lsb = 11 } }
+IBIMIS = { bits = { lsb = 15 } }
+IBIENDMIS = { bits = { lsb = 16 } }
+CRMIS = { bits = { lsb = 17 } }
+CRUPDMIS = { bits = { lsb = 18 } }
+HJMIS = { bits = { lsb = 19 } }
+WKPMIS = { bits = { lsb = 21 } }
+GETMIS = { bits = { lsb = 22 } }
+STAMIS = { bits = { lsb = 23 } }
+DAUPDMIS = { bits = { lsb = 24 } }
+MWLUPDMIS = { bits = { lsb = 25 } }
+MRLUPDMIS = { bits = { lsb = 26 } }
+RSTMIS = { bits = { lsb = 27 } }
+ASUPDMIS = { bits = { lsb = 28 } }
+INTUPDMIS = { bits = { lsb = 29 } }
+DEFMIS = { bits = { lsb = 30 } }
+GRPMIS = { bits = { lsb = 31 } }
+
+# only in the manual, neither the header nor HAL has it
+[I2CCFGR]
+description = "Static I2C address (target), can be written only without EN"
+address_offset = 0x98
+SAVAL = { bits = { lsb = 0 }, description = "SA is valid" }
+SA = { bits = { lsb = 1, width = 7 }, description = "Static address" }
+MAVAL = { bits = { lsb = 8 }, description = "Accept address 1 in SETDASA, for a bus with only one target" }
+ANFON = { bits = { lsb = 28 }, description = "Analog filter of 50 ns, until the first I3C header" }
+FMP = { bits = { lsb = 29 }, description = "Drive of 20 mA, until the first I3C header" }
+
+[TIMINGR1.SDA_HD]
+bits = { width = 2 }
+values = { CYCLES_2_5 = 2, CYCLES_3_5 = 3 }
+
+[TIMINGR2]
+STALLR = { bits = { lsb = 4 }, description = "In acknowledge of read data of I2C" }
+STALLS = { bits = { lsb = 5 }, description = "In acknowledge of written data of I2C" }
+STALLL = { bits = { lsb = 6 }, description = "In acknowledge of the address of I2C" }

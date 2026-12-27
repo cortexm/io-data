@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32h543xx and stm32h553xx of STMicroelectronics (Apache-2.0),
+# changed: see pwr_h5.
+#
+# PWR of STM32H543 and H553: pwr_h5_h523 with Ethernet. They have only LDO, too (RM0481 figure 45).
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["pwr_h5_h523"]
+ref = "RM0481 10.11"
+
+[variants]
+# only in imported chips
+h543 = []
+
+[PMCR]
+ETHERNETSO = { bits = { lsb = 16 }, description = "RAM of Ethernet is off in Stop mode" }

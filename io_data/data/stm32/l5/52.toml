@@ -340,7 +340,7 @@ irq = { FDCAN1_IT0 = 39, FDCAN1_IT1 = 40 }
 block = "usb_v1"
 base = 0x4000D400
 features = ["lpm", "bcd"]
-irq = { USB_FS = 73 }
+irq = { USB = 73 }
 
 # by the manual, not compared with a described chip
 [UCPD1]

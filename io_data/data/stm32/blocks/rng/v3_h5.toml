@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h543xx of STMicroelectronics
+# (Apache-2.0), changed: see rng_v1 and rng_v2.
+#
+# RNG of STM32H543 and H553: rng_v2 with nine sources of noise (three oscillators with three
+# inputs), which can be masked and have their own flags of health tests, and with four
+# registers of configuration of these tests. Other STM32H5 have rng_v2_u5.
+#
+# By RM0481 Rev 6, not measured.
+
+include = ["rng_v2"]
+ref = "RM0481 37.7"
+HTCR = false
+
+[variants]
+# only in imported chips
+h5 = []
+
+[CR]
+reset_value = 0x00800D00
+ARDIS = { bits = { lsb = 7 }, description = "No automatic reset after an error of the seed" }
+RNG_CONFIG1 = { bits = { width = 8 } }
+
+[SR]
+BUSY = { bits = { lsb = 4 }, access = "read-only", description = "Conditioning is being reset, or RNG is starting or sending numbers to another peripheral" }
+
+# NSCR and HTCR are changed only when CR.CONDRST is 1 and CR.CONFIGLOCK is 0
+[NSCR]
+description = "Sources of noise, used only when RNG is enabled"
+address_offset = 0x0C
+reset_value = 0x000001FF
+EN_OSCx = { bits = { lsb = 0, width = 3, count = 3, first = 1 }, description = "Bit for each input from the oscillator" }
+
+[HTCRx]
+description = "Health tests"
+address_offset = 0x10
+count = 4
+first = 0
+reset_value = [0x000072AC, 0x0003FFFF, 0x0003FFFF, 0x0003FFFF]
+HTCFG = { bits = { lsb = 0, width = 32 }, description = "Only the value from the manual" }
+
+# flags of both registers are cleared together with SR.SEIS
+[HTSR0]
+description = "Errors of the repetition test"
+address_offset = 0x20
+access = "read-only"
+RPERRX = { bits = { lsb = 0 }, description = "All sources together" }
+RPERRx = { bits = { lsb = 1, count = 9, first = 1 }, description = "Source x" }
+
+[HTSR1]
+description = "Errors of the adaptive proportion test"
+address_offset = 0x24
+access = "read-only"
+ADERRX = { bits = { lsb = 0 }, description = "All sources together" }
+ADERRx = { bits = { lsb = 1, count = 9, first = 1 }, description = "Source x" }
+
+[NSMR]
+description = "Mask of sources, can be changed only when CR.CONFIGLOCK is 0"
+address_offset = 0x30
+reset_value = 0x000001FF
+MOSCx = { bits = { lsb = 0, count = 9, first = 1 }, description = "Source is used and tested" }
