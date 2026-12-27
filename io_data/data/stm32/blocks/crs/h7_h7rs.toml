@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see crs_h7.
+#
+# CRS of STM32H7Rx and STM32H7Sx: crs_h7 with other sources of synchronization.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["crs_h7"]
+ref = "RM0477 9.7, table 81"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "CRS_"
+access = { ISR = "read-write" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[CFGR.SYNCSRC.values]
+USB1_SOF = false
+USB2_SOF = false
+GPIO = { value = 0, description = "Pin CRS_SYNC" }
+OTG_FS_SOF = { value = 2, description = "Start of frame of OTG_FS, default" }
+OTG_HS_SOF = { value = 3, description = "Start of frame of OTG_HS" }

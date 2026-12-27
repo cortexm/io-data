@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7A3, STM32H7R and STM32H7S of STMicroelectronics (Apache-2.0),
+# changed: see dts_v1.
+#
+# DTS of STM32H7Rx and STM32H7Sx: dts_v1 with other sources of trigger.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["dts_v1"]
+ref = "RM0477 28.6, table 247"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "DTS_"
+extra = ["OR.TS_OP*"]
+name = { "OR.TS_OP" = "TS_OP0" }
+width = { "OR.TS_OP" = 1 }
+access = { "*" = "read-write" }
+
+[variants]
+# only in imported chips
+h7rs = ["quick"]
+
+[CFGR1.TS1_INTRIG_SEL.values]
+LPTIM1_OUT = false
+LPTIM2_OUT = false
+LPTIM3_OUT = false
+LPTIM4_OUT = 1
+LPTIM2_CH1 = 2
+LPTIM3_CH1 = 3

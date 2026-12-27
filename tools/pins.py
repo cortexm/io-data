@@ -75,6 +75,9 @@ _COMPARED = {
     # datasheets count inputs of SPDIFRX from 0. FMC at PG12 to PG15 and USART10_CK at PG15
     # are only in their tables of pins, not in the ones of alternate functions
     'h7a3': 'DS13139, DS13195 and DS13196',
+    # inputs of SPDIFRX are from 0, too. PH0 and PH1 have TRACED0 and TRACED1 at AF15 only in
+    # tables of alternate functions, in the ones of pins it is EVENTOUT
+    'h7rs': 'DS14359 and DS14360',
     'l152x8': 'DocID17659 and DocID024295',
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
@@ -102,7 +105,7 @@ _TABLE_NAMES = {
     'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
     'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55',
     'wbax': 'wba5'}
-_PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
+_PIN_NAME = re.compile(r'P[A-Q]\d+(?=OSC|\W|$)')
 _NUMBER = re.compile(r'GPIO_AF(\d+)')
 # F1 has fields of AFIO instead of numbers: macros of the HAL driver and our constants
 _REMAP_MACRO = re.compile(r'__HAL_AFIO_REMAP_([A-Z0-9]+)_(\w+)')
@@ -221,6 +224,8 @@ _LPGPIO_PINS = {
     (pin, f'LPGPIO1_P{number}'): 11 for number, pin in enumerate((
         'PA1', 'PA3', 'PA6', 'PB1', 'PB10', 'PC2', 'PD13', 'PD2', 'PC10', 'PB0', 'PC12',
         'PB3', 'PB4', 'PE0', 'PE2', 'PE3'))}
+# functions of peripherals which our data don't have: I3C1 of H7R and H7S has the address of I2C1
+_LEFT_OUT = {'h7rs': re.compile(r'I3C1_\w+')}
 # numbers which CubeMX doesn't have, a tuple when the pin has the function at more of them
 _FUNCTIONS_BY_MANUAL = {
     'f100x8': _CEC_F100, 'f100xc': _CEC_F100,
@@ -247,6 +252,8 @@ _FUNCTIONS_BY_MANUAL = {
         ('PC4', 'PWR_CDSLEEP'): 0, ('PC5', 'PWR_CSLEEP'): 0},
     # DS13195 table 9, at PI8 it is without a number
     'h7a3': {('PB2', 'RTC_OUT2'): 0},
+    # DS14359 table 22 and DS14360 table 20, A16 and A17 are at another number there
+    'h7rs': {('PF5', 'FMC_CLE'): 10, ('PF6', 'FMC_ALE'): 10},
     # ports without AFRL and AFRH have only AF0: DS9773 table 16, DocID022265
     # table 13
     'f031': {
@@ -468,6 +475,7 @@ def functions(mcu, peripherals):
     a tuple of numbers. F1 has a tuple of settings instead of the number.
     """
     table = table_name(mcu)
+    left_out = _LEFT_OUT.get(table)
     is_f1 = mcu.series == 'f1'
     fields = _remap_fields(peripherals) if is_f1 else set()
     result = {}
@@ -493,6 +501,7 @@ def functions(mcu, peripherals):
                 _signal(signal.get('Name')) for signal in item.iter(f'{_XMLNS}Signal'))
             for signal in sorted(signals):
                 if (_SKIPPED.fullmatch(signal)
+                        or left_out and left_out.fullmatch(signal)
                         or numbers.get((match[0], signal)) is False):
                     continue
                 for name in _names(signal, table, peripherals):
@@ -734,7 +743,7 @@ _WORD = re.compile(
     r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">'
     r'(.*?)</word>')
 _COLUMN = re.compile(r'AF(?:IO)?(\d+)')
-_ROW = re.compile(r'(P[A-K]\d{1,2})(?:$|[-/(].*)')
+_ROW = re.compile(r'(P[A-Q]\d{1,2})(?:$|[-/(].*)')
 # other names in datasheets: ours, theirs
 _DATASHEET_NAMES = (
     (r'^USB[12]_OTG_', 'OTG_'), (r'^HRTIM1_', 'HRTIM_'), (r'^LTDC_', 'LCD_'),

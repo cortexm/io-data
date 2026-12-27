@@ -1,0 +1,146 @@
+# DMA requests of STM32H7R3, H7R7, H7S3 and H7S7, see dma_requests.toml for the format.
+#
+# Numbers are valid for all channels of the DMA. No described chip has GPDMA1 or HPDMA1, so nothing
+# is taken over from `base`. CRYP and SAES are only in H7S3 and H7S7, the tool leaves them out. They
+# are the last ones, so chips with them can include the ones without them.
+#
+# SAES_OUT is 4 and SAES_IN is 5 in the manual (table 90), the LL driver has them the other way.
+# I3C1 has the same address as I2C1, it isn't in chips, so its requests 106 to 109 are only here in
+# a comment: I3C1_RX, I3C1_TX, I3C1_TC, I3C1_RS.
+#
+# What the format can't say: LPTIMx_UE needs CxTR2.BREQ = BLOCK (tables 91 and 103).
+
+[[requests]]
+chips = ["STM32H7R3", "STM32H7R7", "STM32H7S3", "STM32H7S7"]
+base = "STM32H743"
+ref = "RM0477 12.3.3, 12.3.4 (tables 90 and 91), 13.3.3, 13.3.4 (tables 102 and 103)"
+
+[requests.GPDMA1]
+ADC1 = 0
+ADC2 = 1
+HASH_IN = 6
+TIM1_CH1 = 7
+TIM1_CH2 = 8
+TIM1_CH3 = 9
+TIM1_CH4 = 10
+TIM1_UP = 11
+TIM1_TRIG = 12
+TIM1_COM = 13
+TIM2_CH1 = 14
+TIM2_CH2 = 15
+TIM2_CH3 = 16
+TIM2_CH4 = 17
+TIM2_UP = 18
+TIM2_TRIG = 19
+TIM3_CH1 = 20
+TIM3_CH2 = 21
+TIM3_CH3 = 22
+TIM3_CH4 = 23
+TIM3_UP = 24
+TIM3_TRIG = 25
+TIM4_CH1 = 26
+TIM4_CH2 = 27
+TIM4_CH3 = 28
+TIM4_CH4 = 29
+TIM4_UP = 30
+TIM4_TRIG = 31
+TIM5_CH1 = 32
+TIM5_CH2 = 33
+TIM5_CH3 = 34
+TIM5_CH4 = 35
+TIM5_UP = 36
+TIM5_TRIG = 37
+TIM6_UP = 38
+TIM7_UP = 39
+TIM15_CH1 = 40
+TIM15_CH2 = 41
+TIM15_UP = 42
+TIM15_TRIG = 43
+TIM15_COM = 44
+TIM16_CH1 = 45
+TIM16_UP = 46
+TIM16_COM = 47
+TIM17_CH1 = 48
+TIM17_UP = 49
+TIM17_COM = 50
+SPI1_RX = 51
+SPI1_TX = 52
+SPI2_RX = 53
+SPI2_TX = 54
+SPI3_RX = 55
+SPI3_TX = 56
+SPI4_RX = 57
+SPI4_TX = 58
+SPI5_RX = 59
+SPI5_TX = 60
+SPI6_RX = 61
+SPI6_TX = 62
+SAI1_A = 63
+SAI1_B = 64
+SAI2_A = 65
+SAI2_B = 66
+I2C1_RX = 67
+I2C1_TX = 68
+I2C2_RX = 69
+I2C2_TX = 70
+I2C3_RX = 71
+I2C3_TX = 72
+USART1_RX = 73
+USART1_TX = 74
+USART2_RX = 75
+USART2_TX = 76
+USART3_RX = 77
+USART3_TX = 78
+UART4_RX = 79
+UART4_TX = 80
+UART5_RX = 81
+UART5_TX = 82
+UART7_RX = 83
+UART7_TX = 84
+UART8_RX = 85
+UART8_TX = 86
+CORDIC_READ = 87
+CORDIC_WRITE = 88
+LPTIM1_IC1 = 89
+LPTIM1_IC2 = 90
+LPTIM1_UE = 91
+LPTIM2_IC1 = 92
+LPTIM2_IC2 = 93
+LPTIM2_UE = 94
+SPDIFRX_DAT = 95
+SPDIFRX_CTRL = 96
+ADF1_FLT0 = 97
+UCPD1_TX = 98
+UCPD1_RX = 99
+PSSI = 100
+LPUART1_RX = 101
+LPUART1_TX = 102
+LPTIM3_IC1 = 103
+LPTIM3_IC2 = 104
+LPTIM3_UE = 105
+CRYP_IN = 2
+CRYP_OUT = 3
+SAES_OUT = 4
+SAES_IN = 5
+
+[requests.HPDMA1]
+JPEG_RX = 0
+JPEG_TX = 1
+XSPI1 = 2
+XSPI2 = 3
+SPI3_RX = 4
+SPI3_TX = 5
+SPI4_RX = 6
+SPI4_TX = 7
+ADC1 = 8
+ADC2 = 9
+ADF1_FLT0 = 10
+UART4_RX = 11
+UART4_TX = 12
+UART5_RX = 13
+UART5_TX = 14
+UART7_RX = 15
+UART7_TX = 16
+LPTIM2_IC1 = 17
+LPTIM2_IC2 = 18
+LPTIM2_UE = 19

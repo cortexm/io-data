@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7s7xx of STMicroelectronics
+# (Apache-2.0), changed: see axi_h7.
+#
+# AXI interconnect of STM32H7Rx and STM32H7Sx (AXIM in the header): axi_h7 with more ports:
+#   INI: 1 AHB, 2 SDMMC1, 3 HPDMA1, 4 Cortex-M7, 5 to 7 GPU2D, 8 DCMIPP, 9 GFXMMU, 10 LTDC,
+#        11 DMA2D
+#   TARG: 1 GFXMMU, 2 AHB SRAM, 3 FMC, 4 XSPI1, 5 XSPI2, 6 AXI SRAM4, 7 AXI SRAM3,
+#         8 AXI SRAM2, 9 AXI SRAM1, 10 flash
+#
+# The register map (table 5) is not for this MCU: it has only 8 targets, TARG7_FN_MOD2,
+# TARG8_FN_MOD2 and INIx_FN_MOD_AHB. Our data have what is in descriptions of registers.
+# Step of INIx_FN_MOD is 0x10000 in its description, 0x1000 in the map and in the header.
+#
+# By RM0477 Rev 10, not measured. SVD doesn't have it.
+
+include = ["axi_h7"]
+ref = "RM0477 2.2.4"
+
+INIx_FN_MOD_AHB = false
+PERIPH_ID_3 = false
+
+# SVD doesn't have this peripheral, so it has no notes about it
+[[original]]
+header = ["stm32h7[rs]*"]
+missing = ["PERIPH_ID_?", "COMP_ID_?"]
+
+[original.name]
+"TARG*_FN_MOD_ISS_BM" = "FNMODBMISS"
+"TARG*_FN_MOD_LB" = "FNMODLB"
+"*_FN_MOD2" = "FNMOD2"
+"*_FN_MOD" = "FNMOD"
+"INI*_READ_QOS" = "READQOS"
+"INI*_WRITE_QOS" = "WRITEQOS"
+"*_FN_MOD*.*_ISS_OVERRIDE" = "*_ISS"
+"TARG*_FN_MOD_LB.FN_MOD_LB" = "LONG_BURST"
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[PERIPH_ID_2]
+reset_value = 0x0000003B
+
+[TARGx_FN_MOD_ISS_BM]
+count = 10
+
+[TARGx_FN_MOD2]
+address_offset = 0x3024
+count = 1
+first = 2
+skip = []
+
+[TARGx_FN_MOD_LB]
+address_offset = 0x302C
+count = 1
+first = 2
+
+[TARGx_FN_MOD]
+count = 10
+skip = []
+
+[INIx_FN_MOD2]
+count = 2
+skip = []
+
+[INIx_READ_QOS]
+count = 11
+
+[INIx_WRITE_QOS]
+count = 11
+
+[INIx_FN_MOD]
+count = 11

@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7s7xx of STMicroelectronics
+# (Apache-2.0), changed: see ramecc_h7.
+#
+# RAMECC1 of STM32H7Rx and STM32H7Sx (ECC_DIAG_D1 in SVD): ramecc_h7 with monitors numbered
+# from 0, counters of errors and a test of ECC. Monitors: 0 AXI SRAM1, 1 ITCM, 2 and 3 both
+# halves of DTCM, 4 AXI SRAM3. RAMECC2 has only one (ramecc_h7_h7rs_d2).
+#
+# What the counters are is not described, there is no register for them.
+#
+# By RM0477 Rev 10 (table 17), not measured.
+
+include = ["ramecc_h7"]
+ref = "RM0477 3.3.2, 3.6"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "ECC_DIAG_D1_"
+name = { M4FECR = "RAMECC_M4FECR" }
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "ECC_DIAG_D2_"
+
+[[original]]
+header = ["stm32h7[rs]*"]
+missing = ["M?CR.ECCSECEN", "M?CR.ECCDECEN", "M?CR.ECCDEBWCEN", "M?CR.ECCTEA"]
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[MxCR]
+first = 0
+ECCSECEN = { bits = { lsb = 6 }, description = "Count single errors" }
+ECCDECEN = { bits = { lsb = 7 }, description = "Count double errors" }
+ECCDEBWCEN = { bits = { lsb = 8 }, description = "Count double errors when only a part of word is written" }
+[MxCR.ECCTEA]
+bits = { lsb = 16, width = 2 }
+description = "Test of ECC, a part of the memory is not accessed"
+[MxCR.ECCTEA.values]
+OFF = { value = 0, description = "Normal mode, the same as 3" }
+NO_DATA = { value = 1, description = "Only the ECC code is read and written" }
+NO_ECC = { value = 2, description = "Only data are read and written" }
+
+[MxSR]
+first = 0
+
+[MxFAR]
+first = 0
+
+[MxFDRL]
+first = 0
+
+[MxFDRH]
+first = 0
+
+[MxFECR]
+first = 0

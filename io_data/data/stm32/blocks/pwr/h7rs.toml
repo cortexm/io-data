@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: names, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# PWR of STM32H7Rx and STM32H7Sx. It has the functions of pwr_h7_h72x with other registers: no
+# domains, only two voltage scales, and pulls of pins in Standby mode as in L4.
+#
+# Which settings of the supply can be combined is in table 44 of RM0477. The lower byte of CSR2
+# can be written only once after power on, a wrong combination locks it, too.
+#
+# By RM0477 Rev 10, not measured. Voltage levels are by DS14359 Rev 8 (table 33). CSR2.XSPICAP1
+# and XSPICAP2 (bits 11:10 and 13:12) are in the header and in SVD, but the manual has them
+# reserved, so our data don't have them.
+
+description = "Power control"
+ref = "RM0477 6.8"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "PWR_"
+extra = ["CR1.RLPSN", "CSR2.XSPICAP[12]", "PWR_PDR1"]
+access = { SR1 = "read-write", WKUPFR = "read-write", "CSR2.*" = "read-writeOnce" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+extra = ["CSR2.XSPICAP[12]", "PDR1"]
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x00
+reset_value = 0x00000001
+SVOS = { bits = { lsb = 0 }, description = "Voltage scale in Stop mode", values = { LOW = 0, HIGH = 1 } }
+PVDE = { bits = { lsb = 4 }, description = "Detector of supply voltage (PVD)" }
+PLS = { bits = { lsb = 5, width = 3 }, description = "Level of PVD", values = { MV1950 = 0, MV2100 = 1, MV2250 = 2, MV2400 = 3, MV2550 = 4, MV2700 = 5, MV2850 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+DBP = { bits = { lsb = 8 }, description = "Enable write access to backup domain" }
+FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode" }
+BOOSTE = { bits = { lsb = 11 }, description = "Booster of analog switches, for VDD below 2.7 V" }
+AVDREADY = { bits = { lsb = 12 }, description = "Analog voltage is ready for the booster, set by software" }
+AVDEN = { bits = { lsb = 13 }, description = "Detector of analog voltage (AVD)" }
+ALS = { bits = { lsb = 14, width = 2 }, description = "Level of AVD", values = { MV1700 = 0, MV2100 = 1, MV2500 = 2, MV2800 = 3 } }
+
+[SR1]
+description = "Status register 1"
+address_offset = 0x04
+access = "read-only"
+ACTVOS = { bits = { lsb = 0 }, description = "Used voltage scale", values = { LOW = 0, HIGH = 1 } }
+ACTVOSRDY = { bits = { lsb = 1 }, description = "Voltage is ready for ACTVOS" }
+PVDO = { bits = { lsb = 4 }, description = "Supply voltage is under level of PVD" }
+AVDO = { bits = { lsb = 13 }, description = "Analog voltage is under level of AVD" }
+
+[CSR1]
+description = "Backup regulator and monitoring"
+address_offset = 0x08
+BREN = { bits = { lsb = 0 }, description = "Backup regulator, keeps backup RAM on battery" }
+MONEN = { bits = { lsb = 4 }, description = "Monitoring of battery voltage and temperature" }
+BRRDY = { bits = { lsb = 16 }, access = "read-only", description = "Backup regulator is ready" }
+VBATL = { bits = { lsb = 20 }, access = "read-only", description = "Battery voltage is under low level" }
+VBATH = { bits = { lsb = 21 }, access = "read-only", description = "Battery voltage is over high level" }
+TEMPL = { bits = { lsb = 22 }, access = "read-only", description = "Temperature is under low level" }
+TEMPH = { bits = { lsb = 23 }, access = "read-only", description = "Temperature is over high level" }
+
+[CSR2]
+description = "Supply, reset only by power on"
+address_offset = 0x0C
+reset_value = 0x00000006
+BYPASS = { bits = { lsb = 0 }, description = "External supply of the core" }
+LDOEN = { bits = { lsb = 1 }, description = "LDO regulator" }
+SDEN = { bits = { lsb = 2 }, description = "SMPS step-down converter" }
+SMPSEXTHP = { bits = { lsb = 3 }, description = "SMPS supplies also external circuits" }
+SDHILEVEL = { bits = { lsb = 4 }, description = "Output voltage of SMPS for external circuits", values = { RESET = 0, MV1800 = 1 } }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor for charging of battery", values = { R5K = 0, R1K5 = 1 } }
+EN_XSPIM1 = { bits = { lsb = 14 }, description = "Pins of port 1 of XSPIM. Their supply must be stable before, otherwise they can be damaged" }
+EN_XSPIM2 = { bits = { lsb = 15 }, description = "Pins of port 2 of XSPIM, also for FMC. Their supply must be stable before, otherwise they can be damaged" }
+SDEXTRDY = { bits = { lsb = 16 }, access = "read-only", description = "External supply from SMPS is ready" }
+USB33DEN = { bits = { lsb = 24 }, description = "Detector of USB supply voltage, also for port M" }
+USBREGEN = { bits = { lsb = 25 }, description = "USB regulator" }
+USB33RDY = { bits = { lsb = 26 }, access = "read-only", description = "USB supply voltage is ready" }
+USBHSREGEN = { bits = { lsb = 27 }, description = "Regulator of the high speed USB PHY" }
+
+[CSR3]
+description = "Low power modes of the core"
+address_offset = 0x10
+PDDS = { bits = { lsb = 0 }, description = "Mode in deep sleep", values = { STOP = 0, STANDBY = 1 } }
+CSSF = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Clear flags STOPF and SBF" }
+STOPF = { bits = { lsb = 8 }, access = "read-only", description = "System was in Stop mode" }
+SBF = { bits = { lsb = 9 }, access = "read-only", description = "System was in Standby mode" }
+
+[CSR4]
+description = "Voltage scale in Run mode"
+address_offset = 0x14
+reset_value = 0x00000002
+VOS = { bits = { lsb = 0 }, values = { LOW = 0, HIGH = 1 } }
+VOSRDY = { bits = { lsb = 1 }, access = "read-only", description = "Voltage is ready for VOS" }
+
+[WKUPCR]
+description = "Wake up flags clear, by writing 1"
+address_offset = 0x20
+write_action = "oneToClear"
+WKUPC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Clear the flag of the pin" }
+
+[WKUPFR]
+description = "Wake up flags"
+address_offset = 0x24
+access = "read-only"
+WKUPF = { bits = { lsb = 0, count = 4, first = 1 } }
+
+[WKUPEPR]
+description = "Wake up pins"
+address_offset = 0x28
+WKUPEN = { bits = { lsb = 0, count = 4, first = 1 } }
+WKUPP = { bits = { lsb = 8, count = 4, first = 1 }, description = "Edge", values = { RISING = 0, FALLING = 1 } }
+WKUPPUPD = { bits = { lsb = 16, width = 2, count = 4, first = 1 }, values = { NONE = 0, UP = 1, DOWN = 2 } }
+
+[UCPDR]
+description = "USB Type-C, kept in Standby mode"
+address_offset = 0x2C
+reset_value = 0x00000002
+UCPD_DBDIS = { bits = { lsb = 0 }, description = "Disable pull-downs of a dead battery at CC1 and CC2" }
+UCPD_STBY = { bits = { lsb = 1 }, description = "Keep the state of UCPD in Standby mode, to be 0 when UCPD is used" }
+
+[APCR]
+description = "Pulls of pins in Standby mode"
+address_offset = 0x30
+reset_value = 0x00030000
+APC = { bits = { lsb = 0 }, description = "Use pulls by the other registers" }
+PN7_PUPD = { bits = { lsb = 16 }, description = "Pull of PN7, opposite to PN6" }
+PO5_PUPD = { bits = { lsb = 17 }, description = "Pull of PO5, opposite to PO4" }
+I3CPBx_PU = { bits = { lsb = 28, count = 4, first = 6 }, description = "Pull-up of the I3C pin of port B" }
+
+[PUCRN]
+description = "Pull-up of port N in Standby mode"
+address_offset = 0x34
+PUN1 = { bits = { lsb = 1 }, description = "Pull-up of PN1" }
+PUN6 = { bits = { lsb = 6 }, description = "Pull-up of PN6" }
+PUN12 = { bits = { lsb = 12 }, description = "Pull-up of PN12" }
+
+[PDCRN]
+description = "Pull-down of port N in Standby mode"
+address_offset = 0x38
+PDN0 = { bits = { lsb = 0 }, description = "Pull-down of PN0" }
+PDN1 = { bits = { lsb = 1 }, description = "Pull-down of PN1" }
+PDN2N5 = { bits = { lsb = 2 }, description = "Pull-down of PN2 to PN5" }
+PDN6 = { bits = { lsb = 6 }, description = "Pull-down of PN6" }
+PDN8N11 = { bits = { lsb = 8 }, description = "Pull-down of PN8 to PN11" }
+PDN12 = { bits = { lsb = 12 }, description = "Pull-down of PN12" }
+
+[PUCRO]
+description = "Pull-up of port O in Standby mode"
+address_offset = 0x3C
+PUO0 = { bits = { lsb = 0 }, description = "Pull-up of PO0" }
+PUO1 = { bits = { lsb = 1 }, description = "Pull-up of PO1" }
+PUO4 = { bits = { lsb = 4 }, description = "Pull-up of PO4" }
+
+[PDCRO]
+description = "Pull-down of port O in Standby mode"
+address_offset = 0x40
+PDO = { bits = { lsb = 0, count = 5 }, description = "Pull-down of the pin" }
+
+[PDCRP]
+description = "Pull-down of port P in Standby mode"
+address_offset = 0x44
+PDP0P3 = { bits = { lsb = 0 }, description = "Pull-down of PP0 to PP3" }
+PDP4P7 = { bits = { lsb = 4 }, description = "Pull-down of PP4 to PP7" }
+PDP8P11 = { bits = { lsb = 8 }, description = "Pull-down of PP8 to PP11" }
+PDP12P15 = { bits = { lsb = 12 }, description = "Pull-down of PP12 to PP15" }

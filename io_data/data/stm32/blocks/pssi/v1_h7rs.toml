@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS headers stm32l4q5xx and stm32h7s7xx
+# of STMicroelectronics (Apache-2.0), changed: see pssi_v1.
+#
+# PSSI of STM32H7Rx and STM32H7Sx: pssi_v1 which can also make the clock. There is no DCMI, DCMIPP
+# is another peripheral with own bits of RCC.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["pssi_v1"]
+ref = "RM0477 32.5"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "PSSI_"
+access = { "*" = "read-write" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+missing = ["DR.BYTE?"]
+extra = ["DR.DR"]
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[CR]
+CKSRC = { bits = { lsb = 29 }, description = "Clock", values = { EXTERNAL = { value = 0, description = "Pin PSSI_PDCK is an input" }, INTERNAL = { value = 1, description = "From RCC, pin PSSI_PDCK is an output" } } }

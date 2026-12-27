@@ -536,7 +536,9 @@ class TestData(unittest.TestCase):
                     self.assertEqual(
                         sum(size for _, size in flash.sectors), flash.size)
                     self.assertTrue(flash.program)
-                self.assertIn('FLASH_SIZE', chip.factory)
+                # H7R and H7S don't have it (RM0477 67)
+                if not chip.name.startswith(('STM32H7R', 'STM32H7S')):
+                    self.assertIn('FLASH_SIZE', chip.factory)
                 # small L0 have only USART2
                 self.assertTrue(
                     chip.dma_routes('USART1_TX')
@@ -546,7 +548,7 @@ class TestData(unittest.TestCase):
                     {name for name in chip.peripherals
                      if name in (
                          'DMA1', 'DMA2', 'BDMA', 'BDMA1', 'BDMA2', 'MDMA', 'GPDMA1',
-                         'GPDMA2', 'LPDMA1')})
+                         'GPDMA2', 'LPDMA1', 'HPDMA1')})
 
     def test_known_routes(self):
         """Some of the requests, checked by hand in the manuals"""
@@ -565,6 +567,11 @@ class TestData(unittest.TestCase):
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
                     for channel in range(8)]),
+                # RM0477 table 90, the LL driver has the ones of SAES exchanged
+                ('STM32H7S7', 'USART1_TX', [
+                    ('GPDMA1', channel, 74) for channel in range(16)]),
+                ('STM32H7S7', 'SAES_OUT', [
+                    ('GPDMA1', channel, 4) for channel in range(16)]),
                 # RM0517 table 128
                 ('STM32H5E5', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')

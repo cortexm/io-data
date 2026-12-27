@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476, STM32G474, STM32H7R and STM32H7S of STMicroelectronics
+# (Apache-2.0), changed: see adc_l4 and adc_g4.
+#
+# ADC1 and ADC2 of STM32H7Rx and STM32H7Sx: adc_g4 without gain compensation, data can go to
+# ADF1. Only ADC2 has the register OR (table 224, feature `vddcore`).
+#
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its table.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["adc_g4"]
+features = ["vddcore"]
+ref = "RM0477 27.7"
+GCOMP = false
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "ADC_"
+extra = ["CFGR.EXTSEL?", "ADC_OR"]
+name = { "CFGR.EXTSEL" = "EXTSEL0" }
+width = { "CFGR.EXTSEL" = 1 }
+access = { DR = "read-write", "JDR?" = "read-write" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+name = { "OFR?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"], "OFR?.OFFSET_*" = ["OFFSET1_*", "OFFSET2_*", "OFFSET3_*", "OFFSET4_*"] }
+
+[variants]
+# only in imported chips: h7rs is ADC2, h7rs_adc1 is ADC1
+h7rs = ["vddcore"]
+h7rs_adc1 = []
+
+[CFGR]
+ADFCFG = { bits = { lsb = 2 }, description = "Data go to ADF1, only when DMAEN is 0" }
+
+[CFGR2]
+GCOMP = false
+
+[OR]
+description = "Connection of channels"
+address_offset = 0xC8
+feature = "vddcore"
+OP0 = { bits = { lsb = 0 }, description = "Channel of VDDCORE" }

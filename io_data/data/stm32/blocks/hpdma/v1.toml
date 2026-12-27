@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: see gpdma_v1.
+#
+# HPDMA1 of STM32H7Rx and STM32H7Sx. It is gpdma_v1 with 64 bits of data and a master port of AXI
+# (port 0, port 1 is AHB), without TrustZone. Channels 0 to 11 have FIFO of 16 bytes, channels 12
+# to 15 have 64 bytes and 2D addressing (table 100). PFREQ works only in channel 15 (table 104).
+#
+# Requests of LPTIM by update must have BREQ = BLOCK (table 103).
+#
+# By RM0477 Rev 10, not measured.
+
+description = "DMA with linked lists and AXI port"
+include = ["gpdma_v1"]
+ref = "RM0477 13.8"
+
+SECCFGR = false
+SMISR = false
+
+# SVD has fields of 2D addressing only in channels 12 to 15
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "HPDMA_"
+missing = ["C*BR1.BRC", "C*BR1.*DEC", "C*LLR.UT3", "C*LLR.UB2"]
+access = { MISR = "read-write", "C*SR" = "read-write", "C*FCR" = "read-write" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[RCFGLOCKR]
+description = "Lock of PRIVCFGR until reset"
+
+[MISR]
+description = "Interrupts of channels"
+
+[CxSR]
+FIFOL = { bits = { width = 9 } }
+
+[CxTR1]
+SSEC = false
+DSEC = false
+DWX = { bits = { lsb = 28 }, description = "Swap words in each double-word of destination" }
+
+[CxTR1.SDW_LOG2.values]
+DOUBLE_WORD = { value = 3, description = "Only port 0" }
+
+[CxTR1.DDW_LOG2.values]
+DOUBLE_WORD = { value = 3, description = "Only port 0" }
+
+[CxTR2]
+REQSEL = { bits = { width = 5 } }
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channel 15, for output of JPEG" }
+TRIGSEL = { bits = { width = 6 } }

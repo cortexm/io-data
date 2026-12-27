@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F439 and STM32H7S of STMicroelectronics (Apache-2.0), changed: see
+# cryp_f4.
+#
+# CRYP of STM32H7Sx: cryp_f4 without DES and TDES, with a key shared by SAES and with a software
+# reset. FIFO registers are DINR and DOUTR in the manual, headers have the older names.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["cryp_f4"]
+description = "Cryptographic processor AES"
+ref = "RM0477 37.8"
+
+[[original]]
+svd = ["STM32H7S"]
+prefix = "CRYP_"
+access = { "*" = "read-write" }
+
+[original.name]
+"CR.ALGOMODE_3" = "ALGOMODE_1"
+"DIN" = "CRYP_DINR"
+"DIN.DATAIN" = "DIN"
+"DOUT" = "CRYP_DOUTR"
+"DOUT.DATAOUT" = "DOUT"
+"IV??R.IV" = "IVI"
+
+[[original]]
+header = ["stm32h7s*"]
+
+# fields have numbers of their registers there
+[original.name]
+"CSGCMCCM?R.CSGCMCCM" = ["CSGCMCCM0", "CSGCMCCM1", "CSGCMCCM2", "CSGCMCCM3", "CSGCMCCM4", "CSGCMCCM5", "CSGCMCCM6", "CSGCMCCM7"]
+"CSGCM?R.CSGCM" = ["CSGCM0", "CSGCM1", "CSGCM2", "CSGCM3", "CSGCM4", "CSGCM5", "CSGCM6", "CSGCM7"]
+
+[variants]
+# only in imported chips
+h7rs = ["gcm", "npblb"]
+
+[CR]
+KMOD = { bits = { lsb = 24, width = 2 }, description = "Where the key is from", values = { NORMAL = 0, SHARED = { value = 2, description = "By SAES" } } }
+IPRST = { bits = { lsb = 31 }, description = "Reset of registers and of the key, stays 1 until it is cleared" }
+
+[CR.ALGOMODE.values]
+TDES_ECB = false
+TDES_CBC = false
+DES_ECB = false
+DES_CBC = false
+
+[SR]
+KERF = { bits = { lsb = 6 }, description = "Error of the key: it can't be loaded, or it was written in a wrong order" }
+KEYVALID = { bits = { lsb = 7 }, description = "The whole key is loaded, CR.CRYPEN can be set" }
+
+[DIN]
+original = [{ ref = "RM0477 37.8.3", name = "DINR" }]
+
+[DOUT]
+original = [{ ref = "RM0477 37.8.4", name = "DOUTR" }]

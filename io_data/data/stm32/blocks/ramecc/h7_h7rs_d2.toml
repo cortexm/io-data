@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7s7xx of STMicroelectronics
+# (Apache-2.0), changed: see ramecc_h7.
+#
+# RAMECC2 of STM32H7Rx and STM32H7Sx (ECC_DIAG_D2 in SVD): ramecc_h7_h7rs with only one
+# monitor, number 1 for the backup SRAM. Monitor 0 is reserved.
+#
+# By RM0477 Rev 10 (table 17), not measured.
+
+include = ["ramecc_h7_h7rs"]
+description = "Monitoring of ECC errors in backup SRAM"
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[MxCR]
+address_offset = 0x40
+count = 1
+first = 1
+
+[MxSR]
+address_offset = 0x44
+count = 1
+first = 1
+
+[MxFAR]
+address_offset = 0x48
+count = 1
+first = 1
+
+[MxFDRL]
+address_offset = 0x4C
+count = 1
+first = 1
+
+[MxFDRH]
+address_offset = 0x50
+count = 1
+first = 1
+
+[MxFECR]
+address_offset = 0x54
+count = 1
+first = 1

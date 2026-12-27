@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4S9, STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: see gfxmmu_v1.
+#
+# GFXMMU of STM32H7Rx and STM32H7Sx: gfxmmu_v1 with AXI ports, without any cache. It can pack
+# pixels of 32 bits to 24 bits, the address translation can be off, and offsets of lines are in
+# blocks (12 or 16 bytes) and not in bytes.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["gfxmmu_v1"]
+ref = "RM0477 14.5"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "GFXMMU_"
+access = { SR = "read-write", FCR = "read-write" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[CR]
+BM192 = false
+AMEIE = { description = "Interrupt by AMEF" }
+BS = { bits = { lsb = 6 }, description = "Size of blocks", values = { BYTES16 = 0, BYTES12 = 1 } }
+ATE = { bits = { lsb = 15 }, description = "Addresses are translated by LUT" }
+BxPE = { bits = { lsb = 24, count = 4, step = 2 }, description = "Packing of buffer x, only with BS = BYTES12" }
+BxPM = { bits = { lsb = 25, count = 4, step = 2 }, description = "Which byte of a pixel in buffer x is removed", values = { MSB = 0, LSB = 1 } }
+
+[SR]
+AMEF = { description = "Error of the AXI master" }
+
+[DAR]
+description = "Alpha of pixels read from a packed buffer"
+address_offset = 0x14
+DA = { bits = { lsb = 0, width = 8 } }
+
+[LUTxH]
+LO = { bits = { lsb = 0, width = 18 }, description = "Offset of block 0 of the line in the buffer, number of blocks" }

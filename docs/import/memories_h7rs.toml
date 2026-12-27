@@ -1,0 +1,107 @@
+# Memories and values of the vendor of STM32H7R3, H7R7, H7S3 and H7S7, see memories.toml for the
+# format.
+#
+# Sizes are the ones after delivery. Option bytes move 64 or 128 KB from AXISRAM1 to ITCM and from
+# AXISRAM3 to DTCM (RM0477 2.4, tables 9 to 14). AXISRAM4 can be used only without ECC of RAM
+# (FLASH.OBW2SR.ECC_ON_SRAM). Masters are by table 2, ICACHE is only the cache of GPU2D. The tool
+# leaves out LTDC and GPU2D of MCUs without them.
+#
+# External memories (XSPI1 at 0x90000000, XSPI2 at 0x70000000, FMC) and virtual buffers of GFXMMU
+# (0x25000000) are not here. No register has the size of FLASH (RM0477 67).
+
+[[memories]]
+chips = ["STM32H7R3", "STM32H7R7", "STM32H7S3", "STM32H7S7"]
+base = "STM32H743"
+ref = "RM0477 2.1 (table 2), 2.3 (tables 6 and 7), 2.4, 5.3.4"
+calibration = "RM0477 tables 225 and 226"
+SRAM1 = false
+SRAM2 = false
+SRAM3 = false
+SRAM4 = false
+AXISRAM = false
+
+[memories.FLASH]
+size = { 8 = "64K" }
+banks = false
+sectors = [{ count = 8, size = "8K" }]
+program = [16]
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "SDMMC1", "ETH", "OTG_HS"]
+
+[memories.ITCM]
+dma = ["HPDMA1"]
+
+[memories.DTCM]
+size = "64K"
+dma = ["HPDMA1"]
+
+[memories.AXISRAM1]
+description = "SRAM on AXI, a part of it can be ITCM"
+base = 0x24000000
+size = "128K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "LTDC", "GPU2D", "GFXMMU", "DCMIPP", "SDMMC1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.AXISRAM2]
+description = "SRAM on AXI"
+base = 0x24020000
+size = "128K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "LTDC", "GPU2D", "GFXMMU", "DCMIPP", "SDMMC1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.AXISRAM3]
+description = "SRAM on AXI, a part of it can be DTCM"
+base = 0x24040000
+size = "128K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "LTDC", "GPU2D", "GFXMMU", "DCMIPP", "SDMMC1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.AXISRAM4]
+description = "SRAM on AXI, only when ECC of RAM is off"
+base = 0x24060000
+size = "72K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "LTDC", "GPU2D", "GFXMMU", "DCMIPP", "SDMMC1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.AHBSRAM1]
+description = "SRAM on AHB"
+base = 0x30000000
+size = "16K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.AHBSRAM2]
+description = "SRAM on AHB"
+base = 0x30004000
+size = "16K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC2", "ETH", "OTG_HS"]
+
+[memories.BKPSRAM]
+dma = ["HPDMA1", "GPDMA1", "SDMMC2"]
+
+[memories.FDCANRAM]
+size = "2K"
+dma = ["HPDMA1", "GPDMA1"]
+ref = "RM0477 table 7, 60.3.6"
+
+[memories.SYSTEM]
+size = "128K"
+banks = false
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "SDMMC1", "ETH", "OTG_HS"]
+
+[memories.OTP]
+description = "Written only once, 16 blocks which can be locked, masters are not verified"
+base = 0x08FFF000
+size = "1K"
+access = "r"
+dma = ["HPDMA1", "GPDMA1", "DMA2D", "SDMMC1", "ETH", "OTG_HS"]
+sectors = [{ count = 16, size = 64 }]
+program = [2, 4]
+
+[memories.factory]
+FLASH_SIZE = false
+UID = { address = 0x08FFF800, ref = "RM0477 67.1" }
+PACKAGE = { address = 0x08FFF80C, size = 4, description = "Code of the package", ref = "RM0477 67.2" }
+VREFINT_CAL = { address = 0x08FFF810 }
+TS_CAL1 = { address = 0x08FFF814 }
+TS_CAL2 = { address = 0x08FFF818 }

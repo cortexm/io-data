@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: names, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# SBS of STM32H7Rx and STM32H7Sx. It is sbs_h5 without TrustZone and with functions which are in
+# SYSCFG of other H7: ports of EXTI and errors connected to break of timers. Compensation cells
+# are for pins of VDD and for both ports of XSPIM.
+#
+# Reset value 0x88 of BKLOCKR is in its description and in SVD, but it is the one of CCSWVALR
+# and it would mean that two errors are always connected, so it is `unverified`.
+#
+# By RM0477 Rev 10, not measured.
+
+description = "Boot, isolation of its stages, debug and system configuration"
+ref = "RM0477 8.5"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "SBS_"
+extra = ["PMCR.FMPLUS_PB[6-9]"]
+reset_value = { PMCR = 0 }
+
+# many registers are read-write there, and fields which are read-write are read-only
+[original.access]
+"*" = "read-write"
+"CCCSR.XSPI2_COMP_*" = "read-only"
+"EXTICR?.EXTI*" = "read-only"
+
+[original.name]
+"PMCR.AXISRAM_WS" = "AXIRAM_WS"
+"CC*R.XSPI*" = "OCTO*"
+"EXTICR1" = "SBS_EXTICR0"
+"EXTICR2" = "SBS_EXTICR1"
+"EXTICR3" = "SBS_EXTICR2"
+"EXTICR4" = "SBS_EXTICR3"
+"EXTICR?.EXTI*" = "PC_EXTI*"
+
+[[original]]
+header = ["stm32h7[rs]*"]
+name = { "EXTICR?.EXTI*" = "PC_EXTI*" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[BOOTSR]
+description = "Address of the vector table used after reset"
+address_offset = 0x000
+access = "read-only"
+INITVTOR = { bits = { lsb = 0, width = 32 } }
+
+[HDPLCR]
+description = "Next level of temporal isolation"
+address_offset = 0x010
+reset_value = 0x000000B4
+INCR_HDPL = { bits = { lsb = 0, width = 8 }, description = "Level is increased by one, then the value is again NONE", values = { INCREMENT = 0x6A, NONE = 0xB4 } }
+
+# depends on what was booted
+[HDPLSR]
+description = "Level of temporal isolation"
+address_offset = 0x014
+reset_mask = 0xFFFFFF00
+access = "read-only"
+HDPL = { bits = { lsb = 0, width = 8 }, description = "All other values are HDPL3", values = { HDPL1 = 0x51, HDPL3 = 0x6F, HDPL2 = 0x8A, HDPL0 = 0xB4 } }
+
+[DBGCR]
+description = "Opening of debug"
+address_offset = 0x020
+AP_UNLOCK = { bits = { lsb = 0, width = 8 }, description = "Access port, all other values are closed", values = { OPEN = 0xB4 } }
+DBG_UNLOCK = { bits = { lsb = 8, width = 8 }, description = "Debug from the level DBG_AUTH_HDPL, all other values are closed", values = { OPEN = 0xB4 } }
+DBG_AUTH_HDPL = { bits = { lsb = 16, width = 8 }, description = "Level where the debug opens", values = { HDPL1 = 0x51, HDPL3 = 0x6F, HDPL2 = 0x8A } }
+
+[DBGLOCKR]
+description = "Lock of DBGCR. Reset only by a debug reset"
+address_offset = 0x024
+reset_value = 0x000000B4
+DBGCFG_LOCK = { bits = { lsb = 0, width = 8 }, description = "All values except of UNLOCKED lock it, then it is read as 0x6A", values = { UNLOCKED = 0xB4, LOCKED = 0xC3 } }
+
+[RSSCMDR]
+description = "Command for services of ST in the system memory"
+address_offset = 0x034
+RSSCMD = { bits = { lsb = 0, width = 16 }, description = "Done after the next reset" }
+
+[PMCR]
+description = "Analog switches, Ethernet and AXI SRAM4"
+address_offset = 0x100
+reset_value = 0x10000000
+BOOSTEN = { bits = { lsb = 8 }, description = "Booster of analog switches, when both VDDA and VDD are below 2.7 V" }
+BOOSTVDDSEL = { bits = { lsb = 9 }, description = "Supply of analog switches without the booster", values = { VDDA = 0, VDD = 1 } }
+ETH_PHYSEL = { bits = { lsb = 21, width = 3 }, peripheral = "ETH", description = "Interface to PHY of Ethernet", values = { MII = 0, RMII = 4 } }
+AXISRAM_WS = { bits = { lsb = 28 }, description = "One wait state of AXI SRAM4, when it isn't used by ECC" }
+
+[FPUIMR]
+description = "Interrupts of FPU"
+address_offset = 0x104
+reset_value = 0x0000001F
+FPU_IE = { bits = { lsb = 0, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+[MESR]
+description = "Status of memory erase"
+address_offset = 0x108
+access = "read-only"
+MEF = { bits = { lsb = 0 }, description = "Backup RAM and RAM of PKA were erased after power on or tamper" }
+
+# the manual has flags *_RDY as writable
+[CCCSR]
+description = "Compensation cells of pins, they need CSI"
+address_offset = 0x110
+COMP_EN = { bits = { lsb = 0 }, description = "Enable the cell of VDD" }
+COMP_CODESEL = { bits = { lsb = 1 }, description = "Code for pins of VDD", values = { CELL = { value = 0, description = "CCVALR" }, REGISTER = { value = 1, description = "CCSWVALR" } } }
+XSPI1_COMP_EN = { bits = { lsb = 2 }, description = "Enable the cell of port 1 of XSPIM" }
+XSPI1_COMP_CODESEL = { bits = { lsb = 3 }, description = "Code for port 1 of XSPIM", values = { CELL = 0, REGISTER = 1 } }
+XSPI2_COMP_EN = { bits = { lsb = 4 }, description = "Enable the cell of port 2 of XSPIM" }
+XSPI2_COMP_CODESEL = { bits = { lsb = 5 }, description = "Code for port 2 of XSPIM", values = { CELL = 0, REGISTER = 1 } }
+COMP_RDY = { bits = { lsb = 8 }, access = "read-only", description = "Code of the cell of VDD is ready" }
+XSPI1_COMP_RDY = { bits = { lsb = 9 }, access = "read-only", description = "Code of the cell of port 1 of XSPIM is ready" }
+XSPI2_COMP_RDY = { bits = { lsb = 10 }, access = "read-only", description = "Code of the cell of port 2 of XSPIM is ready" }
+IOHSLV = { bits = { lsb = 16 }, description = "High speed of pins with VDD below 2.7 V, only with the option VDDIO_HSLV" }
+XSPI1_IOHSLV = { bits = { lsb = 17 }, description = "High speed of port 1 of XSPIM below 2.7 V, only with the option XSPI1_HSLV" }
+XSPI2_IOHSLV = { bits = { lsb = 18 }, description = "High speed of port 2 of XSPIM below 2.7 V, only with the option XSPI2_HSLV" }
+
+[CCVALR]
+description = "Codes measured by compensation cells"
+address_offset = 0x114
+reset_value = 0x00000088
+access = "read-only"
+NSRC = { bits = { lsb = 0, width = 4 }, description = "NMOS, VDD" }
+PSRC = { bits = { lsb = 4, width = 4 }, description = "PMOS, VDD" }
+XSPI1_NSRC = { bits = { lsb = 8, width = 4 }, description = "NMOS, port 1 of XSPIM" }
+XSPI1_PSRC = { bits = { lsb = 12, width = 4 }, description = "PMOS, port 1 of XSPIM" }
+XSPI2_NSRC = { bits = { lsb = 16, width = 4 }, description = "NMOS, port 2 of XSPIM" }
+XSPI2_PSRC = { bits = { lsb = 20, width = 4 }, description = "PMOS, port 2 of XSPIM" }
+
+[CCSWVALR]
+description = "Codes for pins from software, used with CCCSR.*CODESEL"
+address_offset = 0x118
+reset_value = 0x00000088
+SW_NSRC = { bits = { lsb = 0, width = 4 }, description = "NMOS, VDD" }
+SW_PSRC = { bits = { lsb = 4, width = 4 }, description = "PMOS, VDD" }
+XSPI1_SW_NSRC = { bits = { lsb = 8, width = 4 }, description = "NMOS, port 1 of XSPIM" }
+XSPI1_SW_PSRC = { bits = { lsb = 12, width = 4 }, description = "PMOS, port 1 of XSPIM" }
+XSPI2_SW_NSRC = { bits = { lsb = 16, width = 4 }, description = "NMOS, port 2 of XSPIM" }
+XSPI2_SW_PSRC = { bits = { lsb = 20, width = 4 }, description = "PMOS, port 2 of XSPIM" }
+
+[BKLOCKR]
+description = "Errors connected to break of timers, only reset disconnects them"
+address_offset = 0x120
+reset_value = 0x00000088
+unverified = true
+write_action = "oneToSet"
+PVD_BL = { bits = { lsb = 2 }, description = "PVD, its configuration in PWR is locked" }
+FLASHECC_BL = { bits = { lsb = 3 }, description = "Error of two bits in ECC of flash" }
+CM7LCKUP_BL = { bits = { lsb = 6 }, description = "Lockup of the core" }
+BKRAMECC_BL = { bits = { lsb = 7 }, description = "Error of two bits in ECC of backup RAM" }
+DTCMECC_BL = { bits = { lsb = 13 }, description = "Error of two bits in ECC of DTCM" }
+ITCMECC_BL = { bits = { lsb = 14 }, description = "Error of two bits in ECC of ITCM" }
+ARAM3ECC_BL = { bits = { lsb = 21 }, description = "Error of two bits in ECC of AXI SRAM3" }
+ARAM1ECC_BL = { bits = { lsb = 23 }, description = "Error of two bits in ECC of AXI SRAM1" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x130
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PM = 12, PN = 13, PO = 14, PP = 15 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x134
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PM = 12, PN = 13, PO = 14, PP = 15 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x138
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PM = 12, PN = 13, PO = 14, PP = 15 } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x13C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6, PH = 7, PM = 12, PN = 13, PO = 14, PP = 15 } }

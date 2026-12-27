@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# DCMIPP of STM32H7Rx and STM32H7Sx: parallel interface and only one pipe (0), which writes data
+# as they were received. Registers P0C* are copies of P0* which are used by the current frame.
+# STM32N6 has more pipes and CSI-2.
+#
+# By RM0477 Rev 10, not measured.
+
+description = "Camera interface with pixel pipeline"
+features = []
+ref = "RM0477 31.10"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "DCMIPP_"
+extra = ["IPC1R2.SVCMAPPING"]
+access = { "*" = "read-write" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+extra = ["P0SR.LSTLINE"]
+name = { "IPGR8.IPPID" = "IPID", "P0*AR?.M0A" = "MOA" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[IPGR1]
+description = "AXI master, only when it is locked by IPGR2"
+address_offset = 0x000
+reset_value = 0x00000002
+MEMORYPAGE = { bits = { lsb = 0, width = 3 }, description = "Page of memory", values = { BYTES64 = 0, BYTES128 = 1, BYTES256 = 2, BYTES512 = 3, BYTES1024 = 4, BYTES2048 = 5, BYTES4096 = 6, BYTES8192 = 7 } }
+QOS_MODE = { bits = { lsb = 24 }, description = "Quality of service" }
+
+[IPGR2]
+description = "Lock of the AXI master for a change of its settings"
+address_offset = 0x004
+PSTART = { bits = { lsb = 0 }, description = "Lock, IPGR3.IDLE says when it is done" }
+
+[IPGR3]
+description = "Status of the AXI master"
+address_offset = 0x008
+reset_value = 0x00000001
+access = "read-only"
+IDLE = { bits = { lsb = 0 }, description = "It is locked, settings can be changed" }
+
+[IPGR8]
+description = "Identification of the AXI master"
+address_offset = 0x01C
+reset_value = 0xAA040314
+access = "read-only"
+DID = { bits = { lsb = 0, width = 6 }, description = "Division" }
+REVID = { bits = { lsb = 8, width = 5 }, description = "Revision" }
+ARCHIID = { bits = { lsb = 16, width = 5 }, description = "Architecture" }
+IPPID = { bits = { lsb = 24, width = 8 }, description = "Type" }
+
+[IPC1R1]
+description = "Client 1 of the AXI master, transactions"
+address_offset = 0x020
+reset_value = 0x00000003
+TRAFFIC = { bits = { lsb = 0, width = 3 }, description = "Length of a burst", values = { BYTES8 = 0, BYTES16 = 1, BYTES32 = 2, BYTES64 = 3, BYTES128 = 4 } }
+OTR = { bits = { lsb = 8, width = 2 }, description = "The highest number of transactions at once - 1, 0 is only by the size of FIFO" }
+
+[IPC1R2]
+description = "Client 1 of the AXI master, arbitration"
+address_offset = 0x024
+reset_value = 0x00010000
+WLRU = { bits = { lsb = 16, width = 4 }, description = "Weight - 1" }
+
+[IPC1R3]
+description = "Client 1 of the AXI master, its part of FIFO in words of 64 bits"
+address_offset = 0x028
+reset_value = 0x001F0000
+DPREGSTART = { bits = { lsb = 0, width = 5 }, description = "The first word" }
+DPREGEND = { bits = { lsb = 16, width = 5 }, description = "The last word" }
+
+[PRCR]
+description = "Parallel interface"
+address_offset = 0x104
+ESS = { bits = { lsb = 4 }, description = "Synchronization", values = { HARDWARE = { value = 0, description = "Pins HSYNC and VSYNC" }, EMBEDDED = { value = 1, description = "Codes in data, only with 8 bits" } } }
+PCKPOL = { bits = { lsb = 5 }, description = "Edge of the pixel clock", values = { FALLING = 0, RISING = 1 } }
+HSPOL = { bits = { lsb = 6 }, description = "Level of HSYNC without data", values = { LOW = 0, HIGH = 1 } }
+VSPOL = { bits = { lsb = 7 }, description = "Level of VSYNC without data", values = { LOW = 0, HIGH = 1 } }
+EDM = { bits = { lsb = 10, width = 3 }, description = "Width of data", values = { BIT8 = 0, BIT10 = 1, BIT12 = 2, BIT14 = 3, BIT16 = 4 } }
+ENABLE = { bits = { lsb = 14 }, description = "Enable, after all other settings" }
+FORMAT = { bits = { lsb = 16, width = 8 }, description = "Format of pixels, data of other values are only passed", values = { YUV422 = 0x1E, RGB565 = 0x22, RGB888 = 0x24, RAW8 = 0x2A, RAW10 = 0x2B, RAW12 = 0x2C, RAW14 = 0x2D, MONO8 = 0x4A, MONO10 = 0x4B, MONO12 = 0x4C, MONO14 = 0x4D, BYTES = 0x5A } }
+SWAPCYCLES = { bits = { lsb = 25 }, description = "Swap both cycles of a pixel received in two of them" }
+SWAPBITS = { bits = { lsb = 26 }, description = "Reverse bits in each component" }
+
+[PRESCR]
+description = "Codes of embedded synchronization, sent after 0xFF, 0x00, 0x00"
+address_offset = 0x108
+FSC = { bits = { lsb = 0, width = 8 }, description = "Start of frame, 0xFF is none: it is the first LSC after FEC" }
+LSC = { bits = { lsb = 8, width = 8 }, description = "Start of line" }
+LEC = { bits = { lsb = 16, width = 8 }, description = "End of line" }
+FEC = { bits = { lsb = 24, width = 8 }, description = "End of frame, 0xFF are all codes which aren't used" }
+
+[PRESUR]
+description = "Bits of codes in PRESCR which are compared"
+address_offset = 0x10C
+FSU = { bits = { lsb = 0, width = 8 }, description = "Start of frame" }
+LSU = { bits = { lsb = 8, width = 8 }, description = "Start of line" }
+LEU = { bits = { lsb = 16, width = 8 }, description = "End of line" }
+FEU = { bits = { lsb = 24, width = 8 }, description = "End of frame" }
+
+[PRIER]
+description = "Interrupts of the parallel interface"
+address_offset = 0x1F4
+ERRIE = { bits = { lsb = 6 }, description = "Interrupt by ERRF" }
+
+[PRSR]
+description = "Status of the parallel interface"
+address_offset = 0x1F8
+reset_value = 0x00030000
+access = "read-only"
+ERRF = { bits = { lsb = 6 }, description = "Wrong order of synchronization codes" }
+HSYNC = { bits = { lsb = 16 }, description = "Between two lines" }
+VSYNC = { bits = { lsb = 17 }, description = "Between two frames" }
+
+[PRFCR]
+description = "Clear flags of PRSR, by writing 1"
+address_offset = 0x1FC
+access = "write-only"
+CERRF = { bits = { lsb = 6 } }
+
+[CMCR]
+description = "Control of all pipes"
+address_offset = 0x204
+access = "write-only"
+CFC = { bits = { lsb = 4 }, description = "Clear the counter of frames" }
+
+[CMFRCR]
+description = "Counter of frames"
+address_offset = 0x208
+access = "read-only"
+FRMCNT = { bits = { lsb = 0, width = 32 } }
+
+[CMIER]
+description = "Interrupts of the whole peripheral, by flags of CMSR2"
+address_offset = 0x3F0
+ATXERRIE = { bits = { lsb = 5 } }
+PRERRIE = { bits = { lsb = 6 } }
+P0LINEIE = { bits = { lsb = 8 } }
+P0FRAMEIE = { bits = { lsb = 9 } }
+P0VSYNCIE = { bits = { lsb = 10 } }
+P0LIMITIE = { bits = { lsb = 14 } }
+P0OVRIE = { bits = { lsb = 15 } }
+
+[CMSR1]
+description = "Status of the whole peripheral"
+address_offset = 0x3F4
+reset_value = 0x00000003
+access = "read-only"
+PRHSYNC = { bits = { lsb = 0 }, description = "As PRSR.HSYNC" }
+PRVSYNC = { bits = { lsb = 1 }, description = "As PRSR.VSYNC" }
+P0CPTACT = { bits = { lsb = 15 }, description = "Pipe 0 is receiving a frame" }
+
+[CMSR2]
+description = "Flags of the whole peripheral"
+address_offset = 0x3F8
+access = "read-only"
+ATXERRF = { bits = { lsb = 5 }, description = "Error of an AXI transfer" }
+PRERRF = { bits = { lsb = 6 }, description = "As PRSR.ERRF" }
+P0LINEF = { bits = { lsb = 8 }, description = "As P0SR.LINEF" }
+P0FRAMEF = { bits = { lsb = 9 }, description = "As P0SR.FRAMEF" }
+P0VSYNCF = { bits = { lsb = 10 }, description = "As P0SR.VSYNCF" }
+P0LIMITF = { bits = { lsb = 14 }, description = "As P0SR.LIMITF" }
+P0OVRF = { bits = { lsb = 15 }, description = "As P0SR.OVRF" }
+
+[CMFCR]
+description = "Clear flags of CMSR2, by writing 1"
+address_offset = 0x3FC
+access = "write-only"
+CATXERRF = { bits = { lsb = 5 } }
+CPRERRF = { bits = { lsb = 6 } }
+CP0LINEF = { bits = { lsb = 8 } }
+CP0FRAMEF = { bits = { lsb = 9 } }
+CP0VSYNCF = { bits = { lsb = 10 } }
+CP0LIMITF = { bits = { lsb = 14 } }
+CP0OVRF = { bits = { lsb = 15 } }
+
+[P0FSCR]
+description = "Pipe 0, enable"
+address_offset = 0x404
+PIPEN = { bits = { lsb = 31 }, description = "Enable, the capture starts by P0FCTCR.CPTREQ" }
+
+[P0FCTCR]
+description = "Pipe 0, capture"
+address_offset = 0x500
+FRATE = { bits = { lsb = 0, width = 2 }, description = "Which frames are captured, only with CPTMODE = CONTINUOUS", values = { ALL = 0, EVERY_2ND = 1, EVERY_4TH = 2, EVERY_8TH = 3 } }
+CPTMODE = { bits = { lsb = 2 }, description = "Mode", values = { CONTINUOUS = { value = 0, description = "Until CPTREQ is cleared" }, SNAPSHOT = { value = 1, description = "Only one frame" } } }
+CPTREQ = { bits = { lsb = 3 }, description = "Capture from the next frame, cleared by its start in SNAPSHOT" }
+
+[P0SCSTR]
+description = "Pipe 0, start of the window"
+address_offset = 0x504
+HSTART = { bits = { lsb = 0, width = 12 }, description = "Words of 32 bits" }
+VSTART = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+[P0SCSZR]
+description = "Pipe 0, size of the window"
+address_offset = 0x508
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Words of 32 bits, 0 is the whole line" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines, 0 are all of them" }
+POSNEG = { bits = { lsb = 30 }, description = "Which data are captured", values = { INSIDE = 0, OUTSIDE = 1 } }
+ENABLE = { bits = { lsb = 31 }, description = "Window is used, must be 0 for JPEG" }
+
+[P0DCCNTR]
+description = "Pipe 0, received data"
+address_offset = 0x5B0
+access = "read-only"
+CNT = { bits = { lsb = 0, width = 26 }, description = "Number of bytes in the frame, it stops at the highest value" }
+
+[P0DCLMTR]
+description = "Pipe 0, limit of data in a frame"
+address_offset = 0x5B4
+reset_value = 0x00FFFFFF
+LIMIT = { bits = { lsb = 0, width = 24 }, description = "Number of words of 32 bits" }
+ENABLE = { bits = { lsb = 31 }, description = "Limit is used" }
+
+[P0PPCR]
+description = "Pipe 0, packing of pixels"
+address_offset = 0x5C0
+PAD = { bits = { lsb = 5 }, description = "Alignment of pixels with 10, 12 or 14 bits", values = { LSB = 0, MSB = 1 } }
+BSM = { bits = { lsb = 7, width = 2 }, description = "Which data are captured", values = { ALL = 0, ONE_OF_2 = 1, BYTE_OF_4 = { value = 2, description = "Only with EDM = BIT8" }, TWO_BYTES_OF_4 = { value = 3, description = "Only with EDM = BIT8" } } }
+OEBS = { bits = { lsb = 9 }, description = "Which data of BSM are captured", values = { FIRST = 0, SECOND = 1 } }
+LSM = { bits = { lsb = 10 }, description = "Which lines are captured", values = { ALL = 0, ONE_OF_2 = 1 } }
+OELS = { bits = { lsb = 11 }, description = "Which line of LSM is captured", values = { FIRST = 0, SECOND = 1 } }
+LINEMULT = { bits = { lsb = 13, width = 3 }, description = "Lines for LINEF", values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+DBM = { bits = { lsb = 16 }, description = "Frames are written to P0PPM0AR1 and P0PPM0AR2 by turns" }
+
+[P0PPM0AR1]
+description = "Pipe 0, address of the frame"
+address_offset = 0x5C4
+M0A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P0PPM0AR2]
+description = "Pipe 0, address of the second frame with DBM"
+address_offset = 0x5C8
+M0A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P0IER]
+description = "Pipe 0, interrupts by flags of P0SR"
+address_offset = 0x5F4
+LINEIE = { bits = { lsb = 0 } }
+FRAMEIE = { bits = { lsb = 1 } }
+VSYNCIE = { bits = { lsb = 2 } }
+LIMITIE = { bits = { lsb = 6 } }
+OVRIE = { bits = { lsb = 7 } }
+
+[P0SR]
+description = "Pipe 0, status"
+address_offset = 0x5F8
+access = "read-only"
+LINEF = { bits = { lsb = 0 }, description = "Lines by P0PPCR.LINEMULT were received" }
+FRAMEF = { bits = { lsb = 1 }, description = "Frame was received" }
+VSYNCF = { bits = { lsb = 2 }, description = "VSYNC" }
+LIMITF = { bits = { lsb = 6 }, description = "Limit of P0DCLMTR was reached" }
+OVRF = { bits = { lsb = 7 }, description = "Overrun" }
+CPTACT = { bits = { lsb = 23 }, description = "Capture is running" }
+
+[P0FCR]
+description = "Pipe 0, clear flags of P0SR, by writing 1"
+address_offset = 0x5FC
+access = "write-only"
+CLINEF = { bits = { lsb = 0 } }
+CFRAMEF = { bits = { lsb = 1 } }
+CVSYNCF = { bits = { lsb = 2 } }
+CLIMITF = { bits = { lsb = 6 } }
+COVRF = { bits = { lsb = 7 } }
+
+[P0CFCTCR]
+description = "Pipe 0, P0FCTCR of the current frame"
+address_offset = 0x700
+access = "read-only"
+FRATE = { bits = { lsb = 0, width = 2 }, values = { ALL = 0, EVERY_2ND = 1, EVERY_4TH = 2, EVERY_8TH = 3 } }
+CPTMODE = { bits = { lsb = 2 }, values = { CONTINUOUS = 0, SNAPSHOT = 1 } }
+CPTREQ = { bits = { lsb = 3 } }
+
+[P0CSCSTR]
+description = "Pipe 0, P0SCSTR of the current frame"
+address_offset = 0x704
+access = "read-only"
+HSTART = { bits = { lsb = 0, width = 12 } }
+VSTART = { bits = { lsb = 16, width = 12 } }
+
+[P0CSCSZR]
+description = "Pipe 0, P0SCSZR of the current frame"
+address_offset = 0x708
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }
+POSNEG = { bits = { lsb = 30 }, values = { INSIDE = 0, OUTSIDE = 1 } }
+ENABLE = { bits = { lsb = 31 } }
+
+[P0CPPCR]
+description = "Pipe 0, P0PPCR of the current frame"
+address_offset = 0x7C0
+access = "read-only"
+PAD = { bits = { lsb = 5 }, values = { LSB = 0, MSB = 1 } }
+BSM = { bits = { lsb = 7, width = 2 }, values = { ALL = 0, ONE_OF_2 = 1, BYTE_OF_4 = 2, TWO_BYTES_OF_4 = 3 } }
+OEBS = { bits = { lsb = 9 }, values = { FIRST = 0, SECOND = 1 } }
+LSM = { bits = { lsb = 10 }, values = { ALL = 0, ONE_OF_2 = 1 } }
+OELS = { bits = { lsb = 11 }, values = { FIRST = 0, SECOND = 1 } }
+LINEMULT = { bits = { lsb = 13, width = 3 }, values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+DBM = { bits = { lsb = 16 } }
+
+[P0CPPM0AR1]
+description = "Pipe 0, P0PPM0AR1 of the current frame"
+address_offset = 0x7C4
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[P0CPPM0AR2]
+description = "Pipe 0, P0PPM0AR2 of the current frame"
+address_offset = 0x7C8
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }

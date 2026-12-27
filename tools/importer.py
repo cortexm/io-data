@@ -211,7 +211,8 @@ _CORE_PERIPHERALS = {'FPU'}
 _XMLNS = '{http://dummy.com}'
 # names of peripherals in STM32_open_pin_data which differ from headers
 _PIN_NAMES = {'HDMI_CEC': 'CEC', 'SPDIFRX1': 'SPDIFRX', 'HRTIM': 'HRTIM1'}
-_PORT = re.compile(r'P([A-K])\d')
+# H7R and H7S have also ports M to P, N6 has N to Q
+_PORT = re.compile(r'P([A-Q])\d')
 # macro of a header with all instances of SPI which have I2S, up to its last line
 _WITH_I2S = re.compile(
     r'#define IS_I2S_ALL_INSTANCE\(\w+\)((?:.*\\\r?\n)*.*)')

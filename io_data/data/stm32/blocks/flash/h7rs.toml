@@ -1,0 +1,351 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: names, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# FLASH of STM32H7Rx and STM32H7Sx: one bank of 8 sectors of 8 KB, 128 bits are programmed at
+# once. It is another generation than flash_h7: interrupts have own registers, options are
+# written directly to registers *RP (without a start bit) and there are keys in option bytes.
+#
+# Options are pairs of registers: *SR is the used value, *SRP the new one. All of them are
+# loaded from the memory, so they have no reset value here.
+#
+# By RM0477 Rev 10, not measured. Its register map (table 40) is partly unreadable and it has
+# narrower fields (SSN and CRC_SECT with 2 bits), our data have the ones of descriptions.
+
+description = "Flash memory interface"
+ref = "RM0477 5.9"
+
+# nearly all registers are read-write there, FCR and RCHECKF are not in the manual
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "FLASH_"
+extra = ["FLASH_FCR", "SR.RCHECKF"]
+width = { "CR.SSN" = 2, "CRCCR.CRC_SECT" = 2 }
+access = { "*" = "read-write", "ROTSRP.IROT_SELECT" = "read-only" }
+name = { "OBW1SR*.XSPI*_HSLV" = "OCTO*_HSLV" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+name = { "OBW1SR*.BOR_LEV" = "BOR_LEVEL", "OBW1SR*.IWDG_FZ_SDBY" = "IWDG_FZ_STBY", "CRC?ADDR.CRC_*_ADDR" = "CRC_*_ADDRESS" }
+bits = { "HDPSR*.HDP_AREA_*" = { width = 8 } }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[ACR]
+description = "Access control"
+address_offset = 0x000
+reset_value = 0x00000013
+LATENCY = { bits = { lsb = 0, width = 4 }, description = "Number of wait states, by the AXI clock and voltage scale" }
+WRHIGHFREQ = { bits = { lsb = 4, width = 2 }, description = "Delay of programming, by the AXI clock and voltage scale" }
+
+[KEYR]
+description = "Unlocks CR: 0x45670123, 0xCDEF89AB"
+address_offset = 0x004
+access = "write-only"
+CUKEY = { bits = { lsb = 0, width = 32 } }
+
+[CR]
+description = "Control"
+address_offset = 0x010
+reset_value = 0x00000001
+LOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "CR and IER are locked, unlocked by KEYR" }
+PG = { bits = { lsb = 1 }, description = "Programming" }
+SER = { bits = { lsb = 2 }, description = "Sector erase" }
+BER = { bits = { lsb = 3 }, description = "Bank erase, stronger than SER" }
+FW = { bits = { lsb = 4 }, description = "Program also incomplete flash word, other bits are 1" }
+START = { bits = { lsb = 5 }, description = "Start erase" }
+SSN = { bits = { lsb = 6, width = 3 }, description = "Sector to erase" }
+PG_OTP = { bits = { lsb = 16 }, description = "Programming of OTP" }
+CRC_EN = { bits = { lsb = 17 }, description = "CRC calculation, clearing resets the result" }
+ALL_BANKS = { bits = { lsb = 24 }, description = "Erase all sectors, only with BER" }
+
+[SR]
+description = "Status"
+address_offset = 0x014
+access = "read-only"
+BUSY = { bits = { lsb = 0 }, description = "Programming, erase or change of options is running" }
+WBNE = { bits = { lsb = 1 }, description = "Write buffer waits for the rest of flash word" }
+QW = { bits = { lsb = 2 }, description = "Operation waits in the queue" }
+CRC_BUSY = { bits = { lsb = 3 }, description = "CRC calculation is running" }
+IS_PROGRAM = { bits = { lsb = 4 }, description = "Running operation is programming" }
+IS_ERASE = { bits = { lsb = 5 }, description = "Running operation is erase" }
+IS_OPTCHANGE = { bits = { lsb = 6 }, description = "Running operation is a change of options" }
+
+[IER]
+description = "Interrupt enable, locked by CR.LOCK"
+address_offset = 0x020
+EOPIE = { bits = { lsb = 16 } }
+WRPERRIE = { bits = { lsb = 17 } }
+PGSERRIE = { bits = { lsb = 18 } }
+STRBERRIE = { bits = { lsb = 19 } }
+OBLERRIE = { bits = { lsb = 20 } }
+INCERRIE = { bits = { lsb = 21 } }
+RDSERRIE = { bits = { lsb = 24 } }
+SNECCERRIE = { bits = { lsb = 25 } }
+DBECCERRIE = { bits = { lsb = 26 } }
+CRCENDIE = { bits = { lsb = 27 } }
+CRCRDERRIE = { bits = { lsb = 28 } }
+
+[ISR]
+description = "Interrupt flags"
+address_offset = 0x024
+access = "read-only"
+EOPF = { bits = { lsb = 16 }, description = "End of operation" }
+WRPERRF = { bits = { lsb = 17 }, description = "Write protection error" }
+PGSERRF = { bits = { lsb = 18 }, description = "Programming sequence error" }
+STRBERRF = { bits = { lsb = 19 }, description = "The same byte written more times to the buffer" }
+OBLERRF = { bits = { lsb = 20 }, description = "Error when loading options" }
+INCERRF = { bits = { lsb = 21 }, description = "Inconsistent programming" }
+RDSERRF = { bits = { lsb = 24 }, description = "Reading of a protected place" }
+SNECCERRF = { bits = { lsb = 25 }, description = "One wrong bit, corrected by ECC" }
+DBECCERRF = { bits = { lsb = 26 }, description = "Two wrong bits, detected by ECC" }
+CRCENDF = { bits = { lsb = 27 }, description = "End of CRC calculation" }
+CRCRDERRF = { bits = { lsb = 28 }, description = "Protected area in the range of CRC" }
+
+[ICR]
+description = "Clear interrupt flags, by writing 1"
+address_offset = 0x028
+access = "write-only"
+EOPF = { bits = { lsb = 16 } }
+WRPERRF = { bits = { lsb = 17 } }
+PGSERRF = { bits = { lsb = 18 } }
+STRBERRF = { bits = { lsb = 19 } }
+OBLERRF = { bits = { lsb = 20 } }
+INCERRF = { bits = { lsb = 21 } }
+RDSERRF = { bits = { lsb = 24 } }
+SNECCERRF = { bits = { lsb = 25 } }
+DBECCERRF = { bits = { lsb = 26 } }
+CRCENDF = { bits = { lsb = 27 } }
+CRCRDERRF = { bits = { lsb = 28 } }
+
+[CRCCR]
+description = "Control of CRC calculation, only with CR.CRC_EN"
+address_offset = 0x030
+reset_value = 0x001C0000
+CRC_SECT = { bits = { lsb = 0, width = 3 }, description = "Sector added by ADD_SECT" }
+CRC_BY_SECT = { bits = { lsb = 9 }, description = "By list of sectors, not by addresses" }
+ADD_SECT = { bits = { lsb = 10 }, access = "write-only", description = "Add CRC_SECT to the list" }
+CLEAN_SECT = { bits = { lsb = 11 }, access = "write-only", description = "Clear the list" }
+START_CRC = { bits = { lsb = 16 }, description = "Start calculation" }
+CLEAN_CRC = { bits = { lsb = 17 }, access = "write-only", description = "Clear the result" }
+CRC_BURST = { bits = { lsb = 20, width = 2 }, description = "Number of flash words (128 bits) in burst", values = { WORDS4 = 0, WORDS16 = 1, WORDS64 = 2, WORDS256 = 3 } }
+ALL_SECT = { bits = { lsb = 24 }, description = "Add all sectors to the list" }
+
+[CRCSADDR]
+description = "First address of CRC calculation"
+address_offset = 0x034
+CRC_START_ADDR = { bits = { lsb = 6, width = 11 }, description = "From the beginning of flash, aligned to the burst" }
+
+[CRCEADDR]
+description = "Last address of CRC calculation"
+address_offset = 0x038
+CRC_END_ADDR = { bits = { lsb = 6, width = 11 }, description = "Beginning of the last burst, from the beginning of flash" }
+
+[CRCDATAR]
+description = "Result of CRC calculation"
+address_offset = 0x03C
+access = "read-only"
+CRC_DATA = { bits = { lsb = 0, width = 32 } }
+
+[ECCSFADDR]
+description = "Address of a corrected ECC error"
+address_offset = 0x040
+access = "read-only"
+SEC_FADD = { bits = { lsb = 0, width = 32 } }
+
+[ECCDFADDR]
+description = "Address of a detected ECC error"
+address_offset = 0x044
+access = "read-only"
+DED_FADD = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlocks OPTCR: 0x08192A3B, 0x4C5D6E7F"
+address_offset = 0x100
+access = "write-only"
+OCUKEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTCR]
+description = "Control of options"
+address_offset = 0x104
+reset_value = 0x00000001
+reset_mask = 0x0FFFFFFF
+OPTLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "OPTCR, OBKCR, *SRP and OTP are locked, unlocked by OPTKEYR" }
+PG_OPT = { bits = { lsb = 1 }, description = "Programming of options and keys" }
+KVEIE = { bits = { lsb = 27 }, description = "Interrupt of OPTISR.KVEF" }
+KTEIE = { bits = { lsb = 28 }, description = "Interrupt of OPTISR.KTEF" }
+OPTERRIE = { bits = { lsb = 30 }, description = "Interrupt of OPTISR.OPTERRF" }
+
+[OPTISR]
+description = "Interrupt flags of options"
+address_offset = 0x108
+reset_mask = 0
+access = "read-only"
+KVEF = { bits = { lsb = 27 }, description = "Key doesn't exist or it is corrupted" }
+KTEF = { bits = { lsb = 28 }, description = "Key can't be sent to SAES, wrong size or ECC error" }
+OPTERRF = { bits = { lsb = 30 }, description = "Change of options failed" }
+
+[OPTICR]
+description = "Clear interrupt flags of options, by writing 1"
+address_offset = 0x10C
+reset_mask = 0
+access = "write-only"
+KVEF = { bits = { lsb = 27 } }
+KTEF = { bits = { lsb = 28 } }
+OPTERRF = { bits = { lsb = 30 } }
+
+[OBKCR]
+description = "Control of keys in option bytes"
+address_offset = 0x110
+reset_value = 0x00000C00
+OBKINDEX = { bits = { lsb = 0, width = 5 }, description = "Number of the key in its level, 0 to 7 are only for SAES" }
+NEXTKL = { bits = { lsb = 8, width = 2 }, description = "Level of the key", values = { CURRENT = { value = 0, description = "By SBS.HDPLSR" }, NEXT = { value = 1, description = "The next one" } } }
+OBKSIZE = { bits = { lsb = 10, width = 2 }, description = "Size of the programmed key", values = { BITS32 = 0, BITS64 = 1, BITS128 = 2, BITS256 = 3 } }
+KEYPROG = { bits = { lsb = 14 }, description = "Operation with the key", values = { READ = 0, PROGRAM = 1 } }
+KEYSTART = { bits = { lsb = 15 }, description = "Start the operation" }
+
+# the manual doesn't say what KDREF is, by which their writing is blocked
+[OBKDRx]
+description = "Data of the key"
+address_offset = 0x118
+count = 8
+first = 0
+read_action = "modify"
+OBKDATA = { bits = { lsb = 0, width = 32 } }
+
+[NVSR]
+description = "State of the product, used value"
+address_offset = 0x200
+reset_mask = 0
+access = "read-only"
+NVSTATE = { bits = { lsb = 0, width = 8 }, description = "Other values are invalid", values = { CLOSED = 0x51, OPEN = 0xB4 } }
+
+[NVSRP]
+description = "State of the product, new value"
+address_offset = 0x204
+reset_mask = 0
+NVSTATE = { bits = { lsb = 0, width = 8 }, values = { CLOSED = 0x51, OPEN = 0xB4 } }
+
+[ROTSR]
+description = "Root of trust, used value"
+address_offset = 0x208
+reset_mask = 0
+access = "read-only"
+OEM_PROVD = { bits = { lsb = 0, width = 8 }, description = "Provisioned by OEM, other values are not", values = { PROVISIONED = 0xB4 } }
+DBG_AUTH = { bits = { lsb = 8, width = 8 }, description = "Authentication of debugger, other values are none", values = { ECDSA = 0x51, PASSWORD = 0x8A, LOCKED = { value = 0xB4, description = "No debugging" } } }
+IROT_SELECT = { bits = { lsb = 24, width = 8 }, description = "What starts after reset, only in STM32H7Sx", values = { OEM = 0x6A, ST = 0xB4 } }
+
+[ROTSRP]
+description = "Root of trust, new value"
+address_offset = 0x20C
+reset_mask = 0
+OEM_PROVD = { bits = { lsb = 0, width = 8 }, values = { PROVISIONED = 0xB4 } }
+DBG_AUTH = { bits = { lsb = 8, width = 8 }, values = { ECDSA = 0x51, PASSWORD = 0x8A, LOCKED = 0xB4 } }
+IROT_SELECT = { bits = { lsb = 24, width = 8 }, values = { OEM = 0x6A, ST = 0xB4 } }
+
+[OTPLSR]
+description = "Locks of OTP, used value"
+address_offset = 0x210
+reset_mask = 0
+access = "read-only"
+OTPL = { bits = { lsb = 0, width = 16 }, description = "One bit for each 32 half-words" }
+
+[OTPLSRP]
+description = "Locks of OTP, new value"
+address_offset = 0x214
+reset_mask = 0
+OTPL = { bits = { lsb = 0, width = 16 }, write_action = "oneToSet", description = "Bits can't be cleared" }
+
+[WRPSR]
+description = "Write protection, used value"
+address_offset = 0x218
+reset_mask = 0
+access = "read-only"
+WRPS = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[WRPSRP]
+description = "Write protection, new value"
+address_offset = 0x21C
+reset_mask = 0
+WRPS = { bits = { lsb = 0, width = 8 }, description = "One bit for each sector, 0 is protected" }
+
+[HDPSR]
+description = "Hidden area, used value"
+address_offset = 0x230
+reset_mask = 0
+access = "read-only"
+HDP_AREA_START = { bits = { lsb = 0, width = 9 }, description = "First block of 256 bytes" }
+HDP_AREA_END = { bits = { lsb = 16, width = 9 }, description = "Last block, equal to the first one is everything, lower is nothing" }
+
+[HDPSRP]
+description = "Hidden area, new value"
+address_offset = 0x234
+reset_mask = 0
+HDP_AREA_START = { bits = { lsb = 0, width = 9 }, description = "First block of 256 bytes" }
+HDP_AREA_END = { bits = { lsb = 16, width = 9 }, description = "Last block" }
+
+[EPOCHSR]
+description = "Counter of regressions, used value"
+address_offset = 0x250
+reset_mask = 0
+access = "read-only"
+EPOCH = { bits = { lsb = 0, width = 24 }, description = "Used by SAES" }
+
+[EPOCHSRP]
+description = "Counter of regressions, new value"
+address_offset = 0x254
+reset_mask = 0
+EPOCH = { bits = { lsb = 0, width = 24 } }
+
+[OBW1SR]
+description = "User options 1, used values"
+address_offset = 0x260
+reset_mask = 0
+access = "read-only"
+BOR_LEV = { bits = { lsb = 2, width = 2 }, description = "Brownout level", values = { OFF = 0, LEVEL1 = { value = 1, description = "2.1 V" }, LEVEL2 = { value = 2, description = "2.4 V" }, LEVEL3 = { value = 3, description = "2.7 V" } } }
+IWDG_HW = { bits = { lsb = 4 }, description = "Start of IWDG", values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 6 }, description = "No reset when Stop mode is entered" }
+NRST_STBY = { bits = { lsb = 7 }, description = "No reset when Standby mode is entered" }
+XSPI1_HSLV = { bits = { lsb = 8 }, description = "High speed of port 1 of XSPIM with low voltage is allowed" }
+XSPI2_HSLV = { bits = { lsb = 9 }, description = "High speed of port 2 of XSPIM with low voltage is allowed" }
+IWDG_FZ_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_FZ_SDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+PERSO_OK = { bits = { lsb = 28 }, description = "Set by ST in factory" }
+VDDIO_HSLV = { bits = { lsb = 29 }, description = "High speed of pins with VDD below 2.5 V is allowed" }
+
+[OBW1SRP]
+description = "User options 1, new values"
+address_offset = 0x264
+reset_mask = 0
+BOR_LEV = { bits = { lsb = 2, width = 2 }, values = { OFF = 0, LEVEL1 = 1, LEVEL2 = 2, LEVEL3 = 3 } }
+IWDG_HW = { bits = { lsb = 4 }, values = { HARDWARE = 0, SOFTWARE = 1 } }
+NRST_STOP = { bits = { lsb = 6 } }
+NRST_STBY = { bits = { lsb = 7 } }
+XSPI1_HSLV = { bits = { lsb = 8 } }
+XSPI2_HSLV = { bits = { lsb = 9 } }
+IWDG_FZ_STOP = { bits = { lsb = 17 } }
+IWDG_FZ_SDBY = { bits = { lsb = 18 } }
+VDDIO_HSLV = { bits = { lsb = 29 } }
+
+[OBW2SR]
+description = "User options 2, used values"
+address_offset = 0x268
+reset_mask = 0
+access = "read-only"
+ITCM_AXI_SHARE = { bits = { lsb = 0, width = 3 }, description = "Size of ITCM, the rest of 192 KB is AXI SRAM1. Other values are KB64", values = { KB64 = 0, KB128 = 1, KB192 = 2 } }
+DTCM_AXI_SHARE = { bits = { lsb = 4, width = 3 }, description = "Size of DTCM, the rest of 192 KB is AXI SRAM3. Other values are KB64", values = { KB64 = 0, KB128 = 1, KB192 = 2 } }
+ECC_ON_SRAM = { bits = { lsb = 8 }, description = "ECC of AXI SRAM1 and SRAM3, SRAM4 is used for it" }
+I2C_NI3C = { bits = { lsb = 9 }, description = "Peripheral at the shared address", values = { I3C1 = 0, I2C1 = 1 } }
+
+[OBW2SRP]
+description = "User options 2, new values"
+address_offset = 0x26C
+reset_mask = 0
+ITCM_AXI_SHARE = { bits = { lsb = 0, width = 3 }, values = { KB64 = 0, KB128 = 1, KB192 = 2 } }
+DTCM_AXI_SHARE = { bits = { lsb = 4, width = 3 }, values = { KB64 = 0, KB128 = 1, KB192 = 2 } }
+ECC_ON_SRAM = { bits = { lsb = 8 } }
+I2C_NI3C = { bits = { lsb = 9 }, values = { I3C1 = 0, I2C1 = 1 } }

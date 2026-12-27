@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4S9 and from CMSIS headers of STM32U5 and STM32H7RS of
+# STMicroelectronics (Apache-2.0), changed: see octospi_v1 and hspi_v1.
+#
+# XSPI1 and XSPI2 of STM32H7Rx and STM32H7Sx: hspi_v1 with two chip selects (CSSEL), with the
+# regulation with another instance (MAXTRAN) and with FIFO of only 32 bytes. Both instances are
+# the same (table 208), pins are given by XSPIM.
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["hspi_v1"]
+ref = "RM0477 24.7"
+
+# levels of FIFO are the ones of hspi_v1, which has 64 bytes
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "XSPI_"
+extra = ["TCR.DHQC", "WPTCR.DHQC"]
+width = { "CR.FTHRES" = 6, "SR.FLEVEL" = 7 }
+access = { "*" = "read-write" }
+
+[[original]]
+header = ["stm32h7[rs]*"]
+extra = ["TCR.DHQC", "WPTCR.DHQC"]
+bits = { "SR.FLEVEL" = { width = 7 } }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[CR]
+FTHRES = { bits = { width = 5 } }
+CSSEL = { bits = { lsb = 24 }, description = "Chip select", values = { NCS1 = 0, NCS2 = 1 } }
+
+[DCR3]
+MAXTRAN = { bits = { lsb = 0, width = 8 }, description = "NCS is released after this number of clock cycles + 1 when the other XSPI waits, 0 is off" }
+
+[SR]
+FLEVEL = { bits = { width = 6 } }

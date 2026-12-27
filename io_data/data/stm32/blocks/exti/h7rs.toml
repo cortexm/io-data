@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: names, addresses, access and reset values fixed,
+# constants and descriptions are ours.
+#
+# EXTI of STM32H7Rx and STM32H7Sx. Registers have addresses of exti_h7, but there is only one
+# power domain, so there are no registers of D3 and other names. The port of lines 0 to 15 is in
+# SBS.EXTICR.
+#
+# Events which can be configured (edge, software trigger, pending bit): 0 to 15 pins, 16 PVD and
+# AVD, 17 RTC alarms, 18 tamper, timestamp and CSS of LSE, 19 RTC wake up, 20 VBUS of OTG_FS,
+# 21 VBUS of OTG_HS, 34 ADF1, 46 ETH, 49 LPTIM2 channel 1, 51 LPTIM3 channel 1, 54 CEC.
+#
+# Direct events: 22 to 24 I2C1 to I2C3, 25 I3C1, 26 to 28 USART1 to USART3, 30 UART4, 31 UART5,
+# 32 UART7, 33 UART8, 35 LPUART1, 36 to 41 SPI1 to SPI6, 42 MDIOS, 43 OTG_FS, 44 OTG_HS,
+# 45 UCPD1, 47 LPTIM1, 48 LPTIM2, 50 LPTIM3, 52 LPTIM4, 53 LPTIM5, 55 to 58 pins WKUP1 to WKUP4,
+# 59 WGLS, 77 DTS (RM0477 table 144).
+#
+# Masks of some reserved events and of events 34, 46 and 54 are also set after reset.
+#
+# By RM0477 Rev 10, not measured.
+
+description = "Extended interrupts and events"
+ref = "RM0477 20.6"
+
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "EXTI_"
+extra = ["IMR1.MR29", "EMR1.MR29"]
+
+# registers are one after another there, without holes
+[original.address_offset]
+RTSR2 = 0x0C
+FTSR2 = 0x10
+SWIER2 = 0x14
+IMR1 = 0x18
+EMR1 = 0x1C
+PR1 = 0x20
+IMR2 = 0x24
+EMR2 = 0x28
+PR2 = 0x2C
+IMR3 = 0x30
+EMR3 = 0x34
+
+[original.name]
+"RTSR?.RT*" = "TR*"
+"FTSR?.FT*" = "TR*"
+"SWIER?.SWI*" = "SWIER*"
+"IMR?.IM*" = "MR*"
+"EMR?.EM*" = "MR*"
+"PR?.PIF*" = "PR*"
+
+[[original]]
+header = ["stm32h7[rs]*"]
+extra = ["IMR1.IM29"]
+name = { "PR?.PIF*" = "PR*" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[RTSR1]
+description = "Trigger by rising edge, events 0 to 21"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 22 } }
+
+[FTSR1]
+description = "Trigger by falling edge, events 0 to 21"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 22 } }
+
+[SWIER1]
+description = "Software trigger, events 0 to 21, reads always 0"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 22 } }
+
+[RTSR2]
+description = "Trigger by rising edge, events 34 to 54"
+address_offset = 0x20
+RT = { bits = { lsb = 2, count = 21, first = 34, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53] } }
+
+[FTSR2]
+description = "Trigger by falling edge, events 34 to 54"
+address_offset = 0x24
+FT = { bits = { lsb = 2, count = 21, first = 34, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53] } }
+
+[SWIER2]
+description = "Software trigger, events 34 to 54, reads always 0"
+address_offset = 0x28
+SWI = { bits = { lsb = 2, count = 21, first = 34, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53] } }
+
+[IMR1]
+description = "Interrupt mask, events 0 to 31"
+address_offset = 0x80
+reset_value = 0xFFC00000
+IM = { bits = { lsb = 0, count = 32, skip = [29] } }
+
+[EMR1]
+description = "Event mask, events 0 to 31"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 32, skip = [29] } }
+
+[PR1]
+description = "Pending bits, events 0 to 21"
+address_offset = 0x88
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 22 } }
+
+[IMR2]
+description = "Interrupt mask, events 32 to 59"
+address_offset = 0x90
+reset_value = 0xFFF5FFFF
+IM = { bits = { lsb = 0, count = 28, first = 32 } }
+
+[EMR2]
+description = "Event mask, events 32 to 59"
+address_offset = 0x94
+EM = { bits = { lsb = 0, count = 28, first = 32 } }
+
+[PR2]
+description = "Pending bits, events 34 to 54"
+address_offset = 0x98
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 2, count = 21, first = 34, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53] } }
+
+[IMR3]
+description = "Interrupt mask, event 77"
+address_offset = 0xA0
+reset_value = 0x0F8BFFFF
+IM77 = { bits = { lsb = 13 } }
+
+[EMR3]
+description = "Event mask, event 77"
+address_offset = 0xA4
+EM77 = { bits = { lsb = 13 } }

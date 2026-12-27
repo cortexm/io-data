@@ -1,0 +1,210 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7S and from CMSIS header stm32h7s7xx of STMicroelectronics
+# (Apache-2.0), changed: registers as arrays, constants and descriptions are ours.
+#
+# MCE encrypts an external memory on the fly, in 4 regions. MCE1 of STM32H7Sx has AES, two
+# contexts with own keys and the stream mode (feature `context`), MCE2 and MCE3 have Noekeon with
+# 12 rounds and only master keys (RM0477 table 358).
+#
+# Nearly all registers can't be written after CR.GLOCK. With PRIVCFGR.PRIV they are only for
+# privileged access. A key is valid when its four words were written once from the first one.
+#
+# By RM0477 Rev 10, not measured.
+
+description = "Memory cipher engine"
+features = ["context"]
+ref = "RM0477 39.6"
+
+# keys are divided to single bits there, and all instances have contexts
+[[original]]
+svd = ["STM32H7S"]
+prefix = "MCE_"
+extra = ["*MKEYR?.*MKEY*", "MCE_CC?KEYR?", "MCE_CC?NR?", "MCE_CC?CFGR"]
+width = { "*MKEYR?.*MKEY" = 1 }
+name = { "MKEYR?.MKEY" = ["MKEY0", "MKEY32", "MKEY64", "MKEY96"], "FMKEYR?.FMKEY" = ["FMKEY0", "FMKEY32", "FMKEY64", "FMKEY96"] }
+access = { "*" = "read-write", "IAIER.IAEIE" = "read-only" }
+
+# regions and contexts have own types there
+[[original]]
+header = ["stm32h7s*"]
+
+[variants]
+# only in imported chips: h7rs is MCE1, h7rs_basic is MCE2 and MCE3
+h7rs = ["context"]
+h7rs_basic = []
+
+[CR]
+description = "Locks, until reset"
+address_offset = 0x000
+write_action = "oneToSet"
+GLOCK = { bits = { lsb = 0 }, description = "All registers" }
+MKLOCK = { bits = { lsb = 1 }, description = "Master keys MKEYRx and FMKEYRx" }
+
+[SR]
+description = "Status"
+address_offset = 0x004
+access = "read-only"
+MKVALID = { bits = { lsb = 0 }, description = "Master key is valid" }
+FMKVALID = { bits = { lsb = 2 }, description = "Fast master key is valid" }
+ENCDIS = { bits = { lsb = 4 }, description = "Encryption is off, regions with it are read as zeros" }
+
+[IASR]
+description = "Flags of illegal accesses"
+address_offset = 0x008
+access = "read-only"
+CAEF = { bits = { lsb = 0 }, description = "Access to registers" }
+IAEF = { bits = { lsb = 1 }, description = "Access to the memory, details are in IAESR and IADDR" }
+
+[IACR]
+description = "Clear flags of IASR, by writing 1"
+address_offset = 0x00C
+access = "write-only"
+CAEF = { bits = { lsb = 0 } }
+IAEF = { bits = { lsb = 1 } }
+
+[IAIER]
+description = "Interrupts of illegal accesses"
+address_offset = 0x010
+CAEIE = { bits = { lsb = 0 }, description = "Interrupt by CAEF" }
+IAEIE = { bits = { lsb = 1 }, description = "Interrupt by IAEF" }
+
+[PRIVCFGR]
+description = "Access to registers"
+address_offset = 0x01C
+PRIV = { bits = { lsb = 0 }, description = "Only privileged" }
+
+[IAESR]
+description = "The illegal access to the memory"
+address_offset = 0x020
+access = "read-only"
+IAPRIV = { bits = { lsb = 4 }, description = "Mode of the master", values = { UNPRIVILEGED = 0, PRIVILEGED = 1 } }
+IANRW = { bits = { lsb = 7 }, description = "Direction", values = { READ = 0, WRITE = 1 } }
+
+[IADDR]
+description = "Address of the illegal access to the memory"
+address_offset = 0x024
+access = "read-only"
+IADD = { bits = { lsb = 0, width = 32 } }
+
+# other fields of a region with BREN can't be changed
+[REGCRx]
+description = "Region x"
+address_offset = 0x040
+count = 4
+step = 0x10
+first = 1
+BREN = { bits = { lsb = 0 }, description = "Enable" }
+CTXID = { bits = { lsb = 9, width = 2 }, description = "Keys", values = { MASTER = { value = 0, description = "MKEYR or FMKEYR" }, CONTEXT1 = { value = 1, feature = "context" }, CONTEXT2 = { value = 2, feature = "context" } } }
+ENC = { bits = { lsb = 14, width = 2 }, description = "Encryption", values = { NONE = 0, STREAM = { value = 1, feature = "context" }, BLOCK = 2, FAST_BLOCK = 3 } }
+PRIV = { bits = { lsb = 16 }, description = "Only privileged access" }
+
+[SADDRx]
+description = "The first address of region x"
+address_offset = 0x044
+count = 4
+step = 0x10
+first = 1
+BADDSTART = { bits = { lsb = 12, width = 20 }, description = "Bits 31 to 12" }
+
+[EADDRx]
+description = "The last address of region x"
+address_offset = 0x048
+count = 4
+step = 0x10
+first = 1
+reset_value = 0x00000FFF
+BADDEND = { bits = { lsb = 12, width = 20 }, description = "Bits 31 to 12" }
+
+[ATTRx]
+description = "Attributes of region x"
+address_offset = 0x04C
+count = 4
+step = 0x10
+first = 1
+WREN = { bits = { lsb = 16 }, description = "Writes are allowed" }
+
+[MKEYRx]
+description = "Master key, bits 32x to 32x + 31"
+address_offset = 0x200
+count = 4
+access = "write-only"
+MKEY = { bits = { lsb = 0, width = 32 } }
+
+[FMKEYRx]
+description = "Master key of the fast mode, bits 32x to 32x + 31"
+address_offset = 0x220
+count = 4
+access = "write-only"
+FMKEY = { bits = { lsb = 0, width = 32 } }
+
+[CCxCFGR]
+description = "Context x"
+address_offset = 0x240
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+CCEN = { bits = { lsb = 0 }, description = "Enable" }
+CCLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Lock of the whole context until reset" }
+KEYLOCK = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Lock of the key until reset" }
+KEYCRC = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "CRC-8 of the key, 0 until it is valid" }
+VERSION = { bits = { lsb = 16, width = 16 }, description = "Version for the stream mode" }
+
+[CCxNR0]
+description = "Nonce of the stream mode in context x, bits 31 to 0"
+address_offset = 0x244
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+SCNONCE = { bits = { lsb = 0, width = 32 } }
+
+[CCxNR1]
+description = "Nonce of the stream mode in context x, bits 63 to 32"
+address_offset = 0x248
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+SCNONCE = { bits = { lsb = 0, width = 32 } }
+
+[CCxKEYR0]
+description = "Key of context x, bits 31 to 0"
+address_offset = 0x24C
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[CCxKEYR1]
+description = "Key of context x, bits 63 to 32"
+address_offset = 0x250
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[CCxKEYR2]
+description = "Key of context x, bits 95 to 64"
+address_offset = 0x254
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[CCxKEYR3]
+description = "Key of context x, bits 127 to 96"
+address_offset = 0x258
+count = 2
+step = 0x30
+first = 1
+feature = "context"
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }

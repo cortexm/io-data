@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S and from CMSIS header stm32h7s7xx of
+# STMicroelectronics (Apache-2.0), changed: see gpdma_v1.
+#
+# GPDMA1 of STM32H7Rx and STM32H7Sx: gpdma_v1 without TrustZone, with 6 bits of TRIGSEL and with
+# PFREQ, which works only in channels 0 and 15 (table 92). Channels 0 to 11 have FIFO of 8 bytes,
+# channels 12 to 15 have 32 bytes and 2D addressing (table 88).
+#
+# Requests of LPTIM by update must have BREQ = BLOCK (table 91).
+#
+# By RM0477 Rev 10, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0477 12.8"
+
+SECCFGR = false
+SMISR = false
+
+# SVD has fields of 2D addressing only in channels 12 to 15
+[[original]]
+svd = ["STM32H7[RS]"]
+prefix = "GPDMA_"
+missing = ["C*BR1.BRC", "C*BR1.*DEC", "C*LLR.UT3", "C*LLR.UB2"]
+access = { MISR = "read-write", "C*SR" = "read-write", "C*FCR" = "read-write" }
+
+[variants]
+# only in imported chips
+h7rs = []
+
+[RCFGLOCKR]
+description = "Lock of PRIVCFGR until reset"
+
+[MISR]
+description = "Interrupts of channels"
+
+[CxTR1]
+SSEC = false
+DSEC = false
+
+[CxTR2]
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channels 0 and 15, for reception of I3C" }
+TRIGSEL = { bits = { width = 6 } }
