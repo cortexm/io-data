@@ -1234,6 +1234,477 @@ UID = { ref = "RM0444 41.1" }
 FLASH_SIZE = { ref = "RM0444 41.2" }
 TS_CAL2 = { temperature = 130 }
 
+# C0. Parity of SRAM doesn't change its size, and all of it is lost in Standby. There is only
+# one calibration of the temperature sensor.
+[[memories]]
+chips = ["STM32C011"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { 4 = "16K", 6 = "32K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "6K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "6K", banks = false }
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32C031"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { 4 = "16K", 6 = "32K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "12K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "6K", banks = false }
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32C051"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "12K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "12K", banks = false }
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32C071"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { 8 = "64K", B = "128K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "24K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40009800
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0490 2.2.2, 29"
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32C091"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { B = "128K", C = "256K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "36K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "16K", banks = false }
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+[[memories]]
+chips = ["STM32C092"]
+base = "STM32L476"
+ref = "RM0490 2.2.2, 2.3, 2.4, 2.5, 4.3.1 (tables 10 to 13)"
+calibration = "stm32c0xx_ll_adc.h"
+FLASH = { size = { B = "128K", C = "256K" }, banks = false }
+SRAM1 = false
+SRAM2 = false
+SRAM = { base = 0x20000000, size = "30K", access = "rwx", dma = ["DMA1"] }
+SYSTEM = { size = "16K", banks = false }
+
+# 212 words are used
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000B400
+size = "1K"
+access = "rw"
+dma = ["DMA1"]
+peripheral = "FDCAN1"
+ref = "RM0490 2.2.2, 2.4, 28.3.6"
+
+[memories.FDCANRAM2]
+description = "Free for the user, only by words and with the clock of FDCAN1"
+base = 0x4000B800
+size = "5K"
+access = "rw"
+dma = ["DMA1"]
+peripheral = "FDCAN1"
+ref = "RM0490 2.2.2, 2.4"
+
+[memories.factory]
+UID = { address = 0x1FFF7550, ref = "RM0490 31.1" }
+FLASH_SIZE = { address = 0x1FFF75A0, ref = "RM0490 31.2" }
+VREFINT_CAL = { address = 0x1FFF756A }
+TS_CAL1 = { address = 0x1FFF7568 }
+TS_CAL2 = false
+
+# U0. Drivers have the same addresses of calibrations for all of them, although U031 has the
+# unique ID and the size of FLASH at another place.
+[[memories]]
+chips = ["STM32U031"]
+base = "STM32L476"
+ref = "RM0503 2.2.2, 2.3, 3.3.1 (tables 7 and 8), table 43"
+calibration = "stm32u0xx_ll_adc.h"
+FLASH = { size = { 4 = "16K", 6 = "32K", 8 = "64K" }, banks = false }
+SRAM1 = { size = "8K" }
+SRAM2 = { base = 0x20002000, size = "4K" }
+SYSTEM = { size = "26K", banks = false }
+OTP = { base = 0x1FFF6800 }
+
+[memories.factory]
+UID = { address = 0x1FFF3E50, ref = "RM0503 39.1" }
+FLASH_SIZE = { address = 0x1FFF3EA0, ref = "RM0503 39.2" }
+VREFINT_CAL = { address = 0x1FFF6EA4 }
+TS_CAL1 = { address = 0x1FFF6E68 }
+TS_CAL2 = { address = 0x1FFF6E8A, temperature = 130 }
+
+[[memories]]
+chips = ["STM32U073", "STM32U083"]
+base = "STM32L476"
+ref = "RM0503 2.2.2, 2.3, 3.3.1 (tables 7 and 8), table 43"
+calibration = "stm32u0xx_ll_adc.h"
+FLASH = { size = { 8 = "64K", B = "128K", C = "256K" }, banks = false }
+SRAM1 = { size = "32K" }
+SRAM2 = { base = 0x20008000, size = "8K" }
+SYSTEM = { size = "26K", banks = false }
+OTP = { base = 0x1FFF6800 }
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40009800
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+ref = "RM0503 2.2.2, 37.3 (table 223)"
+
+[memories.factory]
+UID = { address = 0x1FFF6E50, ref = "RM0503 39.1" }
+FLASH_SIZE = { address = 0x1FFF6EA0, ref = "RM0503 39.2" }
+VREFINT_CAL = { address = 0x1FFF6EA4 }
+TS_CAL1 = { address = 0x1FFF6E68 }
+TS_CAL2 = { address = 0x1FFF6E8A, temperature = 130 }
+
+# G4. The second bank of category 3 is always at 0x08040000. With DBANK = 0 it has one bank
+# with pages of 4 KB. The fast programming has 64 double words. Each FDCAN has 212 words of
+# message RAM. Access of DMA is by figure 1 of the manual.
+[[memories]]
+chips = ["STM32G473", "STM32G474", "STM32G483", "STM32G484"]
+base = "STM32L476"
+ref = "RM0440 2.1, 2.2, 2.4, 2.5, 3.3.1"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "80K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20014000, size = "16K" }
+
+[memories.FLASH]
+size = { B = "128K", C = "256K", E = "512K" }
+banks = { count = 2, step = "256K" }
+sectors = [{ count = 128, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20018000]
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of all FDCAN"
+base = 0x4000A400
+size = 0x9F0
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+
+[memories.factory]
+UID = { ref = "RM0440 48.1" }
+FLASH_SIZE = { ref = "RM0440 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+# CCM has 16 KB in table 2, but 32 KB in 2.4 and in the header
+[[memories]]
+chips = ["STM32G471"]
+base = "STM32L476"
+ref = "RM0440 2.1, 2.2, 2.4, 2.5, 3.3.1"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "80K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20014000, size = "16K" }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+banks = { count = 2, step = "256K" }
+sectors = [{ count = 128, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20018000]
+size = "32K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000A400
+size = 0x6A0
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { ref = "RM0440 48.1" }
+FLASH_SIZE = { ref = "RM0440 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32G491", "STM32G4A1"]
+base = "STM32L476"
+ref = "RM0440 2.1, 2.2, 2.4, 2.5, 4.3.1"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "80K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20014000, size = "16K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+banks = false
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20018000]
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of both FDCAN"
+base = 0x4000A400
+size = 0x6A0
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { ref = "RM0440 48.1" }
+FLASH_SIZE = { ref = "RM0440 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+[[memories]]
+chips = ["STM32G431", "STM32G441"]
+base = "STM32L476"
+ref = "RM0440 2.1, 2.2, 2.4, 2.5, 5.3.1"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "16K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20004000, size = "6K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20005800]
+size = "10K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40006000
+size = "1K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000A400
+size = 0x350
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { ref = "RM0440 48.1" }
+FLASH_SIZE = { ref = "RM0440 48.2" }
+TS_CAL2 = { temperature = 130 }
+
+# G411 and G414 are only by headers, what they don't say is as in category 2 or 4 of the
+# manual, by DEV_ID.
+[[memories]]
+chips = ["STM32G411xB"]
+base = "STM32L476"
+ref = "stm32g411xb.h, RM0440 2.1, 2.4, 5.3.1"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "16K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20004000, size = "6K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { 6 = "32K", 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20005800]
+size = "10K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000A400
+size = 0x350
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { ref = "stm32g411xb.h" }
+FLASH_SIZE = { ref = "stm32g411xb.h" }
+TS_CAL2 = { temperature = 130 }
+
+# The header has two banks, but the silicon is probably the one of G491 with one bank
+[[memories]]
+chips = ["STM32G411xC"]
+base = "STM32L476"
+ref = "stm32g411xc.h, RM0440 2.1, 2.4"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "80K" }
+SRAM2 = { description = "It can be kept in Standby mode", base = 0x20014000, size = "16K" }
+SYSTEM = { size = "28K", banks = false }
+
+[memories.FLASH]
+size = { C = "256K" }
+sectors = [{ count = 64, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+aliases = [0x20018000]
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000A400
+size = 0x350
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { ref = "stm32g411xc.h" }
+FLASH_SIZE = { ref = "stm32g411xc.h" }
+TS_CAL2 = { temperature = 130 }
+
+# Where the second bank is when it has 128 KB, the system memory and the alias of CCM aren't
+# known. The system memory is as in category 3.
+[[memories]]
+chips = ["STM32G414"]
+base = "STM32L476"
+ref = "stm32g414xx.h, RM0440 2.1, 2.4"
+calibration = "stm32g4xx_ll_adc.h"
+SRAM1 = { size = "40K" }
+SRAM2 = false
+
+[memories.FLASH]
+size = { B = "128K", C = "256K" }
+sectors = [{ count = 64, size = "2K" }]
+program = [8, 512]
+
+[memories.CCM]
+description = "With parity, on buses I and D"
+base = 0x10000000
+size = "20K"
+access = "rwx"
+dma = ["DMA1", "DMA2"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000A400
+size = 0x350
+access = "rw"
+dma = ["DMA1", "DMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { ref = "stm32g414xx.h" }
+FLASH_SIZE = { ref = "stm32g414xx.h" }
+TS_CAL2 = { temperature = 130 }
+
 # H7
 
 # RM0433 has only sizes of H743, the ones of H742 are in the datasheet. There is a hole

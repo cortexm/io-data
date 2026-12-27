@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32C071 and from CMSIS headers of STM32C0 and
+# STM32U0 of STMicroelectronics (Apache-2.0), changed: see usb_v2.
+#
+# USB of STM32C071, U073 and U083: usb_v2 with a flag for disconnection of a device, and
+# without detection of data contact (DCD). Headers still have bits of DCD.
+#
+# host: U073 and U083 are only a device (RM0503 table 223). The manual describes bits of the
+# host there, too, only HOST can't be 1.
+#
+# By RM0490 Rev 6 and RM0503 Rev 4, not measured.
+
+description = "Full speed USB device and host"
+include = ["usb_v2"]
+features = ["host"]
+ref = "RM0490 29.6, RM0503 37.6"
+
+[[original]]
+header = ["stm32c071xx", "stm32u0*"]
+extra = ["BCDR.DCDEN", "BCDR.DCDET"]
+
+[variants]
+# all are only in imported chips
+c071 = ["host"]
+u0 = []
+
+[CHEPxR]
+DEVADDR = { feature = "host" }
+NAK = { feature = "host" }
+LS_EP = { feature = "host" }
+ERR_TX = { feature = "host" }
+ERR_RX = { feature = "host" }
+THREE_ERR_TX = { feature = "host" }
+THREE_ERR_RX = { feature = "host" }
+
+[CNTR]
+DDISCM = { bits = { lsb = 17 }, feature = "host", description = "Interrupt by ISTR.DDISC" }
+HOST = { feature = "host" }
+
+# RM0490 calls DDISC connection in its description, but disconnection at the mask DDISCM
+[ISTR]
+DDISC = { bits = { lsb = 17 }, feature = "host", write_action = "zeroToClear", description = "Device was disconnected, only host" }
+DCON_STAT = { feature = "host" }
+LS_DCON = { feature = "host" }
+
+[BCDR]
+DCDEN = false
+DCDET = false

@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U083 of STMicroelectronics (Apache-2.0),
+# changed: see opamp_l4.
+#
+# Operational amplifier of STM32U0: opamp_l4 with only one amplifier.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Operational amplifier"
+include = ["opamp_l4"]
+ref = "RM0503 18.5"
+
+[[original]]
+header = ["stm32u0*"]
+name = { "OPAMP1_CSR.OPA_RANGE" = "OPARANGE" }
+
+[variants]
+# only in imported chips
+u0 = []
+
+[OPAMPx_CSR]
+count = 1
+OPA_RANGE = { description = "Range of VDDA, changed only when the amplifier is disabled" }
+
+[OPAMPx_CSR.VM_SEL.values]
+GPIO = { value = 0, description = "PA1" }
+LOW_LEAKAGE = false
+
+[OPAMPx_CSR.VP_SEL.values]
+GPIO = { value = 0, description = "PA0" }
+DAC = { value = 1, description = "DAC1_OUT1" }
+
+[OPAMPx_OTR]
+count = 1
+
+[OPAMPx_LPOTR]
+count = 1

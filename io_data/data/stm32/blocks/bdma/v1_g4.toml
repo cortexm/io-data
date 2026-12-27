@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32G474 of STMicroelectronics (Apache-2.0),
+# changed: see bdma_v1.
+#
+# The same as bdma_v1, but with 8 channels (DMA1 and DMA2 of STM32G4 of category 3 and 4,
+# G411xC and G414 by their headers). Requests are selected by DMAMUX. MCUs with 6 channels
+# have bdma_v1_g4_6ch.
+#
+# By RM0440 Rev 9 (table 87), not measured.
+
+include = ["bdma_v1"]
+description = "Direct memory access, 8 channels"
+ref = "RM0440 12.6"
+
+[[original]]
+svd = ["STM32G4*"]
+name = { "IFCR.C*" = "*" }
+
+[variants]
+# only in imported chips
+g47x = []
+
+[ISR]
+GIF = { bits = { count = 8 } }
+TCIF = { bits = { count = 8 } }
+HTIF = { bits = { count = 8 } }
+TEIF = { bits = { count = 8 } }
+
+[IFCR]
+CGIF = { bits = { count = 8 } }
+CTCIF = { bits = { count = 8 } }
+CHTIF = { bits = { count = 8 } }
+CTEIF = { bits = { count = 8 } }
+
+[CCRx]
+count = 8
+
+[CNDTRx]
+count = 8
+
+[CPARx]
+count = 8
+
+[CMARx]
+count = 8

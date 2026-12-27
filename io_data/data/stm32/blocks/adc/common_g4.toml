@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32L476 and STM32G474 of STMicroelectronics
+# (Apache-2.0), changed: see adc_common_h7.
+#
+# Common registers of ADC of STM32G4: adc_common_l4 without DFSDM. ADC12_COMMON is for ADC1
+# (master) and ADC2 (slave), ADC345_COMMON for ADC3 (master), ADC4 (slave) and ADC5, which
+# is always alone. MCUs with ADC3 and without ADC4 have the same registers, their bits of
+# the slave and dual mode have no use.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["adc_common_l4"]
+ref = "RM0440 21.8"
+# TSEN and VBATEN are the names of other series
+original = [
+    { svd = ["STM32G4*"], name = { "CCR.TSEN" = "VSENSESEL", "CCR.VBATEN" = "VBATSEL", "CSR.ADRDY_MST" = "ADDRDY_MST" } },
+    { header = ["stm32g4*"], name = { "CCR.TSEN" = "VSENSESEL", "CCR.VBATEN" = "VBATSEL" } },
+    { ref = "RM0440 21.8.2", name = { "CCR.TSEN" = "VSENSESEL", "CCR.VBATEN" = "VBATSEL" } },
+]
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CSR.ADRDY_MST]
+original = []
+
+[CCR]
+MDMA = { description = "DMA in dual mode, by resolution of data", values = { DFSDM = false } }
+TSEN = { description = "Temperature sensor channel, 16 of ADC1 and 4 of ADC5" }
+# channel 17 of ADC3 is OPAMP6 in G491 and G4A1 (figure 86)
+VBATEN = { description = "VBAT channel, 17 of ADC1 and ADC5, and of ADC3 except of G491 and G4A1" }

@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32u083xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4.
+#
+# AES of STM32U083: aes_f4 with the size of padding, and without the mode of key derivation
+# together with decryption, which is reserved.
+#
+# The header has also CR.IPRST, SR.KEYVALID and registers IER, ISR and ICR of a newer
+# version. The manual doesn't have them, so they are not here.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["aes_f4"]
+features = []
+ref = "RM0503 22.7"
+
+[[original]]
+header = ["stm32u083xx"]
+extra = ["CR.IPRST", "SR.KEYVALID", "IER", "ISR", "ICR"]
+
+[variants]
+# only in imported chips
+u083 = []
+
+[CR]
+CCFC = { original = [{ ref = "RM0503 22.7.1", name = "CCF" }] }
+NPBLB = { feature = [] }
+
+[CR.MODE.values]
+KEY_DERIVATION_AND_DECRYPT = false

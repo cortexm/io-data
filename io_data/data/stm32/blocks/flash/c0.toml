@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C071 and from CMSIS headers of STM32C0 of STMicroelectronics
+# (Apache-2.0), changed: see flash_g0.
+#
+# FLASH of the whole STM32C0: flash_g0 with one bank and without ECC, and with option bits of
+# pins shared by more signals. Page is 2 KB, subpage of PCROP 512 bytes. Fields with numbers
+# of pages are as wide as in the biggest MCU, smaller ones have less bits.
+#
+# MISERR is MISSERR in the manual and in SVD files.
+#
+# By RM0490 Rev 6, features also by headers, not measured.
+
+include = ["flash_g0"]
+# secure: PCROP, securable area, brownout, modes of NRST and lock of debugger, all MCUs
+# hse: position of HSE pins, all except of C011
+# fdcan: clock of FDCAN for the bootloader, only C092
+features = ["secure", "hse", "fdcan"]
+ref = "RM0490 4.7"
+ECCR = false
+ECCR2 = false
+PCROP2ASR = false
+PCROP2AER = false
+WRP2AR = false
+WRP2BR = false
+PCROP2BSR = false
+PCROP2BER = false
+
+[[original]]
+svd = ["STM32C0*"]
+prefix = "FLASH_"
+name = { "SR.MISERR" = "MISSERR", "OPTR.IWDG_STDBY" = "IWGD_STDBY" }
+
+[[original]]
+header = ["stm32c0*"]
+name = { "ACR.EMPTY" = "PROGEMPTY" }
+
+[[original]]
+svd = ["STM32C011"]
+extra = ["OPTR.HSE_NOT_REMAPPED"]
+width = { "CR.PNB" = 4, "PCROP1???.PCROP1?_*" = 6, "WRP1?R.WRP1?_*" = 4, "SECR.SEC_SIZE" = 5 }
+
+[[original]]
+svd = ["STM32C031"]
+width = { "CR.PNB" = 6, "PCROP1???.PCROP1?_*" = 8, "WRP1?R.WRP1?_*" = 6, "SECR.SEC_SIZE" = 8 }
+
+[[original]]
+svd = ["STM32C05*", "STM32C09*"]
+missing = ["OPTR.FDCAN_BL_CK"]
+width = { "CR.PNB" = 6, "SECR.SEC_SIZE" = 8 }
+
+[[original]]
+svd = ["STM32C071"]
+width = { "CR.PNB" = 6, "PCROP1???.PCROP1?_*" = 8, "WRP1?R.WRP1?_*" = 6, "SECR.SEC_SIZE" = 6 }
+name = { "OPTR.NRST_STOP" = "nRST_STOP", "OPTR.NRST_STDBY" = "nRST_STDBY", "OPTR.NRST_SHDW" = "nRST_SHDW", "OPTR.NBOOT*" = "nBOOT*" }
+
+[variants]
+# only in imported chips
+c011 = ["secure"]
+c031 = ["secure", "hse"]
+c092 = ["secure", "hse", "fdcan"]
+
+# DBG_SWEN is 0 after reset with SECR.BOOT_LOCK and RDP level 1
+[ACR]
+reset_value = 0x00040600
+LATENCY = { description = "Wait states, 0 or 1" }
+
+[SR]
+BSY1 = { description = "Operation is running" }
+BSY2 = false
+
+[CR]
+MER1 = { description = "Erase of the whole memory" }
+PNB = { description = "Number of page" }
+BKER = false
+MER2 = false
+FSTPG = { description = "Fast programming of 32 double words, only after erase of the whole memory" }
+SEC_PROT = { description = "Hide securable area until reset" }
+SEC_PROT2 = false
+
+[OPTR]
+NSWAP_BANK = false
+DUAL_BANK = false
+HSE_NOT_REMAPPED = { bits = { lsb = 21 }, feature = "hse", description = "Pins of HSE", values = { PC14_PC15 = 0, PF0_PF1 = 1 } }
+SECURE_MUXING_EN = { bits = { lsb = 23 }, description = "Signals which share one pin are selected by SYSCFG.CFGR3, the other ones are inputs" }
+
+[OPTR.FDCAN_BL_CK]
+description = "Clock of FDCAN in the bootloader"
+bits = { lsb = 30, width = 2 }
+feature = "fdcan"
+values = { HSI48 = 0, HSE_12MHZ = 1, HSE_24MHZ = 2, HSE_48MHZ = 3 }
+
+[SECR]
+reset_mask = 0xFFFEFF80
+SEC_SIZE = { bits = { width = 7 }, description = "Number of securable pages" }
+SEC_SIZE2 = false

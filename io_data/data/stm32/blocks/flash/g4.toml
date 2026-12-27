@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G474 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: names and bits fixed, constants and descriptions are ours.
+#
+# FLASH of STM32G4 of category 3 (G471, G473, G474, G483, G484), which has one or two banks
+# by the option DBANK: flash_l4 with areas which can be hidden (SEC1R, SEC2R), more wait
+# states and other options. Pages have 2 KB, or 4 KB with 128 bits of data when there is
+# only one bank. Category 4 is flash_g4_g491 and category 2 flash_g4_g431.
+#
+# G411xC and G414 are not in the manual, their headers have the same registers. G411xC is
+# doubtful: by its DEV_ID (0x479 in STM32_open_pin_data) it is the silicon of category 4.
+#
+# By RM0440 Rev 9 (chapter 3), not measured.
+
+include = ["flash_l4"]
+ref = "RM0440 3.7"
+
+[[original]]
+svd = ["STM32G4*"]
+prefix = "FLASH_"
+missing = ["PCROP2ER.PCROP_RDP"]
+
+[original.name]
+"SR.MISERR" = "MISSERR"
+"CR.STRT" = "START"
+"ECCR.ECCIE" = "ECCCIE"
+"OPTR.IWDG_STDBY" = "IWGD_STDBY"
+"PCROP1?R.PCROP_*" = "PCROP1_*"
+"PCROP2?R.PCROP_*" = "PCROP2_*"
+"WRP1AR.*" = "WRP1A_*"
+"WRP1BR.*" = "WRP1B_*"
+"WRP2AR.*" = "WRP2A_*"
+"WRP2BR.*" = "WRP2B_*"
+
+[[original]]
+header = ["stm32g4*", "stm32gbk1cb"]
+missing = ["PCROP2ER.PCROP_RDP"]
+
+[original.name]
+"PCROP1?R.PCROP_*" = "PCROP1_*"
+"PCROP2?R.PCROP_*" = "PCROP2_*"
+"WRP1AR.*" = "WRP1A_*"
+"WRP1BR.*" = "WRP1B_*"
+"WRP2AR.*" = "WRP2A_*"
+"WRP2BR.*" = "WRP2B_*"
+
+[variants]
+# only in imported chips
+g47x = []
+
+[ACR]
+reset_value = 0x00040601
+LATENCY = { bits = { width = 4 }, description = "Number of wait states, 0 to 4 are enough for 170 MHz" }
+DBG_SWEN = { bits = { lsb = 18 }, description = "Debugger is enabled" }
+
+[SR]
+MISERR = { original = [{ ref = "RM0440 3.7.5", name = "MISSERR" }] }
+
+[CR]
+PNB = { bits = { width = 7 } }
+STRT = { original = [{ ref = "RM0440 3.7.6", name = "START" }] }
+OBL_LAUNCH = { original = [{ ref = "RM0440 3.7.6", write_action = "oneToClear" }] }
+SEC_PROT1 = { bits = { lsb = 28 }, write_action = "oneToSet", description = "Area by SEC1R is hidden until reset" }
+SEC_PROT2 = { bits = { lsb = 29 }, write_action = "oneToSet", description = "Area by SEC2R is hidden until reset" }
+
+[ECCR]
+ADDR_ECC = { description = "Address in the bank, or in the whole memory when there is only one bank" }
+BK_ECC = { bits = { lsb = 21 } }
+SYSF_ECC = { bits = { lsb = 22 } }
+ECCIE = { original = [{ ref = "RM0440 3.7.7", name = "ECCCIE" }] }
+ECCC2 = { bits = { lsb = 28 }, write_action = "oneToClear", description = "One bit of the higher 64 bits was corrected, only with one bank" }
+ECCD2 = { bits = { lsb = 29 }, write_action = "oneToClear", description = "Two wrong bits of the higher 64 bits, only with one bank, it is NMI" }
+
+[OPTR]
+original = []
+DUALBANK = false
+SRAM2_PE = false
+SRAM2_RST = false
+DBANK = { bits = { lsb = 22 }, description = "Number of banks", values = { SINGLE = { value = 0, description = "128 bits of data" }, DUAL = { value = 1, description = "64 bits of data" } } }
+SRAM_PE = { bits = { lsb = 24 }, description = "Parity of SRAM1 and CCM", values = { ENABLED = 0, DISABLED = 1 } }
+CCMSRAM_RST = { bits = { lsb = 25 }, description = "CCM after system reset", values = { ERASED = 0, KEPT = 1 } }
+NSWBOOT0 = { bits = { lsb = 26 }, description = "Source of BOOT0", values = { OPTION = { value = 0, description = "NBOOT0" }, PIN = { value = 1, description = "PB8" } } }
+NBOOT0 = { bits = { lsb = 27 }, description = "Inverted BOOT0, used when NSWBOOT0 is OPTION" }
+NRST_MODE = { bits = { lsb = 28, width = 2 }, description = "Pin NRST", values = { INPUT = { value = 1, description = "Internal resets are not on the pin" }, GPIO = { value = 2, description = "PG10, only internal resets" }, BIDIRECTIONAL = 3 } }
+IRHEN = { bits = { lsb = 30 }, description = "Internal reset holds NRST until it is low, instead of a pulse" }
+
+[PCROPxSR]
+PCROP_STRT = { bits = { width = 15 }, description = "The first double word, or two of them when there is only one bank" }
+
+# PCROP2ER has no PCROP_RDP
+[PCROPxER]
+reset_value = 0
+PCROP_END = { bits = { width = 15 }, description = "The last double word, or two of them when there is only one bank" }
+
+[WRPxAR]
+reset_value = 0
+STRT = { bits = { width = 7 } }
+END = { bits = { width = 7 } }
+
+[WRPxBR]
+reset_value = 0
+STRT = { bits = { width = 7 } }
+END = { bits = { width = 7 } }
+
+[SEC1R]
+description = "Area which can be hidden by CR.SEC_PROT1, from the beginning of bank 1"
+address_offset = 0x70
+reset_value = 0xFFF0FF00
+reset_mask = 0xFFF0FF00
+SEC_SIZE1 = { bits = { lsb = 0, width = 8 }, description = "Number of pages" }
+BOOT_LOCK = { bits = { lsb = 16 }, description = "Boot is always from main flash" }
+
+[SEC2R]
+description = "Area which can be hidden by CR.SEC_PROT2, from the beginning of bank 2"
+address_offset = 0x74
+reset_value = 0xFFFFFF00
+reset_mask = 0xFFFFFF00
+SEC_SIZE2 = { bits = { lsb = 0, width = 8 }, description = "Number of pages, not used when there is only one bank" }

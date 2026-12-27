@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and CMSIS header stm32g474xx of
+# STMicroelectronics (Apache-2.0), changed: see lptim_v1.
+#
+# LPTIM of STM32G4: lptim_v1 with 13 triggers (TRIGSEL_3) and with other inputs in OR. RSTARE
+# can be read back, H743 has it write-only.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["lptim_v1"]
+ref = "RM0440 33.7"
+
+# the header has all bits of one input as one field, IN1 are bits 0, 2 and 3, IN2 1, 4 and 5
+[[original]]
+header = ["stm32g4*"]
+missing = ["OR.IN1_2_1", "OR.IN2_2_1"]
+bits = { "OR.IN1" = { width = 4 }, "OR.IN2" = { width = 5 } }
+mask = ["OR.IN[12]"]
+
+[variants]
+# only in imported chips
+g4 = ["encoder", "rst", "or"]
+
+[CFGR]
+TRIGSEL_3 = { bits = { lsb = 29 }, description = "Bit 3 of TRIGSEL" }
+
+[CR]
+RSTARE = { access = "read-write", description = "Reading of CNT resets it", original = [] }
+
+# comparators which the MCU doesn't have can't be used
+[OR]
+description = "Options, sources of inputs"
+OR_0 = false
+OR_1 = false
+IN1 = { bits = { lsb = 0 }, description = "Input 1", values = { GPIO = 0, COMP = { value = 1, description = "Selected by IN1_2_1" } } }
+IN2 = { bits = { lsb = 1 }, description = "Input 2", values = { GPIO = 0, COMP = { value = 1, description = "Selected by IN2_2_1" } } }
+IN1_2_1 = { bits = { lsb = 2, width = 2 }, description = "Bits 2:1 of IN1, comparator for input 1", values = { COMP1_OUT = 0, COMP3_OUT = 1, COMP5_OUT = 2, COMP7_OUT = 3 } }
+IN2_2_1 = { bits = { lsb = 4, width = 2 }, description = "Bits 2:1 of IN2, comparator for input 2. Value 3 is also COMP6", values = { COMP2_OUT = 0, COMP4_OUT = 1, COMP6_OUT = 2 } }

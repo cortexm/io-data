@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: see tamp_v1.
+#
+# TAMP of STM32U0: tamp_v1 with five inputs, four internal tampers (numbered from 3) and nine
+# backup registers. Each tamper is confirmed (it erases backup registers and BKPRAM), or only
+# potential (it blocks access to them). Only inputs 1 to 3 can be masked.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["tamp_v1"]
+ref = "RM0503 32.6"
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CR1]
+reset_value = 0x00000000
+TAMPxE = { bits = { count = 5 } }
+ITAMP3E = { bits = { lsb = 18 }, description = "Failure of LSE" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE" }
+ITAMP5E = { bits = { lsb = 20 }, description = "Overflow of calendar" }
+ITAMP6E = { bits = { lsb = 21 }, description = "Readout by the manufacturer" }
+
+[CR2]
+TAMPxNOERASE = false
+TAMPxPOM = { bits = { lsb = 0, count = 5, first = 1 }, description = "Tamper is only potential, nothing is erased" }
+TAMPxMSK = { bits = { count = 3 } }
+BKBLOCK = { bits = { lsb = 22 }, description = "Backup registers and BKPRAM can't be accessed" }
+BKERASE = { description = "Erase backup registers and BKPRAM" }
+TAMPxTRG = { bits = { count = 5 } }
+
+[CR3]
+description = "Configuration of internal tampers"
+address_offset = 0x08
+ITAMPxPOM = { bits = { lsb = 2, count = 4, first = 3 }, description = "Tamper is only potential, nothing is erased" }
+
+[IER]
+TAMPxIE = { bits = { count = 5 } }
+ITAMPxIE = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[SR]
+TAMPxF = { bits = { count = 5 } }
+ITAMPxF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[MISR]
+TAMPxMF = { bits = { count = 5 } }
+ITAMPxMF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[SCR]
+CTAMPxF = { bits = { count = 5 } }
+CITAMPxF = { bits = { lsb = 18, count = 4, first = 3 } }
+
+[BKPxR]
+count = 9

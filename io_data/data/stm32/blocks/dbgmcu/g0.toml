@@ -3,14 +3,15 @@
 # Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 of STMicroelectronics
 # (Apache-2.0), changed: names and bits fixed, constants and descriptions are ours.
 #
-# DBGMCU of STM32G0, it is DBG in the manual. It is on APB, so it needs its clock (RCC).
+# DBGMCU of STM32G0 and STM32C0, it is DBG in the manual. It is on APB, so it needs its clock
+# (RCC).
 #
-# By RM0444 Rev 6 and RM0454, not measured.
+# By RM0444 Rev 6, RM0454 and RM0490 Rev 6, not measured.
 
 description = "Debug support"
 # i2c2: freeze of I2C2, only G0Bx and G0C1, in others it has no SMBus
 features = ["i2c2"]
-ref = "RM0444 40.10"
+ref = "RM0444 40.10, RM0490 30.10"
 
 [variants]
 # only in imported chips
@@ -21,7 +22,8 @@ g0b = ["i2c2"]
 description = "Identification of MCU"
 address_offset = 0x00
 access = "read-only"
-# reserved bits 15:12 are 6
+# reserved bits 15:12 are 6. C0 has DEV_ID 0x443 (C011), 0x453 (C031), 0x44C (C051), 0x493
+# (C071) and 0x44D (C091 and C092)
 reset_value = 0x00006467
 reset_mask = 0x0000FFFF
 DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x466 in G03x and G041, 0x456 in G05x and G061, 0x460 in G07x and G081, 0x467 in G0Bx and G0C1" }

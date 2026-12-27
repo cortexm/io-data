@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32U083 and from CMSIS headers of STM32U0 of
+# STMicroelectronics (Apache-2.0), changed: see adc_g0.
+#
+# ADC of STM32U0: adc_g0 with 20 channels, 0 to 19. CCR is in adc_common_u0. Headers have 19
+# channels in AWD2CR and AWD3CR and 23 in CHSELR, the manual has 20 everywhere.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["adc_g0"]
+ref = "RM0503 14.13"
+original = []
+
+[variants]
+# only in imported chips
+u0 = []
+
+# RM0503 table 68: 6 is reserved
+[CFGR1.EXTSEL.values]
+TIM4_TRGO = false
+
+[SMPR]
+SMPSEL = { bits = { count = 20 } }
+
+[CHSELR]
+description = "Converted channels, 11 is temperature sensor, 12 VREFINT, 13 VBAT and 19 DAC1_OUT1"
+CHSEL = { bits = { count = 20 } }
+
+[CHSELR_SEQ]
+original = [{ ref = "RM0503 14.13", name = "CHSELR" }]
+
+[AWD2CR]
+AWD2CH = { bits = { width = 20 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 20 } }

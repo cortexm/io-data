@@ -38,6 +38,8 @@ l476 = []
 BMAP = false
 FMCEN = false
 WFDIS = false
+MWID = { values = { BITS32 = false } }
+CPSIZE = { values = { BYTES512 = 3 } }
 
 [PCR]
 PTYP = { bits = { lsb = 3 }, description = "Type of memory, must be kept 1", values = { NAND = 1 } }

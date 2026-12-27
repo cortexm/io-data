@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32G474 of STMicroelectronics (Apache-2.0),
+# changed: see adc_l4.
+#
+# ADC of STM32G4: adc_l4 with gain compensation (GCOMP), bulb sampling and sampling
+# controlled by the trigger (CFGR2), positive offset with saturation, filter of watchdog 1
+# and 32 sources of triggers, so EXTSEL and all fields of JSQR behind JEXTSEL are at other
+# bits. ALIGN is at bit 15. ADC1 to ADC5 of all G4 have the same registers.
+#
+# Sources of triggers (EXTSEL, JEXTSEL) belong to the chip, constants are in its table. ADC1
+# and ADC2 have other ones than ADC3 to ADC5.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["adc_l4"]
+ref = "RM0440 21.7"
+# SVD has all four OFRx as OFFSET1, and another name of AWD1CH in ADC3 and ADC5
+original = [
+    { svd = ["STM32G4*"], name = { "CFGR.AWD1CH" = ["AWD1CH", "AWDCH1CH"], "OFR?.OFFSET*" = "OFFSET1*", "JDR1.JDATA" = "JDATA1", "JDR2.JDATA" = "JDATA2", "JDR3.JDATA" = "JDATA3", "JDR4.JDATA" = "JDATA4", "DIFSEL.DIFSEL" = "DIFSEL_0" }, width = { "DIFSEL.DIFSEL" = 1 }, access = { "DIFSEL.DIFSEL" = "read-only" }, extra = ["DIFSEL.DIFSEL_1_18"] },
+    { header = ["stm32g4*"], name = { "OFR1.OFFSET*" = "OFFSET1*", "OFR2.OFFSET*" = "OFFSET2*", "OFR3.OFFSET*" = "OFFSET3*", "OFR4.OFFSET*" = "OFFSET4*" } },
+]
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CFGR]
+EXTSEL = { bits = { lsb = 5, width = 5 } }
+ALIGN = { bits = { lsb = 15 } }
+
+[CFGR2]
+GCOMP = { bits = { lsb = 16 }, description = "Gain compensation of all channels by GCOMP.GCOMPCOEFF" }
+SWTRIG = { bits = { lsb = 25 }, description = "Software trigger for SMPTRIG, 1 starts sampling, 0 conversion" }
+BULB = { bits = { lsb = 26 }, description = "Sampling starts at the end of the previous conversion, not with SMPTRIG" }
+SMPTRIG = { bits = { lsb = 27 }, description = "Rising edge of trigger starts sampling and falling one conversion, not with BULB" }
+
+[SMPR1]
+SMPPLUS = { bits = { lsb = 31 }, description = "Sampling time of 2.5 clocks is 3.5 clocks, for all channels" }
+
+[TR1]
+AWDFILT = { bits = { lsb = 12, width = 3 }, description = "Number of consecutive detections which set the flag - 1" }
+
+[JSQR]
+JEXTSEL = { bits = { lsb = 2, width = 5 } }
+JEXTEN = { bits = { lsb = 7 } }
+JSQ = { bits = { lsb = 9 } }
+
+[OFRx.OFFSET]
+description = "Value subtracted from data, or added with OFFSETPOS"
+
+[OFRx.OFFSETPOS]
+description = "Sign of offset"
+bits = { lsb = 24 }
+values = { NEGATIVE = 0, POSITIVE = 1 }
+
+[OFRx.SATEN]
+description = "Result is unsigned and saturated at 0x000 and 0xFFF"
+bits = { lsb = 25 }
+
+[GCOMP]
+description = "Gain compensation"
+address_offset = 0xC0
+GCOMPCOEFF = { bits = { lsb = 0, width = 14 }, description = "Gain multiplied by 4096" }

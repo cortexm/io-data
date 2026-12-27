@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM15 of STM32G4: tim_v3_g4 with two channels, the first one has complementary output and
+# break. Features are in tim_v3_g4.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["tim_v3_g4"]
+description = "Timer, two channels and one complementary output"
+ref = "RM0440 31.7"
+
+[variants]
+# only in imported chips
+# G411
+g411 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occs"]
+# G431, G441, G471, G491, G4A1
+g431 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occs", "comp4"]
+# G414, G473, G474, G483, G484
+g474 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occs", "comp4", "comp7"]
+
+[CCMR1_OUTPUT]
+OC1CE = { description = "Clear output by OCREF_CLR" }
+OC2CE = { description = "Clear output by OCREF_CLR" }
+
+[AF1]
+reset_value = 0x00000001

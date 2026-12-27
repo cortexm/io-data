@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32U031 and STM32U083 and from CMSIS headers of STM32U0 of
+# STMicroelectronics (Apache-2.0), changed: names and bits fixed, descriptions are ours.
+#
+# DBGMCU of STM32U0. It is on APB, so it needs its clock (RCC.DBGCFGR). By the manual CR,
+# APB1FZR and APB2FZR are accessible only when debug is open.
+#
+# Headers and SVD have also freeze of TIM4, TIM14, I2C1 and I2C3, which the manual doesn't.
+# Register DBG_AUTH_ACK at 0x108 is only in table 260 of the manual, without any description,
+# and neither in headers nor in SVD, so it isn't here.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Debug support"
+ref = "RM0503 38.9.4"
+
+[[original]]
+svd = ["STM32U0*"]
+prefix = "DBGMCU_"
+extra = ["APB1FZR.DBG_TIM4_STOP", "APB1FZR.DBG_I2C[13]_STOP", "APB2FZR.DBG_TIM14_STOP"]
+
+[[original]]
+header = ["stm32u0*xx"]
+name = { "APB1FZR" = "APBFZ1", "APB2FZR" = "APBFZ2" }
+missing = ["SR", "DBG_AUTH_HOST", "DBG_AUTH_DEVICE", "PIDR?", "CIDR?"]
+extra = ["APB1FZR.DBG_TIM4_STOP", "APB1FZR.DBG_I2C[13]_STOP", "APB2FZR.DBG_TIM14_STOP"]
+
+[variants]
+# only in imported chips
+u0 = []
+
+[IDCODE]
+description = "Identification of MCU"
+address_offset = 0x00
+access = "read-only"
+# reserved bits 15:12 are 6
+reset_value = 0x00006489
+reset_mask = 0x0000FFFF
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x459 in U031, 0x489 in U073 and U083" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision" }
+
+[CR]
+description = "Configuration, reset only by power on"
+address_offset = 0x04
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks run and power is kept in Standby and Shutdown modes" }
+
+[APB1FZR]
+description = "Peripherals stopped when the core is halted, reset only by power on"
+address_offset = 0x08
+role = "freeze"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_TIM3_STOP = { bits = { lsb = 1 }, peripheral = "TIM3" }
+DBG_TIM6_STOP = { bits = { lsb = 4 }, peripheral = "TIM6" }
+DBG_TIM7_STOP = { bits = { lsb = 5 }, peripheral = "TIM7" }
+DBG_RTC_STOP = { bits = { lsb = 10 }, peripheral = "RTC" }
+DBG_WWDG_STOP = { bits = { lsb = 11 }, peripheral = "WWDG" }
+DBG_IWDG_STOP = { bits = { lsb = 12 }, peripheral = "IWDG" }
+DBG_LPTIM2_STOP = { bits = { lsb = 30 }, peripheral = "LPTIM2" }
+DBG_LPTIM1_STOP = { bits = { lsb = 31 }, peripheral = "LPTIM1" }
+
+[APB2FZR]
+description = "Peripherals stopped when the core is halted, reset only by power on"
+address_offset = 0x0C
+role = "freeze"
+DBG_TIM1_STOP = { bits = { lsb = 11 }, peripheral = "TIM1" }
+DBG_TIM15_STOP = { bits = { lsb = 16 }, peripheral = "TIM15" }
+DBG_TIM16_STOP = { bits = { lsb = 17 }, peripheral = "TIM16" }
+DBG_LPTIM3_STOP = { bits = { lsb = 18 }, peripheral = "LPTIM3" }
+
+[SR]
+description = "Access ports for a debugger"
+address_offset = 0xFC
+access = "read-only"
+reset_value = 0x00010003
+AP1_PRESENT = { bits = { lsb = 0 } }
+AP0_PRESENT = { bits = { lsb = 1 } }
+AP1_ENABLED = { bits = { lsb = 16 } }
+AP0_ENABLED = { bits = { lsb = 17 } }
+
+[DBG_AUTH_HOST]
+description = "Message from debugger to MCU, only a debugger can write it"
+address_offset = 0x100
+reset_mask = 0
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[DBG_AUTH_DEVICE]
+description = "Message from MCU to debugger"
+address_offset = 0x104
+access = "read-only"
+reset_mask = 0
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[PIDR4]
+description = "Peripheral identification 4"
+address_offset = 0xFD0
+access = "read-only"
+JEP106CON = { bits = { lsb = 0, width = 4 }, description = "JEP106 continuation code" }
+SIZE = { bits = { lsb = 4, width = 4 }, description = "Size of registers, 0 is 4 KB" }
+
+[PIDR0]
+description = "Peripheral identification 0"
+address_offset = 0xFE0
+access = "read-only"
+PARTNUM = { bits = { lsb = 0, width = 8 }, description = "Part number, bits 7:0" }
+
+[PIDR1]
+description = "Peripheral identification 1"
+address_offset = 0xFE4
+access = "read-only"
+PARTNUM = { bits = { lsb = 0, width = 4 }, description = "Part number, bits 11:8" }
+JEP106ID = { bits = { lsb = 4, width = 4 }, description = "JEP106 identity code, bits 3:0" }
+
+# JEDEC is at bit 4 in headers
+[PIDR2]
+description = "Peripheral identification 2"
+address_offset = 0xFE8
+access = "read-only"
+reset_value = 0x0000000A
+JEP106ID = { bits = { lsb = 0, width = 3 }, description = "JEP106 identity code, bits 6:4" }
+JEDEC = { bits = { lsb = 3 }, description = "JEP106 code is used" }
+REVISION = { bits = { lsb = 4, width = 4 } }
+
+[PIDR3]
+description = "Peripheral identification 3"
+address_offset = 0xFEC
+access = "read-only"
+CMOD = { bits = { lsb = 0, width = 4 }, description = "Modified by customer" }
+REVAND = { bits = { lsb = 4, width = 4 }, description = "Metal fix" }
+
+[CIDR0]
+description = "Component identification 0"
+address_offset = 0xFF0
+access = "read-only"
+reset_value = 0x0000000D
+PREAMBLE = { bits = { lsb = 0, width = 8 } }
+
+[CIDR1]
+description = "Component identification 1"
+address_offset = 0xFF4
+access = "read-only"
+reset_value = 0x000000F0
+PREAMBLE = { bits = { lsb = 0, width = 4 } }
+CLASS = { bits = { lsb = 4, width = 4 }, description = "Class of component" }
+
+[CIDR2]
+description = "Component identification 2"
+address_offset = 0xFF8
+access = "read-only"
+reset_value = 0x00000005
+PREAMBLE = { bits = { lsb = 0, width = 8 } }
+
+[CIDR3]
+description = "Component identification 3"
+address_offset = 0xFFC
+access = "read-only"
+reset_value = 0x000000B1
+PREAMBLE = { bits = { lsb = 0, width = 8 } }

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C011 and from CMSIS headers of STM32C0 of STMicroelectronics
+# (Apache-2.0), changed: see pwr_c0.
+#
+# PWR of STM32C011, which has at most 20 pins: pwr_c0_c031 without port D and with only a few
+# pins of ports B, C and F, by notes of the manual at each register. The header doesn't have
+# PA15, the manual and SVD do.
+#
+# By RM0490 Rev 6, not measured.
+
+include = ["pwr_c0_c031"]
+features = []
+ref = "RM0490 5.4"
+PUCRx = false
+PDCRx = false
+PUCRD = false
+PDCRD = false
+
+[[original]]
+svd = ["STM32C011"]
+prefix = "PWR_"
+missing = ["BKP?R"]
+access = { "SR?" = "read-write", SCR = "read-write" }
+extra = ["PWR_P?CRD"]
+
+[[original]]
+header = ["stm32c011xx"]
+missing = ["P?CRA.P?15"]
+
+[variants]
+# only in imported chips
+c011 = []
+
+[PUCRA]
+description = "Pull-ups of port A, used when CR3.APC is set"
+address_offset = 0x20
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRA]
+description = "Pull-downs of port A, used when CR3.APC is set"
+address_offset = 0x24
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRB]
+description = "Pull-ups of port B, used when CR3.APC is set"
+address_offset = 0x28
+PU = { bits = { lsb = 6, count = 2, first = 6 } }
+
+[PDCRB]
+description = "Pull-downs of port B, used when CR3.APC is set"
+address_offset = 0x2C
+PD = { bits = { lsb = 6, count = 2, first = 6 } }
+
+[PUCRC]
+PU = { bits = { lsb = 14, count = 2, first = 14, skip = [] } }
+
+[PDCRC]
+PD = { bits = { lsb = 14, count = 2, first = 14, skip = [] } }
+
+[PUCRF]
+PU = false
+PU2 = { bits = { lsb = 2 } }
+PU3 = false
+
+[PDCRF]
+PD = false
+PD2 = { bits = { lsb = 2 } }
+PD3 = false

@@ -3,10 +3,10 @@
 # Derived from CMSIS headers of STM32G0 of STMicroelectronics (Apache-2.0), changed:
 # channels as arrays, constants and descriptions are ours.
 #
-# DMAMUX of G05x, G061, G07x and G081, which have only 7 channels of DMA1. Numbers of requests
-# have 6 bits.
+# DMAMUX of G05x, G061, G07x, G081, C091 and C092, which have only 7 channels of DMA1. Numbers
+# of requests have 6 bits.
 #
-# By RM0444 Rev 6 (table 54) and RM0454, not measured.
+# By RM0444 Rev 6 (table 54), RM0454 and RM0490 Rev 6 (table 48), not measured.
 
 description = "DMA request multiplexer"
 include = ["dmamux_g0"]

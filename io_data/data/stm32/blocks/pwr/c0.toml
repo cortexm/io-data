@@ -1,0 +1,145 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C071 and from CMSIS headers of STM32C0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# PWR of STM32C071, C091 and C092. C031 and C051 have less pins (pwr_c0_c031), C011 even
+# less (pwr_c0_c011).
+#
+# There is only one voltage range, one Stop mode, no PVD and no backup domain. Registers
+# BKPxR are the only ones which keep data in Standby and Shutdown modes.
+#
+# Notes in the manual say that bits of WKUP5 are only in C071 ("and N/A"), but headers, SVD
+# files and STM32_open_pin_data have the pin also in C091 and C092, our data too.
+#
+# By RM0490 Rev 6, not measured.
+
+description = "Power control"
+# vddio2: monitor of VDDIO2, only C071
+features = ["vddio2"]
+ref = "RM0490 5.4"
+
+[[original]]
+svd = ["STM32C0*"]
+prefix = "PWR_"
+
+[[original]]
+svd = ["STM32C09*"]
+extra = ["PWR_CR2", "SR2.PVM_VDDIO2_OUT"]
+
+[[original]]
+header = ["stm32c071xx", "stm32c09*"]
+mask = ["PDCRC.PD4"]
+
+[[original]]
+header = ["stm32c071xx"]
+name = { "SR2.PVM_VDDIO2_OUT" = "PVMO_VDDIO2" }
+
+[variants]
+# only in imported chips
+c071 = ["vddio2"]
+c091 = []
+
+[CR1]
+description = "Low-power modes"
+address_offset = 0x00
+# FPD_STOP
+reset_value = 0x00000208
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 3, SHUTDOWN = 4 } }
+FPD_STOP = { bits = { lsb = 3 }, description = "Flash memory is in power-down in Stop mode" }
+FPD_SLP = { bits = { lsb = 5 }, description = "Flash memory is in power-down in Sleep mode" }
+
+[CR2]
+description = "Monitoring of VDDIO2"
+address_offset = 0x04
+feature = "vddio2"
+# PVM_VDDIO2
+reset_value = 0x00000100
+
+[CR2.PVM_VDDIO2]
+description = "Monitoring of VDDIO2, its pins are isolated until it is ready"
+bits = { lsb = 8, width = 2 }
+
+[CR2.PVM_VDDIO2.values]
+DISABLED = { value = 0, description = "Pins are isolated" }
+ENABLED = { value = 1, description = "Pins are enabled by the monitor" }
+BYPASSED = { value = 2, description = "Pins are enabled without monitoring" }
+
+[CR3]
+description = "Wake up from Standby and Shutdown modes, not changed by leaving them"
+address_offset = 0x08
+reset_value = 0x00008000
+EWUP = { bits = { lsb = 0, count = 6, first = 1 }, description = "Wake up by pin WKUPx" }
+APC = { bits = { lsb = 10 }, description = "Use PUCRx and PDCRx" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources" }
+
+[CR4]
+description = "Edges of wake up pins"
+address_offset = 0x0C
+WP = { bits = { lsb = 0, count = 6, first = 1 }, description = "Edge of pin WKUPx", values = { RISING = 0, FALLING = 1 } }
+
+[SR1]
+description = "Flags of wake up"
+address_offset = 0x10
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 6, first = 1 }, description = "Event at pin WKUPx" }
+SBF = { bits = { lsb = 8 }, description = "Standby mode was entered" }
+WUFI = { bits = { lsb = 15 }, description = "Wake up by an internal source, cleared together with it" }
+
+# FLASH_RDY is set when flash memory is ready, PVM_VDDIO2_OUT depends on the supply
+[SR2]
+description = "Status of flash memory and VDDIO2"
+address_offset = 0x14
+access = "read-only"
+reset_mask = 0xFFFFDF7F
+FLASH_RDY = { bits = { lsb = 7 }, description = "Flash memory isn't in power-down" }
+PVM_VDDIO2_OUT = { bits = { lsb = 13 }, feature = "vddio2", description = "VDDIO2 isn't ready" }
+
+[SCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x18
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 6, first = 1 } }
+CSBF = { bits = { lsb = 8 } }
+
+[PUCRx]
+description = "Pull-ups of ports A to C, used when CR3.APC is set"
+address_offset = 0x20
+count = 3
+first = "A"
+step = 8
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRx]
+description = "Pull-downs of ports A to C, used when CR3.APC is set"
+address_offset = 0x24
+count = 3
+first = "A"
+step = 8
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRD]
+description = "Pull-ups of port D, used when CR3.APC is set"
+address_offset = 0x38
+PU = { bits = { lsb = 0, count = 10, skip = [7] } }
+
+[PDCRD]
+description = "Pull-downs of port D, used when CR3.APC is set"
+address_offset = 0x3C
+PD = { bits = { lsb = 0, count = 10, skip = [7] } }
+
+[PUCRF]
+description = "Pull-ups of port F, used when CR3.APC is set"
+address_offset = 0x48
+PU = { bits = { lsb = 0, count = 4 } }
+
+[PDCRF]
+description = "Pull-downs of port F, used when CR3.APC is set"
+address_offset = 0x4C
+PD = { bits = { lsb = 0, count = 4 } }
+
+[BKPxR]
+description = "Data kept in Standby and Shutdown modes"
+address_offset = 0x70
+count = 4
+BKP = { bits = { lsb = 0, width = 16 } }

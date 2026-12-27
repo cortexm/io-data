@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 of STMicroelectronics (Apache-2.0),
+# changed: see dac_h7.
+#
+# DAC of STM32G4: dac_h7 with generator of sawtooth, two samples in one DMA transfer (data
+# B), signed data and HFSEL in MCR. DAC1, DAC3 and DAC4 have two channels, DAC2 only one
+# (dac_g4_1ch).
+#
+# Outputs of DAC3 and DAC4 are only internal and they have no buffer (RM0440 table 183). The
+# manual doesn't say that they don't have its bits (CEN, OTRIM, ...), so they are the same.
+#
+# Sources of triggers (CR.TSEL, STMODR.STRSTTRIGSEL and STINCTRIGSEL) belong to the chip,
+# constants are in its table.
+#
+# Bit 13 of STR2 (STEXT2, reset value from STEXTRSTDATA) is only in the description in RM0440
+# 22.7.22. It isn't in the register map (table 196), in SVD and headers, and no STEXTRSTDATA
+# exists, so it isn't here.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["dac_h7"]
+ref = "RM0440 22.7"
+original = [
+    { svd = ["STM32G4*"], prefix = "DAC_", access = { "SR.DAC?RDY" = "read-write", "SR.DORSTAT?" = "read-write" } },
+    { header = ["stm32g4*"], name = { "SWTRGR" = "SWTRIGR" }, extra = ["CR.HFSEL"] },
+]
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CR]
+WAVE = { values = { SAWTOOTH = 3 } }
+
+[SWTRGR]
+SWTRIG = { description = "Trigger, reset of sawtooth, cleared by hardware" }
+SWTRIGB = { bits = { lsb = 16, count = 2, first = 1 }, description = "Increment of sawtooth, cleared by hardware" }
+
+[DHR12R1]
+DACC1DHRB = { bits = { lsb = 16, width = 12 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DHR12L1]
+DACC1DHRB = { bits = { lsb = 20, width = 12 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DHR8R1]
+DACC1DHRB = { bits = { lsb = 8, width = 8 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DHR12R2]
+DACC2DHRB = { bits = { lsb = 16, width = 12 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DHR12L2]
+DACC2DHRB = { bits = { lsb = 20, width = 12 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DHR8R2]
+DACC2DHRB = { bits = { lsb = 8, width = 8 }, description = "Second sample, with MCR.DMADOUBLE" }
+
+[DOR1]
+DACC1DORB = { bits = { lsb = 16, width = 12 }, description = "Second sample" }
+
+[DOR2]
+DACC2DORB = { bits = { lsb = 16, width = 12 }, description = "Second sample" }
+
+[SR]
+DACxRDY = { bits = { lsb = 11, count = 2, step = 16, first = 1 }, access = "read-only", description = "Ready for trigger and data" }
+DORSTAT = { bits = { lsb = 12, count = 2, step = 16, first = 1 }, access = "read-only", description = "Which sample is at the output, with MCR.DMADOUBLE", values = { DOR = 0, DORB = 1 } }
+
+[MCR]
+DMADOUBLE = { bits = { lsb = 8, count = 2, step = 16, first = 1 }, description = "DMA writes two samples at once" }
+SINFORMAT = { bits = { lsb = 9, count = 2, step = 16, first = 1 }, description = "Data are signed, two's complement" }
+HFSEL = { bits = { lsb = 14, width = 2 }, description = "Mode by frequency of AHB, for both channels", values = { DISABLED = { value = 0, description = "Up to 80 MHz" }, ABOVE_80MHZ = 1, ABOVE_160MHZ = 2 } }
+
+[STR1]
+description = "Sawtooth of channel 1"
+address_offset = 0x58
+STRSTDATA1 = { bits = { lsb = 0, width = 12 }, description = "Value after reset of sawtooth" }
+STDIR1 = { bits = { lsb = 12 }, description = "Direction", values = { DECREMENT = 0, INCREMENT = 1 } }
+STINCDATA1 = { bits = { lsb = 16, width = 16 }, description = "Step, the lowest 4 bits are a fraction" }
+
+[STR2]
+description = "Sawtooth of channel 2"
+address_offset = 0x5C
+STRSTDATA2 = { bits = { lsb = 0, width = 12 }, description = "Value after reset of sawtooth" }
+STDIR2 = { bits = { lsb = 12 }, description = "Direction", values = { DECREMENT = 0, INCREMENT = 1 } }
+STINCDATA2 = { bits = { lsb = 16, width = 16 }, description = "Step, the lowest 4 bits are a fraction" }
+
+[STMODR]
+description = "Triggers of sawtooth"
+address_offset = 0x60
+STRSTTRIGSEL = { bits = { lsb = 0, width = 4, count = 2, step = 16, first = 1 }, description = "Trigger of reset, the same sources as CR.TSEL, 0 is SWTRGR.SWTRIG" }
+STINCTRIGSEL = { bits = { lsb = 8, width = 4, count = 2, step = 16, first = 1 }, description = "Trigger of increment, 0 is SWTRGR.SWTRIGB" }

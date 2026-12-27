@@ -1,0 +1,551 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and CMSIS header stm32g474xx of
+# STMicroelectronics (Apache-2.0), changed: see hrtim_v1, constants and descriptions are ours.
+#
+# HRTIM of STM32G4: hrtim_v1 with timer F, fault 6, DLL for the high resolution (32 steps in
+# one clock of HRTIM), up-down counting, interleaved modes, triggers 5 to 10 of ADC, and
+# counters of faults and events.
+#
+# Bits of the own timer are used for timer F in CPT1xCR and CPT2xCR, so each timer has other
+# fields there, and they are described as pairs CPT1ACR and CPT2ACR, ... In TIMxCR the bits of
+# the own timer are reserved (TIMACR.TAU, TIMFCR.TFU).
+#
+# Triggers of ADC have events of timer F at places where H743 has compare 2 or 3 of others.
+#
+# Register EEFxR3 is HRTIM_TIMxEEFR3 in the title of its chapter and HRTIM_EEFxR3 in BDTxUPR.
+# The header has a second counter of events (EEVB) in its bits 31:16, neither the manual nor
+# SVD does, so it isn't here.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["hrtim_v1"]
+ref = "RM0440 28.5"
+CPT1xCR = false
+CPT2xCR = false
+
+# the header has no REP in CMP1CxR, one set of macros for CPTxCR of all timers (own names of
+# timer F have other bits), and fields of TIMxCR are found also for TIMxCR2
+[[original]]
+header = ["stm32g4*"]
+missing = ["CMP1C?R.REP"]
+extra = ["EEF?R3.EEVB*", "TIM?CR2.*"]
+
+[original.name]
+"RST?R" = "RSTXR"
+"CPT??CR" = "CPT*XCR"
+"*CR.CKPSC" = "CK_PSC"
+"MCR.SYNC*" = "SYNC_*"
+"MICR.*C" = "*"
+"MCNTR.MCNT" = "MCNTR"
+"MCMP1R.MCMP1" = "MCMP1R"
+"MCMP2R.MCMP" = "MCMP2R"
+"MCMP3R.MCMP" = "MCMP3R"
+"MCMP4R.MCMP" = "MCMP4R"
+"CNT?R.CNT" = "CNTR"
+"CMP??R.CMP?" = "CMP*R"
+"CPT??R.CPT?" = "CPT*R"
+"SET??R.EXTEVNT*" = "EXTVNT*"
+"RST??R.EXTEVNT*" = "EXTVNT*"
+"RST?R.UPDT" = "UPDATE"
+"RSTFR.TIMECMP1" = "TIMFCMP1"
+"CHP?R.STRTPW" = "STRPW"
+"CPT??CR.T?CMP?" = "TIM*CMP*"
+"CPT?ACR.TFCMP?" = "TIMACMP*"
+"CPT?BCR.TFCMP?" = "TIMBCMP*"
+"CPT?CCR.TFCMP?" = "TIMCCMP*"
+"CPT?DCR.TFCMP?" = "TIMDCMP*"
+"CPT?ECR.TFCMP?" = "TIMECMP*"
+"CMP1C?R.CMP1" = "CMP1CR"
+"OUT?R.IDLEM?" = "IDLM*"
+"CR1.AD?USRC" = "ADC*USRC"
+"IER.*IE" = "*"
+"BMCMPR.BMCMP" = "BMCMPR"
+"ADC?R.ADC*" = "AD*"
+"ADCER.ADC*" = "AD*"
+"ADCPS?.ADC*" = "AD*"
+"FLTINR?.FLT?SRC" = "FLT*SRC_0"
+
+[variants]
+# only in imported chips: G414, G474, G484
+g4 = []
+
+# Master timer
+
+[MCR]
+CKPSC = { values = { MUL32 = 0, MUL16 = 1, MUL8 = 2, MUL4 = 3, MUL2 = 4 } }
+INTLVD = { bits = { lsb = 6, width = 2 }, description = "Interleaved mode, compares are set to parts of the written period, only without HALF", values = { OFF = 0, TRIPLE = { value = 1, description = "Compare 1 and 2" }, QUAD = { value = 2, description = "Compare 1 to 3" } } }
+SYNCIN = { values = { INTERNAL = { description = "TIM1_TRGO, RM0440 table 227" } } }
+TxCEN = { bits = { count = 6 } }
+
+# Timers A to F
+
+[TIMxCR]
+count = 6
+CKPSC = { values = { MUL32 = 0, MUL16 = 1, MUL8 = 2, MUL4 = 3, MUL2 = 4 } }
+INTLVD = { bits = { lsb = 7, width = 2 }, description = "Interleaved mode, compares are set to parts of the written period, only without HALF", values = { OFF = 0, TRIPLE = { value = 1, description = "Compare 1 and 2" }, QUAD = { value = 2, description = "Compare 1 to 3" } } }
+RSYNCU = { bits = { lsb = 9 }, description = "Update by software or other timers waits for reset or roll-over, only with UPDGAT = 0" }
+TFU = { bits = { lsb = 16 }, description = "Update by update of timer F" }
+
+[TIMxISR]
+count = 6
+
+[TIMxICR]
+count = 6
+
+[TIMxDIER]
+count = 6
+
+[CNTxR]
+count = 6
+
+[PERxR]
+count = 6
+
+[REPxR]
+count = 6
+
+[CMP1xR]
+count = 6
+
+[CMP1CxR]
+count = 6
+
+[CMP2xR]
+count = 6
+
+[CMP3xR]
+count = 6
+
+[CMP4xR]
+count = 6
+
+[CPT1xR]
+count = 6
+DIR = { bits = { lsb = 16 }, description = "Direction of counting at the capture", values = { UP = 0, DOWN = 1 } }
+
+[CPT2xR]
+count = 6
+DIR = { bits = { lsb = 16 }, description = "Direction of counting at the capture", values = { UP = 0, DOWN = 1 } }
+
+[DTxR]
+count = 6
+DTPRSC = { values = { DIV8 = 0, DIV4 = 1, DIV2 = 2 } }
+
+[SETx1R]
+count = 6
+
+[RSTx1R]
+count = 6
+
+[SETx2R]
+count = 6
+
+[RSTx2R]
+count = 6
+
+[EEFxR1]
+count = 6
+
+[EEFxR1.EExFLTR]
+description = "Blanking or window, compare values must not be 0, others with UDM (RM0440 table 239)"
+
+[EEFxR1.EExFLTR.values]
+BLANK_TIMFLTR1 = { description = "From other timer, RM0440 table 242" }
+WINDOW_TIMWIN = { description = "From other timer, RM0440 table 243" }
+
+[EEFxR2]
+count = 6
+
+[EEFxR2.EExFLTR]
+description = "Blanking or window, compare values must not be 0, others with UDM (RM0440 table 239)"
+
+[EEFxR2.EExFLTR.values]
+BLANK_TIMFLTR1 = { description = "From other timer, RM0440 table 242" }
+WINDOW_TIMWIN = { description = "From other timer, RM0440 table 243" }
+
+[RSTAR]
+TIMFCMP1 = { bits = { lsb = 0 } }
+TIMFCMP2 = { bits = { lsb = 31 } }
+
+[RSTBR]
+TIMFCMP1 = { bits = { lsb = 0 } }
+TIMFCMP2 = { bits = { lsb = 31 } }
+
+[RSTCR]
+TIMFCMP1 = { bits = { lsb = 0 } }
+TIMFCMP2 = { bits = { lsb = 31 } }
+
+[RSTDR]
+TIMFCMP1 = { bits = { lsb = 0 } }
+TIMFCMP2 = { bits = { lsb = 31 } }
+
+[RSTER]
+TIMFCMP1 = { bits = { lsb = 0 } }
+TIMFCMP2 = { bits = { lsb = 31 } }
+
+[RSTFR]
+description = "Events which reset counter of timer F"
+address_offset = 0x354
+TIMECMP1 = { bits = { lsb = 0 } }
+UPDT = { bits = { lsb = 1 }, description = "Update" }
+CMP2 = { bits = { lsb = 2 }, description = "Compare 2" }
+CMP4 = { bits = { lsb = 3 }, description = "Compare 4" }
+MSTPER = { bits = { lsb = 4 }, description = "Period of master timer" }
+MSTCMP = { bits = { lsb = 5, count = 4, first = 1 }, description = "Compare of master timer" }
+EXTEVNT = { bits = { lsb = 9, count = 10, first = 1 }, description = "External events" }
+TIMACMP1 = { bits = { lsb = 19 } }
+TIMACMP2 = { bits = { lsb = 20 } }
+TIMACMP4 = { bits = { lsb = 21 } }
+TIMBCMP1 = { bits = { lsb = 22 } }
+TIMBCMP2 = { bits = { lsb = 23 } }
+TIMBCMP4 = { bits = { lsb = 24 } }
+TIMCCMP1 = { bits = { lsb = 25 } }
+TIMCCMP2 = { bits = { lsb = 26 } }
+TIMCCMP4 = { bits = { lsb = 27 } }
+TIMDCMP1 = { bits = { lsb = 28 } }
+TIMDCMP2 = { bits = { lsb = 29 } }
+TIMDCMP4 = { bits = { lsb = 30 } }
+TIMECMP2 = { bits = { lsb = 31 } }
+
+[CHPxR]
+count = 6
+
+[CPTxACR]
+description = "Events which trigger capture 1 and 2 of timer A"
+address_offset = 0x0DC
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+TF1SET = { bits = { lsb = 12 }, description = "Output 1 of timer F becomes active" }
+TF1RST = { bits = { lsb = 13 }, description = "Output 1 of timer F becomes inactive" }
+TFCMP1 = { bits = { lsb = 14 }, description = "Compare 1 of timer F" }
+TFCMP2 = { bits = { lsb = 15 }, description = "Compare 2 of timer F" }
+Tx1SET = { bits = { lsb = 16, count = 4, step = 4, first = "B" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 17, count = 4, step = 4, first = "B" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 18, count = 4, step = 4, first = "B" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 19, count = 4, step = 4, first = "B" }, description = "Compare 2 of other timer" }
+
+[CPTxBCR]
+description = "Events which trigger capture 1 and 2 of timer B"
+address_offset = 0x15C
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+TA1SET = { bits = { lsb = 12 }, description = "Output 1 of timer A becomes active" }
+TA1RST = { bits = { lsb = 13 }, description = "Output 1 of timer A becomes inactive" }
+TACMP1 = { bits = { lsb = 14 }, description = "Compare 1 of timer A" }
+TACMP2 = { bits = { lsb = 15 }, description = "Compare 2 of timer A" }
+TF1SET = { bits = { lsb = 16 }, description = "Output 1 of timer F becomes active" }
+TF1RST = { bits = { lsb = 17 }, description = "Output 1 of timer F becomes inactive" }
+TFCMP1 = { bits = { lsb = 18 }, description = "Compare 1 of timer F" }
+TFCMP2 = { bits = { lsb = 19 }, description = "Compare 2 of timer F" }
+Tx1SET = { bits = { lsb = 20, count = 3, step = 4, first = "C" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 21, count = 3, step = 4, first = "C" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 22, count = 3, step = 4, first = "C" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 23, count = 3, step = 4, first = "C" }, description = "Compare 2 of other timer" }
+
+[CPTxCCR]
+description = "Events which trigger capture 1 and 2 of timer C"
+address_offset = 0x1DC
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 2, step = 4, first = "A" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 13, count = 2, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 14, count = 2, step = 4, first = "A" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 15, count = 2, step = 4, first = "A" }, description = "Compare 2 of other timer" }
+TF1SET = { bits = { lsb = 20 }, description = "Output 1 of timer F becomes active" }
+TF1RST = { bits = { lsb = 21 }, description = "Output 1 of timer F becomes inactive" }
+TFCMP1 = { bits = { lsb = 22 }, description = "Compare 1 of timer F" }
+TFCMP2 = { bits = { lsb = 23 }, description = "Compare 2 of timer F" }
+TD1SET = { bits = { lsb = 24 }, description = "Output 1 of timer D becomes active" }
+TD1RST = { bits = { lsb = 25 }, description = "Output 1 of timer D becomes inactive" }
+TDCMP1 = { bits = { lsb = 26 }, description = "Compare 1 of timer D" }
+TDCMP2 = { bits = { lsb = 27 }, description = "Compare 2 of timer D" }
+TE1SET = { bits = { lsb = 28 }, description = "Output 1 of timer E becomes active" }
+TE1RST = { bits = { lsb = 29 }, description = "Output 1 of timer E becomes inactive" }
+TECMP1 = { bits = { lsb = 30 }, description = "Compare 1 of timer E" }
+TECMP2 = { bits = { lsb = 31 }, description = "Compare 2 of timer E" }
+
+[CPTxDCR]
+description = "Events which trigger capture 1 and 2 of timer D"
+address_offset = 0x25C
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 3, step = 4, first = "A" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 13, count = 3, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 14, count = 3, step = 4, first = "A" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 15, count = 3, step = 4, first = "A" }, description = "Compare 2 of other timer" }
+TF1SET = { bits = { lsb = 24 }, description = "Output 1 of timer F becomes active" }
+TF1RST = { bits = { lsb = 25 }, description = "Output 1 of timer F becomes inactive" }
+TFCMP1 = { bits = { lsb = 26 }, description = "Compare 1 of timer F" }
+TFCMP2 = { bits = { lsb = 27 }, description = "Compare 2 of timer F" }
+TE1SET = { bits = { lsb = 28 }, description = "Output 1 of timer E becomes active" }
+TE1RST = { bits = { lsb = 29 }, description = "Output 1 of timer E becomes inactive" }
+TECMP1 = { bits = { lsb = 30 }, description = "Compare 1 of timer E" }
+TECMP2 = { bits = { lsb = 31 }, description = "Compare 2 of timer E" }
+
+[CPTxECR]
+description = "Events which trigger capture 1 and 2 of timer E"
+address_offset = 0x2DC
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 4, step = 4, first = "A" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 13, count = 4, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 14, count = 4, step = 4, first = "A" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 15, count = 4, step = 4, first = "A" }, description = "Compare 2 of other timer" }
+TF1SET = { bits = { lsb = 28 }, description = "Output 1 of timer F becomes active" }
+TF1RST = { bits = { lsb = 29 }, description = "Output 1 of timer F becomes inactive" }
+TFCMP1 = { bits = { lsb = 30 }, description = "Compare 1 of timer F" }
+TFCMP2 = { bits = { lsb = 31 }, description = "Compare 2 of timer F" }
+
+[CPTxFCR]
+description = "Events which trigger capture 1 and 2 of timer F"
+address_offset = 0x35C
+count = 2
+first = 1
+SWCPT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set by software, cleared by hardware" }
+UPDCPT = { bits = { lsb = 1 }, description = "Update" }
+EXEVxCPT = { bits = { lsb = 2, count = 10, first = 1 }, description = "External events" }
+Tx1SET = { bits = { lsb = 12, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes active" }
+Tx1RST = { bits = { lsb = 13, count = 5, step = 4, first = "A" }, description = "Output 1 of other timer becomes inactive" }
+TxCMP1 = { bits = { lsb = 14, count = 5, step = 4, first = "A" }, description = "Compare 1 of other timer" }
+TxCMP2 = { bits = { lsb = 15, count = 5, step = 4, first = "A" }, description = "Compare 2 of other timer" }
+
+[OUTxR]
+count = 6
+DLYPRT = { description = "Delayed protection, events 6 and 7 are for timers A to C, 8 and 9 for D to F" }
+BIAR = { bits = { lsb = 14 }, description = "Outputs are enabled again after balanced idle" }
+
+[FLTxR]
+count = 6
+FLTxEN = { bits = { count = 6 } }
+
+[TIMxCR2]
+description = "Control of timer 2, most bits only when it is stopped"
+address_offset = 0x0EC
+count = 6
+step = 0x80
+first = "A"
+DCDE = { bits = { lsb = 0 }, description = "Triggers of dual channel DAC" }
+DCDS = { bits = { lsb = 1 }, description = "Step trigger of dual channel DAC", values = { CMP2 = 0, OUTPUT1_RESET = 1 } }
+DCDR = { bits = { lsb = 2 }, description = "Reset trigger of dual channel DAC", values = { ROLLOVER = { value = 0, description = "Reset or roll-over of counter" }, OUTPUT1_SET = 1 } }
+UDM = { bits = { lsb = 4 }, description = "Up-down counting" }
+ROM = { bits = { lsb = 6, width = 2 }, description = "Roll-over for update, repetition, interrupts and filters of events, only with UDM", values = { BOTH = { value = 0, description = "Zero and period" }, ZERO = 1, PERIOD = 2 } }
+OUTROM = { bits = { lsb = 8, width = 2 }, description = "Roll-over which sets and resets outputs, only with UDM", values = { BOTH = { value = 0, description = "Zero and period" }, ZERO = 1, PERIOD = 2 } }
+ADROM = { bits = { lsb = 10, width = 2 }, description = "Roll-over which triggers ADC, only with UDM", values = { BOTH = { value = 0, description = "Zero and period" }, ZERO = 1, PERIOD = 2 } }
+BMROM = { bits = { lsb = 12, width = 2 }, description = "Roll-over for burst mode, only with UDM", values = { BOTH = { value = 0, description = "Zero and period" }, ZERO = 1, PERIOD = 2 } }
+FEROM = { bits = { lsb = 14, width = 2 }, description = "Roll-over for counters of faults and events, only with UDM", values = { BOTH = { value = 0, description = "Zero and period" }, ZERO = 1, PERIOD = 2 } }
+GTCMP1 = { bits = { lsb = 16 }, description = "Compare 1 is active when counter is greater, otherwise when it is equal" }
+GTCMP3 = { bits = { lsb = 17 }, description = "Compare 3 is active when counter is greater, otherwise when it is equal" }
+TRGHLF = { bits = { lsb = 20 }, description = "Compare 2 is set to a half of capture 1" }
+
+[EEFxR3]
+description = "Counter of external events in timer"
+address_offset = 0x0F0
+count = 6
+step = 0x80
+first = "A"
+EEVACE = { bits = { lsb = 0 }, description = "Enable" }
+EEVACRES = { bits = { lsb = 1 }, description = "Reset of the counter, cleared by hardware" }
+EEVARSTM = { bits = { lsb = 2 }, description = "When reset or roll-over of timer resets the counter", values = { ALWAYS = 0, NO_EVENT = { value = 1, description = "Only after a period without any event" } } }
+EEVASEL = { bits = { lsb = 4, width = 4 }, description = "Number of external event minus 1, up to 9" }
+EEVACNT = { bits = { lsb = 8, width = 6 }, description = "Number of events minus 1" }
+
+# Common registers
+
+[CR1]
+TxUDIS = { bits = { count = 6 } }
+ADxUSRC = { values = { TIMF = 6 } }
+
+[CR2]
+description = "Software update, reset and swap of outputs, bits 14:0 are cleared by hardware"
+TxSWU = { bits = { count = 6 } }
+TxRST = { bits = { count = 6 } }
+SWPx = { bits = { lsb = 16, count = 6, first = "A" }, description = "Outputs 1 and 2 of timer are swapped, not in push-pull mode" }
+
+[ISR]
+FLT6 = { bits = { lsb = 6 }, description = "Fault" }
+DLLRDY = { bits = { lsb = 16 }, description = "Calibration of DLL is done" }
+
+[ICR]
+FLT6C = { bits = { lsb = 6 } }
+DLLRDYC = { bits = { lsb = 16 } }
+
+[IER]
+FLT6IE = { bits = { lsb = 6 } }
+DLLRDYIE = { bits = { lsb = 16 } }
+
+[OENR]
+Tx1OEN = { bits = { count = 6 } }
+Tx2OEN = { bits = { count = 6 } }
+
+[ODISR]
+Tx1ODIS = { bits = { count = 6 } }
+Tx2ODIS = { bits = { count = 6 } }
+
+[ODSR]
+Tx1ODS = { bits = { count = 6 } }
+Tx2ODS = { bits = { count = 6 } }
+
+[BMCR]
+BMCLK = { values = { EVENT1 = { description = "On-chip event 1, RM0440 table 225" }, TIMF = 11 } }
+TxBM = { bits = { count = 6 } }
+
+# events of timer F replace some events of timers C, D and E
+[BMTRGR]
+TxRST = { bits = { count = 4 } }
+TxCMP1 = { bits = { count = 3 } }
+TxCMP2 = { bits = { count = 2 } }
+TFRST = { bits = { lsb = 18 }, description = "Reset or roll-over of timer" }
+TFREP = { bits = { lsb = 21 }, description = "Repetition of timer" }
+TDCMP2 = { bits = { lsb = 22 }, description = "Compare 2 of timer" }
+TFCMP1 = { bits = { lsb = 23 }, description = "Compare 1 of timer" }
+TECMP1 = { bits = { lsb = 25 }, description = "Compare 1 of timer" }
+TECMP2 = { bits = { lsb = 26 }, description = "Compare 2 of timer" }
+
+[EECR1]
+EExSRC = { description = "Source (RM0440 table 223), before EExFAST", values = { SRC1 = { description = "hrtim_eevx_1" } } }
+
+[EECR2]
+EExSRC = { description = "Source (RM0440 table 223)", values = { SRC1 = { description = "hrtim_eevx_1" } } }
+
+[ADC1R]
+ADC1TxC2 = false
+ADC1TFC2 = { bits = { lsb = 10 }, description = "Compare 2 of timer" }
+ADC1TFC3 = { bits = { lsb = 15 }, description = "Compare 3 of timer" }
+ADC1TFC4 = { bits = { lsb = 20 }, description = "Compare 4 of timer" }
+ADC1TFPER = { bits = { lsb = 24 }, description = "Period of timer" }
+ADC1TFRST = { bits = { lsb = 28 }, description = "Reset or roll-over of timer" }
+
+[ADC2R]
+ADC2TxC3 = false
+ADC2TFC2 = { bits = { lsb = 11 }, description = "Compare 2 of timer" }
+ADC2TFC3 = { bits = { lsb = 15 }, description = "Compare 3 of timer" }
+ADC2TFC4 = { bits = { lsb = 19 }, description = "Compare 4 of timer" }
+ADC2TFPER = { bits = { lsb = 24 }, description = "Period of timer" }
+ADC2TEC3 = { bits = { lsb = 29 }, description = "Compare 3 of timer" }
+
+[ADC3R]
+ADC3TxC2 = false
+ADC3TFC2 = { bits = { lsb = 10 }, description = "Compare 2 of timer" }
+ADC3TFC3 = { bits = { lsb = 15 }, description = "Compare 3 of timer" }
+ADC3TFC4 = { bits = { lsb = 20 }, description = "Compare 4 of timer" }
+ADC3TFPER = { bits = { lsb = 24 }, description = "Period of timer" }
+ADC3TFRST = { bits = { lsb = 28 }, description = "Reset or roll-over of timer" }
+
+[ADC4R]
+ADC4TxC3 = false
+ADC4TFC2 = { bits = { lsb = 11 }, description = "Compare 2 of timer" }
+ADC4TFC3 = { bits = { lsb = 15 }, description = "Compare 3 of timer" }
+ADC4TFC4 = { bits = { lsb = 19 }, description = "Compare 4 of timer" }
+ADC4TFPER = { bits = { lsb = 24 }, description = "Period of timer" }
+ADC4TEC3 = { bits = { lsb = 29 }, description = "Compare 3 of timer" }
+
+[DLLCR]
+description = "Calibration of DLL"
+address_offset = 0x3CC
+CAL = { bits = { lsb = 0 }, access = "write-only", description = "Start one calibration, not together with CALEN" }
+CALEN = { bits = { lsb = 1 }, description = "Periodic calibration" }
+CALRTE = { bits = { lsb = 2, width = 2 }, description = "Period of calibration in clocks of HRTIM", values = { CYCLES_1048576 = 0, CYCLES_131072 = 1, CYCLES_16384 = 2, CYCLES_2048 = 3 } }
+
+# the source has 2 bits, the higher ones are in FLTINR2
+[FLTINR1]
+FLTxSRC = { description = "Source, with FLTxSRC_1 it must be 0 and the source is external event x (RM0440 table 228)", values = { INTERNAL = { value = 1, description = "Comparator" } } }
+
+[FLTINR2]
+description = "Fault inputs 5 and 6, higher bits of sources and clock of filters"
+FLT5SRC = { description = "Source, with FLT5SRC_1 it must be 0 and the source is external event 5 (RM0440 table 228)", values = { INTERNAL = { value = 1, description = "Comparator" } } }
+FLT6E = { bits = { lsb = 8 }, description = "Enable" }
+FLT6P = { bits = { lsb = 9 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
+FLT6SRC = { bits = { lsb = 10 }, description = "Source, with FLT6SRC_1 it must be 0 and the source is external event 6 (RM0440 table 228)", values = { PIN = 0, INTERNAL = { value = 1, description = "Comparator" } } }
+FLT6F = { bits = { lsb = 11, width = 4 }, description = "Filter, sampling clock (FLTS is divided by FLTSD) and number of equal samples", values = { NONE = { value = 0, description = "Asynchronous" }, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, FLTS_DIV2_N6 = 4, FLTS_DIV2_N8 = 5, FLTS_DIV4_N6 = 6, FLTS_DIV4_N8 = 7, FLTS_DIV8_N6 = 8, FLTS_DIV8_N8 = 9, FLTS_DIV16_N5 = 10, FLTS_DIV16_N6 = 11, FLTS_DIV16_N8 = 12, FLTS_DIV32_N5 = 13, FLTS_DIV32_N6 = 14, FLTS_DIV32_N8 = 15 } }
+FLT6LCK = { bits = { lsb = 15 }, description = "Lock of the fault, only once after reset" }
+FLTxSRC_1 = { bits = { lsb = 16, count = 6, first = 1 }, description = "Source is external event with the number of the fault" }
+
+# timer F isn't next to the others, BDMADR is between them
+[BDTxUPR]
+TIMCR2 = { bits = { lsb = 21 } }
+TIMEEFR3 = { bits = { lsb = 22 } }
+
+[BDTFUPR]
+description = "Registers of timer updated by burst DMA"
+address_offset = 0x3F4
+TIMCR = { bits = { lsb = 0 } }
+TIMICR = { bits = { lsb = 1 } }
+TIMDIER = { bits = { lsb = 2 } }
+TIMCNT = { bits = { lsb = 3 } }
+TIMPER = { bits = { lsb = 4 } }
+TIMREP = { bits = { lsb = 5 } }
+TIMCMP = { bits = { lsb = 6, count = 4, first = 1 } }
+TIMDTR = { bits = { lsb = 10 } }
+TIMSET1R = { bits = { lsb = 11 } }
+TIMRST1R = { bits = { lsb = 12 } }
+TIMSET2R = { bits = { lsb = 13 } }
+TIMRST2R = { bits = { lsb = 14 } }
+TIMEEFR1 = { bits = { lsb = 15 } }
+TIMEEFR2 = { bits = { lsb = 16 } }
+TIMRSTR = { bits = { lsb = 17 } }
+TIMCHPR = { bits = { lsb = 18 } }
+TIMOUTR = { bits = { lsb = 19 } }
+TIMFLTR = { bits = { lsb = 20 } }
+TIMCR2 = { bits = { lsb = 21 } }
+TIMEEFR3 = { bits = { lsb = 22 } }
+
+# each trigger has only one event, names of events are the ones of ADC1R and ADC2R
+[ADCER]
+description = "Events of triggers 5 to 10 for ADC"
+address_offset = 0x3F8
+ADC5TRG = { bits = { lsb = 0, width = 5 }, description = "Event of trigger 5", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV1 = 5, EEV2 = 6, EEV3 = 7, EEV4 = 8, EEV5 = 9, TAC3 = 10, TAC4 = 11, TAPER = 12, TARST = 13, TBC3 = 14, TBC4 = 15, TBPER = 16, TBRST = 17, TCC3 = 18, TCC4 = 19, TCPER = 20, TDC3 = 21, TDC4 = 22, TDPER = 23, TEC3 = 24, TEC4 = 25, TEPER = 26, TFC2 = 27, TFC3 = 28, TFC4 = 29, TFPER = 30, TFRST = 31 } }
+ADC6TRG = { bits = { lsb = 5, width = 5 }, description = "Event of trigger 6", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV6 = 5, EEV7 = 6, EEV8 = 7, EEV9 = 8, EEV10 = 9, TAC2 = 10, TAC4 = 11, TAPER = 12, TBC2 = 13, TBC4 = 14, TBPER = 15, TCC2 = 16, TCC4 = 17, TCPER = 18, TCRST = 19, TDC2 = 20, TDC4 = 21, TDPER = 22, TDRST = 23, TEC2 = 24, TEC3 = 25, TEC4 = 26, TERST = 27, TFC2 = 28, TFC3 = 29, TFC4 = 30, TFPER = 31 } }
+ADC7TRG = { bits = { lsb = 10, width = 5 }, description = "Event of trigger 7", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV1 = 5, EEV2 = 6, EEV3 = 7, EEV4 = 8, EEV5 = 9, TAC3 = 10, TAC4 = 11, TAPER = 12, TARST = 13, TBC3 = 14, TBC4 = 15, TBPER = 16, TBRST = 17, TCC3 = 18, TCC4 = 19, TCPER = 20, TDC3 = 21, TDC4 = 22, TDPER = 23, TEC3 = 24, TEC4 = 25, TEPER = 26, TFC2 = 27, TFC3 = 28, TFC4 = 29, TFPER = 30, TFRST = 31 } }
+ADC8TRG = { bits = { lsb = 16, width = 5 }, description = "Event of trigger 8", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV6 = 5, EEV7 = 6, EEV8 = 7, EEV9 = 8, EEV10 = 9, TAC2 = 10, TAC4 = 11, TAPER = 12, TBC2 = 13, TBC4 = 14, TBPER = 15, TCC2 = 16, TCC4 = 17, TCPER = 18, TCRST = 19, TDC2 = 20, TDC4 = 21, TDPER = 22, TDRST = 23, TEC2 = 24, TEC3 = 25, TEC4 = 26, TERST = 27, TFC2 = 28, TFC3 = 29, TFC4 = 30, TFPER = 31 } }
+ADC9TRG = { bits = { lsb = 21, width = 5 }, description = "Event of trigger 9", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV1 = 5, EEV2 = 6, EEV3 = 7, EEV4 = 8, EEV5 = 9, TAC3 = 10, TAC4 = 11, TAPER = 12, TARST = 13, TBC3 = 14, TBC4 = 15, TBPER = 16, TBRST = 17, TCC3 = 18, TCC4 = 19, TCPER = 20, TDC3 = 21, TDC4 = 22, TDPER = 23, TEC3 = 24, TEC4 = 25, TEPER = 26, TFC2 = 27, TFC3 = 28, TFC4 = 29, TFPER = 30, TFRST = 31 } }
+ADC10TRG = { bits = { lsb = 26, width = 5 }, description = "Event of trigger 10", values = { MC1 = 0, MC2 = 1, MC3 = 2, MC4 = 3, MPER = 4, EEV6 = 5, EEV7 = 6, EEV8 = 7, EEV9 = 8, EEV10 = 9, TAC2 = 10, TAC4 = 11, TAPER = 12, TBC2 = 13, TBC4 = 14, TBPER = 15, TCC2 = 16, TCC4 = 17, TCPER = 18, TCRST = 19, TDC2 = 20, TDC4 = 21, TDPER = 22, TDRST = 23, TEC2 = 24, TEC3 = 25, TEC4 = 26, TERST = 27, TFC2 = 28, TFC3 = 29, TFC4 = 30, TFPER = 31 } }
+
+[ADCUR]
+description = "Update of triggers 5 to 10 for ADC"
+address_offset = 0x3FC
+ADxUSRC = { bits = { lsb = 0, width = 3, count = 6, step = 4, first = 5 }, description = "Timer whose update also updates the trigger", values = { MASTER = 0, TIMA = 1, TIMB = 2, TIMC = 3, TIMD = 4, TIME = 5, TIMF = 6 } }
+
+[ADCPS1]
+description = "Dividers of triggers 1 to 5 for ADC"
+address_offset = 0x400
+ADCxPSC = { bits = { lsb = 0, width = 5, count = 5, step = 6, first = 1 }, description = "Number of events for one trigger minus 1" }
+
+[ADCPS2]
+description = "Dividers of triggers 6 to 10 for ADC"
+address_offset = 0x404
+ADCxPSC = { bits = { lsb = 0, width = 5, count = 5, step = 6, first = 6 }, description = "Number of events for one trigger minus 1" }
+
+# all bits only when FLTxE is 0, except of the reset of the counter
+[FLTINR3]
+description = "Blanking and counters of faults 1 to 4"
+address_offset = 0x408
+FLTxBLKE = { bits = { lsb = 0, count = 4, step = 8, first = 1 }, description = "Blanking" }
+FLTxBLKS = { bits = { lsb = 1, count = 4, step = 8, first = 1 }, description = "Blanking window, ends by compare 3 (RM0440 table 252)", values = { RESET_ALIGNED = { value = 0, description = "From reset or roll-over" }, MOVING = { value = 1, description = "From compare 4" } } }
+FLTxCNT = { bits = { lsb = 2, width = 4, count = 4, step = 8, first = 1 }, description = "Number of faults minus 1" }
+FLTxCRES = { bits = { lsb = 6, count = 4, step = 8, first = 1 }, description = "Reset of the counter, cleared by hardware" }
+FLTxRSTM = { bits = { lsb = 7, count = 4, step = 8, first = 1 }, description = "When reset or roll-over of timer resets the counter", values = { ALWAYS = 0, NO_FAULT = { value = 1, description = "Only after a period without any fault" } } }
+
+[FLTINR4]
+description = "Blanking and counters of faults 5 and 6"
+address_offset = 0x40C
+FLTxBLKE = { bits = { lsb = 0, count = 2, step = 8, first = 5 }, description = "Blanking" }
+FLTxBLKS = { bits = { lsb = 1, count = 2, step = 8, first = 5 }, description = "Blanking window, ends by compare 3 (RM0440 table 252)", values = { RESET_ALIGNED = { value = 0, description = "From reset or roll-over" }, MOVING = { value = 1, description = "From compare 4" } } }
+FLTxCNT = { bits = { lsb = 2, width = 4, count = 2, step = 8, first = 5 }, description = "Number of faults minus 1" }
+FLTxCRES = { bits = { lsb = 6, count = 2, step = 8, first = 5 }, description = "Reset of the counter, cleared by hardware" }
+FLTxRSTM = { bits = { lsb = 7, count = 2, step = 8, first = 5 }, description = "When reset or roll-over of timer resets the counter", values = { ALWAYS = 0, NO_FAULT = { value = 1, description = "Only after a period without any fault" } } }

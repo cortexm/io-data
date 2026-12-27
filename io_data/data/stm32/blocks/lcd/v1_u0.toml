@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U083 of STMicroelectronics (Apache-2.0),
+# changed: see lcd_v1.
+#
+# LCD of STM32U073 and U083: lcd_v1 with more segments, up to 8 x 48 or 4 x 52.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["lcd_v1"]
+features = []
+ref = "RM0503 19.6"
+original = []
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CR]
+MUX_SEG = { description = "Pins of segments 48 to 51 have segments 28 to 31" }
+BUFEN = { feature = [] }
+
+[RAM1]
+description = "Segments 32 to 51 of COM0"
+SEGMENT_DATA = { bits = { width = 20 } }
+
+[RAM3]
+description = "Segments 32 to 51 of COM1"
+SEGMENT_DATA = { bits = { width = 20 } }
+
+[RAM5]
+description = "Segments 32 to 51 of COM2"
+SEGMENT_DATA = { bits = { width = 20 } }
+
+[RAM7]
+description = "Segments 32 to 51 of COM3"
+SEGMENT_DATA = { bits = { width = 20 } }
+
+[RAM9]
+description = "Segments 32 to 47 of COM4"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM11]
+description = "Segments 32 to 47 of COM5"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM13]
+description = "Segments 32 to 47 of COM6"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM15]
+description = "Segments 32 to 47 of COM7"
+SEGMENT_DATA = { bits = { width = 16 } }

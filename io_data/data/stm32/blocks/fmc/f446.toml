@@ -20,6 +20,7 @@ f446 = []
 [BCRx]
 BMAP = false
 FMCEN = false
+CPSIZE = { values = { BYTES512 = 3 } }
 
 [PCR]
 PTYP = { bits = { lsb = 3 }, description = "Type of memory, must be kept 1", values = { NAND = 1 } }

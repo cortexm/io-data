@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G0C1 and from CMSIS headers of STM32G0 and STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see ucpd_v1.
+#
+# UCPD of STM32G4: ucpd_v1 without DBATTEN. The pull-downs of dead battery are switched by
+# PWR.CR3.UCPD1_DBDIS, and there is no STROBE in SYSCFG, so ANAMODE, ANASUBMODE, CCENABLE and
+# RDCH are used at once.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["ucpd_v1"]
+ref = "RM0440 46.8"
+
+# access in SVD is read-write everywhere
+[[original]]
+svd = ["STM32G4*"]
+
+[original.name]
+"CFGR?" = "CFG*"
+"CFGR1.PSC_UCPDCLK" = "PSC_USBPDCLK"
+"TX_ORDSETR" = "TX_ORDSET"
+"TX_PAYSZR" = "TX_PAYSZ"
+"RX_ORDSETR" = "RX_ORDSET"
+"RX_PAYSZR" = "RX_PAYSZ"
+"RX_ORDEXTR1" = "RX_ORDEXT1"
+"RX_ORDEXTR2" = "RX_ORDEXT2"
+
+[original.access]
+SR = "read-write"
+ICR = "read-write"
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CR]
+DBATTEN = false

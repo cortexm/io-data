@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 of STMicroelectronics (Apache-2.0),
+# changed: see dac_h7.
+#
+# DAC2 of STM32G47x and G48x: dac_g4 with channel 1 only (RM0440 table 183). Registers
+# for both channels (DHR12RD, DHR12LD and DHR8RD) are left out, too, although the manual
+# doesn't say it at them.
+#
+# SVD and headers have one type for all DAC.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["dac_g4"]
+ref = "RM0440 22.7"
+original = [
+    { svd = ["STM32G4*"], prefix = "DAC_", reset_value = { SHHR = 0x00010001, SHRR = 0x00010001 }, access = { "SR.DAC1RDY" = "read-write", "SR.DORSTAT1" = "read-write" }, extra = ["DAC_DHR*2", "DAC_DHR*D", "DAC_DOR2", "DAC_SHSR2", "DAC_STR2", "*.*2", "SR.DAC2RDY"] },
+    { header = ["stm32g4*"], name = { "SWTRGR" = "SWTRIGR" } },
+]
+DHR12R2 = false
+DHR12L2 = false
+DHR8R2 = false
+DHR12RD = false
+DHR12LD = false
+DHR8RD = false
+DOR2 = false
+SHSR2 = false
+STR2 = false
+
+[variants]
+# only in imported chips
+g4_1ch = []
+
+[CR]
+EN = { bits = { count = 1 } }
+TEN = { bits = { count = 1 } }
+TSEL = { bits = { count = 1 } }
+WAVE = { bits = { count = 1 } }
+MAMP = { bits = { count = 1 } }
+DMAEN = { bits = { count = 1 } }
+DMAUDRIE = { bits = { count = 1 } }
+CEN = { bits = { count = 1 } }
+
+[SWTRGR]
+SWTRIG = { bits = { count = 1 } }
+SWTRIGB = { bits = { count = 1 } }
+
+[SR]
+DACxRDY = { bits = { count = 1 } }
+DORSTAT = { bits = { count = 1 } }
+DMAUDR = { bits = { count = 1 } }
+CAL_FLAG = { bits = { count = 1 } }
+BWST = { bits = { count = 1 } }
+
+[CCR]
+reset_mask = 0xFFFFFFE0
+OTRIM = { bits = { count = 1 } }
+
+[MCR]
+DMADOUBLE = { bits = { count = 1 } }
+SINFORMAT = { bits = { count = 1 } }
+MODE = { bits = { count = 1 } }
+HFSEL = { description = "Mode by frequency of AHB" }
+
+[SHHR]
+reset_value = 0x00000001
+THOLD = { bits = { count = 1 } }
+
+[SHRR]
+reset_value = 0x00000001
+TREFRESH = { bits = { count = 1 } }
+
+[STMODR]
+STRSTTRIGSEL = { bits = { count = 1 } }
+STINCTRIGSEL = { bits = { count = 1 } }

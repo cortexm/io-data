@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: registers of OEM keys and of HDP are by the manual, SVD doesn't have
+# them, constants and descriptions are ours.
+#
+# FLASH of the whole STM32U0. It is as flash_g0 with one bank, but without PCROP and with keys
+# for decrease of RDP and with a hidden area (HDP) instead of the securable one. Page is 2 KB.
+# Fields with numbers of pages are as wide as in the biggest MCU, U031 has less bits.
+#
+# Option registers are loaded from flash memory, so their reset values depend on what is
+# programmed there. MISERR is MISSERR in the manual.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Interface of flash memory"
+features = []
+ref = "RM0503 3.7"
+
+[[original]]
+svd = ["STM32U0*"]
+missing = [
+    "SR.HDPOPTWERR", "SR.OEMOPTWERR", "SR.OEM1LOCK", "SR.OEM2LOCK", "OEM?KEYR?", "OEMKEYSR",
+    "HDPCR", "HDPEXTR", "OPTR.BOR_LEV"]
+extra = ["SR.RDERR", "CR.RDERRIE", "CR.SEC_PROT"]
+# BOR_EN and BOR_LEV are one field
+width = { "OPTR.BOR_EN" = 3 }
+access = { KEYR = "read-write", OPTKEYR = "read-write", "ACR.ICRST" = "read-write" }
+prefix = "FLASH_"
+name = { "SR.MISERR" = "MISSERR", "OPTR.BOR_EN" = "BORR_LEV" }
+
+[[original]]
+header = ["stm32u0*"]
+missing = ["SR.OEM1LOCK", "SR.OEM2LOCK"]
+name = { "OEM1KEYR1" = "OEM1KEYW0R", "OEM1KEYR2" = "OEM1KEYW1R", "OEM1KEYR3" = "OEM1KEYW2R", "OEM1KEYR4" = "OEM1KEYW3R", "OEM2KEYR1" = "OEM2KEYW0R", "OEM2KEYR2" = "OEM2KEYW1R", "OEM2KEYR3" = "OEM2KEYW2R", "OEM2KEYR4" = "OEM2KEYW3R", "OPTR.BKPSRAM_HW_ERASE_DISABLE" = "BKPSRAM_HW_ERASE" }
+
+[variants]
+# only in imported chips
+u0 = []
+
+# EMPTY is known only after loading of option bytes, DBG_SWEN is 0 after reset with
+# SECR.BOOT_LOCK and RDP level 1
+[ACR]
+description = "Access to flash memory"
+address_offset = 0x00
+reset_value = 0x00040600
+reset_mask = 0xFFFAFFFF
+LATENCY = { bits = { lsb = 0, width = 3 }, description = "Wait states, 0 to 2" }
+PRFTEN = { bits = { lsb = 8 }, description = "Prefetch" }
+ICEN = { bits = { lsb = 9 }, description = "Instruction cache" }
+ICRST = { bits = { lsb = 11 }, access = "write-only", description = "Clear instruction cache, only when it is off" }
+EMPTY = { bits = { lsb = 16 }, description = "The first word of flash memory is erased, system memory is booted" }
+DBG_SWEN = { bits = { lsb = 18 }, description = "Debugger is enabled, set after reset without SECR.BOOT_LOCK" }
+
+[KEYR]
+description = "Unlock CR by 0x45670123 and 0xCDEF89AB"
+address_offset = 0x08
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 32 } }
+
+[OPTKEYR]
+description = "Unlock option bytes by 0x08192A3B and 0x4C5D6E7F"
+address_offset = 0x0C
+access = "write-only"
+OPTKEY = { bits = { lsb = 0, width = 32 } }
+
+# option bytes can set OPTVERR, OEM1LOCK and OEM2LOCK
+[SR]
+description = "Status"
+address_offset = 0x10
+reset_mask = 0xFFC07FFF
+EOP = { bits = { lsb = 0 }, write_action = "oneToClear", description = "End of operation, only with EOPIE" }
+OPERR = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Operation failed, only with ERRIE" }
+PROGERR = { bits = { lsb = 3 }, write_action = "oneToClear", description = "Address wasn't erased" }
+WRPERR = { bits = { lsb = 4 }, write_action = "oneToClear", description = "Address is protected" }
+PGAERR = { bits = { lsb = 5 }, write_action = "oneToClear", description = "Wrong alignment" }
+SIZERR = { bits = { lsb = 6 }, write_action = "oneToClear", description = "Write of 8 or 16 bits" }
+PGSERR = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Wrong sequence" }
+MISERR = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Data of fast programming were late" }
+FASTERR = { bits = { lsb = 9 }, write_action = "oneToClear", description = "Fast programming failed" }
+HDPOPTWERR = { bits = { lsb = 11 }, write_action = "oneToClear", description = "Change of option bytes of HDP isn't allowed" }
+OEMOPTWERR = { bits = { lsb = 12 }, write_action = "oneToClear", description = "Change of OEM keys isn't allowed" }
+OPTVERR = { bits = { lsb = 15 }, write_action = "oneToClear", description = "Option bytes are wrong" }
+BSY1 = { bits = { lsb = 16 }, access = "read-only", description = "Operation is running" }
+CFGBSY = { bits = { lsb = 18 }, access = "read-only", description = "CR can't be written, it causes HardFault" }
+OEM1LOCK = { bits = { lsb = 20 }, access = "read-only", description = "Key OEM1 is programmed, its lock is active" }
+OEM2LOCK = { bits = { lsb = 21 }, access = "read-only", description = "Key OEM2 is programmed, its lock is active" }
+
+[CR]
+description = "Control"
+address_offset = 0x14
+reset_value = 0xC0000000
+PG = { bits = { lsb = 0 }, description = "Programming, by 64 bits" }
+PER = { bits = { lsb = 1 }, description = "Erase of page PNB" }
+MER1 = { bits = { lsb = 2 }, description = "Erase of the whole memory" }
+PNB = { bits = { lsb = 3, width = 7 }, description = "Number of page" }
+STRT = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Start erase" }
+OPTSTRT = { bits = { lsb = 17 }, write_action = "oneToSet", description = "Start programming of option bytes" }
+FSTPG = { bits = { lsb = 18 }, description = "Fast programming of 32 double words, only after erase of the whole memory" }
+EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
+ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load option bytes, causes reset", original = [{ ref = "RM0503 3.7.5", write_action = "oneToClear" }] }
+OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Option bytes are locked, cleared by OPTKEYR" }
+LOCK = { bits = { lsb = 31 }, write_action = "oneToSet", description = "CR is locked, cleared by KEYR" }
+
+# 14 bits are enough only for 128 KB
+[ECCR]
+description = "Errors of ECC"
+address_offset = 0x18
+ADDR_ECC = { bits = { lsb = 0, width = 14 }, access = "read-only", description = "Offset of double word" }
+SYSF_ECC = { bits = { lsb = 20 }, access = "read-only", description = "Error is in system memory" }
+ECCCIE = { bits = { lsb = 24 }, description = "Interrupt by ECCC" }
+ECCC = { bits = { lsb = 30 }, write_action = "oneToClear", description = "One error was corrected" }
+ECCD = { bits = { lsb = 31 }, write_action = "oneToClear", description = "Two errors, causes NMI" }
+
+[OPTR]
+description = "Option bytes of user"
+address_offset = 0x20
+reset_value = 0
+reset_mask = 0
+RDP = { bits = { lsb = 0, width = 8 }, description = "Read protection, other values are level 1", values = { LEVEL0 = 0xAA, LEVEL2 = { value = 0xCC, description = "Can be decreased only by key OEM2" } } }
+BOR_EN = { bits = { lsb = 8 }, description = "Brownout reset by BOR_LEV" }
+BOR_LEV = { bits = { lsb = 9, width = 2 }, description = "Level of brownout reset", values = { MV2000 = 0, MV2200 = 1, MV2500 = 2, MV2800 = 3 } }
+NRST_STOP = { bits = { lsb = 13 }, description = "No reset when Stop mode is entered" }
+NRST_STDBY = { bits = { lsb = 14 }, description = "No reset when Standby mode is entered" }
+NRST_SHDW = { bits = { lsb = 15 }, description = "No reset when Shutdown mode is entered" }
+IWDG_SW = { bits = { lsb = 16 }, description = "IWDG is started by software" }
+IWDG_STOP = { bits = { lsb = 17 }, description = "IWDG runs in Stop mode" }
+IWDG_STDBY = { bits = { lsb = 18 }, description = "IWDG runs in Standby mode" }
+WWDG_SW = { bits = { lsb = 19 }, description = "WWDG is started by software" }
+BDRST = { bits = { lsb = 21 }, description = "No reset of backup domain when Shutdown mode is left" }
+RAM_PARITY_CHECK = { bits = { lsb = 22 }, description = "Parity of SRAM is not checked" }
+BKPSRAM_HW_ERASE_DISABLE = { bits = { lsb = 23 }, description = "SRAM2 isn't erased by system reset" }
+NBOOT_SEL = { bits = { lsb = 24 }, description = "Source of BOOT0", values = { PIN = 0, NBOOT0 = 1 } }
+NBOOT1 = { bits = { lsb = 25 }, description = "Boot from system memory when it is set, or from SRAM" }
+NBOOT0 = { bits = { lsb = 26 }, description = "Used instead of pin BOOT0" }
+NRST_MODE = { bits = { lsb = 27, width = 2 }, description = "Function of pin NRST", values = { INPUT = 1, GPIO = 2, BIDIRECTIONAL = 3 } }
+IRHEN = { bits = { lsb = 29 }, description = "Internal reset holds NRST until it is low" }
+
+[WRP1AR]
+description = "Area A protected from writing"
+address_offset = 0x2C
+reset_mask = 0xFF80FF80
+WRP1A_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1A_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[WRP1BR]
+description = "Area B protected from writing"
+address_offset = 0x30
+reset_mask = 0xFF80FF80
+WRP1B_STRT = { bits = { lsb = 0, width = 7 }, description = "The first page" }
+WRP1B_END = { bits = { lsb = 16, width = 7 }, description = "The last page" }
+
+[SECR]
+description = "Hidden area and boot, from option bytes"
+address_offset = 0x80
+reset_mask = 0x00FEFF80
+HDP1_PEND = { bits = { lsb = 0, width = 7 }, description = "The last page of HDP, it starts by page 0" }
+BOOT_LOCK = { bits = { lsb = 16 }, description = "Boot only from main memory. With RDP level 1 the debugger can be locked forever" }
+HDP1EN = { bits = { lsb = 24, width = 8 }, description = "HDP is used, by any other value", values = { DISABLED = 0xB4 } }
+
+# keys are read as zero, the manual has 0xFFFFFFFF as their reset value
+[OEM1KEYRx]
+description = "Key OEM1, 128 bits from the lowest ones"
+address_offset = 0x88
+count = 4
+first = 1
+access = "write-only"
+reset_mask = 0
+OEM1KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEM2KEYRx]
+description = "Key OEM2, 128 bits from the lowest ones"
+address_offset = 0x98
+count = 4
+first = 1
+access = "write-only"
+reset_mask = 0
+OEM2KEY = { bits = { lsb = 0, width = 32 } }
+
+[OEMKEYSR]
+description = "CRC of OEM keys, polynomial 0x07 and final XOR 0x05"
+address_offset = 0xA8
+access = "read-only"
+reset_mask = 0xFF00FF00
+OEM1KEYCRC = { bits = { lsb = 0, width = 8 } }
+OEM2KEYCRC = { bits = { lsb = 16, width = 8 } }
+
+[HDPCR]
+description = "Access to hidden areas, any other value disables it until reset"
+address_offset = 0xAC
+reset_value = 0x00A300A3
+HDP1_ACCDIS = { bits = { lsb = 0, width = 8 }, description = "Area of HDP", values = { ENABLED = 0xA3 } }
+
+[HDPCR.HDP1EXT_ACCDIS]
+description = "Extension of HDP"
+bits = { lsb = 16, width = 8 }
+values = { ENABLED = 0xA3, DISABLED = { value = 0x5C, description = "HDPEXTR can be still increased" } }
+
+[HDPEXTR]
+description = "Extension of the hidden area"
+address_offset = 0xB0
+HDP1_EXT = { bits = { lsb = 0, width = 7 }, description = "Number of pages after HDP1_PEND" }

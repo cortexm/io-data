@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and CMSIS header stm32g474xx of
+# STMicroelectronics (Apache-2.0), changed: see sai_h7.
+#
+# SAI of STM32G4: sai_h7 with MCKEN. There is only one SAI, so it can't be synchronized with
+# another one (GCR). PDM has pins only for data 1 to 3 and clocks 1 and 2 (RM0440 table 395).
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["sai_h7"]
+ref = "RM0440 43.6"
+GCR = false
+
+[[original]]
+ref = "RM0440 43.6.1"
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[[original]]
+header = ["stm32g4*"]
+extra = ["GCR", "?CLRFR.CFREQ"]
+name = { "?CR1.NOMCK" = "NODIV" }
+
+[variants]
+# only in imported chips
+g4 = ["pdm"]
+
+[xCR1]
+NOMCK = { description = "Without the fixed ratio of master clock and frame, it depends on FRL" }
+MCKEN = { bits = { lsb = 27 }, description = "Master clock is generated also without SAIEN" }
+
+[xCR1.SYNCEN.values]
+EXTERNAL = false
+
+[PDMCR]
+CKEN = { description = "Output of clock CKx, only CK1 and CK2 have pins" }

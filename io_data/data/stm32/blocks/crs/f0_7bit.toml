@@ -7,6 +7,8 @@
 # other about it and it isn't measured:
 # - L4P5 and L4Q5: 7 bits by RM0432 table 39, 6 bits in headers, HAL and SVD
 # - L412 and L422: 7 bits in headers and HAL, 6 bits in RM0394 table 33 and SVD
+# - U073 and U083: 7 bits in RM0503 and SVD, 6 bits in headers
+# Manuals of G0B1, G0C1 (RM0444) and C071 (RM0490) have 7 bits, too.
 
 include = ["crs_f0"]
 ref = "RM0432 7.7"

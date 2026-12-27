@@ -26,6 +26,7 @@ f42x = []
 WFDIS = false
 BMAP = false
 FMCEN = false
+CPSIZE = { values = { BYTES512 = 3 } }
 
 [SDCMR]
 MRD = { bits = { width = 13 } }

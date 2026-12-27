@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM1, TIM8 and TIM20 of STM32G4: tim_v3_g4 with break inputs, four complementary outputs
+# and channels 5 and 6. Repetition counter has 16 bits. Features are in tim_v3_g4.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["tim_v3_g4"]
+description = "Timer, advanced"
+ref = "RM0440 29.6"
+
+[variants]
+# only in imported chips
+# G411
+g411 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs"]
+# G431, G441, G471, G491, G4A1
+g431 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp4"]
+# G414, G473, G474, G483, G484
+g474 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp4", "comp7"]
+
+[RCR.REP]
+bits = { width = 16 }
+
+[AF1]
+reset_value = 0x00000001
+
+[AF2]
+reset_value = 0x00000001

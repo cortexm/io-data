@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: reset values fixed, constants and descriptions are ours.
+#
+# The same generation of EXTI as exti_g0, with other lines and only one set of edges. Lines
+# without RTSR and FTSR are direct, their flag is in the peripheral.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 COMP1, 20 and 21 monitors of VDDA for ADC and DAC, 23 I2C3,
+# 24 LPTIM1, 25 LPTIM2, 27 LSE security system, 28 RTC, 29 TAMP, 30 LPUART1, 31 LPUART2, 33 I2C1,
+# 34 USART1, 35 USART2 and 37 WWDG.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Extended interrupts and events"
+# x3: lines 18 of COMP2, 19 of monitor of VDDUSB, 22 of LCD, 26 of LPTIM3, 32 of LPUART3 and 36
+#   of USB, only U073 and U083
+features = ["x3"]
+ref = "RM0503 12.5"
+
+[[original]]
+svd = ["STM32U0*"]
+prefix = "EXTI_"
+reset_value = { IMR1 = 0xFFF80000, IMR2 = 0xFFFFFFFF }
+
+[[original]]
+svd = ["STM32U031"]
+extra = [
+    "?TSR1.?T1[89]", "SWIER1.SWI1[89]", "?PR1.?PIF1[89]", "?MR1.?M1[89]", "?MR1.?M2[26]",
+    "?MR2.?M3[26]"]
+
+[[original]]
+header = ["stm32u0*"]
+name = { "RTSR1.RT*" = "TR*", "FTSR1.FT*" = "TR*", "SWIER1.SWI*" = "SWIER*" }
+
+[variants]
+# only in imported chips
+u031 = []
+u073 = ["x3"]
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 18 }, description = "Rising edge of line x" }
+RT18 = { bits = { lsb = 18 }, feature = "x3" }
+RT19 = { bits = { lsb = 19 }, feature = "x3" }
+RT20 = { bits = { lsb = 20 } }
+RT21 = { bits = { lsb = 21 } }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 18 }, description = "Falling edge of line x" }
+FT18 = { bits = { lsb = 18 }, feature = "x3" }
+FT19 = { bits = { lsb = 19 }, feature = "x3" }
+FT20 = { bits = { lsb = 20 } }
+FT21 = { bits = { lsb = 21 } }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 18 }, description = "Event of line x" }
+SWI18 = { bits = { lsb = 18 }, feature = "x3" }
+SWI19 = { bits = { lsb = 19 }, feature = "x3" }
+SWI20 = { bits = { lsb = 20 } }
+SWI21 = { bits = { lsb = 21 } }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 18 }, description = "Rising edge of line x" }
+RPIF18 = { bits = { lsb = 18 }, feature = "x3" }
+RPIF19 = { bits = { lsb = 19 }, feature = "x3" }
+RPIF20 = { bits = { lsb = 20 } }
+RPIF21 = { bits = { lsb = 21 } }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 18 }, description = "Falling edge of line x" }
+FPIF18 = { bits = { lsb = 18 }, feature = "x3" }
+FPIF19 = { bits = { lsb = 19 }, feature = "x3" }
+FPIF20 = { bits = { lsb = 20 } }
+FPIF21 = { bits = { lsb = 21 } }
+
+# U031 doesn't have port E
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+# Direct lines are enabled, by the register map (table 62) and LL_EXTI_DeInit() of ST. The text
+# at the register has 0xFFF80000, which is the value of STM32G0.
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+reset_value = 0xFFC00000
+original = [{ ref = "RM0503 12.5.7", reset_value = 0xFFF80000 }]
+IM = { bits = { lsb = 0, count = 18 }, description = "Interrupt of line x" }
+IM18 = { bits = { lsb = 18 }, feature = "x3" }
+IM19 = { bits = { lsb = 19 }, feature = "x3" }
+IM20 = { bits = { lsb = 20 } }
+IM21 = { bits = { lsb = 21 } }
+IM22 = { bits = { lsb = 22 }, feature = "x3" }
+IM23 = { bits = { lsb = 23 } }
+IM24 = { bits = { lsb = 24 } }
+IM25 = { bits = { lsb = 25 } }
+IM26 = { bits = { lsb = 26 }, feature = "x3" }
+IM27 = { bits = { lsb = 27 } }
+IM28 = { bits = { lsb = 28 } }
+IM29 = { bits = { lsb = 29 } }
+IM30 = { bits = { lsb = 30 } }
+IM31 = { bits = { lsb = 31 } }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 18 }, description = "Event of line x" }
+EM18 = { bits = { lsb = 18 }, feature = "x3" }
+EM19 = { bits = { lsb = 19 }, feature = "x3" }
+EM20 = { bits = { lsb = 20 } }
+EM21 = { bits = { lsb = 21 } }
+EM22 = { bits = { lsb = 22 }, feature = "x3" }
+EM23 = { bits = { lsb = 23 } }
+EM24 = { bits = { lsb = 24 } }
+EM25 = { bits = { lsb = 25 } }
+EM26 = { bits = { lsb = 26 }, feature = "x3" }
+EM27 = { bits = { lsb = 27 } }
+EM28 = { bits = { lsb = 28 } }
+EM29 = { bits = { lsb = 29 } }
+EM30 = { bits = { lsb = 30 } }
+EM31 = { bits = { lsb = 31 } }
+
+# Only lines which exist, by the register map and LL_EXTI_DeInit(), the text has 0xFFFFFFFF.
+[IMR2]
+description = "Interrupts of lines, also wake up, part 2"
+address_offset = 0x90
+reset_value = 0x0000003F
+original = [{ ref = "RM0503 12.5.9", reset_value = 0xFFFFFFFF }]
+IM32 = { bits = { lsb = 0 }, feature = "x3" }
+IM33 = { bits = { lsb = 1 } }
+IM34 = { bits = { lsb = 2 } }
+IM35 = { bits = { lsb = 3 } }
+IM36 = { bits = { lsb = 4 }, feature = "x3" }
+IM37 = { bits = { lsb = 5 } }
+
+[EMR2]
+description = "Events of lines, also wake up, part 2"
+address_offset = 0x94
+EM32 = { bits = { lsb = 0 }, feature = "x3" }
+EM33 = { bits = { lsb = 1 } }
+EM34 = { bits = { lsb = 2 } }
+EM35 = { bits = { lsb = 3 } }
+EM36 = { bits = { lsb = 4 }, feature = "x3" }
+EM37 = { bits = { lsb = 5 } }

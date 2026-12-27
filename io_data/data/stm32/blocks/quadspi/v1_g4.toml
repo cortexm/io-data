@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 of STMicroelectronics (Apache-2.0),
+# changed: see quadspi_v1.
+#
+# QUADSPI of STM32G4 (G471 to G4A1): quadspi_v1 with FIFO of 16 bytes, with DMA and without
+# FRCM. Unlike quadspi_v1_l4 it has two memories (DFM, FSEL) and DHHC.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["quadspi_v1"]
+ref = "RM0440 20.5"
+original = []
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CR]
+DMAEN = { bits = { lsb = 2 }, description = "DMA requests" }
+FTHRES = { bits = { width = 4 } }
+
+[SR]
+FLEVEL = { bits = { width = 5 } }
+
+[CCR]
+FRCM = false

@@ -15,6 +15,8 @@ OR3 = false
 
 [variants]
 # only in imported chips
+# C051, C091 and C092 don't have AF1 and TISEL by RM0490 18.4.22 and 18.4.24, headers do
+c051 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2"]
 g031 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel"]
 g051 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "af", "tisel", "comp"]
 

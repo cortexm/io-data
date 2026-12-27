@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: see adc_common_g0.
+#
+# Common register of ADC of STM32U0, 0x308 after ADC1. It is the same as adc_common_g0, but
+# DAC has its own channel, so TSEN and VBATEN don't switch to it.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["adc_common_g0"]
+ref = "RM0503 14.13.16"
+original = []
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CCR]
+TSEN = { description = "Temperature sensor" }
+VBATEN = { description = "Voltage of battery" }

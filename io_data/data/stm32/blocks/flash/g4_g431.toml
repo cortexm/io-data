@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G431 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: see flash_g4.
+#
+# FLASH of STM32G4 of category 2 (G431, G441): flash_g4 with one bank of 64 pages of 2 KB.
+# GBK1CB and G411xB are not in the manual, their headers have the same registers.
+#
+# Headers have 14 bits of PCROP offsets and 18 bits of ECCR.ADDR_ECC, the manual one more.
+#
+# By RM0440 Rev 9 (chapter 5), not measured.
+
+include = ["flash_g4"]
+ref = "RM0440 5.7"
+SEC2R = false
+
+[[original]]
+svd = ["STM32G4*"]
+prefix = "FLASH_"
+
+[original.name]
+"SR.MISERR" = "MISSERR"
+"CR.STRT" = "START"
+"ECCR.ECCIE" = "ECCCIE"
+"OPTR.IWDG_STDBY" = "IWGD_STDBY"
+"PCROP1?R.PCROP_*" = "PCROP1_*"
+"WRP1AR.*" = "WRP1A_*"
+"WRP1BR.*" = "WRP1B_*"
+
+[[original]]
+header = ["stm32g431xx", "stm32g441xx", "stm32g411xb", "stm32gbk1cb"]
+# shorter fields with other names
+missing = ["PCROP1SR.PCROP_STRT", "PCROP1ER.PCROP_END"]
+extra = ["PCROP1?R.PCROP1_*"]
+bits = { "ECCR.ADDR_ECC" = { width = 18 } }
+name = { "WRP1AR.*" = "WRP1A_*", "WRP1BR.*" = "WRP1B_*" }
+
+[variants]
+# only in imported chips
+g43x = []
+
+[CR]
+PER = { description = "Erase of page PNB" }
+MER1 = { description = "Erase of all pages" }
+PNB = { bits = { width = 6 }, description = "Number of page" }
+BKER = false
+MER2 = false
+SEC_PROT2 = false
+
+[ECCR]
+ADDR_ECC = { description = "Address" }
+BK_ECC = false
+ECCC2 = false
+ECCD2 = false
+
+[OPTR]
+BFB2 = false
+DBANK = false
+
+[PCROPxSR]
+count = 1
+PCROP_STRT = { description = "The first double word" }
+
+[PCROPxER]
+count = 1
+PCROP_END = { description = "The last double word" }
+
+[WRPxAR]
+count = 1
+STRT = { bits = { width = 6 } }
+END = { bits = { width = 6 } }
+
+[WRPxBR]
+count = 1
+STRT = { bits = { width = 6 } }
+END = { bits = { width = 6 } }
+
+[SEC1R]
+description = "Area which can be hidden by CR.SEC_PROT1, from the beginning of flash"
+SEC_SIZE1 = { bits = { width = 7 } }

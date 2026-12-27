@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: see rng_v1 and rng_v2.
+#
+# RNG of STM32U0: rng_v2 with a choice of oscillators and with a bit which disables the
+# automatic reset after an error of the seed.
+#
+# NSCR is only in the manual, headers don't have it.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["rng_v2"]
+ref = "RM0503 21.7"
+original = [{ header = ["stm32u0*"], missing = ["NSCR"] }]
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CR]
+reset_value = 0x00800D00
+ARDIS = { bits = { lsb = 7 }, description = "No automatic reset after an error of the seed" }
+
+# NSCR and HTCR are changed only when CR.CONDRST is 1 and CR.CONFIGLOCK is 0
+[NSCR]
+description = "Sources of noise, used only when RNG is enabled"
+address_offset = 0x0C
+reset_value = 0x0000003F
+EN_OSC1 = { bits = { lsb = 0, width = 3 }, description = "Bit for each input from oscillator 1" }
+EN_OSC2 = { bits = { lsb = 3, width = 3 }, description = "Bit for each input from oscillator 2" }
+
+[HTCR]
+description = "Health tests"
+reset_value = 0x000072AC

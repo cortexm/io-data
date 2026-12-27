@@ -1,0 +1,326 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: names and bits fixed, constants and descriptions are ours.
+#
+# SYSCFG of the whole STM32U0. Sources of EXTI are in EXTI.
+#
+# Registers ITLINEx say which peripheral has a pending interrupt. Bits of peripherals which
+# the MCU doesn't have are linked to them by `peripheral`, so they are left out. Numbers of
+# EXTI lines are by table 59, the ones at ITLINEx in the manual partly disagree with it.
+#
+# CFGR1.IR_POL is reserved in the register description of the manual, but its chapter 28 uses
+# it. Its position is by headers and SVD.
+#
+# Names of bits of TSCCR in the manual don't agree with its own text and pins: G4_IO3 is
+# PC6 (TSC_G4_IO1) and G7_IO1 is PA9 (TSC_G7_IO2). Our names are by pins, as in headers.
+#
+# By RM0503 Rev 4, features also by headers, not measured.
+
+description = "System configuration controller"
+# x3: monitor of VDDUSB and COMP2, only U073 and U083
+features = ["x3"]
+ref = "RM0503 8.1"
+
+# FLASH_ECC and FLASH_ITF are swapped in SVD
+[[original]]
+svd = ["STM32U0*"]
+prefix = "SYSCFG_"
+access = { SKR = "read-write", "ITLINE*" = "read-write" }
+name = { "TSCCR.G4_IO1" = "G4_IO3", "TSCCR.G7_IO2" = "G7_IO1", "ITLINE3.FLASH_ECC" = "FLASH_ITF", "ITLINE3.FLASH_ITF" = "FLASH_ECC" }
+
+[[original]]
+svd = ["STM32U031"]
+extra = ["ITLINE1.PVMOUT1"]
+
+[[original]]
+header = ["stm32u0*"]
+name = { "TSCCR.G?_IO?" = "G*IO*", "TSCCR.TSC_IOCTRL" = "TSCIOCTRL" }
+
+[variants]
+# only in imported chips
+u031 = []
+u073 = ["x3"]
+
+# MEM_MODE depends on the boot mode
+[CFGR1]
+description = "Configuration of memory and pins"
+address_offset = 0x00
+reset_mask = 0xFFFFFFFC
+PA11_RMP = { bits = { lsb = 3 }, description = "Pin PA11 is PA9" }
+PA12_RMP = { bits = { lsb = 4 }, description = "Pin PA12 is PA10" }
+IR_POL = { bits = { lsb = 5 }, ref = "RM0503 28", description = "Polarity of IR_OUT", values = { NORMAL = 0, INVERTED = 1 } }
+IR_MOD = { bits = { lsb = 6, width = 2 }, description = "Envelope of IR_OUT", values = { TIM16 = 0, USART1 = 1, USART4 = 2 } }
+BOOSTEN = { bits = { lsb = 8 }, description = "Analog switches of pins are supplied by a booster, for low VDD" }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C_PA9_FMP = { bits = { lsb = 22 }, description = "Fast mode plus of pin PA9" }
+I2C_PA10_FMP = { bits = { lsb = 23 }, description = "Fast mode plus of pin PA10" }
+I2C3_FMP = { bits = { lsb = 24 }, peripheral = "I2C3", description = "Fast mode plus of all pins of I2C3" }
+
+[CFGR1.MEM_MODE]
+description = "Memory at address 0"
+bits = { lsb = 0, width = 2 }
+values = { FLASH = 0, SYSTEM = 1, SRAM = 3 }
+
+# the manual has rc_w1 at all bits, but its text says that locks are set by software and
+# cleared by reset
+[CFGR2]
+description = "What causes break of timers, locked until reset"
+address_offset = 0x18
+CCL = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SPL = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM1" }
+PVDL = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Two errors of ECC in flash memory" }
+BKPL = { bits = { lsb = 4 }, write_action = "oneToSet", description = "Parity error of SRAM2" }
+BKPF = { bits = { lsb = 7 }, write_action = "oneToClear", description = "Parity error of SRAM2 was detected" }
+SPF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM1 was detected" }
+
+[SCSR]
+description = "Erase of SRAM2"
+address_offset = 0x1C
+SRAM2ER = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start erasing, locked by SKR, cleared by hardware" }
+SRAM2BSY = { bits = { lsb = 1 }, access = "read-only", description = "Erasing is running" }
+
+[SKR]
+description = "Unlock SCSR.SRAM2ER, by 0xCA and 0x53"
+address_offset = 0x20
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 8 } }
+
+[TSCCR]
+description = "Pins of TSC connected to comparators"
+address_offset = 0x24
+G2_IO1 = { bits = { lsb = 0 }, description = "PB4 to COMP2" }
+G2_IO3 = { bits = { lsb = 1 }, description = "PB6 to COMP2" }
+G4_IO1 = { bits = { lsb = 2 }, description = "PC6 to COMP1", original = [{ ref = "RM0503 8.1.5", name = "G4_IO3" }] }
+G6_IO1 = { bits = { lsb = 3 }, description = "PD10 to COMP2" }
+G7_IO2 = { bits = { lsb = 4 }, description = "PA9 to COMP1", original = [{ ref = "RM0503 8.1.5", name = "G7_IO1" }] }
+TSC_IOCTRL = { bits = { lsb = 5 }, description = "Pins with the function of TSC are analog" }
+
+[ITLINE0]
+description = "Pending interrupts of line 0"
+address_offset = 0x80
+access = "read-only"
+WWDG = { bits = { lsb = 0 }, description = "Line 37 of EXTI" }
+
+[ITLINE1]
+description = "Pending interrupts of line 1"
+address_offset = 0x84
+access = "read-only"
+PVDOUT = { bits = { lsb = 0 }, description = "PVD, line 16 of EXTI" }
+PVMOUT1 = { bits = { lsb = 1 }, feature = "x3", description = "Monitor of VDDUSB, line 19 of EXTI" }
+PVMOUT3 = { bits = { lsb = 2 }, description = "Monitor of VDDA for ADC, line 20 of EXTI" }
+PVMOUT4 = { bits = { lsb = 3 }, description = "Monitor of VDDA for DAC, line 21 of EXTI" }
+
+[ITLINE2]
+description = "Pending interrupts of line 2"
+address_offset = 0x88
+access = "read-only"
+TAMP = { bits = { lsb = 0 }, description = "Line 29 of EXTI" }
+RTC = { bits = { lsb = 1 }, description = "Line 28 of EXTI" }
+
+[ITLINE3]
+description = "Pending interrupts of line 3"
+address_offset = 0x8C
+access = "read-only"
+FLASH_ECC = { bits = { lsb = 0 } }
+FLASH_ITF = { bits = { lsb = 1 } }
+
+[ITLINE4]
+description = "Pending interrupts of line 4"
+address_offset = 0x90
+access = "read-only"
+RCC = { bits = { lsb = 0 } }
+CRS = { bits = { lsb = 1 }, peripheral = "CRS" }
+
+[ITLINE5]
+description = "Pending interrupts of line 5"
+address_offset = 0x94
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 2 } }
+
+[ITLINE6]
+description = "Pending interrupts of line 6"
+address_offset = 0x98
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 2, first = 2 } }
+
+[ITLINE7]
+description = "Pending interrupts of line 7"
+address_offset = 0x9C
+access = "read-only"
+EXTI = { bits = { lsb = 0, count = 12, first = 4 } }
+
+[ITLINE8]
+description = "Pending interrupts of line 8"
+address_offset = 0xA0
+access = "read-only"
+USB = { bits = { lsb = 0 }, peripheral = "USB", description = "Line 36 of EXTI" }
+
+[ITLINE9]
+description = "Pending interrupts of line 9"
+address_offset = 0xA4
+access = "read-only"
+DMA1_CH1 = { bits = { lsb = 0 } }
+
+[ITLINE10]
+description = "Pending interrupts of line 10"
+address_offset = 0xA8
+access = "read-only"
+DMA1_CH2 = { bits = { lsb = 0 } }
+DMA1_CH3 = { bits = { lsb = 1 } }
+
+[ITLINE11]
+description = "Pending interrupts of line 11"
+address_offset = 0xAC
+access = "read-only"
+DMAMUX = { bits = { lsb = 0 } }
+DMA1_CH4 = { bits = { lsb = 1 } }
+DMA1_CH5 = { bits = { lsb = 2 } }
+DMA1_CH6 = { bits = { lsb = 3 } }
+DMA1_CH7 = { bits = { lsb = 4 } }
+DMA2_CH1 = { bits = { lsb = 5 }, peripheral = "DMA2" }
+DMA2_CH2 = { bits = { lsb = 6 }, peripheral = "DMA2" }
+DMA2_CH3 = { bits = { lsb = 7 }, peripheral = "DMA2" }
+DMA2_CH4 = { bits = { lsb = 8 }, peripheral = "DMA2" }
+DMA2_CH5 = { bits = { lsb = 9 }, peripheral = "DMA2" }
+
+[ITLINE12]
+description = "Pending interrupts of line 12"
+address_offset = 0xB0
+access = "read-only"
+ADC = { bits = { lsb = 0 } }
+COMP1 = { bits = { lsb = 1 }, description = "Line 17 of EXTI" }
+COMP2 = { bits = { lsb = 2 }, feature = "x3", description = "Line 18 of EXTI" }
+
+[ITLINE13]
+description = "Pending interrupts of line 13"
+address_offset = 0xB4
+access = "read-only"
+TIM1_CCU = { bits = { lsb = 0 }, description = "Commutation" }
+TIM1_TRG = { bits = { lsb = 1 }, description = "Trigger" }
+TIM1_UPD = { bits = { lsb = 2 }, description = "Update" }
+TIM1_BRK = { bits = { lsb = 3 }, description = "Break" }
+
+[ITLINE14]
+description = "Pending interrupts of line 14"
+address_offset = 0xB8
+access = "read-only"
+TIM1_CC = { bits = { lsb = 0, count = 4, first = 1 }, description = "Capture and compare x" }
+
+[ITLINE15]
+description = "Pending interrupts of line 15"
+address_offset = 0xBC
+access = "read-only"
+TIM2 = { bits = { lsb = 0 } }
+
+[ITLINE16]
+description = "Pending interrupts of line 16"
+address_offset = 0xC0
+access = "read-only"
+TIM3 = { bits = { lsb = 0 } }
+
+[ITLINE17]
+description = "Pending interrupts of line 17"
+address_offset = 0xC4
+access = "read-only"
+TIM6 = { bits = { lsb = 0 } }
+DAC = { bits = { lsb = 1 } }
+LPTIM1 = { bits = { lsb = 2 }, description = "Line 24 of EXTI" }
+
+[ITLINE18]
+description = "Pending interrupts of line 18"
+address_offset = 0xC8
+access = "read-only"
+TIM7 = { bits = { lsb = 0 } }
+LPTIM2 = { bits = { lsb = 1 }, description = "Line 25 of EXTI" }
+
+[ITLINE19]
+description = "Pending interrupts of line 19"
+address_offset = 0xCC
+access = "read-only"
+TIM15 = { bits = { lsb = 0 } }
+LPTIM3 = { bits = { lsb = 1 }, peripheral = "LPTIM3", description = "Line 26 of EXTI" }
+
+[ITLINE20]
+description = "Pending interrupts of line 20"
+address_offset = 0xD0
+access = "read-only"
+TIM16 = { bits = { lsb = 0 } }
+
+[ITLINE21]
+description = "Pending interrupts of line 21"
+address_offset = 0xD4
+access = "read-only"
+TSC_MCE = { bits = { lsb = 0 }, description = "Maximal count was exceeded" }
+TSC_EOA = { bits = { lsb = 1 }, description = "End of acquisition" }
+
+[ITLINE22]
+description = "Pending interrupts of line 22"
+address_offset = 0xD8
+access = "read-only"
+LCD = { bits = { lsb = 0 }, peripheral = "LCD", description = "Line 22 of EXTI" }
+
+[ITLINE23]
+description = "Pending interrupts of line 23"
+address_offset = 0xDC
+access = "read-only"
+I2C1 = { bits = { lsb = 0 }, description = "Line 33 of EXTI" }
+
+[ITLINE24]
+description = "Pending interrupts of line 24"
+address_offset = 0xE0
+access = "read-only"
+I2C2 = { bits = { lsb = 0 } }
+I2C4 = { bits = { lsb = 1 }, peripheral = "I2C4" }
+I2C3 = { bits = { lsb = 2 }, description = "Line 23 of EXTI" }
+
+[ITLINE25]
+description = "Pending interrupts of line 25"
+address_offset = 0xE4
+access = "read-only"
+SPI1 = { bits = { lsb = 0 } }
+
+[ITLINE26]
+description = "Pending interrupts of line 26"
+address_offset = 0xE8
+access = "read-only"
+SPI2 = { bits = { lsb = 0 } }
+SPI3 = { bits = { lsb = 1 }, peripheral = "SPI3" }
+
+[ITLINE27]
+description = "Pending interrupts of line 27"
+address_offset = 0xEC
+access = "read-only"
+USART1 = { bits = { lsb = 0 }, description = "Line 34 of EXTI" }
+
+[ITLINE28]
+description = "Pending interrupts of line 28"
+address_offset = 0xF0
+access = "read-only"
+USART2 = { bits = { lsb = 0 }, description = "Line 35 of EXTI" }
+LPUART2 = { bits = { lsb = 1 }, description = "Line 31 of EXTI" }
+
+[ITLINE29]
+description = "Pending interrupts of line 29"
+address_offset = 0xF4
+access = "read-only"
+USART3 = { bits = { lsb = 0 } }
+LPUART1 = { bits = { lsb = 1 }, description = "Line 30 of EXTI" }
+
+[ITLINE30]
+description = "Pending interrupts of line 30"
+address_offset = 0xF8
+access = "read-only"
+USART4 = { bits = { lsb = 0 } }
+LPUART3 = { bits = { lsb = 1 }, peripheral = "LPUART3", description = "Line 32 of EXTI" }
+
+[ITLINE31]
+description = "Pending interrupts of line 31"
+address_offset = 0xFC
+access = "read-only"
+RNG = { bits = { lsb = 0 } }
+AES = { bits = { lsb = 1 }, peripheral = "AES" }

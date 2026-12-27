@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 144 MCUs of F0, F2, F3, F4,
-F7, G0, L0, L1, L4 and L4+, and H742, H750 and H753, are imported automatically by
+limits of clocks, by manuals and datasheets (not measured). Other 165 MCUs of C0, F0, F2, F3,
+F4, F7, G0, G4, L0, L1, L4, L4+ and U0, and H742, H750 and H753, are imported automatically by
 `tools/importer.py`, not reviewed, all of them have all peripherals, DMA requests, memories and
-vendor values, and of clocks only the limit of the core (H7 all limits). All 154 chips have pins
-and their alternate functions, by `STM32_open_pin_data`, a half of the tables is compared with
-datasheets.
+vendor values, and most of them of clocks only the limit of the core (C0, G4, H7 and U0 have all
+limits). All 175 chips have pins and their alternate functions, by `STM32_open_pin_data`, 21 of
+54 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -837,7 +837,8 @@ How `tools/importer.py` does it:
 11. Of clocks only the limit of the core is imported, from `STM32_open_pin_data`. It agrees
    with `RCC_MAX_FREQUENCY` in headers of F4, other series don't have it there. Limits of
    buses, voltage scales and wait states are only in manuals, they are imported only when
-   they are the same as in a chip described by hand (`_CLOCKS_BY_MANUAL` of the tool).
+   they are the same as in a chip described by hand (`_CLOCKS_BY_MANUAL` of the tool), or when
+   the whole table is written in the tool (`_CLOCK_TABLES`: C0, U0 and G4, not G411 and G414).
 12. What differs between instances of one MCU isn't in types of headers and SVD mostly has all
    of them the same. I2S of SPI is by the macro `IS_I2S_ALL_INSTANCE` of the header, it agrees
    with all chips described by hand. Port has `AFRL` and `AFRH` when some of its pins has a
@@ -949,6 +950,66 @@ headers and 4 with SVD. What is doubtful:
 - `AF3` of UCPD and `AF5` of SPI1 are in the HAL driver, but not in `STM32_open_pin_data`.
 - CubeMX has `TIM1_BK`, `RTC_TAMP_IN1` and `CRS1_SYNC`, our data have the names of other series.
 
+C0 (6 MCUs) is complete, by RM0490. Each of its MCUs is another silicon, only C091 and C092 are
+the same one (DEV_ID 0x44D). Most blocks are the ones of G0, new ones have suffix `_c0`. Blocks
+were compared with the manual by their registers, 3 MCUs with headers. SVD of C051, C091 and C092
+is a copy of C071. What is doubtful:
+
+- `AF1` and `TISEL` of TIM2 are only in C071 by RM0490 (18.4.22, 18.4.24), headers, SVD and HAL
+  have them in all. Our data are by the manual.
+- `EXTI.IMR2` of C071 is 0 after reset by the register map (`unverified`), the text and
+  `LL_EXTI_DeInit` say that its direct line is enabled.
+- `PWR` has WKUP5 only in C071 by a note, but headers, SVD and CubeMX have it also in C09x.
+- `FLASH.OPTR.HSE_NOT_REMAPPED` is only for C031 by the text, our data have it in all but C011.
+- `RCC.APBRSTR1.USBRST` is at bit 15 in a table, at bit 13 in the text and in the header (ours).
+- Synchronization 22 of DMAMUX is `tim14_trgo` in the manual and `TIM14_OC` in the LL driver, our
+  data have `TIM14_CC1` as in G0.
+- `EXTI` has `RTSR2` at 0x20, which makes the addresses of G0 in RM0444 more doubtful.
+
+U0 (3 MCUs) is complete, by RM0503. There are two silicons: U031 (DEV_ID 0x459), U073 and U083
+(0x489). It is between G0 and L4, new blocks have suffix `_u0`. U031 and U083 were compared with
+headers. It has no JTAG, CubeMX has its pins. What is doubtful:
+
+- `RCC.CR` is 0x83 after reset in the manual, so MSI has 16 MHz. Other places of the manual and HAL
+  say 4 MHz. To be measured first.
+- The limit of range 2 is 18 MHz in 3.3.3, 4.1.6 and the LL driver (ours), 19 MHz in table 32.
+- Reset value of `RCC.APBSMENR2` in the text has reserved bits, ours is by the register map.
+- `CRS.CR.TRIM` has 7 bits in the manual and SVD (ours), 6 bits in headers.
+- RAM of USB has 2 KB in the text of chapter 37, 1 KB in its table and in the header (ours).
+- Calibrations of U031 are at addresses of the LL driver, which has one set for all U0, but its
+  unique ID is elsewhere than the one of U073.
+- Positions of `LPTIM.CFGR2.IC3SEL` and `IC4SEL` are only by headers (`unverified`), `RNG.NSCR` is
+  only in the manual, and more registers of AES only in the header (not in our data).
+- `SYSCFG.TSCCR` has `G4_IO3` and `G7_IO1` in the manual, by pins and headers they are `G4_IO1` and
+  `G7_IO2` (ours).
+- `RCC.DBGCFGR` has both the clock and the reset of DBGMCU, but `role` is only for a whole register.
+  Only the clock is linked.
+
+G4 (12 MCUs) is complete, by RM0440. It divides them to categories, which are also the silicons:
+Cat.2 (G431, G441, DEV_ID 0x468), Cat.3 (G471 to G484, 0x469) and Cat.4 (G491, G4A1, 0x479). New
+blocks have suffix `_g4`, `cordic_v1`, `fmac_v1` and `tim_v3` are new generations. G431, G471,
+G484 and G491 were compared with headers and SVD. What is doubtful:
+
+- G411 and G414 are not in the manual, nor in any SVD. They are only by headers and
+  `STM32_open_pin_data`, what these don't say is as in the category with the same DEV_ID. They
+  contradict each other in comparators, amplifiers and FMAC of G411xB and in TIM20 of G414, our
+  data have what headers have.
+- G411xC has registers of FLASH with two banks by its header and HAL, but its DEV_ID, RAM and timers
+  are the ones of G491 with one bank. Our data are by the header.
+- G414: where the second bank is with 128 KB of FLASH, and the alias of CCM, isn't known.
+- `EXTI.IMR1` and `IMR2` after reset are by the text (direct lines are enabled), the register map and
+  SVD have values of L4. To be measured.
+- `SYSCFG.MEMRMP.MEM_MODE` for QUADSPI is 4 in the manual, 6 in HAL and in L4 (ours).
+- DMAMUX with 12 channels has registers `C0CR` to `C5CR` and `C8CR` to `C13CR` by their addresses,
+  headers number them without the hole. Width of its `SOF` is `unverified`.
+- `SMCR.OCCS` of timers is only in TIM2 and TIM3 by table 284, the text and SVD have it in more.
+- CCM of G471 has 16 KB in table 2, 32 KB in 2.4 and in the header (ours). OPAMP6 of G471 is in the
+  manual, not in the header.
+- Widths of page numbers in FLASH, `COMP.INMSEL` (4 bits) and pull-ups of ports F and G differ in
+  headers, our data have the manual.
+- SVD doesn't have the second part of `TRIGSEL` in LPTIM1, `CHSIDE`, `UDR` and `ASTRTEN` of SPI,
+  `LPMCSR` and `BCDR` of USB, and it has FDCAN at the address of its message RAM.
+
 H742, H750 and H753 have the same silicon as H743 (DEV_ID 0x450), one manual and errata.
 Other sources agree with it, what is doubtful:
 
@@ -960,7 +1021,7 @@ Other sources agree with it, what is doubtful:
 - `TS_CAL2` of all of them is at 130 °C, only in revision Y at 110 °C.
 
 Other H7, by the number of missing blocks: H72x and H73x 10 to 14, H7A3, H7B0 and H7B3 15 to
-19. G4 has 19 to 35. MCUs with two cores (H745, H747, H755, H757) are left out by the tool,
+19. MCUs with two cores (H745, H747, H755, H757) are left out by the tool,
 each core needs its own chip.
 
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
@@ -996,9 +1057,10 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
   doesn't say it.
 
 Pins of 49 chips were compared with tables of alternate functions in 39 datasheets, the header
-of each table says with which ones. 23 of 44 tables have no datasheet here (F042, F303x8, F373,
-small F4, F42x, F446, G0, L0, L100xC, and L4 except of L47x and L4+). Peripheral and number of each
-function were compared with macros `GPIO_AFx_*` of HAL drivers in all series except of H7. What is left:
+of each table says with which ones. 33 of 54 tables have no datasheet here (C0, F042, F303x8,
+F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
+and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
+except of H7. What is left:
 
 - CubeMX has `EVENTOUT` at PC13 to PC15 and PI8 of F405 to F417, DS8626 doesn't, our data
   neither.

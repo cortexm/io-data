@@ -89,7 +89,7 @@ FSTPG = { bits = { lsb = 18 }, description = "Fast programming of 32 double word
 EOPIE = { bits = { lsb = 24 }, description = "Interrupt by EOP" }
 ERRIE = { bits = { lsb = 25 }, description = "Interrupt by OPERR" }
 RDERRIE = { bits = { lsb = 26 }, feature = "secure", description = "Interrupt by RDERR" }
-OBL_LAUNCH = { bits = { lsb = 27 }, description = "Load option bytes, causes reset" }
+OBL_LAUNCH = { bits = { lsb = 27 }, write_action = "oneToSet", description = "Load option bytes, causes reset" }
 SEC_PROT = { bits = { lsb = 28 }, feature = "secure", write_action = "oneToSet", description = "Hide securable area of bank 1 until reset" }
 SEC_PROT2 = { bits = { lsb = 29 }, feature = ["secure", "bank2"], write_action = "oneToSet", description = "Hide securable area of bank 2 until reset" }
 OPTLOCK = { bits = { lsb = 30 }, write_action = "oneToSet", description = "Option bytes are locked, cleared by OPTKEYR" }

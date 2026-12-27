@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C071 and from CMSIS headers of STM32C0 of STMicroelectronics
+# (Apache-2.0), changed: addresses fixed, constants and descriptions are ours.
+#
+# The same generation of EXTI as exti_g0, with less lines and with another address of RTSR2 to
+# FPR2. Lines without RTSR and FTSR are direct, their flag is in the peripheral.
+#
+# Lines: 0 to 15 are pins, 19 RTC, 23 I2C1, 25 USART1, 31 LSE security system, and only in C071
+# also 34 monitor of VDDIO2 and 36 USB.
+#
+# RTSR2 to FPR2 are at 0x20 to 0x30 by the manual and by order of registers in headers. SVD
+# files and comments in headers have 0x28 to 0x38.
+#
+# By RM0490 Rev 6, not measured.
+
+description = "Extended interrupts and events"
+# usb: lines 34 of monitor of VDDIO2 and 36 of USB, only C071
+features = ["usb"]
+ref = "RM0490 14.5"
+
+[[original]]
+svd = ["STM32C0*"]
+prefix = "EXTI_"
+
+[[original]]
+svd = ["STM32C05*", "STM32C071", "STM32C09*"]
+address_offset = { RTSR2 = 0x28, FTSR2 = 0x2C, SWIER2 = 0x30, RPR2 = 0x34, FPR2 = 0x38 }
+
+[[original]]
+svd = ["STM32C05*", "STM32C09*"]
+extra = ["EXTI_?TSR2", "EXTI_SWIER2", "EXTI_?PR2", "EXTI_?MR2"]
+
+# lines 0 to 15 of IMR1 and EMR1 are one field
+[[original]]
+svd = ["STM32C011", "STM32C031"]
+missing = ["IMR1.IM[1-9]", "IMR1.IM1[0-5]", "EMR1.EM[1-9]", "EMR1.EM1[0-5]"]
+width = { "IMR1.IM0" = 16, "EMR1.EM0" = 16 }
+name = { "IMR1.IM0" = "IM", "EMR1.EM0" = "EM", "EXTICR2.EXTI4" = "EXTI0", "EXTICR2.EXTI5" = "EXTI1", "EXTICR2.EXTI6" = "EXTI2", "EXTICR2.EXTI7" = "EXTI3", "EXTICR3.EXTI8" = "EXTI0", "EXTICR3.EXTI9" = "EXTI1", "EXTICR3.EXTI10" = "EXTI2", "EXTICR3.EXTI11" = "EXTI3", "EXTICR4.EXTI12" = "EXTI0", "EXTICR4.EXTI13" = "EXTI1", "EXTICR4.EXTI14" = "EXTI2", "EXTICR4.EXTI15" = "EXTI3" }
+
+[[original]]
+header = ["stm32c0*"]
+extra = ["EMR1.EM1[678]"]
+
+[[original]]
+header = ["stm32c071xx"]
+name = { "FPR2.FPIF34" = "RPIF34" }
+
+[variants]
+# only in imported chips
+c011 = []
+c071 = ["usb"]
+
+[RTSR1]
+description = "Rising edge of lines"
+address_offset = 0x00
+RT = { bits = { lsb = 0, count = 16 }, description = "Rising edge of line x" }
+
+[FTSR1]
+description = "Falling edge of lines"
+address_offset = 0x04
+FT = { bits = { lsb = 0, count = 16 }, description = "Falling edge of line x" }
+
+[SWIER1]
+description = "Rising edge by software, cleared by hardware"
+address_offset = 0x08
+SWI = { bits = { lsb = 0, count = 16 }, description = "Event of line x" }
+
+[RPR1]
+description = "Pending rising edges, cleared by writing 1"
+address_offset = 0x0C
+write_action = "oneToClear"
+RPIF = { bits = { lsb = 0, count = 16 }, description = "Rising edge of line x" }
+
+[FPR1]
+description = "Pending falling edges, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+FPIF = { bits = { lsb = 0, count = 16 }, description = "Falling edge of line x" }
+
+[RTSR2]
+description = "Rising edge of lines, part 2"
+address_offset = 0x20
+feature = "usb"
+RT34 = { bits = { lsb = 2 } }
+
+[FTSR2]
+description = "Falling edge of lines, part 2"
+address_offset = 0x24
+feature = "usb"
+FT34 = { bits = { lsb = 2 } }
+
+[SWIER2]
+description = "Rising edge by software, part 2, cleared by hardware"
+address_offset = 0x28
+feature = "usb"
+SWI34 = { bits = { lsb = 2 } }
+
+[RPR2]
+description = "Pending rising edges, part 2, cleared by writing 1"
+address_offset = 0x2C
+feature = "usb"
+write_action = "oneToClear"
+RPIF34 = { bits = { lsb = 2 } }
+
+[FPR2]
+description = "Pending falling edges, part 2, cleared by writing 1"
+address_offset = 0x30
+feature = "usb"
+write_action = "oneToClear"
+FPIF34 = { bits = { lsb = 2 } }
+
+# ports which the MCU doesn't have can't be used
+[EXTICR1]
+description = "Ports of lines 0 to 3"
+address_offset = 0x60
+EXTI = { bits = { lsb = 0, width = 8, count = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PF = 5 } }
+
+[EXTICR2]
+description = "Ports of lines 4 to 7"
+address_offset = 0x64
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 4 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PF = 5 } }
+
+[EXTICR3]
+description = "Ports of lines 8 to 11"
+address_offset = 0x68
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 8 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PF = 5 } }
+
+[EXTICR4]
+description = "Ports of lines 12 to 15"
+address_offset = 0x6C
+EXTI = { bits = { lsb = 0, width = 8, count = 4, first = 12 }, description = "Port of line x", values = { PA = 0, PB = 1, PC = 2, PD = 3, PF = 5 } }
+
+# all direct lines, also the ones which don't exist
+[IMR1]
+description = "Interrupts of lines, also wake up"
+address_offset = 0x80
+reset_value = 0xFFF80000
+IM = { bits = { lsb = 0, count = 16 }, description = "Interrupt of line x" }
+IM19 = { bits = { lsb = 19 } }
+IM23 = { bits = { lsb = 23 } }
+IM25 = { bits = { lsb = 25 } }
+IM31 = { bits = { lsb = 31 } }
+
+[EMR1]
+description = "Events of lines, also wake up"
+address_offset = 0x84
+EM = { bits = { lsb = 0, count = 16 }, description = "Event of line x" }
+EM19 = { bits = { lsb = 19 } }
+EM23 = { bits = { lsb = 23 } }
+EM25 = { bits = { lsb = 25 } }
+EM31 = { bits = { lsb = 31 } }
+
+# The manual has reset value 0, but also says that direct lines are enabled after reset. It
+# would be 0x10, as LL_EXTI_DeInit() of ST writes there. To be measured.
+[IMR2]
+description = "Interrupts of lines, also wake up, part 2"
+address_offset = 0x90
+feature = "usb"
+unverified = true
+IM34 = { bits = { lsb = 2 } }
+IM36 = { bits = { lsb = 4 } }
+
+[EMR2]
+description = "Events of lines, also wake up, part 2"
+address_offset = 0x94
+feature = "usb"
+EM34 = { bits = { lsb = 2 } }
+EM36 = { bits = { lsb = 4 } }

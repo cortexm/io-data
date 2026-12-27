@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32C071 of STMicroelectronics (Apache-2.0),
+# changed: see rtc_v3 and rtc_v3_g0.
+#
+# RTC of STM32C0: rtc_v3_g0 without alarm B, wake-up timer, timestamp by internal event and
+# without everything of tamper, these MCUs have no TAMP and no backup registers.
+#
+# By RM0490 Rev 6, not measured.
+
+include = ["rtc_v3_g0"]
+ref = "RM0490 24.6"
+WUTR = false
+ALRMBR = false
+ALRMBSSR = false
+
+[variants]
+# only in imported chips
+c0 = []
+
+# bits 1 and 2 are reserved, but the manual has 7 as the value after power on
+[ICSR]
+ALRBWF = false
+WUTWF = false
+
+[CR]
+WUCKSEL = false
+ALRBE = false
+WUTE = false
+ALRBIE = false
+WUTIE = false
+ITSE = false
+TAMPTS = false
+TAMPOE = false
+
+[CR.OSEL.values]
+ALARM_B = false
+WAKE_UP = false
+
+[SR]
+ALRBF = false
+WUTF = false
+ITSF = false
+
+[MISR]
+ALRBMF = false
+WUTMF = false
+ITSMF = false
+
+[SCR]
+CALRBF = false
+CWUTF = false
+CITSF = false

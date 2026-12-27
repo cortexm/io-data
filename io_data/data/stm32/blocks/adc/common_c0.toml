@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C071 and from CMSIS headers of STM32C0 of STMicroelectronics
+# (Apache-2.0), changed: see adc_common_g0.
+#
+# Common register of ADC of STM32C0, 0x308 after ADC1. It has no channel for VBAT. LFMEN is
+# only in headers, the manual has the bit reserved.
+#
+# By RM0490 Rev 6, not measured.
+
+include = ["adc_common_g0"]
+ref = "RM0490 16.12"
+
+[[original]]
+header = ["stm32c0*"]
+extra = ["CCR.LFMEN"]
+
+[variants]
+# only in imported chips
+c0 = []
+
+[CCR]
+VBATEN = false
+TSEN = { description = "Temperature sensor" }

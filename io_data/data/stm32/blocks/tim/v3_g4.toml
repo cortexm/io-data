@@ -1,0 +1,200 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# Generation 3 of timers, the first MCUs with it are STM32G4. Registers up to BDTR are at the
+# same addresses as in tim_v2, the rest is in another order (CCR5, CCR6, CCMR3, TISEL, DCR,
+# DMAR). New are dithering, more encoder modes with an index input (ECR), pulse on compare,
+# asymmetric dead time (DTR2), the fourth complementary output and selection of OCREF_CLR.
+#
+# This block is the 16 bit general purpose timer (TIM3, TIM4), other kinds include it:
+#   tim_v3_32b_g4         TIM2, TIM5
+#   tim_v3_advanced_g4    TIM1, TIM8, TIM20
+#   tim_v3_basic_g4       TIM6, TIM7
+#   tim_v3_2ch_break_g4   TIM15
+#   tim_v3_1ch_break_g4   TIM16, TIM17
+#
+# Features are the ones of tim_v2: ch1, ch2, ch34, ch56, updown, slave, etr, trgo, dma,
+# dma_ch2, break, break2, sbif. What all timers with channels have doesn't need any (af,
+# tisel, ts5, bkf of tim_v2). Others are:
+#   occs: selection of OCREF_CLR (AF2.OCRSEL), and with etr also SMCR.OCCS. TIM4 and TIM5
+#     don't have it (RM0440 table 284)
+#   comp4: MCU has COMP4, all except of G411
+#   comp7: MCU has COMP5 to COMP7: G414, G473, G474, G483 and G484
+#
+# Values of fields in two parts, when the higher part isn't 0:
+#   SMS_3: SMS 0 is reset and trigger, 1 gated and reset. The rest are encoders: 2 clock and
+#     direction x2, 3 clock and direction x1, 4 directional clocks x2, 5 directional clocks x1,
+#     6 quadrature x1 only by TI1, 7 quadrature x1 only by TI2
+#   MMS_3: MMS 0 is the clock of the encoder
+#   OCxM_3: as in tim_v2. For channels 3 and 4 also 2 is a pulse on compare (ECR.PW), and 3
+#     the direction of counting
+#   TS_4_3: 1 is ITR4 to ITR11, 2 is ITR12 to ITR15
+#
+# With dithering (CR1.DITHEN) the lowest 4 bits of ARR and CCRx are the fractional part, so
+# they have 20 bits. Without it the highest 4 bits are 0.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["tim_v2"]
+ref = "RM0440 29.6, 30.5, 31.7, 31.8, 32.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "occs", "comp4", "comp7"]
+OR1 = false
+OR2 = false
+OR3 = false
+
+# headers and SVD have one type for all timers, BKCMP8E is only in the manual: no MCU has COMP8
+[[original]]
+ref = "RM0440 29.6.27, 29.6.28, 31.7.19, 31.8.17"
+extra = ["AF1.BKCMP8E", "AF2.BK2CMP8E"]
+
+[variants]
+# only in imported chips, TIM4 is without occs
+g4 = ["ch1", "ch2", "ch34", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "occs"]
+
+[CR1]
+DITHEN = { bits = { lsb = 12 }, description = "Dithering, can be changed only when the counter is disabled" }
+
+[CR2]
+OIS4N = { bits = { lsb = 15 }, feature = ["ch34", "break"], description = "Idle level of OC4N" }
+MMS_3 = { bits = { lsb = 25 }, feature = "updown", description = "Bit 3 of MMS" }
+
+[SMCR]
+OCCS = { feature = ["occs", "etr"] }
+TS_4_3 = { feature = [] }
+SMSPE = { bits = { lsb = 24 }, description = "SMS is buffered" }
+SMSPS = { bits = { lsb = 25 }, feature = "updown", description = "When buffered SMS is loaded", values = { UPDATE = 0, INDEX = 1 } }
+
+[DIER]
+IDXIE = { bits = { lsb = 20 }, feature = "updown", description = "Interrupt by IDXF" }
+DIRIE = { bits = { lsb = 21 }, feature = "updown", description = "Interrupt by DIRF" }
+IERRIE = { bits = { lsb = 22 }, feature = "updown", description = "Interrupt by IERRF" }
+TERRIE = { bits = { lsb = 23 }, feature = "updown", description = "Interrupt by TERRF" }
+
+[SR]
+IDXF = { bits = { lsb = 20 }, feature = "updown", description = "Index of the encoder" }
+DIRF = { bits = { lsb = 21 }, feature = "updown", description = "Change of direction of the encoder" }
+IERRF = { bits = { lsb = 22 }, feature = "updown", description = "Error of the index" }
+TERRF = { bits = { lsb = 23 }, feature = "updown", description = "Error of a transition of the encoder" }
+
+# timers without ETR have only OCREF_CLR
+[CCMR1_OUTPUT]
+OC1CE = { feature = "ch1", description = "Clear output by OCREF_CLR or ETRF" }
+OC2CE = { feature = "ch2", description = "Clear output by OCREF_CLR or ETRF" }
+
+[CCMR2_OUTPUT]
+OC3CE = { description = "Clear output by OCREF_CLR or ETRF" }
+OC4CE = { description = "Clear output by OCREF_CLR or ETRF" }
+
+[CCER]
+CC4NE = { bits = { lsb = 14 }, feature = ["ch34", "break"], description = "Enable complementary output" }
+CC4NP = { description = "Complementary output is active low" }
+
+[ARR.ARR]
+bits = { width = 20 }
+
+[CCR1.CCR1]
+bits = { width = 20 }
+
+[CCR2.CCR2]
+bits = { width = 20 }
+
+[CCR3.CCR3]
+bits = { width = 20 }
+
+[CCR4.CCR4]
+bits = { width = 20 }
+
+[BDTR]
+BKF = { feature = [] }
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BK2DSRM = { bits = { lsb = 27 }, feature = "break2", description = "Release the output of break 2 in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+BK2BID = { bits = { lsb = 29 }, feature = "break2", description = "Pin of break 2 is also an open drain output" }
+
+[CCR5]
+address_offset = 0x48
+
+[CCR5.CCR5]
+bits = { width = 20 }
+
+[CCR6]
+address_offset = 0x4C
+
+[CCR6.CCR6]
+bits = { width = 20 }
+
+[CCMR3]
+address_offset = 0x50
+OC5CE = { description = "Clear output by OCREF_CLR or ETRF" }
+OC6CE = { description = "Clear output by OCREF_CLR or ETRF" }
+
+[DTR2]
+description = "Dead time of falling edge"
+address_offset = 0x54
+feature = "break"
+DTGF = { bits = { lsb = 0, width = 8 }, description = "Dead time of falling edge, coded as BDTR.DTG" }
+DTAE = { bits = { lsb = 16 }, description = "Falling edge uses DTGF, otherwise BDTR.DTG" }
+DTPE = { bits = { lsb = 17 }, description = "Dead time is buffered until update event" }
+
+[ECR]
+description = "Index of encoder and pulse on compare"
+address_offset = 0x58
+feature = "updown"
+IE = { bits = { lsb = 0 }, description = "Index resets the counter" }
+IDIR = { bits = { lsb = 1, width = 2 }, description = "Direction in which index works, can be changed only when IE is 0", values = { BOTH = 0, UP = 1, DOWN = 2 } }
+FIDX = { bits = { lsb = 5 }, description = "Only the first index resets the counter" }
+IPOS = { bits = { lsb = 6, width = 2 }, description = "Levels of inputs A (bit 1) and B (bit 0) at which index resets the counter, in modes with a clock only bit 0 is used" }
+PW = { bits = { lsb = 16, width = 8 }, description = "Width of the pulse on compare" }
+PWPRSC = { bits = { lsb = 24, width = 3 }, description = "Unit of PW is 2^PWPRSC clocks" }
+
+[TISEL]
+address_offset = 0x5C
+feature = "ch1"
+
+[AF1]
+feature = "ch1"
+BKDFBKE = false
+BKCMP3E = { bits = { lsb = 3 }, feature = "break", description = "Break by COMP3" }
+BKCMP4E = { bits = { lsb = 4 }, feature = ["break", "comp4"], description = "Break by COMP4" }
+BKCMP5E = { bits = { lsb = 5 }, feature = ["break", "comp7"], description = "Break by COMP5" }
+BKCMP6E = { bits = { lsb = 6 }, feature = ["break", "comp7"], description = "Break by COMP6" }
+BKCMP7E = { bits = { lsb = 7 }, feature = ["break", "comp7"], description = "Break by COMP7" }
+BKCMP3P = { bits = { lsb = 12 }, feature = "break", description = "Invert COMP3" }
+BKCMP4P = { bits = { lsb = 13 }, feature = ["break", "comp4"], description = "Invert COMP4" }
+
+# reset value is 1 (BK2INE) in the block with break 2
+[AF2]
+description = "Sources of break 2 and of OCREF_CLR"
+feature = "occs"
+reset_value = 0x00000000
+BK2DFBKE = false
+BK2INE = { feature = "break2" }
+BK2CMP1E = { feature = "break2" }
+BK2CMP2E = { feature = "break2" }
+BK2CMP3E = { bits = { lsb = 3 }, feature = "break2", description = "Break 2 by COMP3" }
+BK2CMP4E = { bits = { lsb = 4 }, feature = ["break2", "comp4"], description = "Break 2 by COMP4" }
+BK2CMP5E = { bits = { lsb = 5 }, feature = ["break2", "comp7"], description = "Break 2 by COMP5" }
+BK2CMP6E = { bits = { lsb = 6 }, feature = ["break2", "comp7"], description = "Break 2 by COMP6" }
+BK2CMP7E = { bits = { lsb = 7 }, feature = ["break2", "comp7"], description = "Break 2 by COMP7" }
+BK2INP = { feature = "break2" }
+BK2CMP1P = { feature = "break2" }
+BK2CMP2P = { feature = "break2" }
+BK2CMP3P = { bits = { lsb = 12 }, feature = "break2", description = "Invert COMP3" }
+BK2CMP4P = { bits = { lsb = 13 }, feature = ["break2", "comp4"], description = "Invert COMP4" }
+
+# the same in all timers (RM0440 tables 272, 293 and 310), so it isn't in chips
+[AF2.OCRSEL]
+description = "Source of OCREF_CLR, only of comparators which the MCU has"
+bits = { lsb = 16, width = 3 }
+values = { COMP1_OUT = 0, COMP2_OUT = 1, COMP3_OUT = 2, COMP4_OUT = 3, COMP5_OUT = 4, COMP6_OUT = 5, COMP7_OUT = 6 }
+
+[DCR]
+address_offset = 0x3DC
+
+[DMAR]
+address_offset = 0x3E0
+
+[DMAR.DMAB]
+bits = { width = 32 }

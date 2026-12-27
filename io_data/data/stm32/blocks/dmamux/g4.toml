@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see dmamux_h7.
+#
+# DMAMUX of STM32G4 with 8 channels of each DMA (category 3 and 4, G411xC and G414 by their
+# headers): dmamux_h7 with 4 generators and more signals. Channels 0 to 7 are for DMA1 and
+# 8 to 15 for DMA2. MCUs with 6 channels of DMA have dmamux_g4_12ch.
+#
+# By RM0440 Rev 9 (table 92), not measured.
+
+include = ["dmamux_h7"]
+ref = "RM0440 13.6"
+
+# SVD files have 16 channels in all MCUs
+[[original]]
+svd = ["STM32G4*"]
+extra = ["C6CR", "C7CR", "C14CR", "C15CR"]
+missing = [
+    "CSR.SOF[1-9]", "CSR.SOF1?", "CFR.CSOF[1-9]", "CFR.CSOF1?", "RGSR.OF[1-3]", "RGCFR.COF[1-3]",
+]
+name = { "CSR.SOF0" = "SOF", "CFR.CSOF0" = "CSOF", "RGSR.OF0" = "OF", "RGCFR.COF0" = "COF" }
+width = { "CSR.SOF0" = 16, "CFR.CSOF0" = 16, "RGSR.OF0" = 4, "RGCFR.COF0" = 4 }
+
+[variants]
+# only in imported chips
+g47x = []
+
+[CxCR]
+original = []
+SYNC_ID = { bits = { width = 5 } }
+
+[CSR]
+original = []
+
+[CFR]
+original = []
+
+[RGxCR]
+count = 4
+original = []
+SIG_ID = { bits = { width = 5 } }
+
+[RGSR]
+original = []
+OF = { bits = { count = 4 } }
+
+[RGCFR]
+original = []
+COF = { bits = { count = 4 } }

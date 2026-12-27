@@ -1,0 +1,211 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: both modes of channels in one register, constants, access and
+# descriptions are ours.
+#
+# The second generation of LPTIM: capture and compare channels with DMA requests, and
+# a repetition counter. Only STM32U0 was compared.
+#
+# The manual describes ISR, ICR and DIER twice, for output compare and for input capture
+# mode. They have no different bits at the same position, so there is only one of each.
+#
+# Sources of triggers (TRIGSEL) and of inputs (INxSEL, ICxSEL) belong to the chip,
+# constants are in its table.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Low-power timer"
+# ch34: channels 3 and 4, in LPTIM1 and LPTIM3, not in LPTIM2 (RM0503 table 145)
+features = ["ch34"]
+ref = "RM0503 27.7"
+original = [{ header = ["stm32u0*"], extra = ["CFGR.WAVPOL"] }]
+
+[variants]
+# only in imported chips
+u0 = ["ch34"]
+
+[ISR]
+description = "Flags, CCxOF only for input capture and CMPxOK only for output compare"
+address_offset = 0x00
+access = "read-only"
+CC1IF = { bits = { lsb = 0 }, description = "Capture or compare 1" }
+ARRM = { bits = { lsb = 1 }, description = "Autoreload match" }
+EXTTRIG = { bits = { lsb = 2 }, description = "Edge of external trigger" }
+CMP1OK = { bits = { lsb = 3 }, description = "Write to CCR1 is finished" }
+ARROK = { bits = { lsb = 4 }, description = "Write to ARR is finished" }
+UP = { bits = { lsb = 5 }, description = "Direction changed to up" }
+DOWN = { bits = { lsb = 6 }, description = "Direction changed to down" }
+UE = { bits = { lsb = 7 }, description = "Update event, cleared also by writing ARR" }
+REPOK = { bits = { lsb = 8 }, description = "Write to RCR is finished" }
+CC2IF = { bits = { lsb = 9 }, description = "Capture or compare 2" }
+CC3IF = { bits = { lsb = 10 }, feature = "ch34", description = "Capture or compare 3" }
+CC4IF = { bits = { lsb = 11 }, feature = "ch34", description = "Capture or compare 4" }
+CC1OF = { bits = { lsb = 12 }, description = "Capture 1 came before the previous one was read" }
+CC2OF = { bits = { lsb = 13 }, description = "Capture 2 came before the previous one was read" }
+CC3OF = { bits = { lsb = 14 }, feature = "ch34", description = "Capture 3 came before the previous one was read" }
+CC4OF = { bits = { lsb = 15 }, feature = "ch34", description = "Capture 4 came before the previous one was read" }
+CMP2OK = { bits = { lsb = 19 }, description = "Write to CCR2 is finished" }
+CMP3OK = { bits = { lsb = 20 }, feature = "ch34", description = "Write to CCR3 is finished" }
+CMP4OK = { bits = { lsb = 21 }, feature = "ch34", description = "Write to CCR4 is finished" }
+DIEROK = { bits = { lsb = 24 }, description = "Write to DIER is finished" }
+
+[ICR]
+description = "Clear flags, by writing 1"
+address_offset = 0x04
+access = "write-only"
+CC1CF = { bits = { lsb = 0 } }
+ARRMCF = { bits = { lsb = 1 } }
+EXTTRIGCF = { bits = { lsb = 2 } }
+CMP1OKCF = { bits = { lsb = 3 } }
+ARROKCF = { bits = { lsb = 4 } }
+UPCF = { bits = { lsb = 5 } }
+DOWNCF = { bits = { lsb = 6 } }
+UECF = { bits = { lsb = 7 } }
+REPOKCF = { bits = { lsb = 8 } }
+CC2CF = { bits = { lsb = 9 } }
+CC3CF = { bits = { lsb = 10 }, feature = "ch34" }
+CC4CF = { bits = { lsb = 11 }, feature = "ch34" }
+CC1OCF = { bits = { lsb = 12 } }
+CC2OCF = { bits = { lsb = 13 } }
+CC3OCF = { bits = { lsb = 14 }, feature = "ch34" }
+CC4OCF = { bits = { lsb = 15 }, feature = "ch34" }
+CMP2OKCF = { bits = { lsb = 19 } }
+CMP3OKCF = { bits = { lsb = 20 }, feature = "ch34" }
+CMP4OKCF = { bits = { lsb = 21 }, feature = "ch34" }
+DIEROKCF = { bits = { lsb = 24 } }
+
+[DIER]
+description = "Interrupts and DMA requests"
+address_offset = 0x08
+CC1IE = { bits = { lsb = 0 }, description = "Interrupt by CC1IF" }
+ARRMIE = { bits = { lsb = 1 }, description = "Interrupt by ARRM" }
+EXTTRIGIE = { bits = { lsb = 2 }, description = "Interrupt by EXTTRIG" }
+CMP1OKIE = { bits = { lsb = 3 }, description = "Interrupt by CMP1OK" }
+ARROKIE = { bits = { lsb = 4 }, description = "Interrupt by ARROK" }
+UPIE = { bits = { lsb = 5 }, description = "Interrupt by UP" }
+DOWNIE = { bits = { lsb = 6 }, description = "Interrupt by DOWN" }
+UEIE = { bits = { lsb = 7 }, description = "Interrupt by UE" }
+REPOKIE = { bits = { lsb = 8 }, description = "Interrupt by REPOK" }
+CC2IE = { bits = { lsb = 9 }, description = "Interrupt by CC2IF" }
+CC3IE = { bits = { lsb = 10 }, feature = "ch34", description = "Interrupt by CC3IF" }
+CC4IE = { bits = { lsb = 11 }, feature = "ch34", description = "Interrupt by CC4IF" }
+CC1OIE = { bits = { lsb = 12 }, description = "Interrupt by CC1OF" }
+CC2OIE = { bits = { lsb = 13 }, description = "Interrupt by CC2OF" }
+CC3OIE = { bits = { lsb = 14 }, feature = "ch34", description = "Interrupt by CC3OF" }
+CC4OIE = { bits = { lsb = 15 }, feature = "ch34", description = "Interrupt by CC4OF" }
+CC1DE = { bits = { lsb = 16 }, description = "DMA request by capture 1" }
+CMP2OKIE = { bits = { lsb = 19 }, description = "Interrupt by CMP2OK" }
+CMP3OKIE = { bits = { lsb = 20 }, feature = "ch34", description = "Interrupt by CMP3OK" }
+CMP4OKIE = { bits = { lsb = 21 }, feature = "ch34", description = "Interrupt by CMP4OK" }
+UEDE = { bits = { lsb = 23 }, description = "DMA request by update event" }
+CC2DE = { bits = { lsb = 25 }, description = "DMA request by capture 2" }
+CC3DE = { bits = { lsb = 26 }, feature = "ch34", description = "DMA request by capture 3" }
+CC4DE = { bits = { lsb = 27 }, feature = "ch34", description = "DMA request by capture 4" }
+
+[CFGR]
+description = "Configuration, can be changed only when the timer is disabled"
+address_offset = 0x0C
+CKSEL = { bits = { lsb = 0 }, description = "Clock of timer", values = { INTERNAL = 0, EXTERNAL = { value = 1, description = "Input 1" } } }
+CKPOL = { bits = { lsb = 1, width = 2 }, description = "Active edge of external clock, or encoder mode 1 to 3", values = { RISING = 0, FALLING = 1, BOTH = 2 } }
+CKFLT = { bits = { lsb = 3, width = 2 }, description = "Filter of external clock", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+TRGFLT = { bits = { lsb = 6, width = 2 }, description = "Filter of trigger", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+PRESC = { bits = { lsb = 9, width = 3 }, description = "Divider of clock", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7 } }
+TRIGSEL = { bits = { lsb = 13, width = 3 }, description = "Source of trigger" }
+TRIGEN = { bits = { lsb = 17, width = 2 }, description = "Edge of trigger", values = { SOFTWARE = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+TIMOUT = { bits = { lsb = 19 }, description = "Trigger restarts running timer" }
+WAVE = { bits = { lsb = 20 }, description = "Set-once mode" }
+PRELOAD = { bits = { lsb = 22 }, description = "ARR, RCR and CCRx are updated at the end of period" }
+COUNTMODE = { bits = { lsb = 23 }, description = "What is counted", values = { INTERNAL = 0, EXTERNAL = { value = 1, description = "Input 1" } } }
+ENC = { bits = { lsb = 24 }, description = "Encoder mode" }
+
+[CR]
+description = "Control"
+address_offset = 0x10
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+SNGSTRT = { bits = { lsb = 1 }, description = "Start one period, cleared by hardware" }
+CNTSTRT = { bits = { lsb = 2 }, description = "Start continuous mode, cleared by hardware" }
+COUNTRST = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Reset the counter, cleared by hardware" }
+RSTARE = { bits = { lsb = 4 }, description = "Reading of CNT resets it" }
+
+[CCR1]
+description = "Capture or compare 1, written only when the timer is enabled"
+address_offset = 0x14
+CCR1 = { bits = { lsb = 0, width = 16 }, description = "Read-only for input capture" }
+
+[ARR]
+description = "Autoreload, written only when the timer is enabled"
+address_offset = 0x18
+reset_value = 0x00000001
+ARR = { bits = { lsb = 0, width = 16 }, description = "Period - 1, higher than all CCRx" }
+
+[CNT]
+description = "Counter, reading resets it when CR.RSTARE is set"
+address_offset = 0x1C
+access = "read-only"
+read_action = "modify"
+CNT = { bits = { lsb = 0, width = 16 } }
+
+# IC3SEL and IC4SEL are only in headers and drivers. The manual has their sources (tables 153
+# and 154), but bits are reserved in its description of the register.
+[CFGR2]
+description = "Configuration 2, sources of inputs"
+address_offset = 0x24
+IN1SEL = { bits = { lsb = 0, width = 2 }, description = "Source of input 1" }
+IN2SEL = { bits = { lsb = 4, width = 2 }, description = "Source of input 2" }
+IC1SEL = { bits = { lsb = 16, width = 2 }, description = "Source of input capture 1" }
+IC2SEL = { bits = { lsb = 20, width = 2 }, description = "Source of input capture 2" }
+IC3SEL = { bits = { lsb = 24, width = 2 }, feature = "ch34", unverified = true, description = "Source of input capture 3" }
+IC4SEL = { bits = { lsb = 28, width = 2 }, feature = "ch34", unverified = true, description = "Source of input capture 4" }
+
+[RCR]
+description = "Repetition counter, written only when the timer is enabled"
+address_offset = 0x28
+REP = { bits = { lsb = 0, width = 8 }, description = "Number of periods between update events - 1" }
+
+# only CCxE can be changed when the channel is enabled
+[CCMR1]
+description = "Mode of channels 1 and 2"
+address_offset = 0x2C
+CC1SEL = { bits = { lsb = 0 }, description = "Direction", values = { OUTPUT = { value = 0, description = "PWM" }, INPUT = { value = 1, description = "Capture" } } }
+CC1E = { bits = { lsb = 1 }, description = "Enable" }
+CC1P = { bits = { lsb = 2, width = 2 }, description = "Edge of capture, or polarity of output (0 or 1)", values = { RISING = { value = 0, description = "Output is active high" }, FALLING = { value = 1, description = "Output is active low" }, BOTH = 3 } }
+IC1PSC = { bits = { lsb = 8, width = 2 }, description = "Capture is done once in more events", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC1F = { bits = { lsb = 12, width = 2 }, description = "Filter of capture", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+CC2SEL = { bits = { lsb = 16 }, description = "Direction", values = { OUTPUT = { value = 0, description = "PWM" }, INPUT = { value = 1, description = "Capture" } } }
+CC2E = { bits = { lsb = 17 }, description = "Enable" }
+CC2P = { bits = { lsb = 18, width = 2 }, description = "Edge of capture, or polarity of output (0 or 1)", values = { RISING = { value = 0, description = "Output is active high" }, FALLING = { value = 1, description = "Output is active low" }, BOTH = 3 } }
+IC2PSC = { bits = { lsb = 24, width = 2 }, description = "Capture is done once in more events", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC2F = { bits = { lsb = 28, width = 2 }, description = "Filter of capture", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+
+[CCMR2]
+description = "Mode of channels 3 and 4"
+address_offset = 0x30
+feature = "ch34"
+CC3SEL = { bits = { lsb = 0 }, description = "Direction", values = { OUTPUT = { value = 0, description = "PWM" }, INPUT = { value = 1, description = "Capture" } } }
+CC3E = { bits = { lsb = 1 }, description = "Enable" }
+CC3P = { bits = { lsb = 2, width = 2 }, description = "Edge of capture, or polarity of output (0 or 1)", values = { RISING = { value = 0, description = "Output is active high" }, FALLING = { value = 1, description = "Output is active low" }, BOTH = 3 } }
+IC3PSC = { bits = { lsb = 8, width = 2 }, description = "Capture is done once in more events", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC3F = { bits = { lsb = 12, width = 2 }, description = "Filter of capture", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+CC4SEL = { bits = { lsb = 16 }, description = "Direction", values = { OUTPUT = { value = 0, description = "PWM" }, INPUT = { value = 1, description = "Capture" } } }
+CC4E = { bits = { lsb = 17 }, description = "Enable" }
+CC4P = { bits = { lsb = 18, width = 2 }, description = "Edge of capture, or polarity of output (0 or 1)", values = { RISING = { value = 0, description = "Output is active high" }, FALLING = { value = 1, description = "Output is active low" }, BOTH = 3 } }
+IC4PSC = { bits = { lsb = 24, width = 2 }, description = "Capture is done once in more events", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3 } }
+IC4F = { bits = { lsb = 28, width = 2 }, description = "Filter of capture", values = { NONE = 0, CYCLES2 = 1, CYCLES4 = 2, CYCLES8 = 3 } }
+
+[CCR2]
+description = "Capture or compare 2, written only when the timer is enabled"
+address_offset = 0x34
+CCR2 = { bits = { lsb = 0, width = 16 }, description = "Read-only for input capture" }
+
+[CCR3]
+description = "Capture or compare 3, written only when the timer is enabled"
+address_offset = 0x38
+feature = "ch34"
+CCR3 = { bits = { lsb = 0, width = 16 }, description = "Read-only for input capture" }
+
+[CCR4]
+description = "Capture or compare 4, written only when the timer is enabled"
+address_offset = 0x3C
+feature = "ch34"
+CCR4 = { bits = { lsb = 0, width = 16 }, description = "Read-only for input capture" }

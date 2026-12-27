@@ -517,7 +517,7 @@ class TestNames(unittest.TestCase):
             name='CHIP', all_peripherals={'I2C4': types.SimpleNamespace(
                 name='I2C4', irq={'I2C4_EV': 83})}))
         mcu = types.SimpleNamespace(
-            header=types.SimpleNamespace(interrupts={95: 'FMPI2C1_EV'}),
+            series='f4', header=types.SimpleNamespace(interrupts={95: 'FMPI2C1_EV'}),
             svd_interrupts={95: {'I2C4_EV'}})
         proposal = types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
             name='FMPI2C1', header_names=()))
@@ -531,7 +531,7 @@ class TestNames(unittest.TestCase):
         reference = types.SimpleNamespace(chip=types.SimpleNamespace(
             name='CHIP', all_peripherals={'RNG': rng}))
         mcu = types.SimpleNamespace(
-            header=types.SimpleNamespace(interrupts={80: 'HASH_RNG'}),
+            series='f4', header=types.SimpleNamespace(interrupts={80: 'HASH_RNG'}),
             svd_interrupts={})
         for names in (('RNG',), ('HASH', 'RNG'), ('HASH',)):
             with self.subTest(names):
@@ -550,6 +550,7 @@ class TestNames(unittest.TestCase):
             name='CHIP', all_peripherals={
                 'TIM16': types.SimpleNamespace(name='TIM16', irq={'TIM16': 21})}))
         mcu = types.SimpleNamespace(
+            series='g0',
             header=types.SimpleNamespace(interrupts={21: 'TIM16_FDCAN_IT0'}),
             svd_interrupts={21: {'TIM16'}})
         proposals = [
@@ -560,13 +561,33 @@ class TestNames(unittest.TestCase):
         for proposal in proposals:
             self.assertEqual(proposal.irq, {'TIM16_FDCAN_IT0': 21})
 
+    def test_irq_owners_by_manual(self):
+        """Name of the interrupt says only DAC, the manual which ones"""
+        reference = types.SimpleNamespace(chip=types.SimpleNamespace(
+            name='CHIP', all_peripherals={
+                'TIM6': types.SimpleNamespace(name='TIM6', irq={'TIM6_DAC': 54})}))
+        for series, expected in (('g4', {'TIM6_DAC': 54}), ('l4', {})):
+            with self.subTest(series):
+                mcu = types.SimpleNamespace(
+                    series=series,
+                    header=types.SimpleNamespace(interrupts={54: 'TIM6_DAC'}),
+                    svd_interrupts={})
+                timer, dac = [
+                    types.SimpleNamespace(irq={}, instance=types.SimpleNamespace(
+                        name=name, header_names=()))
+                    for name in ('TIM6', 'DAC3')]
+                self.assertEqual(
+                    importer._assign_irq(mcu, [timer, dac], [reference]), [])
+                self.assertEqual(timer.irq, {'TIM6_DAC': 54})
+                self.assertEqual(dac.irq, expected)
+
     def test_shared_irq_by_header(self):
         """SVD and the reference have only CRS, the header HASH_CRS"""
         reference = types.SimpleNamespace(chip=types.SimpleNamespace(
             name='CHIP', all_peripherals={
                 'CRS': types.SimpleNamespace(name='CRS', irq={'CRS': 82})}))
         mcu = types.SimpleNamespace(
-            header=types.SimpleNamespace(interrupts={82: 'HASH_CRS'}),
+            series='l4', header=types.SimpleNamespace(interrupts={82: 'HASH_CRS'}),
             svd_interrupts={82: {'CRS'}})
         for names, expected in (
                 (('CRS', 'HASH'), {'HASH_CRS': 82}), (('CRS',), {'CRS': 82})):

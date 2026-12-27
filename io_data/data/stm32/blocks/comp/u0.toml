@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers and drivers of STM32U0 of
+# STMicroelectronics (Apache-2.0 and BSD-3-Clause), changed: see comp_g0.
+#
+# Comparators of STM32U0: as comp_g0, with other inputs. COMP2 is only in U073 and U083, so
+# WINMODE and WINOUT of COMP1 are useless in U031.
+#
+# Numbers of inputs are by RM0503 tables 89 to 92, their pins are by the HAL driver of ST and
+# agree with STM32_open_pin_data.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["comp_g0"]
+# comp2: the second comparator
+features = ["comp2"]
+ref = "RM0503 17.6"
+COMP3_CSR = false
+
+[[original]]
+header = ["stm32u0*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[variants]
+# only in imported chips
+u031 = []
+u073 = ["comp2"]
+
+[COMP1_CSR]
+LOCK = { write_action = "oneToSet" }
+
+[COMP1_CSR.PWRMODE.values]
+LOW = 3
+
+[COMP1_CSR.INMSEL.values]
+DAC2 = false
+INM1 = { value = 5, description = "PC4" }
+INM2 = { value = 6, description = "PB1" }
+INM3 = { value = 7, description = "PA0" }
+INM4 = { value = 8, description = "PA4" }
+INM5 = { value = 9, description = "PA5" }
+
+[COMP1_CSR.INPSEL]
+bits = { width = 3 }
+
+[COMP1_CSR.INPSEL.values]
+INP4 = { value = 3, description = "PA9" }
+INP5 = { value = 4, description = "PC6" }
+NONE = 5
+
+[COMP2_CSR]
+feature = "comp2"
+LOCK = { write_action = "oneToSet" }
+
+[COMP2_CSR.PWRMODE.values]
+LOW = 3
+
+[COMP2_CSR.INMSEL.values]
+DAC2 = false
+INM1 = { value = 5, description = "PB7" }
+INM2 = { value = 6, description = "PB3" }
+INM3 = { value = 7, description = "PA2" }
+INM4 = { value = 8, description = "PA4" }
+INM5 = { value = 9, description = "PA5" }
+
+[COMP2_CSR.INPSEL.values]
+INP4 = { value = 3, description = "PD10" }
+NONE = false

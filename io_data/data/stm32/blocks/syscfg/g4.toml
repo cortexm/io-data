@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G474 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# SYSCFG of STM32G4 with 32 KB of CCM (G471, G473, G474, G483, G484). Others have less pages
+# of CCM in SWPR: syscfg_g4_g491 (16 KB) and syscfg_g4_g431 (10 KB). G414 is not in the
+# manual, its header has 32 pages, too, although it has only 20 KB of CCM.
+#
+# CFGR1.FWDIS is only in the register map of the manual (10.2.11), G4 has no firewall. SVD
+# files have its value after reset, but not the bit.
+#
+# By RM0440 Rev 9, not measured.
+
+description = "System configuration"
+# fmc, quadspi: memories which can be mapped at address 0
+# dual_bank: FLASH has two banks
+# i2c3, i2c4: fast mode plus of their pins
+features = ["fmc", "quadspi", "dual_bank", "i2c3", "i2c4"]
+ref = "RM0440 10.2"
+
+[[original]]
+svd = ["STM32G4*"]
+extra = ["MEMRMP.FB_MODE", "CFGR1.I2C4_FMP", "SWPR.PAGE*_WP"]
+name = { "SWPR.P*WP" = "PAGE*_WP" }
+
+# each bit of FPU_IE has its own macro, the highest bit of ports is missing
+[[original]]
+header = ["stm32g4*", "stm32gbk1cb"]
+missing = ["CFGR1.FPU_IE"]
+extra = ["CFGR1.FPU_IE_?", "MEMRMP.FB_MODE"]
+bits = { "EXTICR?.EXTI*" = { width = 3 } }
+name = { "SWPR.P*WP" = "PAGE*" }
+
+[variants]
+# only in imported chips
+g47x = ["fmc", "quadspi", "dual_bank", "i2c3", "i2c4"]
+g471 = ["quadspi", "dual_bank", "i2c3", "i2c4"]
+g414 = ["dual_bank", "i2c3"]
+
+[MEMRMP]
+description = "Memory at address 0"
+address_offset = 0x00
+# MEM_MODE is selected by BOOT0 and NBOOT1
+reset_mask = 0xFFFFFFF8
+FB_MODE = { bits = { lsb = 8 }, feature = "dual_bank", description = "Bank of flash at 0x08000000, the other one is at 0x08040000", values = { BANK1 = 0, BANK2 = 1 } }
+
+# QUADSPI is 4 in the text of the manual, but its list has no 6 at all. HAL and LL drivers
+# have 6, as L4
+[MEMRMP.MEM_MODE]
+description = "What is mapped at address 0"
+bits = { lsb = 0, width = 3 }
+
+[MEMRMP.MEM_MODE.values]
+FLASH = 0
+SYSTEM = 1
+FMC = { value = 2, feature = "fmc" }
+SRAM1 = 3
+QUADSPI = { value = 6, feature = "quadspi" }
+
+[CFGR1]
+description = "Configuration 1"
+address_offset = 0x04
+reset_value = 0x7C000000
+original = [{ svd = ["STM32G4*"], reset_value = 0x7C000001 }]
+BOOSTEN = { bits = { lsb = 8 }, description = "Analog switches are supplied by a booster, for low VDDA" }
+ANASWVDD = { bits = { lsb = 9 }, description = "Analog switches are supplied by VDD, instead of VDDA or the booster" }
+I2C_PB6_FMP = { bits = { lsb = 16 }, description = "Fast mode plus of pin PB6" }
+I2C_PB7_FMP = { bits = { lsb = 17 }, description = "Fast mode plus of pin PB7" }
+I2C_PB8_FMP = { bits = { lsb = 18 }, description = "Fast mode plus of pin PB8" }
+I2C_PB9_FMP = { bits = { lsb = 19 }, description = "Fast mode plus of pin PB9" }
+I2C1_FMP = { bits = { lsb = 20 }, description = "Fast mode plus of pins of I2C1" }
+I2C2_FMP = { bits = { lsb = 21 }, description = "Fast mode plus of pins of I2C2" }
+I2C3_FMP = { bits = { lsb = 22 }, feature = "i2c3", description = "Fast mode plus of pins of I2C3" }
+I2C4_FMP = { bits = { lsb = 23 }, feature = "i2c4", description = "Fast mode plus of pins of I2C4" }
+FPU_IE = { bits = { lsb = 26, width = 6 }, description = "Interrupts of FPU, from bit 0: invalid operation, division by zero, underflow, overflow, denormal input, inexact" }
+
+[EXTICR1]
+description = "Port of EXTI lines 0 to 3"
+address_offset = 0x08
+EXTI = { bits = { lsb = 0, width = 4, count = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR2]
+description = "Port of EXTI lines 4 to 7"
+address_offset = 0x0C
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 4 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = 6 } }
+
+[EXTICR3]
+description = "Port of EXTI lines 8 to 11"
+address_offset = 0x10
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 8 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5, PG = { value = 6, description = "Not line 11" } } }
+
+[EXTICR4]
+description = "Port of EXTI lines 12 to 15"
+address_offset = 0x14
+EXTI = { bits = { lsb = 0, width = 4, count = 4, first = 12 }, values = { PA = 0, PB = 1, PC = 2, PD = 3, PE = 4, PF = 5 } }
+
+# CCMER has rw in the manual, but 0 does nothing
+[SCSR]
+description = "Erase of CCM"
+address_offset = 0x18
+CCMER = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start erasing, locked by SKR, cleared by hardware", original = [{ ref = "RM0440 10.2.7", access = "read-write" }] }
+CCMBSY = { bits = { lsb = 1 }, access = "read-only", description = "Erasing is running" }
+
+[CFGR2]
+description = "Errors connected to break of timers and HRTIM1, only reset disconnects them"
+address_offset = 0x1C
+CLL = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Lockup of the core" }
+SPL = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Parity error of SRAM1 or CCM" }
+PVDL = { bits = { lsb = 2 }, write_action = "oneToSet", description = "PVD, its configuration in PWR is locked" }
+ECCL = { bits = { lsb = 3 }, write_action = "oneToSet", description = "ECC error of flash" }
+SPF = { bits = { lsb = 8 }, write_action = "oneToClear", description = "Parity error of SRAM1 or CCM was detected" }
+
+[SWPR]
+description = "Protection of CCM from writing, only reset disables it"
+address_offset = 0x20
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32 }, description = "Page of 1 KB" }
+
+[SKR]
+description = "Unlock SCSR.CCMER, by 0xCA and 0x53"
+address_offset = 0x24
+access = "write-only"
+KEY = { bits = { lsb = 0, width = 8 } }

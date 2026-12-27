@@ -69,11 +69,15 @@ _COMPARED = {
     'l4p': 'DS12902 and DS12903', 'l4rx': 'DS12023 and DS12024'}
 
 _VERSION = re.compile(r'STM32(\w+?)_gpio_v\d+_\d+')
+# names in CubeMX which don't say the MCU, the second one is by DEV_ID
+_TABLE_NAMES = {
+    'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
+    'c091xx': 'c091'}
 _PIN_NAME = re.compile(r'P[A-K]\d+(?=OSC|\W|$)')
 _NUMBER = re.compile(r'GPIO_AF(\d+)')
 # the pin itself, and other names of functions which are at the same pin, too
 _SKIPPED = re.compile(
-    r'GPIO|\w*EXTI\d+|(LP)?US?ART\d+_DE|FS?MC_(DA\d+|ALE|CLE)|TIM\d+_IC\d')
+    r'GPIO|\w*EXTI\d+|(LP)?US?ART\d+_DE|FS?MC_(DA\d+|ALE|CLE)|TIM\d+_IC\d|\w*BOOT0')
 
 # names of CubeMX without 'SYS_' and 'DEBUG_', the ones of peripherals are by rules
 _NAMES = {
@@ -179,7 +183,8 @@ def _version(mcu):
 
 def table_name(mcu):
     """Name of the table of pins which the MCU uses"""
-    return _VERSION.fullmatch(_version(mcu))[1].lower()
+    name = _VERSION.fullmatch(_version(mcu))[1].lower()
+    return _TABLE_NAMES.get(name, name)
 
 
 def _signal(name):
@@ -214,13 +219,18 @@ def _numbers(directory, version):
 def _names(signal, table, peripherals):
     """Our names of a signal of CubeMX, most of them have only one"""
     name = re.sub(r'^(SYS|DEBUG)_', '', signal)
+    if table.startswith('u0') and name.startswith('JT'):
+        # Cortex-M0+ has only SWD
+        return tuple(
+            item for item in _NAMES.get(name, ())
+            if not item.startswith(('JT', 'TRACE')))
     if name in _NAMES:
         return _NAMES[name]
     name = re.sub(r'^(WKUP\d*)$', r'PWR_\1', name)
     name = re.sub(r'^RCC_MCO_(\d)$', r'RCC_MCO\1', name)
     # only G0 has them so, RM0444 has BKIN in 21.3 and other series, too
     name = re.sub(r'^(TIM\d+)_BK(2?)$', r'\1_BKIN\2', name)
-    name = re.sub(r'^RTC_TAMP_IN(\d)$', r'RTC_TAMP\1', name)
+    name = re.sub(r'^(RTC_)?TAMP_IN(\d)$', r'RTC_TAMP\2', name)
     name = name.replace('CRS1_', 'CRS_')
     name = name.replace('_ext_', 'EXT_').upper()
     # SPDIFRX_IN1 to IN4 in RM0390 and RM0433, inputs from 0 in CubeMX
@@ -231,7 +241,7 @@ def _names(signal, table, peripherals):
             ('DSIHOST', 'DSI'), ('USB_OTG_HS', 'USB1_OTG_HS'),
             ('USB_OTG_HS', 'OTG_HS'), ('USB_OTG_FS', 'USB2_OTG_FS'),
             ('USB_OTG_FS', 'OTG_FS'), ('ADC', 'ADC1'), ('DAC', 'DAC1'),
-            ('DAC1', 'DAC'), ('HRTIM', 'HRTIM1')):
+            ('DAC1', 'DAC'), ('HRTIM', 'HRTIM1'), ('QUADSPI1', 'QUADSPI')):
         if (name.startswith(f'{theirs}_') and theirs not in peripherals
                 and ours in peripherals):
             name = ours + name.removeprefix(theirs)

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G431 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: see tamp_v1_g0.
+#
+# TAMP of STM32G4 with 16 backup registers: G431, G441 and G411. The same as tamp_v1_g4,
+# SVD files have 32 of them.
+#
+# By RM0440 Rev 9, not measured. G411 is only by its CMSIS headers.
+
+include = ["tamp_v1_g0"]
+ref = "RM0440 38.6"
+original = [
+    { svd = ["STM32G4*"], name = { "CR2.TAMP?NOERASE" = "TAMP*NOER" }, access = { SCR = "read-write" }, extra = ["BKP1[6-9]R", "BKP[23][0-9]R"] },
+    { ref = "RM0440 38.6.2", name = { "CR2.TAMP?NOERASE" = "TAMP*NOER" } },
+]
+
+[variants]
+# only in imported chips
+g431 = ["tamp3"]
+
+[CR2]
+TAMPxNOERASE = { original = [] }
+TAMP3NOERASE = { original = [] }
+
+[BKPxR]
+count = 16

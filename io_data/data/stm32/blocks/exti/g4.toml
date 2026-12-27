@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G474 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: names unified, wrong reset values fixed, descriptions are ours.
+#
+# Lines of STM32G4 (RM0440 table 101). Configurable ones have an edge, a software trigger and
+# a pending bit:
+#   0 to 15 pins, 16 PVD, 17 RTC alarms, 19 RTC timestamp and failure of LSE, 20 RTC wake up
+#   timer, 21 COMP1, 22 COMP2, 29 COMP3, 30 COMP4, 31 to 33 COMP5 to COMP7, 40 PVM1, 41 PVM2
+# Direct ones have only masks, their interrupt is enabled after reset:
+#   18 USB, 23 I2C1, 24 I2C2, 25 USART1, 26 USART2, 27 I2C3, 28 USART3, 34 UART4, 35 UART5,
+#   36 LPUART1, 37 LPTIM1, 42 I2C4, 43 UCPD1
+#
+# Reset values of IMR1 and IMR2 are by the text of the manual (1 for direct lines). Its
+# register map and SVD files have the ones of L4, which has other lines.
+#
+# Lines which are not a feature are in headers of all MCUs, also when the peripheral isn't
+# there. Line 43 isn't in any header, G491 and G4A1 have line 35 only in IMR2.
+#
+# By RM0440 Rev 9, features also by headers, not measured.
+
+description = "Extended interrupts and events"
+# comp7: lines 31 to 33 of COMP5 to COMP7, G473, G474, G483, G484 and G414
+# uart5: line 35, all of Cat.3 and Cat.4 and G414
+# i2c4: line 42, all of Cat.3, and G414 by its header, although it has no I2C4
+# ucpd: line 43, not in G411 and G414
+features = ["comp7", "uart5", "i2c4", "ucpd"]
+ref = "RM0440 15.5"
+
+# SVD files have the same registers for all MCUs, with some lines of L4
+[[original]]
+svd = ["STM32G4*"]
+missing = [
+    "RTSR1.RT17", "RTSR1.RT3[01]", "FTSR1.FT17", "FTSR1.FT29", "FTSR1.FT3[01]", "SWIER1.SWI17",
+    "SWIER1.SWI29", "SWIER1.SWI3[01]", "EMR2.EM4[123]", "FTSR2.FT*", "SWIER2.SWI*", "PR2.PIF*",
+]
+extra = [
+    "IMR1.IM31", "EMR1.EM31", "RTSR1.RT18", "FTSR1.FT18", "SWIER1.SWI18", "PR1.PIF18", "PR1.PIF31",
+    "IMR2.IM*", "EMR2.EM*", "RTSR2.RT*", "FTSR2.FT*", "SWIER2.SWI*", "PR2.PIF*",
+]
+name = { "RTSR1.RT29" = "RT" }
+width = { "RTSR1.RT29" = 3 }
+
+[[original]]
+header = ["stm32g4*", "stm32gbk1cb"]
+missing = ["IMR2.IM43", "EMR2.EM43"]
+extra = ["*.*38", "*.*39"]
+mask = ["IMR2.IM", "EMR2.EM"]
+
+[[original]]
+header = ["stm32g491xx", "stm32g4a1xx"]
+missing = ["EMR2.EM35"]
+
+[variants]
+# only in imported chips
+g47x = ["comp7", "uart5", "i2c4", "ucpd"]
+g471 = ["uart5", "i2c4", "ucpd"]
+g49x = ["uart5", "ucpd"]
+g43x = ["ucpd"]
+g414 = ["comp7", "uart5", "i2c4"]
+g411 = []
+
+[IMR1]
+description = "Interrupts of lines 0 to 31"
+address_offset = 0x00
+reset_value = 0x1F840000
+original = [{ svd = ["STM32G4*"], reset_value = 0xFF820000 }]
+IM = { bits = { lsb = 0, count = 31 } }
+IM31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[EMR1]
+description = "Events of lines 0 to 31"
+address_offset = 0x04
+EM = { bits = { lsb = 0, count = 31 } }
+EM31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[RTSR1]
+description = "Rising edge of lines 0 to 31"
+address_offset = 0x08
+RT = { bits = { lsb = 0, count = 31, skip = [18, 23, 24, 25, 26, 27, 28] } }
+RT31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[FTSR1]
+description = "Falling edge of lines 0 to 31"
+address_offset = 0x0C
+FT = { bits = { lsb = 0, count = 31, skip = [18, 23, 24, 25, 26, 27, 28] } }
+FT31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[SWIER1]
+description = "Software trigger of lines 0 to 31, by writing 1, cleared together with PR1"
+address_offset = 0x10
+SWI = { bits = { lsb = 0, count = 31, skip = [18, 23, 24, 25, 26, 27, 28] } }
+SWI31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[PR1]
+description = "Pending lines 0 to 31, cleared by writing 1"
+address_offset = 0x14
+write_action = "oneToClear"
+PIF = { bits = { lsb = 0, count = 31, skip = [18, 23, 24, 25, 26, 27, 28] } }
+PIF31 = { bits = { lsb = 31 }, feature = "comp7" }
+
+[IMR2]
+description = "Interrupts of lines 32 to 43"
+address_offset = 0x20
+reset_value = 0x00000C3C
+original = [{ svd = ["STM32G4*"], reset_value = 0xFFFFFF87 }]
+IM32 = { bits = { lsb = 0 }, feature = "comp7" }
+IM33 = { bits = { lsb = 1 }, feature = "comp7" }
+IM34 = { bits = { lsb = 2 } }
+IM35 = { bits = { lsb = 3 }, feature = "uart5" }
+IM36 = { bits = { lsb = 4 } }
+IM37 = { bits = { lsb = 5 } }
+IM40 = { bits = { lsb = 8 } }
+IM41 = { bits = { lsb = 9 } }
+IM42 = { bits = { lsb = 10 }, feature = "i2c4" }
+IM43 = { bits = { lsb = 11 }, feature = "ucpd" }
+
+[EMR2]
+description = "Events of lines 32 to 43"
+address_offset = 0x24
+EM32 = { bits = { lsb = 0 }, feature = "comp7" }
+EM33 = { bits = { lsb = 1 }, feature = "comp7" }
+EM34 = { bits = { lsb = 2 } }
+EM35 = { bits = { lsb = 3 }, feature = "uart5" }
+EM36 = { bits = { lsb = 4 } }
+EM37 = { bits = { lsb = 5 } }
+EM40 = { bits = { lsb = 8 } }
+EM41 = { bits = { lsb = 9 } }
+EM42 = { bits = { lsb = 10 }, feature = "i2c4" }
+EM43 = { bits = { lsb = 11 }, feature = "ucpd" }
+
+[RTSR2]
+description = "Rising edge of lines 32 to 41"
+address_offset = 0x28
+RT32 = { bits = { lsb = 0 }, feature = "comp7" }
+RT33 = { bits = { lsb = 1 }, feature = "comp7" }
+RT40 = { bits = { lsb = 8 } }
+RT41 = { bits = { lsb = 9 } }
+
+[FTSR2]
+description = "Falling edge of lines 32 to 41"
+address_offset = 0x2C
+FT32 = { bits = { lsb = 0 }, feature = "comp7" }
+FT33 = { bits = { lsb = 1 }, feature = "comp7" }
+FT40 = { bits = { lsb = 8 } }
+FT41 = { bits = { lsb = 9 } }
+
+[SWIER2]
+description = "Software trigger of lines 32 to 41, by writing 1, cleared together with PR2"
+address_offset = 0x30
+SWI32 = { bits = { lsb = 0 }, feature = "comp7" }
+SWI33 = { bits = { lsb = 1 }, feature = "comp7" }
+SWI40 = { bits = { lsb = 8 } }
+SWI41 = { bits = { lsb = 9 } }
+
+[PR2]
+description = "Pending lines 32 to 41, cleared by writing 1"
+address_offset = 0x34
+write_action = "oneToClear"
+PIF32 = { bits = { lsb = 0 }, feature = "comp7" }
+PIF33 = { bits = { lsb = 1 }, feature = "comp7" }
+PIF40 = { bits = { lsb = 8 } }
+PIF41 = { bits = { lsb = 9 } }

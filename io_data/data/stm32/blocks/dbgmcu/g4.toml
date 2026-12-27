@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see dbgmcu_l4.
+#
+# DBGMCU of the whole STM32G4: dbgmcu_l4 with I2C3 at another bit, with I2C4, TIM20 and
+# HRTIM1 and without LPTIM2. The manual doesn't have any bit of FDCAN.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["dbgmcu_l4"]
+ref = "RM0440 47.16"
+
+# HRTIM has four bits there, and it is also in MCUs without this timer
+[[original]]
+svd = ["STM32G4*"]
+extra = ["APB2FZR.DBG_HRTIM?_STOP"]
+reset_value = { IDCODE = 0 }
+width = { "IDCODE.DEV_ID" = 16 }
+
+[original.name]
+"APB1FZR1" = "APB1L_FZ"
+"APB1FZR2" = "APB1H_FZ"
+"APB2FZR" = "APB2_FZ"
+"APB1FZR1.DBG_TIM2_STOP" = "DBG_TIMER2_STOP"
+"APB1FZR1.DBG_TIM6_STOP" = "DBG_TIMER6_STOP"
+"APB1FZR1.DBG_LPTIM1_STOP" = "DBG_LPTIMER_STOP"
+"APB2FZR.DBG_HRTIM1_STOP" = "DBG_HRTIM0_STOP"
+
+[variants]
+# only in imported chips
+g4 = []
+
+[IDCODE]
+reset_value = 0x00000469
+ref = "RM0440 47.6.1"
+DEV_ID = { description = "Device, 0x468 in Cat.2, 0x469 in Cat.3, 0x479 in Cat.4" }
+
+[APB1FZR1]
+DBG_I2C3_STOP = { bits = { lsb = 30 } }
+DBG_CAN1_STOP = false
+
+[APB1FZR2]
+DBG_LPTIM2_STOP = false
+DBG_I2C4_STOP = { bits = { lsb = 1 }, peripheral = "I2C4", description = "Only SMBus timeout" }
+
+[APB2FZR]
+DBG_TIM20_STOP = { bits = { lsb = 20 }, peripheral = "TIM20" }
+DBG_HRTIM1_STOP = { bits = { lsb = 26 }, peripheral = "HRTIM1", original = [{ ref = "RM0440 47.16.6", name = "DBG_HRTIM_STOP" }] }

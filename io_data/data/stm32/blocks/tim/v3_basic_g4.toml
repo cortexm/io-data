@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 and from CMSIS headers of STM32G4 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM6 and TIM7 of STM32G4: tim_v3_g4 without channels, it is tim_v2_basic with dithering.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["tim_v3_g4"]
+description = "Timer, basic"
+ref = "RM0440 32.4"
+
+[variants]
+# only in imported chips
+g4 = ["trgo", "dma"]

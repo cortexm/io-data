@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412, STM32L4P5 and STM32U083 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v3 and rtc_v3_binary.
+#
+# RTC of STM32U0: rtc_v3_binary with flags of alarms which can be cleared by hardware.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["rtc_v3_binary"]
+ref = "RM0503 31.6"
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CR]
+ALRAFCLR = { bits = { lsb = 27 }, description = "SR.ALRAF is cleared by hardware, the alarm is only a trigger" }
+ALRBFCLR = { bits = { lsb = 28 }, description = "SR.ALRBF is cleared by hardware, the alarm is only a trigger" }

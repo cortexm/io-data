@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G491 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: see flash_g4.
+#
+# FLASH of STM32G4 of category 4 (G491, G4A1): flash_g4 with one bank of 256 pages of 2 KB.
+#
+# Widths of page numbers and offsets are by the manual. Headers have them as in category 3,
+# except of CR.PNB, and they have ECCR.BK_ECC.
+#
+# By RM0440 Rev 9 (chapter 4), not measured.
+
+include = ["flash_g4"]
+ref = "RM0440 4.7"
+SEC2R = false
+
+[[original]]
+svd = ["STM32G4*"]
+prefix = "FLASH_"
+
+[original.name]
+"SR.MISERR" = "MISSERR"
+"CR.STRT" = "START"
+"ECCR.ECCIE" = "ECCCIE"
+"OPTR.IWDG_STDBY" = "IWGD_STDBY"
+"PCROP1?R.PCROP_*" = "PCROP1_*"
+"WRP1AR.*" = "WRP1A_*"
+"WRP1BR.*" = "WRP1B_*"
+
+[[original]]
+header = ["stm32g491xx", "stm32g4a1xx"]
+# shorter fields with other names
+missing = ["PCROP1SR.PCROP_STRT", "PCROP1ER.PCROP_END", "WRP1?R.STRT", "WRP1?R.END"]
+extra = ["ECCR.BK_ECC", "PCROP1?R.PCROP1_*", "WRP1?R.WRP1?_*"]
+bits = { "SEC1R.SEC_SIZE1" = { width = 8 } }
+
+[variants]
+# only in imported chips
+g49x = []
+
+[CR]
+PER = { description = "Erase of page PNB" }
+MER1 = { description = "Erase of all pages" }
+PNB = { bits = { width = 8 }, description = "Number of page" }
+BKER = false
+MER2 = false
+SEC_PROT2 = false
+
+[ECCR]
+ADDR_ECC = { description = "Address" }
+BK_ECC = false
+ECCC2 = false
+ECCD2 = false
+
+[OPTR]
+BFB2 = false
+DBANK = false
+PB4_PUPEN = { bits = { lsb = 22 }, description = "Pull-up of PB4 after reset, instead of the pull-down of UCPD1 dead battery" }
+
+[PCROPxSR]
+count = 1
+PCROP_STRT = { bits = { width = 16 }, description = "The first double word" }
+
+[PCROPxER]
+count = 1
+PCROP_END = { bits = { width = 16 }, description = "The last double word" }
+
+[WRPxAR]
+count = 1
+STRT = { bits = { width = 8 } }
+END = { bits = { width = 8 } }
+
+[WRPxBR]
+count = 1
+STRT = { bits = { width = 8 } }
+END = { bits = { width = 8 } }
+
+[SEC1R]
+description = "Area which can be hidden by CR.SEC_PROT1, from the beginning of flash"
+reset_value = 0xFFF0F000
+reset_mask = 0xFFF0F000
+SEC_SIZE1 = { bits = { width = 9 } }

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 of STMicroelectronics
+# (Apache-2.0), changed: see vrefbuf_h7.
+#
+# The same as vrefbuf_h7, but with other voltages, VRS has two bits.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["vrefbuf_h7"]
+ref = "RM0440 23.4"
+original = [{ svd = ["STM32G4*"], prefix = "VREFBUF_" }]
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CSR.VRS]
+bits = { lsb = 4, width = 2 }
+values = { MV2048 = 0, MV2500 = 1, MV2900 = 2, MV1800 = false, MV1500 = false }

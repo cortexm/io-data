@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U031 of STMicroelectronics (Apache-2.0),
+# changed: see tsc_v1.
+#
+# TSC of STM32U031: tsc_v1 with six groups (RM0503 table 105). U073 and U083 have seven of
+# them, tsc_v1_7g. The header of U031 has bits of the group 7, too.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["tsc_v1"]
+ref = "RM0503 20.7"
+
+[[original]]
+header = ["stm32u031xx"]
+extra = ["IO*CR.G7_IO?", "IOGCSR.G7?"]
+name = { "IOG?CR" = "IOGXCR" }
+
+[variants]
+# only in imported chips
+u031 = []
+
+[IOHCR]
+Gx_IO1 = { bits = { count = 6 } }
+Gx_IO2 = { bits = { count = 6 } }
+Gx_IO3 = { bits = { count = 6 } }
+Gx_IO4 = { bits = { count = 6 } }
+
+[IOASCR]
+Gx_IO1 = { bits = { count = 6 } }
+Gx_IO2 = { bits = { count = 6 } }
+Gx_IO3 = { bits = { count = 6 } }
+Gx_IO4 = { bits = { count = 6 } }
+
+[IOSCR]
+Gx_IO1 = { bits = { count = 6 } }
+Gx_IO2 = { bits = { count = 6 } }
+Gx_IO3 = { bits = { count = 6 } }
+Gx_IO4 = { bits = { count = 6 } }
+
+[IOCCR]
+Gx_IO1 = { bits = { count = 6 } }
+Gx_IO2 = { bits = { count = 6 } }
+Gx_IO3 = { bits = { count = 6 } }
+Gx_IO4 = { bits = { count = 6 } }
+
+[IOGCSR]
+GxE = { bits = { count = 6 } }
+GxS = { bits = { count = 6 } }
+
+[IOGxCR]
+count = 6

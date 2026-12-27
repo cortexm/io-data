@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32C0 of STMicroelectronics (Apache-2.0), changed:
+# channels as arrays, constants and descriptions are ours.
+#
+# DMAMUX of C011 and C031, which have only 3 channels of DMA1. Numbers of requests have 6 bits.
+#
+# By RM0490 Rev 6 (table 48), not measured.
+
+description = "DMA request multiplexer"
+include = ["dmamux_g0"]
+ref = "RM0490 12.6"
+
+[variants]
+# only in imported chips
+c011 = []
+
+[CxCR]
+count = 3
+DMAREQ_ID = { bits = { width = 6 } }
+
+[CSR]
+SOF = { bits = { count = 3 } }
+
+[CFR]
+CSOF = { bits = { count = 3 } }

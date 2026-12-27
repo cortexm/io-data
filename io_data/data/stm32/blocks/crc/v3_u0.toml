@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U083 of STMicroelectronics (Apache-2.0),
+# changed: see crc_v3.
+#
+# CRC of STM32U0: crc_v3 which can reverse also order of bytes and half-words.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["crc_v3"]
+ref = "RM0503 13.4"
+original = []
+
+[variants]
+# only in imported chips
+u0 = []
+
+[CR]
+RTYPE_IN = { bits = { lsb = 9 }, description = "What REV_IN reverses", values = { BITS = 0, BYTES = { value = 1, description = "Bytes or half-words" } } }
+RTYPE_OUT = { bits = { lsb = 10 }, description = "What REV_OUT reverses", values = { BITS = 0, BYTES = { value = 1, description = "Bytes or half-words" } } }
+
+[CR.REV_IN]
+description = "Reverse order in input data, the meaning depends on RTYPE_IN"
+
+[CR.REV_IN.values]
+BYTE = { value = 1, description = "Bits of each byte, or half-words of a word" }
+HALF_WORD = { value = 2, description = "Bits of each half-word, or bytes of a word" }
+WORD = { value = 3, description = "Bits of a word, or nothing" }
+
+[CR.REV_OUT]
+description = "Reverse order in the result, the meaning depends on RTYPE_OUT"
+bits = { width = 2 }
+
+[CR.REV_OUT.values]
+NONE = 0
+WORD = { value = 1, description = "Bits of the result, or half-words of a word" }
+BYTES = { value = 2, description = "Nothing, or bytes of a word" }

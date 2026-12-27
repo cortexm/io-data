@@ -9,7 +9,7 @@
 #
 # F3 and L1 have it without CSELR and with only 5 channels in DMA2 (bdma_v1_5ch). F07x has
 # it without CSELR, too, smaller F0 have only 5 channels. Only F09x and F030xC have CSELR.
-# F1 and L0 have this one, too, it is not verified in manuals yet.
+# L0, G0, C0 and U0 have this one, too. F1 probably, it is not verified in its manual yet.
 #
 # Requests of channels belong to the chip.
 #

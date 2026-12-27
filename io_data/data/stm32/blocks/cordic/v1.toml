@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G474 of STMicroelectronics (Apache-2.0), changed:
+# constants, reading which changes the state and descriptions are ours.
+#
+# The same in all STM32G4. Other series (H5, H72x, H73x, H7R and H7S, U5) have it too, they
+# were not compared yet.
+#
+# By RM0440 Rev 9, not measured.
+
+description = "CORDIC coprocessor, trigonometric and hyperbolic functions"
+features = []
+ref = "RM0440 17.4"
+original = [{ svd = ["STM32G4*"], access = { "CSR.RRDY" = "read-write", WDATA = "read-write" } }]
+
+[variants]
+# only in imported chips
+g4 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+reset_value = 0x00000050
+original = [{ svd = ["STM32G4*"], reset_value = 0 }]
+SCALE = { bits = { lsb = 8, width = 3 }, description = "Scaling n, arguments are divided by 2^n and results have to be multiplied by it" }
+PRECISION = { bits = { lsb = 4, width = 4 }, description = "Number of iterations divided by 4, 1 to 15, usually 3 to 6" }
+IEN = { bits = { lsb = 16 }, description = "Interrupt of RRDY" }
+DMAREN = { bits = { lsb = 17 }, description = "DMA request for reading of results" }
+DMAWEN = { bits = { lsb = 18 }, description = "DMA request for writing of arguments" }
+NRES = { bits = { lsb = 19 }, description = "Number of reads of RDATA", values = { ONE = { value = 0, description = "One 32-bit result, or two 16-bit ones" }, TWO = { value = 1, description = "Two 32-bit results" } } }
+NARGS = { bits = { lsb = 20 }, description = "Number of writes to WDATA", values = { ONE = { value = 0, description = "One 32-bit argument, or two 16-bit ones" }, TWO = { value = 1, description = "Two 32-bit arguments" } } }
+RESSIZE = { bits = { lsb = 21 }, description = "Size of results", values = { BIT32 = { value = 0, description = "Format q1.31" }, BIT16 = { value = 1, description = "Format q1.15, both results in one word" } } }
+ARGSIZE = { bits = { lsb = 22 }, description = "Size of arguments", values = { BIT32 = { value = 0, description = "Format q1.31" }, BIT16 = { value = 1, description = "Format q1.15, both arguments in one word" } } }
+RRDY = { bits = { lsb = 31 }, access = "read-only", description = "Result is ready, cleared by reading of all results from RDATA" }
+
+[CSR.FUNC]
+bits = { lsb = 0, width = 4 }
+description = "Function"
+
+[CSR.FUNC.values]
+COSINE = 0
+SINE = 1
+PHASE = { value = 2, description = "Angle of a vector, atan2" }
+MODULUS = { value = 3, description = "Length of a vector" }
+ARCTANGENT = 4
+HYPERBOLIC_COSINE = 5
+HYPERBOLIC_SINE = 6
+ARCTANH = 7
+NATURAL_LOGARITHM = 8
+SQUARE_ROOT = 9
+
+# value after reset isn't defined, the second argument is 0x7FFFFFFF (17.3.6)
+[WDATA]
+description = "Arguments, the last write starts the calculation"
+address_offset = 0x04
+access = "write-only"
+reset_mask = 0x00000000
+ARG = { bits = { lsb = 0, width = 32 }, description = "Argument, of two 16-bit ones the first is in the lower half" }
+
+[RDATA]
+description = "Results, reading waits for the end of the calculation"
+address_offset = 0x08
+access = "read-only"
+read_action = "modifyExternal"
+RES = { bits = { lsb = 0, width = 32 }, description = "Result, of two 16-bit ones the first is in the lower half" }

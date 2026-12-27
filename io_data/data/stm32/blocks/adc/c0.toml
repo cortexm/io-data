@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32C071 and from CMSIS headers of STM32C0 of
+# STMicroelectronics (Apache-2.0), changed: see adc_g0.
+#
+# ADC of STM32C0: adc_g0 with 23 channels, 0 to 22. Channels 17 to 22 are only pins, C011
+# doesn't have them. CCR is in adc_common_c0. Headers have only 19 channels in SMPR, AWD2CR
+# and AWD3CR, the manual has 23.
+#
+# By RM0490 Rev 6, not measured.
+
+include = ["adc_g0"]
+ref = "RM0490 16.12"
+original = []
+
+[variants]
+# only in imported chips
+c0 = []
+
+# RM0490 table 69: 5 and 6 are reserved. TIM2 is not in C011 and C031, TIM15 is only in C091
+# and C092
+[CFGR1.EXTSEL.values]
+TIM6_TRGO = false
+TIM4_TRGO = false
+
+[SMPR]
+SMPSEL = { bits = { count = 23 } }
+
+[CHSELR]
+description = "Converted channels, 9 is temperature sensor, 10 VREFINT, 15 VDDA and 16 VSSA"
+CHSEL = { bits = { count = 23 } }
+
+[CHSELR_SEQ]
+original = [{ ref = "RM0490 16.12.10", name = "CHSELR" }]
+
+[AWD2CR]
+AWD2CH = { bits = { width = 23 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 23 } }

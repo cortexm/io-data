@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32C0 of STMicroelectronics (Apache-2.0), changed: see
+# bdma_v1.
+#
+# The same as bdma_v1, but with 3 channels (C011 and C031). Requests are selected by DMAMUX.
+#
+# By RM0490 Rev 6 (table 43), not measured.
+
+include = ["bdma_v1"]
+description = "Direct memory access, 3 channels"
+ref = "RM0490 11.6"
+
+[variants]
+# only in imported chips
+c011 = []
+
+[ISR]
+GIF = { bits = { count = 3 } }
+TCIF = { bits = { count = 3 } }
+HTIF = { bits = { count = 3 } }
+TEIF = { bits = { count = 3 } }
+
+[IFCR]
+CGIF = { bits = { count = 3 } }
+CTCIF = { bits = { count = 3 } }
+CHTIF = { bits = { count = 3 } }
+CTEIF = { bits = { count = 3 } }
+
+[CCRx]
+count = 3
+
+[CNDTRx]
+count = 3
+
+[CPARx]
+count = 3
+
+[CMARx]
+count = 3
+
+[CSELR]
+CxS = { bits = { count = 3 } }

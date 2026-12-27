@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U083 and from CMSIS headers of STM32U0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# PWR of STM32U073 and U083. U031 has no USB and less pins (pwr_u0_u031).
+#
+# There is no pin WKUP6. PVME4 is for 1.86 V in CR2, but for 2.2 V in SR2 of the manual.
+#
+# By RM0503 Rev 4, not measured.
+
+description = "Power control"
+features = []
+ref = "RM0503 4.4"
+
+[[original]]
+svd = ["STM32U0*"]
+prefix = "PWR_"
+access = { "SR?" = "read-write", SCR = "read-write" }
+
+[variants]
+# only in imported chips
+u073 = []
+
+[CR1]
+description = "Voltage range and low-power modes"
+address_offset = 0x00
+# FPD_STOP
+reset_value = 0x00000208
+LPMS = { bits = { lsb = 0, width = 3 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STOP2 = 2, STANDBY = 3, SHUTDOWN = 4 } }
+FPD_STOP = { bits = { lsb = 3 }, description = "Flash memory is in power-down in Stop mode" }
+FPD_LPRUN = { bits = { lsb = 4 }, description = "Flash memory is in power-down in Low-power run mode" }
+FPD_LPSLP = { bits = { lsb = 5 }, description = "Flash memory is in power-down in Low-power sleep mode" }
+DBP = { bits = { lsb = 8 }, description = "Registers of backup domain can be written" }
+VOS = { bits = { lsb = 9, width = 2 }, description = "Voltage of core", values = { RANGE1 = { value = 1, description = "The highest performance" }, RANGE2 = { value = 2, description = "Low power, limited frequency" } } }
+LPR = { bits = { lsb = 14 }, description = "Low-power run, core is supplied by the low-power regulator" }
+
+[CR2]
+description = "Monitoring of voltages"
+address_offset = 0x04
+PVDE = { bits = { lsb = 0 }, description = "Monitoring of VDD (PVD)" }
+PLS = { bits = { lsb = 1, width = 3 }, description = "Level of PVD", values = { MV2000 = 0, MV2200 = 1, MV2400 = 2, MV2500 = 3, MV2600 = 4, MV2800 = 5, MV2900 = 6, PVD_IN = { value = 7, description = "Pin PVD_IN compared with VREFINT" } } }
+PVME1 = { bits = { lsb = 4 }, description = "Monitoring of VDDUSB, 1.2 V" }
+PVME3 = { bits = { lsb = 5 }, description = "Monitoring of VDDA, 1.62 V" }
+PVME4 = { bits = { lsb = 6 }, description = "Monitoring of VDDA, 1.86 V" }
+USV = { bits = { lsb = 10 }, description = "VDDUSB is present, needed by USB" }
+
+[CR3]
+description = "Wake up from Standby and Shutdown modes, not changed by leaving them"
+address_offset = 0x08
+reset_value = 0x00008000
+EWUP = { bits = { lsb = 0, count = 7, first = 1, skip = [6] }, description = "Wake up by pin WKUPx" }
+RRS = { bits = { lsb = 8 }, description = "SRAM2 is powered in Standby mode" }
+ENULP = { bits = { lsb = 9 }, description = "BOR and PVD are only sampled in Stop 2 and Standby modes" }
+APC = { bits = { lsb = 10 }, description = "Use PUCRx and PDCRx" }
+EIWUL = { bits = { lsb = 15 }, description = "Wake up by internal sources" }
+
+[CR4]
+description = "Edges of wake up pins and charging of battery"
+address_offset = 0x0C
+WP = { bits = { lsb = 0, count = 7, first = 1, skip = [6] }, description = "Edge of pin WKUPx", values = { RISING = 0, FALLING = 1 } }
+VBE = { bits = { lsb = 8 }, description = "Charging of battery at VBAT" }
+VBRS = { bits = { lsb = 9 }, description = "Resistor of charging", values = { R5K = 0, R1K5 = 1 } }
+
+[SR1]
+description = "Flags of wake up"
+address_offset = 0x10
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 7, first = 1, skip = [6] }, description = "Event at pin WKUPx" }
+SBF = { bits = { lsb = 8 }, description = "Standby mode was entered" }
+STOPF = { bits = { lsb = 9, width = 3 }, description = "Stop mode which was entered, cleared by SCR.CSBF", values = { NONE = 0, STOP0 = 4, STOP1 = 5, STOP2 = 6 } }
+WUFI = { bits = { lsb = 15 }, description = "Wake up by an internal source, cleared together with it" }
+
+# all bits show the current state
+[SR2]
+description = "Status of regulators and voltages"
+address_offset = 0x14
+access = "read-only"
+reset_mask = 0xFFFF007F
+FLASH_RDY = { bits = { lsb = 7 }, description = "Flash memory isn't in power-down" }
+REGLPS = { bits = { lsb = 8 }, description = "Low-power regulator is ready" }
+REGLPF = { bits = { lsb = 9 }, description = "Low-power regulator is used, also until the main one is ready" }
+VOSF = { bits = { lsb = 10 }, description = "Voltage range is being changed" }
+PVDO = { bits = { lsb = 11 }, description = "VDD is below the level of PVD" }
+PVMO1 = { bits = { lsb = 12 }, description = "Voltage is below the level of PVME1" }
+PVMO3 = { bits = { lsb = 14 }, description = "Voltage is below the level of PVME3" }
+PVMO4 = { bits = { lsb = 15 }, description = "Voltage is below the level of PVME4" }
+
+[SCR]
+description = "Clear flags, by writing 1"
+address_offset = 0x18
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 7, first = 1, skip = [6] } }
+CSBF = { bits = { lsb = 8 }, description = "Clear also SR1.STOPF" }
+
+[PUCRx]
+description = "Pull-ups of ports A to C, used when CR3.APC is set. PDCRx has priority"
+address_offset = 0x20
+count = 3
+first = "A"
+step = 8
+PU = { bits = { lsb = 0, count = 16 } }
+
+[PDCRx]
+description = "Pull-downs of ports A to C, used when CR3.APC is set"
+address_offset = 0x24
+count = 3
+first = "A"
+step = 8
+PD = { bits = { lsb = 0, count = 16 } }
+
+[PUCRD]
+description = "Pull-ups of port D, used when CR3.APC is set. PDCRD has priority"
+address_offset = 0x38
+PU = { bits = { lsb = 0, count = 14, skip = [7] } }
+
+[PDCRD]
+description = "Pull-downs of port D, used when CR3.APC is set"
+address_offset = 0x3C
+PD = { bits = { lsb = 0, count = 14, skip = [7] } }
+
+[PUCRE]
+description = "Pull-ups of port E, used when CR3.APC is set. PDCRE has priority"
+address_offset = 0x40
+PU = { bits = { lsb = 3, count = 7, first = 3, skip = [4, 5, 6] } }
+
+[PDCRE]
+description = "Pull-downs of port E, used when CR3.APC is set"
+address_offset = 0x44
+PD = { bits = { lsb = 3, count = 7, first = 3, skip = [4, 5, 6] } }
+
+[PUCRF]
+description = "Pull-ups of port F, used when CR3.APC is set. PDCRF has priority"
+address_offset = 0x48
+PU = { bits = { lsb = 0, count = 4 } }
+
+[PDCRF]
+description = "Pull-downs of port F, used when CR3.APC is set"
+address_offset = 0x4C
+PD = { bits = { lsb = 0, count = 4 } }

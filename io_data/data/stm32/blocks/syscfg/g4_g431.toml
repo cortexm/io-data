@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G431 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_g4.
+#
+# SYSCFG of STM32G4 with 10 KB of CCM (G431, G441): syscfg_g4 with 10 pages in SWPR (RM0440
+# table 7). GBK1CB and G411xB are not in the manual, their headers have the same registers.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["syscfg_g4"]
+ref = "RM0440 10.2, 2.4.2"
+
+[variants]
+# only in imported chips
+g43x = ["i2c3"]
+g411 = []
+
+[SWPR]
+PxWP = { bits = { count = 10 } }

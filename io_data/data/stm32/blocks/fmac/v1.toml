@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G474 of STMicroelectronics (Apache-2.0), changed:
+# constants, reading which changes the state and descriptions are ours.
+#
+# The same in all STM32G4. Other series (H5, H72x, H73x, U5) have it too, they were not
+# compared yet.
+#
+# Buffers are in its own memory of 256 words of 16 bits, it isn't in the address space.
+#
+# By RM0440 Rev 9, not measured.
+
+description = "Filter math accelerator, FIR and IIR filters"
+features = []
+ref = "RM0440 18.4"
+
+[variants]
+# only in imported chips
+g4 = []
+
+[X1BUFCFG]
+description = "Buffer X1 of input samples, changed only when PARAM.START is 0"
+address_offset = 0x00
+X1_BASE = { bits = { lsb = 0, width = 8 }, description = "Address in the memory of FMAC" }
+X1_BUF_SIZE = { bits = { lsb = 8, width = 8 }, description = "Size in 16-bit words" }
+FULL_WM = { bits = { lsb = 24, width = 2 }, description = "SR.X1FULL is set when less words are free, with DMA only WORD1", values = { WORD1 = 0, WORD2 = 1, WORD4 = 2, WORD8 = 3 } }
+
+[X2BUFCFG]
+description = "Buffer X2 of coefficients"
+address_offset = 0x04
+X2_BASE = { bits = { lsb = 0, width = 8 }, description = "Address in the memory of FMAC, can be changed also when the filter runs, but waits for data" }
+X2_BUF_SIZE = { bits = { lsb = 8, width = 8 }, description = "Size in 16-bit words, changed only when PARAM.START is 0" }
+
+[YBUFCFG]
+description = "Buffer Y of results, changed only when PARAM.START is 0"
+address_offset = 0x08
+Y_BASE = { bits = { lsb = 0, width = 8 }, description = "Address in the memory of FMAC" }
+Y_BUF_SIZE = { bits = { lsb = 8, width = 8 }, description = "Size in 16-bit words" }
+EMPTY_WM = { bits = { lsb = 24, width = 2 }, description = "SR.YEMPTY is set when less words are unread, with DMA only WORD1", values = { WORD1 = 0, WORD2 = 1, WORD4 = 2, WORD8 = 3 } }
+
+[PARAM]
+description = "Function and its parameters, changed only when START is 0"
+address_offset = 0x0C
+P = { bits = { lsb = 0, width = 8 }, description = "Number of loaded values, or of coefficients B of the filter" }
+Q = { bits = { lsb = 8, width = 8 }, description = "Number of coefficients A, only for LOAD_X2 and IIR" }
+R = { bits = { lsb = 16, width = 8 }, description = "Gain, only for FIR and IIR" }
+FUNC = { bits = { lsb = 24, width = 7 }, description = "Function", values = { LOAD_X1 = 1, LOAD_X2 = 2, LOAD_Y = 3, FIR = { value = 8, description = "Convolution" }, IIR = { value = 9, description = "Direct form 1" } } }
+START = { bits = { lsb = 31 }, description = "Start, loading clears it at its end, a filter runs until it is cleared" }
+
+[CR]
+description = "Control"
+address_offset = 0x10
+RIEN = { bits = { lsb = 0 }, description = "Interrupt when SR.YEMPTY is 0" }
+WIEN = { bits = { lsb = 1 }, description = "Interrupt when SR.X1FULL is 0" }
+OVFLIEN = { bits = { lsb = 2 }, description = "Interrupt of SR.OVFL" }
+UNFLIEN = { bits = { lsb = 3 }, description = "Interrupt of SR.UNFL" }
+SATIEN = { bits = { lsb = 4 }, description = "Interrupt of SR.SAT" }
+DMAREN = { bits = { lsb = 8 }, description = "DMA request for reading of results, changed only when PARAM.START is 0" }
+DMAWEN = { bits = { lsb = 9 }, description = "DMA request for writing of samples, changed only when PARAM.START is 0" }
+CLIPEN = { bits = { lsb = 15 }, description = "Results out of range are limited to the range of q1.15, without it they wrap" }
+RESET = { bits = { lsb = 16 }, description = "Reset of pointers, SR and PARAM, cleared by hardware" }
+
+# flags of errors are cleared only by CR.RESET
+[SR]
+description = "Status"
+address_offset = 0x14
+access = "read-only"
+reset_value = 0x00000001
+original = [{ svd = ["STM32G4*"], reset_value = 0 }]
+YEMPTY = { bits = { lsb = 0 }, description = "Buffer Y is empty, by YBUFCFG.EMPTY_WM" }
+X1FULL = { bits = { lsb = 1 }, description = "Buffer X1 is full, by X1BUFCFG.FULL_WM" }
+OVFL = { bits = { lsb = 8 }, description = "Overflow, write to a full buffer X1" }
+UNFL = { bits = { lsb = 9 }, description = "Underflow, read from an empty buffer Y" }
+SAT = { bits = { lsb = 10 }, description = "Saturation of the accumulator" }
+
+[WDATA]
+description = "Write to a buffer, its pointer is then moved"
+address_offset = 0x18
+access = "write-only"
+WDATA = { bits = { lsb = 0, width = 16 }, description = "Data in format q1.15" }
+
+[RDATA]
+description = "Read from buffer Y, its pointer is then moved"
+address_offset = 0x1C
+access = "read-only"
+read_action = "modifyExternal"
+RDATA = { bits = { lsb = 0, width = 16 }, description = "Data in format q1.15" }

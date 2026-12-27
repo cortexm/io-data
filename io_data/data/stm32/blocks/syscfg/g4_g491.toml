@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G491 and from CMSIS headers of STM32G4 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_g4.
+#
+# SYSCFG of STM32G4 with 16 KB of CCM (G491, G4A1): syscfg_g4 with 16 pages in SWPR (RM0440
+# table 7). G411xC is not in the manual, it has the same size of CCM, but 20 pages in its
+# header. It isn't known whether it has two banks of FLASH: its header has them, but by its
+# DEV_ID (STM32_open_pin_data) it is the same silicon as G491.
+#
+# By RM0440 Rev 9, not measured.
+
+include = ["syscfg_g4"]
+ref = "RM0440 10.2, 2.4.2"
+
+[variants]
+# only in imported chips
+g49x = ["quadspi", "i2c3"]
+g411 = []
+g411_dual_bank = ["dual_bank"]
+
+[SWPR]
+PxWP = { bits = { count = 16 } }

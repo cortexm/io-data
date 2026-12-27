@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U083 of STMicroelectronics (Apache-2.0),
+# changed: see iwdg_v2.
+#
+# The third generation of IWDG, with an early interrupt: iwdg_v2 with EWCR and 4 bits of PR.
+# Only STM32U0 was compared, other series probably have the same one.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["iwdg_v2"]
+ref = "RM0503 29.7"
+
+[variants]
+# only in imported chips
+u0 = []
+
+[PR.PR]
+bits = { width = 4 }
+
+[PR.PR.values]
+DIV512 = 7
+DIV1024 = { value = 8, description = "Higher numbers are the same" }
+
+[SR]
+# ONF is 1 when the watchdog is started by hardware (option byte)
+reset_mask = 0xFFFFFEFF
+EWU = { bits = { lsb = 3 }, description = "EWCR is being updated" }
+ONF = { bits = { lsb = 8 }, description = "Watchdog runs" }
+EWIF = { bits = { lsb = 14 }, description = "Early interrupt, cleared by EWCR.EWIC" }
+
+[EWCR]
+description = "Early interrupt, changed only when SR.EWU is 0"
+address_offset = 0x14
+EWIT = { bits = { lsb = 0, width = 12 }, description = "Interrupt comes when the counter is lower than this value, at least 2" }
+EWIC = { bits = { lsb = 14 }, access = "write-only", description = "Clear SR.EWIF by writing 1" }
+EWIE = { bits = { lsb = 15 }, description = "Enable" }

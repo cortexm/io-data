@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U031 and from CMSIS header stm32u031xx of STMicroelectronics
+# (Apache-2.0), changed: see pwr_u0.
+#
+# PWR of STM32U031: pwr_u0 without VDDUSB and port E and only with pin PD2 of port D. Pins are
+# by the header and STM32_open_pin_data, the manual has notes only at bits of VDDUSB. SVD file
+# has everything of U083.
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["pwr_u0"]
+ref = "RM0503 4.4"
+PUCRE = false
+PDCRE = false
+
+[[original]]
+svd = ["STM32U031"]
+prefix = "PWR_"
+access = { "SR?" = "read-write", SCR = "read-write" }
+extra = ["CR2.PVME1", "CR2.USV", "SR2.PVMO1", "P?CRD.P?[01345689]", "P?CRD.P?1[0-3]", "PWR_P?CRE"]
+
+[variants]
+# only in imported chips
+u031 = []
+
+[CR2]
+PVME1 = false
+USV = false
+
+[SR2]
+PVMO1 = false
+
+[PUCRD]
+PU = false
+PU2 = { bits = { lsb = 2 } }
+
+[PDCRD]
+PD = false
+PD2 = { bits = { lsb = 2 } }

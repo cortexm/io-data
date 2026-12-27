@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U083 and from CMSIS headers of STM32U0 of
+# STMicroelectronics (Apache-2.0), changed: see i2c_v2.
+#
+# I2C of STM32U0: i2c_v2 with flags cleared by hardware for transfers by DMA only, and with
+# control of fast mode plus. It has no SMBus, neither in the manual nor in headers.
+#
+# wakeup: only I2C1 and I2C3 (RM0503 table 186).
+#
+# By RM0503 Rev 4, not measured.
+
+include = ["i2c_v2"]
+features = ["wakeup"]
+ref = "RM0503 33.8"
+original = []
+TIMEOUTR = false
+PECR = false
+
+[variants]
+# only in imported chips
+u0 = ["wakeup"]
+
+[CR1]
+SMBHEN = false
+SMBDEN = false
+ALERTEN = false
+PECEN = false
+FMP = { bits = { lsb = 24 }, description = "Fast mode plus, pins with 20 mA" }
+ADDRACLR = { bits = { lsb = 30 }, description = "ISR.ADDR is cleared by hardware, only for one own address" }
+STOPFACLR = { bits = { lsb = 31 }, description = "ISR.STOPF is cleared by hardware, for NOSTRETCH in target mode" }
+
+[CR2]
+PECBYTE = false
+
+[ISR]
+PECERR = false
+TIMEOUT = false
+ALERT = false
+
+[ICR]
+PECCF = false
+TIMOUTCF = false
+ALERTCF = false

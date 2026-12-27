@@ -1,0 +1,417 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G4 of STMicroelectronics (Apache-2.0),
+# changed: names of some fields, constants and descriptions are ours.
+#
+# All amplifiers are one peripheral, each has two registers. They are in the address space of
+# SYSCFG and have its clock. Trimming is only one for both modes, there is no OPAMPx_OTR,
+# although RM0440 25.3.7 mentions it.
+#
+# The base has only OPAMP1, features add the others (RM0440 tables 2 and 204):
+#   opamp23: OPAMP2 and OPAMP3, all MCUs except of G411
+#   opamp45: OPAMP4 and OPAMP5, only G473, G474, G483 and G484
+#   opamp6:  OPAMP6, the same MCUs, G471, G491 and G4A1
+#   tim20:   switching of inputs by TIM20, MCUs which have this timer
+#
+# G471 has OPAMP6 by the manual and STM32_open_pin_data, its CMSIS header doesn't have it. G414
+# doesn't have any amplifier. What G411 has is only by its CMSIS headers, RM0440 Rev 9 doesn't
+# have it, and STM32_open_pin_data has OPAMP1 to OPAMP3 in G411xB.
+#
+# By RM0440 Rev 9, not measured.
+
+description = "Operational amplifiers"
+features = ["opamp23", "opamp45", "opamp6", "tim20"]
+ref = "RM0440 25.5"
+
+# SVD files of all MCUs have all six amplifiers, headers have T20CMEN also without TIM20
+[[original]]
+svd = ["STM32G4*"]
+access = { "OPAMP?_CSR.CALOUT" = "read-write" }
+extra = ["OPAMP[23456]_CSR", "OPAMP[23456]_TCMR", "OPAMP?_TCMR.T20CM_EN"]
+
+[[original]]
+header = ["stm32g4*"]
+extra = ["OPAMP?_TCMR.T20CMEN"]
+
+[original.name]
+"OPAMP?_CSR.OPAEN" = "OPAMPXEN"
+"OPAMP?_CSR.FORCE_VP" = "FORCEVP"
+"OPAMP?_CSR.V?_SEL" = "V*SEL"
+"OPAMP?_CSR.OPAHSM" = "HIGHSPEEDEN"
+"OPAMP?_CSR.OPAINTOEN" = "OPAMPINTEN"
+"OPAMP?_CSR.PGA_GAIN" = "PGGAIN"
+"OPAMP?_CSR.CALOUT" = "OUTCAL"
+"OPAMP?_TCMR.V?S_SEL" = "V*SSEL"
+"OPAMP?_TCMR.T*CM_EN" = "T*CMEN"
+
+[variants]
+# only in imported chips
+# G431, G441
+g431 = ["opamp23"]
+# G471, G491, G4A1
+g491 = ["opamp23", "opamp6", "tim20"]
+# G473, G474, G483, G484
+g474 = ["opamp23", "opamp45", "opamp6", "tim20"]
+# G411xB
+g411xb = []
+# G411xC
+g411xc = ["tim20"]
+
+[OPAMP1_CSR]
+description = "Control and status of OPAMP1"
+address_offset = 0x00
+# trimming is from factory
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PA1" }, INP1 = { value = 1, description = "PA3" }, INP2 = { value = 2, description = "PA7" }, DAC3_CH1 = 3 } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PA3" }, INM1 = { value = 1, description = "PC5" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP1_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP1_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP2_CSR]
+description = "Control and status of OPAMP2"
+address_offset = 0x04
+feature = "opamp23"
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PA7" }, INP1 = { value = 1, description = "PB14" }, INP2 = { value = 2, description = "PB0" }, INP3 = { value = 3, description = "PD14" } } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PA5" }, INM1 = { value = 1, description = "PC5" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP2_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP2_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP3_CSR]
+description = "Control and status of OPAMP3"
+address_offset = 0x08
+feature = "opamp23"
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PB0" }, INP1 = { value = 1, description = "PB13" }, INP2 = { value = 2, description = "PA1" }, DAC3_CH2 = 3 } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PB2" }, INM1 = { value = 1, description = "PB10" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP3_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP3_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP4_CSR]
+description = "Control and status of OPAMP4"
+address_offset = 0x0C
+feature = "opamp45"
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PB13" }, INP1 = { value = 1, description = "PD11" }, INP2 = { value = 2, description = "PB11" }, DAC4_CH1 = 3 } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PB10" }, INM1 = { value = 1, description = "PD8" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP4_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP4_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP5_CSR]
+description = "Control and status of OPAMP5"
+address_offset = 0x10
+feature = "opamp45"
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PB14" }, INP1 = { value = 1, description = "PD12" }, INP2 = { value = 2, description = "PC3" }, DAC4_CH2 = 3 } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PB15" }, INM1 = { value = 1, description = "PA3" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP5_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP5_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP6_CSR]
+description = "Control and status of OPAMP6"
+address_offset = 0x14
+feature = "opamp6"
+reset_mask = 0xE007FFFF
+OPAEN = { bits = { lsb = 0 }, description = "Enable" }
+FORCE_VP = { bits = { lsb = 1 }, description = "Calibration reference at the non-inverting input, for tests" }
+VP_SEL = { bits = { lsb = 2, width = 2 }, description = "Non-inverting input", values = { INP0 = { value = 0, description = "PB12" }, INP1 = { value = 1, description = "PD9" }, INP2 = { value = 2, description = "PB13" }, DAC3_CH1 = 3 } }
+USERTRIM = { bits = { lsb = 4 }, description = "Used trimming", values = { FACTORY = 0, USER = { value = 1, description = "Values written to TRIMOFFSETP and TRIMOFFSETN" } } }
+VM_SEL = { bits = { lsb = 5, width = 2 }, description = "Inverting input", values = { INM0 = { value = 0, description = "PA1" }, INM1 = { value = 1, description = "PB1" }, PGA = { value = 2, description = "Feedback resistor, by PGA_GAIN" }, FOLLOWER = { value = 3, description = "Output" } } }
+OPAHSM = { bits = { lsb = 7 }, description = "High-speed mode, changed only when disabled" }
+OPAINTOEN = { bits = { lsb = 8 }, description = "Output is connected to a channel of ADC and not to the pin" }
+CALON = { bits = { lsb = 11 }, description = "Calibration mode" }
+CALSEL = { bits = { lsb = 12, width = 2 }, description = "Calibration reference, part of VDDA", values = { PERCENT_3_3 = 0, PERCENT_10 = { value = 1, description = "For PMOS" }, PERCENT_50 = 2, PERCENT_90 = { value = 3, description = "For NMOS" } } }
+TRIMOFFSETP = { bits = { lsb = 19, width = 5 }, description = "Trimming of PMOS pair, value after reset is from factory" }
+TRIMOFFSETN = { bits = { lsb = 24, width = 5 }, description = "Trimming of NMOS pair, value after reset is from factory" }
+CALOUT = { bits = { lsb = 30 }, access = "read-only", description = "Result of comparison in calibration mode, trimming is right when it changes from 1 to 0" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP6_CSR.PGA_GAIN]
+bits = { lsb = 14, width = 5 }
+description = "Gain, only with VM_SEL.PGA"
+
+[OPAMP6_CSR.PGA_GAIN.values]
+GAIN_2 = 0
+GAIN_4 = 1
+GAIN_8 = 2
+GAIN_16 = 3
+GAIN_32 = 4
+GAIN_64 = 5
+GAIN_2_INM0 = { value = 8, description = "INM0 is input or bias, gain of input is -1" }
+GAIN_4_INM0 = { value = 9, description = "INM0 is input or bias, gain of input is -3" }
+GAIN_8_INM0 = { value = 10, description = "INM0 is input or bias, gain of input is -7" }
+GAIN_16_INM0 = { value = 11, description = "INM0 is input or bias, gain of input is -15" }
+GAIN_32_INM0 = { value = 12, description = "INM0 is input or bias, gain of input is -31" }
+GAIN_64_INM0 = { value = 13, description = "INM0 is input or bias, gain of input is -63" }
+GAIN_2_FILTER_INM0 = { value = 16, description = "Filter at INM0" }
+GAIN_4_FILTER_INM0 = { value = 17, description = "Filter at INM0" }
+GAIN_8_FILTER_INM0 = { value = 18, description = "Filter at INM0" }
+GAIN_16_FILTER_INM0 = { value = 19, description = "Filter at INM0" }
+GAIN_32_FILTER_INM0 = { value = 20, description = "Filter at INM0" }
+GAIN_64_FILTER_INM0 = { value = 21, description = "Filter at INM0" }
+GAIN_2_INM0_FILTER_INM1 = { value = 24, description = "As GAIN_2_INM0, filter at INM1" }
+GAIN_4_INM0_FILTER_INM1 = { value = 25, description = "As GAIN_4_INM0, filter at INM1" }
+GAIN_8_INM0_FILTER_INM1 = { value = 26, description = "As GAIN_8_INM0, filter at INM1" }
+GAIN_16_INM0_FILTER_INM1 = { value = 27, description = "As GAIN_16_INM0, filter at INM1" }
+GAIN_32_INM0_FILTER_INM1 = { value = 28, description = "As GAIN_32_INM0, filter at INM1" }
+GAIN_64_INM0_FILTER_INM1 = { value = 29, description = "As GAIN_64_INM0, filter at INM1" }
+
+[OPAMP1_TCMR]
+description = "Switching of inputs of OPAMP1 by timers"
+address_offset = 0x18
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PA3" }, INM1 = { value = 1, description = "PC5" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PA1" }, INP1 = { value = 1, description = "PA3" }, INP2 = { value = 2, description = "PA7" }, DAC3_CH1 = 3 } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP2_TCMR]
+description = "Switching of inputs of OPAMP2 by timers"
+address_offset = 0x1C
+feature = "opamp23"
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PA5" }, INM1 = { value = 1, description = "PC5" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PA7" }, INP1 = { value = 1, description = "PB14" }, INP2 = { value = 2, description = "PB0" }, INP3 = { value = 3, description = "PD14" } } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP3_TCMR]
+description = "Switching of inputs of OPAMP3 by timers"
+address_offset = 0x20
+feature = "opamp23"
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PB2" }, INM1 = { value = 1, description = "PB10" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PB0" }, INP1 = { value = 1, description = "PB13" }, INP2 = { value = 2, description = "PA1" }, DAC3_CH2 = 3 } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP4_TCMR]
+description = "Switching of inputs of OPAMP4 by timers"
+address_offset = 0x24
+feature = "opamp45"
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PB10" }, INM1 = { value = 1, description = "PD8" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PB13" }, INP1 = { value = 1, description = "PD11" }, INP2 = { value = 2, description = "PB11" }, DAC4_CH1 = 3 } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP5_TCMR]
+description = "Switching of inputs of OPAMP5 by timers"
+address_offset = 0x28
+feature = "opamp45"
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PB15" }, INM1 = { value = 1, description = "PA3" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PB14" }, INP1 = { value = 1, description = "PD12" }, INP2 = { value = 2, description = "PC3" }, DAC4_CH2 = 3 } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
+
+[OPAMP6_TCMR]
+description = "Switching of inputs of OPAMP6 by timers"
+address_offset = 0x2C
+feature = "opamp6"
+VMS_SEL = { bits = { lsb = 0 }, description = "Secondary inverting input, with VM_SEL.PGA and VM_SEL.FOLLOWER 0 is PGA and 1 follower", values = { INM0 = { value = 0, description = "PA1" }, INM1 = { value = 1, description = "PB1" } } }
+VPS_SEL = { bits = { lsb = 1, width = 2 }, description = "Secondary non-inverting input", values = { INP0 = { value = 0, description = "PB12" }, INP1 = { value = 1, description = "PD9" }, INP2 = { value = 2, description = "PB13" }, DAC3_CH1 = 3 } }
+T1CM_EN = { bits = { lsb = 3 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM1 channel 6" }
+T8CM_EN = { bits = { lsb = 4 }, description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM8 channel 6" }
+T20CM_EN = { bits = { lsb = 5 }, feature = "tim20", description = "Inputs are switched to VPS_SEL and VMS_SEL by TIM20 channel 6" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }
