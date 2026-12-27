@@ -20,6 +20,8 @@ u535 = ["ch1", "dma", "break", "occs", "comp1"]
 u575 = ["ch1", "dma", "break", "occs", "comp1", "comp2"]
 # only in imported chips, U3B5 and U3C5, inputs 3 and 4 of break are HSP1 (RM0487 table 441)
 u3b5 = ["ch1", "dma", "break", "occs", "comp1", "comp2", "cmp3", "cmp4"]
+# only in imported chips, STM32WBA50, WBA52 (RM0493 tables 298 and 300) and WBA2 (RM0521 tables 270 and 272)
+wba52 = ["ch1", "dma", "break", "occs"]
 
 [CCMR1_OUTPUT]
 OC1CE = { description = "Clear output by OCREF_CLR" }

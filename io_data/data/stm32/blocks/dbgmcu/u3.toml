@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0),
+# changed: made as differences from dbgmcu_u5.
+#
+# DBGMCU of all STM32U3: as dbgmcu_u5, without LPDMA1 and with I3C, TIM12 and HSP1. The clock of
+# RTC is at APB1.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["dbgmcu_u5"]
+ref = "RM0487 57.12.4"
+AHB3FZR = false
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "DBGMCU_"
+
+# AP_ENABLED and AP_PRESENT have exchanged positions in headers. Everything after PIDR4 has a
+# wrong address there, the type has no hole between PIDR4 and PIDR0
+[[original]]
+header = ["stm32u3*"]
+missing = ["CIDR[123]", "PIDR4.SIZE"]
+extra = ["PIDR[012]", "PIDR0.CMOD", "PIDR0.REVAND", "PIDR[123].PREAMBLE"]
+mask = ["PIDR4.SIZE"]
+
+[original.name]
+"SR.AP_PRESENT" = "DBG_AP_ENABLED"
+"SR.AP_ENABLED" = "DBG_AP_PRESENT"
+"DBG_AUTH_*" = "DGB_AUTH_*"
+"PIDR1" = "CIDR0"
+"PIDR2" = "CIDR1"
+"PIDR3" = "CIDR2"
+
+[variants]
+# only in imported chips
+u3 = []
+
+[IDCODE]
+reset_value = 0x00006454
+DEV_ID = { description = "Device, 0x454 in U375 and U385, 0x42B in U356 and U366, 0x42A in U3B5 and U3C5" }
+
+[APB1LFZR]
+DBG_TIM5_STOP = false
+DBG_I3C1_STOP = { bits = { lsb = 23 }, peripheral = "I3C1", description = "Timeouts" }
+DBG_RTC_STOP = { bits = { lsb = 30 }, peripheral = "RTC" }
+
+[APB1HFZR]
+DBG_I2C5_STOP = false
+DBG_I2C6_STOP = false
+
+[APB2FZR]
+DBG_TIM12_STOP = { bits = { lsb = 15 }, peripheral = "TIM12" }
+DBG_I3C2_STOP = { bits = { lsb = 27 }, peripheral = "I3C2", description = "Timeouts" }
+
+[APB3FZR]
+DBG_RTC_STOP = false
+
+[AHB1FZR]
+DBG_GPDMAx_STOP = { bits = { count = 12 } }
+DBG_HSP1_STOP = { bits = { lsb = 16 }, peripheral = "HSP1" }

@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32F439 and STM32U375 and from CMSIS headers of STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see hash_f4 and hash_f4_u5.
+#
+# HASH of all STM32U3: hash_f4_u5 with SHA-384 and SHA-512, without MD5. Digest and context are
+# longer. HR0 to HR15 are at 0x310, HRA0 to HRA4 are the same registers as HR0 to HR4 at the old
+# address. It is hash_f4_h5 without SHA-3.
+#
+# Headers have also SHA3CFGR and 50 registers of digest, the manual has no SHA-3.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["hash_f4_u5"]
+description = "Hash processor: SHA-1 and SHA-2, also with HMAC"
+ref = "RM0487 35.6"
+CSR5x = false
+HR5 = false
+HR6 = false
+HR7 = false
+
+[[original]]
+header = ["stm32u3*"]
+extra = ["SHA3CFGR"]
+bits = { "SR.NBWP" = { width = 6 }, "SR.NBWE" = { width = 6 } }
+
+[variants]
+# only in imported chips
+u3 = []
+
+[CR]
+LKEY = { description = "Key of HMAC is longer than the block of the algorithm" }
+
+[CR.ALGO]
+bits = { width = 4 }
+
+[CR.ALGO.values]
+MD5 = false
+SHA384 = 12
+SHA512_224 = 13
+SHA512_256 = 14
+SHA512 = 15
+
+[HRAx]
+description = "Digest, copy of HR0 to HR4"
+address_offset = 0x0C
+count = 5
+access = "read-only"
+H = { bits = { lsb = 0, width = 32 } }
+
+[HRx]
+address_offset = 0x310
+count = 16
+
+[SR]
+reset_value = 0x00110001
+NBWP = { bits = { width = 5 } }
+NBWE = { bits = { width = 5 } }
+
+[CSRx]
+count = 103
+reset_value = [0x00220002, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

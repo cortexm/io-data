@@ -1,0 +1,333 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0),
+# changed: descriptions are ours, bits are linked to peripherals and memories.
+#
+# TZIC of GTZC1 of all STM32U3: interrupt by an illegal access to a secure peripheral or memory. It
+# is only for secure software, and only with TZEN.
+#
+# Bits are linked to their peripherals and memories, so a chip has only the ones which it needs.
+# Names with REG are registers of a peripheral which has also its own memory. FLASH and SRAM are
+# memories. FLASH and FLASH_REG have opposite positions than in tzic_u5.
+#
+# By RM0487 Rev 3, not measured.
+
+description = "Interrupts by illegal access"
+features = []
+ref = "RM0487 5.3"
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "GTZC1_TZIC_"
+
+# with only one ADC
+[[original]]
+header = ["stm32u3[34]*"]
+name = { "IER3.ADC12IE" = "ADC1", "SR3.ADC12F" = "ADC1", "FCR3.CADC12F" = "ADC1" }
+
+# only the peripheral, without IE and F. Some macros are missing or have a wrong mask
+[[original]]
+header = ["stm32u3*"]
+missing = [
+    "IER1.USART2IE", "IER1.I2C4IE", "IER1.SPI4IE", "IER2.TIM8IE", "IER2.TIM12IE", "IER3.HSP1IE",
+    "SR2.SPI1F", "SR3.HSP1F", "FCR3.CHSP1F", "FCR4.CSRAM3F", "IER2.LCDIE", "SR2.LCDF", "FCR2.CLCDF"]
+mask = ["*.TIM5", "SR2.SPI1", "SR2.HSP1", "FCR3.HSP1"]
+
+[original.name]
+"IER?.*IE" = "*"
+"SR?.*F" = "*"
+"FCR?.C*F" = "*"
+"IER4.TZ?C1IE" = "TZ*C"
+"SR4.TZ?C1F" = "TZ*C"
+"FCR4.CTZ?C1F" = "TZ*C"
+
+[variants]
+# only in imported chips
+u3 = []
+
+[IER1]
+description = "Interrupt enable"
+address_offset = 0x000
+TIM2IE = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3IE = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4IE = { bits = { lsb = 2 }, peripheral = "TIM4" }
+TIM6IE = { bits = { lsb = 4 }, peripheral = "TIM6" }
+TIM7IE = { bits = { lsb = 5 }, peripheral = "TIM7" }
+WWDGIE = { bits = { lsb = 6 }, peripheral = "WWDG" }
+IWDGIE = { bits = { lsb = 7 }, peripheral = "IWDG" }
+SPI2IE = { bits = { lsb = 8 }, peripheral = "SPI2" }
+USART2IE = { bits = { lsb = 9 }, peripheral = "USART2" }
+USART3IE = { bits = { lsb = 10 }, peripheral = "USART3" }
+UART4IE = { bits = { lsb = 11 }, peripheral = "UART4" }
+UART5IE = { bits = { lsb = 12 }, peripheral = "UART5" }
+I2C1IE = { bits = { lsb = 13 }, peripheral = "I2C1" }
+I2C2IE = { bits = { lsb = 14 }, peripheral = "I2C2" }
+CRSIE = { bits = { lsb = 15 }, peripheral = "CRS" }
+I2C4IE = { bits = { lsb = 16 }, peripheral = "I2C4" }
+LPTIM2IE = { bits = { lsb = 17 }, peripheral = "LPTIM2" }
+FDCAN1IE = { bits = { lsb = 18 }, peripheral = "FDCAN1" }
+FDCAN2IE = { bits = { lsb = 20 }, peripheral = "FDCAN2" }
+SPI3IE = { bits = { lsb = 21 }, peripheral = "SPI3" }
+I3C1IE = { bits = { lsb = 22 }, peripheral = "I3C1" }
+OPAMPIE = { bits = { lsb = 23 }, peripheral = "OPAMP" }
+VREFBUFIE = { bits = { lsb = 24 }, peripheral = "VREFBUF" }
+SPI4IE = { bits = { lsb = 25 }, peripheral = "SPI4" }
+
+[IER2]
+description = "Interrupt enable"
+address_offset = 0x004
+TIM1IE = { bits = { lsb = 0 }, peripheral = "TIM1" }
+SPI1IE = { bits = { lsb = 1 }, peripheral = "SPI1" }
+TIM8IE = { bits = { lsb = 2 }, peripheral = "TIM8" }
+USART1IE = { bits = { lsb = 3 }, peripheral = "USART1" }
+TIM15IE = { bits = { lsb = 4 }, peripheral = "TIM15" }
+TIM16IE = { bits = { lsb = 5 }, peripheral = "TIM16" }
+TIM17IE = { bits = { lsb = 6 }, peripheral = "TIM17" }
+SAI1IE = { bits = { lsb = 7 }, peripheral = "SAI1" }
+TIM12IE = { bits = { lsb = 8 }, peripheral = "TIM12" }
+USBIE = { bits = { lsb = 9 }, peripheral = "USB" }
+I3C2IE = { bits = { lsb = 10 }, peripheral = "I3C2" }
+LPUART1IE = { bits = { lsb = 11 }, peripheral = "LPUART1" }
+I2C3IE = { bits = { lsb = 12 }, peripheral = "I2C3" }
+LPTIM1IE = { bits = { lsb = 13 }, peripheral = "LPTIM1" }
+LPTIM3IE = { bits = { lsb = 14 }, peripheral = "LPTIM3" }
+LPTIM4IE = { bits = { lsb = 15 }, peripheral = "LPTIM4" }
+COMPIE = { bits = { lsb = 16 }, peripheral = "COMP" }
+LCDIE = { bits = { lsb = 17 }, peripheral = "LCD" }
+
+[IER3]
+description = "Interrupt enable"
+address_offset = 0x008
+CRCIE = { bits = { lsb = 3 }, peripheral = "CRC" }
+TSCIE = { bits = { lsb = 4 }, peripheral = "TSC" }
+ICACHE_REGIE = { bits = { lsb = 6 }, peripheral = "ICACHE" }
+ADC12IE = { bits = { lsb = 8 }, peripheral = ["ADC1", "ADC2"] }
+AESIE = { bits = { lsb = 11 }, peripheral = "AES" }
+HASHIE = { bits = { lsb = 12 }, peripheral = "HASH" }
+RNGIE = { bits = { lsb = 13 }, peripheral = "RNG" }
+PKAIE = { bits = { lsb = 14 }, peripheral = "PKA" }
+SAESIE = { bits = { lsb = 15 }, peripheral = "SAES" }
+CCBIE = { bits = { lsb = 16 }, peripheral = "CCB" }
+SDMMC1IE = { bits = { lsb = 17 }, peripheral = "SDMMC1" }
+OCTOSPI1_REGIE = { bits = { lsb = 20 }, peripheral = "OCTOSPI1" }
+RAMCFGIE = { bits = { lsb = 22 }, peripheral = "RAMCFG" }
+DAC1IE = { bits = { lsb = 23 }, peripheral = "DAC1" }
+ADF1IE = { bits = { lsb = 24 }, peripheral = "ADF1" }
+HSP1IE = { bits = { lsb = 29 }, peripheral = "HSP1" }
+
+[IER4]
+description = "Interrupt enable"
+address_offset = 0x00C
+GPDMA1IE = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+FLASHIE = { bits = { lsb = 1 }, memory = "FLASH", description = "Flash memory" }
+FLASH_REGIE = { bits = { lsb = 2 }, peripheral = "FLASH" }
+PWRIE = { bits = { lsb = 3 }, peripheral = "PWR" }
+RCCIE = { bits = { lsb = 4 }, peripheral = "RCC" }
+SYSCFGIE = { bits = { lsb = 5 }, peripheral = "SYSCFG" }
+EXTIIE = { bits = { lsb = 6 }, peripheral = "EXTI" }
+RTCIE = { bits = { lsb = 7 }, peripheral = "RTC" }
+TAMPIE = { bits = { lsb = 8 }, peripheral = "TAMP" }
+TZSC1IE = { bits = { lsb = 14 }, peripheral = "GTZC1_TZSC" }
+TZIC1IE = { bits = { lsb = 15 }, peripheral = "GTZC1_TZIC" }
+SRAM1IE = { bits = { lsb = 24 }, memory = "SRAM1" }
+MPCBB1_REGIE = { bits = { lsb = 25 }, peripheral = "GTZC1_MPCBB1" }
+SRAM2IE = { bits = { lsb = 26 }, memory = "SRAM2" }
+MPCBB2_REGIE = { bits = { lsb = 27 }, peripheral = "GTZC1_MPCBB2" }
+SRAM3IE = { bits = { lsb = 28 }, memory = "SRAM3" }
+MPCBB3_REGIE = { bits = { lsb = 29 }, peripheral = "GTZC1_MPCBB3" }
+SRAM4IE = { bits = { lsb = 30 }, memory = "SRAM4" }
+MPCBB4_REGIE = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB4" }
+
+[SR1]
+description = "Flags of illegal access"
+address_offset = 0x010
+access = "read-only"
+TIM2F = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3F = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4F = { bits = { lsb = 2 }, peripheral = "TIM4" }
+TIM6F = { bits = { lsb = 4 }, peripheral = "TIM6" }
+TIM7F = { bits = { lsb = 5 }, peripheral = "TIM7" }
+WWDGF = { bits = { lsb = 6 }, peripheral = "WWDG" }
+IWDGF = { bits = { lsb = 7 }, peripheral = "IWDG" }
+SPI2F = { bits = { lsb = 8 }, peripheral = "SPI2" }
+USART2F = { bits = { lsb = 9 }, peripheral = "USART2" }
+USART3F = { bits = { lsb = 10 }, peripheral = "USART3" }
+UART4F = { bits = { lsb = 11 }, peripheral = "UART4" }
+UART5F = { bits = { lsb = 12 }, peripheral = "UART5" }
+I2C1F = { bits = { lsb = 13 }, peripheral = "I2C1" }
+I2C2F = { bits = { lsb = 14 }, peripheral = "I2C2" }
+CRSF = { bits = { lsb = 15 }, peripheral = "CRS" }
+I2C4F = { bits = { lsb = 16 }, peripheral = "I2C4" }
+LPTIM2F = { bits = { lsb = 17 }, peripheral = "LPTIM2" }
+FDCAN1F = { bits = { lsb = 18 }, peripheral = "FDCAN1" }
+FDCAN2F = { bits = { lsb = 20 }, peripheral = "FDCAN2" }
+SPI3F = { bits = { lsb = 21 }, peripheral = "SPI3" }
+I3C1F = { bits = { lsb = 22 }, peripheral = "I3C1" }
+OPAMPF = { bits = { lsb = 23 }, peripheral = "OPAMP" }
+VREFBUFF = { bits = { lsb = 24 }, peripheral = "VREFBUF" }
+SPI4F = { bits = { lsb = 25 }, peripheral = "SPI4" }
+
+[SR2]
+description = "Flags of illegal access"
+address_offset = 0x014
+access = "read-only"
+TIM1F = { bits = { lsb = 0 }, peripheral = "TIM1" }
+SPI1F = { bits = { lsb = 1 }, peripheral = "SPI1" }
+TIM8F = { bits = { lsb = 2 }, peripheral = "TIM8" }
+USART1F = { bits = { lsb = 3 }, peripheral = "USART1" }
+TIM15F = { bits = { lsb = 4 }, peripheral = "TIM15" }
+TIM16F = { bits = { lsb = 5 }, peripheral = "TIM16" }
+TIM17F = { bits = { lsb = 6 }, peripheral = "TIM17" }
+SAI1F = { bits = { lsb = 7 }, peripheral = "SAI1" }
+TIM12F = { bits = { lsb = 8 }, peripheral = "TIM12" }
+USBF = { bits = { lsb = 9 }, peripheral = "USB" }
+I3C2F = { bits = { lsb = 10 }, peripheral = "I3C2" }
+LPUART1F = { bits = { lsb = 11 }, peripheral = "LPUART1" }
+I2C3F = { bits = { lsb = 12 }, peripheral = "I2C3" }
+LPTIM1F = { bits = { lsb = 13 }, peripheral = "LPTIM1" }
+LPTIM3F = { bits = { lsb = 14 }, peripheral = "LPTIM3" }
+LPTIM4F = { bits = { lsb = 15 }, peripheral = "LPTIM4" }
+COMPF = { bits = { lsb = 16 }, peripheral = "COMP" }
+LCDF = { bits = { lsb = 17 }, peripheral = "LCD" }
+
+[SR3]
+description = "Flags of illegal access"
+address_offset = 0x018
+access = "read-only"
+CRCF = { bits = { lsb = 3 }, peripheral = "CRC" }
+TSCF = { bits = { lsb = 4 }, peripheral = "TSC" }
+ICACHE_REGF = { bits = { lsb = 6 }, peripheral = "ICACHE" }
+ADC12F = { bits = { lsb = 8 }, peripheral = ["ADC1", "ADC2"] }
+AESF = { bits = { lsb = 11 }, peripheral = "AES" }
+HASHF = { bits = { lsb = 12 }, peripheral = "HASH" }
+RNGF = { bits = { lsb = 13 }, peripheral = "RNG" }
+PKAF = { bits = { lsb = 14 }, peripheral = "PKA" }
+SAESF = { bits = { lsb = 15 }, peripheral = "SAES" }
+CCBF = { bits = { lsb = 16 }, peripheral = "CCB" }
+SDMMC1F = { bits = { lsb = 17 }, peripheral = "SDMMC1" }
+OCTOSPI1_REGF = { bits = { lsb = 20 }, peripheral = "OCTOSPI1" }
+RAMCFGF = { bits = { lsb = 22 }, peripheral = "RAMCFG" }
+DAC1F = { bits = { lsb = 23 }, peripheral = "DAC1" }
+ADF1F = { bits = { lsb = 24 }, peripheral = "ADF1" }
+HSP1F = { bits = { lsb = 29 }, peripheral = "HSP1" }
+
+[SR4]
+description = "Flags of illegal access"
+address_offset = 0x01C
+access = "read-only"
+GPDMA1F = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+FLASHF = { bits = { lsb = 1 }, memory = "FLASH", description = "Flash memory" }
+FLASH_REGF = { bits = { lsb = 2 }, peripheral = "FLASH" }
+PWRF = { bits = { lsb = 3 }, peripheral = "PWR" }
+RCCF = { bits = { lsb = 4 }, peripheral = "RCC" }
+SYSCFGF = { bits = { lsb = 5 }, peripheral = "SYSCFG" }
+EXTIF = { bits = { lsb = 6 }, peripheral = "EXTI" }
+RTCF = { bits = { lsb = 7 }, peripheral = "RTC" }
+TAMPF = { bits = { lsb = 8 }, peripheral = "TAMP" }
+TZSC1F = { bits = { lsb = 14 }, peripheral = "GTZC1_TZSC" }
+TZIC1F = { bits = { lsb = 15 }, peripheral = "GTZC1_TZIC" }
+SRAM1F = { bits = { lsb = 24 }, memory = "SRAM1" }
+MPCBB1_REGF = { bits = { lsb = 25 }, peripheral = "GTZC1_MPCBB1" }
+SRAM2F = { bits = { lsb = 26 }, memory = "SRAM2" }
+MPCBB2_REGF = { bits = { lsb = 27 }, peripheral = "GTZC1_MPCBB2" }
+SRAM3F = { bits = { lsb = 28 }, memory = "SRAM3" }
+MPCBB3_REGF = { bits = { lsb = 29 }, peripheral = "GTZC1_MPCBB3" }
+SRAM4F = { bits = { lsb = 30 }, memory = "SRAM4" }
+MPCBB4_REGF = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB4" }
+
+[FCR1]
+description = "Clear flags"
+address_offset = 0x020
+access = "write-only"
+CTIM2F = { bits = { lsb = 0 }, peripheral = "TIM2" }
+CTIM3F = { bits = { lsb = 1 }, peripheral = "TIM3" }
+CTIM4F = { bits = { lsb = 2 }, peripheral = "TIM4" }
+CTIM6F = { bits = { lsb = 4 }, peripheral = "TIM6" }
+CTIM7F = { bits = { lsb = 5 }, peripheral = "TIM7" }
+CWWDGF = { bits = { lsb = 6 }, peripheral = "WWDG" }
+CIWDGF = { bits = { lsb = 7 }, peripheral = "IWDG" }
+CSPI2F = { bits = { lsb = 8 }, peripheral = "SPI2" }
+CUSART2F = { bits = { lsb = 9 }, peripheral = "USART2" }
+CUSART3F = { bits = { lsb = 10 }, peripheral = "USART3" }
+CUART4F = { bits = { lsb = 11 }, peripheral = "UART4" }
+CUART5F = { bits = { lsb = 12 }, peripheral = "UART5" }
+CI2C1F = { bits = { lsb = 13 }, peripheral = "I2C1" }
+CI2C2F = { bits = { lsb = 14 }, peripheral = "I2C2" }
+CCRSF = { bits = { lsb = 15 }, peripheral = "CRS" }
+CI2C4F = { bits = { lsb = 16 }, peripheral = "I2C4" }
+CLPTIM2F = { bits = { lsb = 17 }, peripheral = "LPTIM2" }
+CFDCAN1F = { bits = { lsb = 18 }, peripheral = "FDCAN1" }
+CFDCAN2F = { bits = { lsb = 20 }, peripheral = "FDCAN2" }
+CSPI3F = { bits = { lsb = 21 }, peripheral = "SPI3" }
+CI3C1F = { bits = { lsb = 22 }, peripheral = "I3C1" }
+COPAMPF = { bits = { lsb = 23 }, peripheral = "OPAMP" }
+CVREFBUFF = { bits = { lsb = 24 }, peripheral = "VREFBUF" }
+CSPI4F = { bits = { lsb = 25 }, peripheral = "SPI4" }
+
+[FCR2]
+description = "Clear flags"
+address_offset = 0x024
+access = "write-only"
+CTIM1F = { bits = { lsb = 0 }, peripheral = "TIM1" }
+CSPI1F = { bits = { lsb = 1 }, peripheral = "SPI1" }
+CTIM8F = { bits = { lsb = 2 }, peripheral = "TIM8" }
+CUSART1F = { bits = { lsb = 3 }, peripheral = "USART1" }
+CTIM15F = { bits = { lsb = 4 }, peripheral = "TIM15" }
+CTIM16F = { bits = { lsb = 5 }, peripheral = "TIM16" }
+CTIM17F = { bits = { lsb = 6 }, peripheral = "TIM17" }
+CSAI1F = { bits = { lsb = 7 }, peripheral = "SAI1" }
+CTIM12F = { bits = { lsb = 8 }, peripheral = "TIM12" }
+CUSBF = { bits = { lsb = 9 }, peripheral = "USB" }
+CI3C2F = { bits = { lsb = 10 }, peripheral = "I3C2" }
+CLPUART1F = { bits = { lsb = 11 }, peripheral = "LPUART1" }
+CI2C3F = { bits = { lsb = 12 }, peripheral = "I2C3" }
+CLPTIM1F = { bits = { lsb = 13 }, peripheral = "LPTIM1" }
+CLPTIM3F = { bits = { lsb = 14 }, peripheral = "LPTIM3" }
+CLPTIM4F = { bits = { lsb = 15 }, peripheral = "LPTIM4" }
+CCOMPF = { bits = { lsb = 16 }, peripheral = "COMP" }
+CLCDF = { bits = { lsb = 17 }, peripheral = "LCD" }
+
+[FCR3]
+description = "Clear flags"
+address_offset = 0x028
+access = "write-only"
+CCRCF = { bits = { lsb = 3 }, peripheral = "CRC" }
+CTSCF = { bits = { lsb = 4 }, peripheral = "TSC" }
+CICACHE_REGF = { bits = { lsb = 6 }, peripheral = "ICACHE" }
+CADC12F = { bits = { lsb = 8 }, peripheral = ["ADC1", "ADC2"] }
+CAESF = { bits = { lsb = 11 }, peripheral = "AES" }
+CHASHF = { bits = { lsb = 12 }, peripheral = "HASH" }
+CRNGF = { bits = { lsb = 13 }, peripheral = "RNG" }
+CPKAF = { bits = { lsb = 14 }, peripheral = "PKA" }
+CSAESF = { bits = { lsb = 15 }, peripheral = "SAES" }
+CCCBF = { bits = { lsb = 16 }, peripheral = "CCB" }
+CSDMMC1F = { bits = { lsb = 17 }, peripheral = "SDMMC1" }
+COCTOSPI1_REGF = { bits = { lsb = 20 }, peripheral = "OCTOSPI1" }
+CRAMCFGF = { bits = { lsb = 22 }, peripheral = "RAMCFG" }
+CDAC1F = { bits = { lsb = 23 }, peripheral = "DAC1" }
+CADF1F = { bits = { lsb = 24 }, peripheral = "ADF1" }
+CHSP1F = { bits = { lsb = 29 }, peripheral = "HSP1" }
+
+[FCR4]
+description = "Clear flags"
+address_offset = 0x02C
+access = "write-only"
+CGPDMA1F = { bits = { lsb = 0 }, peripheral = "GPDMA1" }
+CFLASHF = { bits = { lsb = 1 }, memory = "FLASH", description = "Flash memory" }
+CFLASH_REGF = { bits = { lsb = 2 }, peripheral = "FLASH" }
+CPWRF = { bits = { lsb = 3 }, peripheral = "PWR" }
+CRCCF = { bits = { lsb = 4 }, peripheral = "RCC" }
+CSYSCFGF = { bits = { lsb = 5 }, peripheral = "SYSCFG" }
+CEXTIF = { bits = { lsb = 6 }, peripheral = "EXTI" }
+CRTCF = { bits = { lsb = 7 }, peripheral = "RTC" }
+CTAMPF = { bits = { lsb = 8 }, peripheral = "TAMP" }
+CTZSC1F = { bits = { lsb = 14 }, peripheral = "GTZC1_TZSC" }
+CTZIC1F = { bits = { lsb = 15 }, peripheral = "GTZC1_TZIC" }
+CSRAM1F = { bits = { lsb = 24 }, memory = "SRAM1" }
+CMPCBB1_REGF = { bits = { lsb = 25 }, peripheral = "GTZC1_MPCBB1" }
+CSRAM2F = { bits = { lsb = 26 }, memory = "SRAM2" }
+CMPCBB2_REGF = { bits = { lsb = 27 }, peripheral = "GTZC1_MPCBB2" }
+CSRAM3F = { bits = { lsb = 28 }, memory = "SRAM3" }
+CMPCBB3_REGF = { bits = { lsb = 29 }, peripheral = "GTZC1_MPCBB3" }
+CSRAM4F = { bits = { lsb = 30 }, memory = "SRAM4" }
+CMPCBB4_REGF = { bits = { lsb = 31 }, peripheral = "GTZC1_MPCBB4" }

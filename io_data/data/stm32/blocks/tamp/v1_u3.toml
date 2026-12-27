@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0),
+# changed: see tamp_v1.
+#
+# TAMP of all STM32U3: tamp_v1_u5 with five inputs, which can't be active, without the monitor of
+# the backup domain. What is erased by a tamper is selected in RPCFGR.
+#
+# The manual has names POM instead of NOERASE, ours are the ones of older series.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0487 47.6"
+ATCR1 = false
+ATSEEDR = false
+ATOR = false
+ATCR2 = false
+ERCFGR = false
+
+[[original]]
+ref = "RM0487 47.6.2, 47.6.3"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "TAMP_"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[[original]]
+header = ["stm32u3*"]
+extra = ["RPCFGR.RPCFG0"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[variants]
+# only in imported chips
+u3 = []
+
+[CR1]
+TAMPxE = { bits = { count = 5 } }
+ITAMP1E = false
+ITAMP2E = false
+ITAMP7E = { description = "Analog watchdog 1 of ADC1" }
+ITAMP9E = { description = "Fault of SAES, AES, PKA, CCB or RNG" }
+ITAMP12E = { description = "Analog watchdog 2 of ADC1" }
+ITAMP13E = { description = "Analog watchdog 3 of ADC1" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 5 } }
+TAMPxTRG = { bits = { count = 5 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { lsb = 2, count = 11, first = 3 } }
+
+[IER]
+TAMPxIE = { bits = { count = 5 } }
+ITAMPxIE = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SR]
+TAMPxF = { bits = { count = 5 } }
+ITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[MISR]
+TAMPxMF = { bits = { count = 5 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SMISR]
+TAMPxMF = { bits = { count = 5 } }
+ITAMPxMF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+[SCR]
+CTAMPxF = { bits = { count = 5 } }
+CITAMPxF = { bits = { lsb = 18, count = 11, first = 3 } }
+
+# table 493
+[RPCFGR]
+description = "What is erased or blocked by a tamper (device secrets)"
+address_offset = 0x54
+reset_value = 0x80000000
+RPCFG1 = { bits = { lsb = 1 }, description = "SRAM2" }
+RPCFG2 = { bits = { lsb = 2 }, description = "SAES, AES, CCB and the root key RHUK" }
+RPCFG3 = { bits = { lsb = 3 }, description = "ICACHE" }
+RPCFG4 = { bits = { lsb = 4 }, description = "HASH" }
+RPCFG5 = { bits = { lsb = 5 }, description = "PKA and its RAM" }
+RPCFG31 = { bits = { lsb = 31 }, description = "Backup registers and SECCFGR.BHKLOCK" }

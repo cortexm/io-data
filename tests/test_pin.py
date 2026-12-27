@@ -361,8 +361,8 @@ class TestData(unittest.TestCase):
                 # DS12737 tables 22 and 23, CubeMX doesn't have them
                 ('STM32L552', 'PC2', 'TSC_G3_IO1', 9), ('STM32L552', 'PA6', 'TIM1_BKIN', 1),
                 ('STM32L562', 'PB5', 'UART5_CTS', 8),
-                # DS15168, CubeMX doesn't have it
-                ('STM32H543', 'PC8', 'FMC_ALE', 11),
+                # DS15168 and DS14830, CubeMX doesn't have them
+                ('STM32H543', 'PC8', 'FMC_ALE', 11), ('STM32U385', 'PA13', 'USB_NOE', 10),
                 # DS13737 tables 26 and 28, CubeMX doesn't have them
                 ('STM32U575', 'PA1', 'LPGPIO1_P0', 11), ('STM32U575', 'PA11', 'OTG_FS_DM', None),
                 # DS10002 table 9

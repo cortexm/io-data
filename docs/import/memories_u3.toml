@@ -1,0 +1,310 @@
+# Memories and values of the vendor of STM32U3, see memories.toml for the format.
+#
+# Addresses `secure` are for the secure state of TrustZone. SRAM1 to SRAM3 are also in the code
+# region, 0x0A000000 is non-secure and 0x0E000000 secure, SRAM4 isn't (RM0487 2.1.1). FLASH always
+# has two banks, the second one is right after the first one (option bit DUALBANK of smaller sizes,
+# as after delivery). They have 32, 64, 128 or 256 pages of 4 KB, a smaller size has only the first
+# ones.
+#
+# SRAM2 and SRAM3 have optional parity, off after delivery. The secure services (RSS) at 0x0FF80000
+# aren't here.
+#
+# Masters are by the text of RM0487 2.1.4 and 2.1.5. It says about packets of USB and messages of
+# FDCAN only that GPDMA1 can access peripherals of APB1 and APB2.
+#
+# VREFINT_CAL is at an odd address in all datasheets and in the LL driver.
+
+# not in any manual or datasheet, everything is unverified. What headers and STM32_open_pin_data
+# don't say (programming, masters, the system memory) is as in U356
+[[memories]]
+chips = ["STM32U335", "STM32U345"]
+base = "STM32L476"
+ref = "headers stm32u335xx.h and stm32u345xx.h, STM32_open_pin_data"
+calibration = "LL driver stm32u3xx_ll_adc.h"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { B = "128K", C = "256K" }
+sectors = [{ count = 32, size = "4K" }]
+program = [8, 64]
+dma = ["GPDMA1"]
+unverified = true
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "16K"
+dma = ["GPDMA1"]
+unverified = true
+
+[memories.SRAM2]
+description = "Optional parity, it can be kept in Standby mode"
+base = 0x20004000
+secure = 0x30004000
+aliases = [0x0A004000, 0x0E004000]
+size = "64K"
+dma = ["GPDMA1"]
+unverified = true
+
+[memories.SYSTEM]
+base = 0x0BF8F000
+size = "68K"
+banks = false
+dma = ["GPDMA1"]
+unverified = true
+
+[memories.OTP]
+description = "Each double-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+dma = ["GPDMA1"]
+unverified = true
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "USB"
+unverified = true
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN1"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+unverified = true
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "stm32u335xx.h, stm32u345xx.h", unverified = true }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "stm32u335xx.h, stm32u345xx.h", unverified = true }
+VREFINT_CAL = { address = 0x0BFA07A5, unverified = true }
+TS_CAL1 = { address = 0x0BFA0710, unverified = true }
+TS_CAL2 = { address = 0x0BFA0742, unverified = true }
+
+# the datasheet isn't available, calibrations are only by the driver
+[[memories]]
+chips = ["STM32U356", "STM32U366"]
+base = "STM32L476"
+ref = "RM0487 2.1, 2.3 (figure 2, tables 4 and 5), 6.3.1, 7.3.1 (table 40)"
+calibration = "LL driver stm32u3xx_ll_adc.h"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 64, size = "4K" }]
+program = [8, 64]
+dma = ["GPDMA1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "128K"
+dma = ["GPDMA1"]
+
+[memories.SRAM2]
+description = "Optional parity, it can be kept in Standby mode"
+base = 0x20020000
+secure = 0x30020000
+aliases = [0x0A020000, 0x0E020000]
+size = "64K"
+dma = ["GPDMA1"]
+
+[memories.SYSTEM]
+base = 0x0BF8F000
+size = "68K"
+banks = false
+dma = ["GPDMA1"]
+
+[memories.OTP]
+description = "Each double-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+dma = ["GPDMA1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "USB"
+ref = "RM0487 2.3.2 (table 4), 56.7"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0487 58.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0487 58.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742 }
+
+[[memories]]
+chips = ["STM32U375", "STM32U385"]
+base = "STM32L476"
+ref = "RM0487 2.1, 2.3 (figure 3, tables 4 and 5), 6.3.1, 7.3.1 (table 41)"
+calibration = "DS14861 and DS14830 tables 10 and 11"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { E = "512K", G = "1M" }
+sectors = [{ count = 128, size = "4K" }]
+program = [8, 64]
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM2]
+description = "Optional parity, it can be kept in Standby mode"
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SYSTEM]
+base = 0x0BF8F000
+size = "68K"
+banks = false
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.OTP]
+description = "Each double-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "USB"
+ref = "RM0487 2.3.2 (table 4), 56.7"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN1"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0487 2.3.2 (table 4), 55.3"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0487 58.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0487 58.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742 }
+
+[[memories]]
+chips = ["STM32U3B5", "STM32U3C5"]
+base = "STM32L476"
+ref = "RM0487 2.1, 2.3 (figure 4, tables 4 and 5), 6.3.1, 7.3.1 (table 42)"
+calibration = "DS15097 and DS15096 tables 10 and 11"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { G = "1M", I = "2M" }
+sectors = [{ count = 256, size = "4K" }]
+program = [8, 64]
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM1]
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "192K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM2]
+description = "Optional parity, it can be kept in Standby mode"
+base = 0x20030000
+secure = 0x30030000
+aliases = [0x0A030000, 0x0E030000]
+size = "64K"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SRAM3]
+description = "Optional parity"
+base = 0x20040000
+secure = 0x30040000
+aliases = [0x0A040000, 0x0E040000]
+size = "320K"
+access = "rwx"
+dma = ["GPDMA1", "SDMMC1"]
+
+# HSP1 can take it for its code and data. The last 32 KB are then a dual port memory of 16 KB at
+# 0x200A0000 (2.3.3), it isn't another memory here
+[memories.SRAM4]
+description = "Shared with HSP1"
+base = 0x20090000
+secure = 0x30090000
+size = "64K"
+access = "rwx"
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.SYSTEM]
+base = 0x0BF8F000
+size = "68K"
+banks = false
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.OTP]
+description = "Each double-word can be written only once"
+base = 0x0BFA0000
+secure = 0x0FFA0000
+size = 512
+dma = ["GPDMA1", "SDMMC1"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "USB"
+ref = "RM0487 2.3.2 (table 4), 56.7"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN1"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN1"
+ref = "RM0487 2.3.2 (table 4), 55.3"
+
+[memories.FDCANRAM2]
+description = "Message RAM of FDCAN2"
+base = 0x4000B000
+secure = 0x5000B000
+size = 848
+access = "rw"
+dma = ["GPDMA1"]
+peripheral = "FDCAN2"
+ref = "RM0487 2.3.2 (table 4), 55.3"
+
+[memories.factory]
+UID = { address = 0x0BFA0700, ref = "RM0487 58.1" }
+FLASH_SIZE = { address = 0x0BFA07A0, ref = "RM0487 58.2" }
+VREFINT_CAL = { address = 0x0BFA07A5 }
+TS_CAL1 = { address = 0x0BFA0710 }
+TS_CAL2 = { address = 0x0BFA0742 }

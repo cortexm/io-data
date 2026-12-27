@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L476 and from CMSIS headers of STM32U3 of STMicroelectronics
+# (Apache-2.0), changed: see opamp_l4 and opamp_l4_u5.
+#
+# Amplifier of STM32U335 and STM32U345: as opamp_l4_u3, but only OPAMP1. OPAMP2 is in their
+# headers, but STM32_open_pin_data has neither it nor its pins in any package.
+#
+# These MCUs aren't in RM0487 and have no other manual, so the rest is as in U356. Not measured.
+
+include = ["opamp_l4_u5"]
+ref = "RM0487 27.5"
+
+[[original]]
+header = ["stm32u3*"]
+extra = ["OPAMP2_*"]
+name = { "OPAMP?_CSR.OPA_RANGE" = "OPARANGE", "OPAMP?_CSR.OPAHSM" = "HSM" }
+bits = { "OPAMP?_CSR.VM_SEL" = { lsb = 8, width = 2 } }
+
+[variants]
+# only in imported chips
+u335 = []
+
+[OPAMPx_CSR]
+count = 1
+
+# the same as in opamp_l4_u3
+[OPAMPx_CSR.VM_SEL]
+bits = { lsb = 9, width = 1 }
+
+[OPAMPx_CSR.VM_SEL.values]
+GPIO = { value = 0, description = "PA1 or the dedicated pin" }
+LOW_LEAKAGE = false
+NONE = { value = 1, description = "Not connected to any pin" }
+
+[OPAMPx_CSR.VP_SEL.values]
+GPIO = { value = 0, description = "PA0" }
+DAC = { value = 1, description = "DAC1_OUT1" }
+
+[OPAMPx_OTR]
+count = 1
+
+[OPAMPx_LPOTR]
+count = 1

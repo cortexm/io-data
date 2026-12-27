@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0), changed:
+# see i3c_v1 and i3c_v2.
+#
+# I3C of STM32U3: i3c_v2 with frames started by a trigger. Features:
+#   i2c_target: register I2CCFGR, only in U356 and U366 (RM0487 50.16, the chapter 49 of the
+#               others doesn't have it, headers have it in none of them)
+#
+# Sources of triggers (CFGR.TRIGSEL) belong to the chip.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["i3c_v2"]
+features = ["i2c_target"]
+ref = "RM0487 49.16, 50.16"
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "I3C_"
+name = { "CR_ALTERNATE" = "CR" }
+
+[[original]]
+header = ["stm32u3*"]
+name = { "DEVRx.*" = "*" }
+missing = ["I2CCFGR"]
+extra = ["BCR.BCR", "BCR.BCR[1345]"]
+
+[variants]
+# only in imported chips
+u3 = []
+u356 = ["i2c_target"]
+
+[CFGR]
+TRIGSEL = { bits = { lsb = 24, width = 4 }, description = "Source of trigger, can be changed only when EN is 0" }
+TRIGPOL = { bits = { lsb = 28 }, description = "Edge of trigger, can be changed only when EN is 0", values = { RISING = 0, FALLING = 1 } }
+TRIGHWEN = { bits = { lsb = 29 }, description = "Frame is started by trigger (controller), can be changed only when EN is 0" }
+
+[I2CCFGR]
+feature = "i2c_target"

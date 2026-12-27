@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0), changed:
+# made as differences from ramcfg_v1_u3b5.
+#
+# RAMCFG of STM32U3 with only SRAM1 and SRAM2, all except of U3B5 and U3C5.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["ramcfg_v1_u3b5"]
+features = []
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "RAMCFG_"
+
+# the same as in ramcfg_v1_u3b5
+[[original]]
+header = ["stm32u3*"]
+missing = ["M2WPR2.P56WP"]
+bits = { "M?IER.PEIE" = { lsb = 1 } }
+
+[original.name]
+"M2WPR2.P57WP" = "P56WP"
+"M2WPR2.P58WP" = "P57WP"
+"M2WPR2.P59WP" = "P58WP"
+"M2WPR2.P60WP" = "P59WP"
+"M2WPR2.P61WP" = "P60WP"
+"M2WPR2.P62WP" = "P61WP"
+
+[variants]
+# only in imported chips
+u3 = []
+
+[MxCR]
+count = 2
+
+[MxIER]
+count = 1
+
+[MxISR]
+count = 2
+
+[MxPEAR]
+count = 1
+
+[MxICR]
+count = 1
+
+[MxPARKEYR]
+count = 1
+
+[MxERKEYR]
+count = 2

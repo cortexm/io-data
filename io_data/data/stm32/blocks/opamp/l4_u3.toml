@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32U375 and from CMSIS headers of STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see opamp_l4.
+#
+# OPAMP1 and OPAMP2 of STM32U3: opamp_l4_u5 with one bit of VM_SEL, bit 8 is reserved. Pins
+# are by RM0487 table 246.
+#
+# By RM0487 Rev 3, not measured. U335 and U345 have only OPAMP1 (opamp_l4_u3_1amp).
+
+include = ["opamp_l4_u5"]
+ref = "RM0487 27.5"
+
+[[original]]
+header = ["stm32u3*"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+name = { "OPAMP?_CSR.OPA_RANGE" = "OPARANGE", "OPAMP?_CSR.OPAHSM" = "HSM" }
+bits = { "OPAMP?_CSR.VM_SEL" = { lsb = 8, width = 2 } }
+
+[[original]]
+svd = ["STM32U3*"]
+missing = ["OPAMP2_CSR.OPA_RANGE"]
+
+[variants]
+# only in imported chips
+u3 = []
+
+[OPAMPx_CSR.VM_SEL]
+bits = { lsb = 9, width = 1 }
+
+[OPAMPx_CSR.VM_SEL.values]
+GPIO = { value = 0, description = "PA1 or the dedicated pin of OPAMP1, PA7 or the dedicated pin of OPAMP2" }
+LOW_LEAKAGE = false
+NONE = { value = 1, description = "Not connected to any pin" }

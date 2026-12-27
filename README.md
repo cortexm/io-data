@@ -27,7 +27,7 @@ For each MCU:
 |---|---|
 | STM32H743, STM32L476, STM32F407, STM32F303xB/xC, STM32L152xE, STM32F072 | registers by reference manuals, reset values measured on a real MCU |
 | STM32F030, STM32F031 | by reference manuals, not measured |
-| other STM32 of C0, F0, F1, F2, F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U5, WB and WL | **imported automatically and not reviewed**, most of them have limits of clocks only for the core |
+| other STM32 of C0, F0, F1, F2, F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB and WL | **imported automatically and not reviewed**, most of them have limits of clocks only for the core |
 
 Only registers were measured, the rest is by manuals, datasheets and files of ST. State of
 each MCU is in the

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32U575 and from CMSIS headers of STM32U5 and STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see mdf_v1.
+#
+# ADF1 of STM32U3: adf_v1 with selection of the external trigger. DFLTxCR.TRGSRC and
+# CKGCR.TRGSRC have only one external trigger (value 2), TRGISEL says what is connected to it.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["adf_v1"]
+ref = "RM0487 28.8"
+
+[[original]]
+header = ["stm32u3*"]
+name = { "TRGISEL" = "TRGISELR" }
+bits = { "TRGISEL.TRGISEL" = { width = 2 } }
+
+[variants]
+# only in imported chips
+u3 = []
+
+[TRGISEL]
+description = "External trigger, changed only when all filters are disabled"
+address_offset = 0x20
+
+[TRGISEL.TRGISEL]
+bits = { lsb = 0, width = 3 }
+description = "Source of the trigger"
+
+[TRGISEL.TRGISEL.values]
+EXTI15 = 0
+TIM1_TRGO = 1
+TIM3_TRGO = 2
+TIM6_TRGO = 3
+TIM8_TRGO = { value = 4, description = "Only when the MCU has TIM8" }

@@ -1,0 +1,493 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32u3c5xx of STMicroelectronics (Apache-2.0), changed: arrays,
+# access, constants and descriptions are ours.
+#
+# Hardware signal processor of STM32U3B5 and U3C5: a programmable core (SPE) with its own memories
+# for code (CRAM), data (DRAM) and data shared with CPU (BRAM), all of them are SRAM4. Firmware of
+# ST runs there, CPU sends messages and direct commands to it.
+#
+# Most of configuration is locked by CR.REGLCK until the reset of HSP, and each part also when it
+# is enabled. Sources of triggers (TRGINSELR0 to TRGINSELR2) belong to the chip.
+#
+# By RM0487 Rev 3, not measured.
+
+description = "Hardware signal processor"
+features = []
+ref = "RM0487 19.7"
+
+[[original]]
+header = ["stm32u3*"]
+missing = ["SPEVERR"]
+extra = ["FWVERR.DROM??REV"]
+name = { "CAPDR_ALTERNATE.*" = "ALT_*", "FWVERR.CRAM*" = "CROM*", "FWVERR.CROM*" = "CRAM*" }
+
+[variants]
+# only in imported chips
+u3 = []
+
+[CR]
+description = "Control"
+address_offset = 0x000
+BOOTEN = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Start code in CRAM, cleared only by the reset of HSP" }
+CTRLCGDIS = { bits = { lsb = 4 }, description = "Clock of control logic runs all the time" }
+MMCCGDIS = { bits = { lsb = 6 }, description = "Clock of the memory controller runs all the time" }
+SPECGDIS = { bits = { lsb = 7 }, description = "Clock of the core runs all the time" }
+DCMDEVEN = { bits = { lsb = 12 }, description = "Event for CPU when a direct command is finished" }
+REGLCK = { bits = { lsb = 15 }, write_action = "oneToSet", description = "Lock configuration, until the reset of HSP" }
+RSTREQ = { bits = { lsb = 16 }, write_action = "oneToSet", description = "Ask the firmware to be ready for the reset" }
+RSTOK = { bits = { lsb = 17 }, access = "read-only", description = "HSP can be reset now" }
+
+[CR.CDRLCK]
+bits = { lsb = 13, width = 2 }
+write_action = "oneToSet"
+description = "Lock CRAM and DRAM, until the reset of HSP. 3 is the same as NO_ACCESS"
+values = { NONE = 0, WRITE = 1, NO_ACCESS = 2 }
+
+[CR.BARB]
+bits = { lsb = 24, width = 2 }
+description = "Maximum time when CPU waits for BRAM"
+values = { CYCLES16 = 0, CYCLES8 = 1, CYCLES4 = 2 }
+
+[CR.BSTAT]
+bits = { lsb = 28, width = 4 }
+access = "read-only"
+description = "State of the firmware"
+values = { RESET = 0, WAIT_INIT = 1, STARTED = 2, RUN = 3, RECORDING = 4, CONFIG_FAILED = 12 }
+
+[C2HSEMR]
+description = "Message for HSP is ready"
+address_offset = 0x040
+C2HSEM = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Set also by a write of C2HMSGDR, cleared by HSP" }
+
+[C2HMSGDR]
+description = "Message for HSP"
+address_offset = 0x044
+C2HDATA = { bits = { lsb = 0, width = 32 } }
+
+[H2CSEMR]
+description = "Message for CPU is ready"
+address_offset = 0x048
+H2CSEM = { bits = { lsb = 0 }, write_action = "oneToClear", description = "Set by HSP" }
+
+[H2CMSGDR]
+description = "Message for CPU"
+address_offset = 0x04C
+access = "read-only"
+H2CDATA = { bits = { lsb = 0, width = 32 } }
+
+[DCMDSR]
+description = "Status of the direct command"
+address_offset = 0x058
+access = "read-only"
+DCBSY = { bits = { lsb = 0 }, description = "Command is running" }
+
+[DCMDPTSR]
+description = "Status of pointers of the direct command"
+address_offset = 0x05C
+access = "read-only"
+PTRF = { bits = { lsb = 0, count = 3 }, description = "HSP hasn't read DCMDPTRx yet" }
+RDOG = { bits = { lsb = 15 }, description = "HSP is reading a pointer, or waits for it" }
+
+[DCMDIDR]
+description = "Direct command"
+address_offset = 0x060
+CMDID = { bits = { lsb = 0, width = 16 }, description = "Number of the command, a write starts it" }
+
+[DCMDPTRx]
+description = "Pointers for the direct command"
+address_offset = 0x064
+count = 3
+PTCPU = { bits = { lsb = 0, width = 32 }, description = "Address as CPU sees it" }
+
+# event n has the bit n, a lower number has a higher priority
+[EVTENR]
+description = "Enable of events which start tasks"
+address_offset = 0x080
+EVTEN = { bits = { lsb = 1, width = 22 }, description = "Bit for each of events 1 to 22" }
+
+[ESYNCENR]
+description = "Enable of synchronization of events with task comparators"
+address_offset = 0x084
+EVTSYNCEN = { bits = { lsb = 1, width = 22 }, description = "Bit for each of events 1 to 22" }
+CDEGSYNCEN = { bits = { lsb = 26 }, description = "Event of CDEGR" }
+
+[ESYNC0SRCR]
+description = "Task comparator for synchronization of events 1 to 8"
+address_offset = 0x088
+EVxSSRC = { bits = { lsb = 0, width = 2, step = 4, count = 8, first = 1 }, values = { TSKCMP0 = 0, TSKCMP1 = 1, TSKCMP2 = 2, TSKCMP3 = 3 } }
+
+[ESYNC1SRCR]
+description = "Task comparator for synchronization of events 9 to 16"
+address_offset = 0x08C
+EVxSSRC = { bits = { lsb = 0, width = 2, step = 4, count = 8, first = 9 }, values = { TSKCMP0 = 0, TSKCMP1 = 1, TSKCMP2 = 2, TSKCMP3 = 3 } }
+
+[ESYNC2SRCR]
+description = "Task comparator for synchronization of events 17 to 22 and of CDEGR"
+address_offset = 0x090
+EVxSSRC = { bits = { lsb = 0, width = 2, step = 4, count = 6, first = 17 }, values = { TSKCMP0 = 0, TSKCMP1 = 1, TSKCMP2 = 2, TSKCMP3 = 3 } }
+CDEGSSRC = { bits = { lsb = 30, width = 2 }, description = "Event of CDEGR", values = { TSKCMP0 = 0, TSKCMP1 = 1, TSKCMP2 = 2, TSKCMP3 = 3 } }
+
+[PEVTLR]
+description = "Pending events, for debugging"
+address_offset = 0x098
+access = "read-only"
+EVTL = { bits = { lsb = 0, width = 28 }, description = "Bit for each event" }
+
+[ITFENR]
+description = "Enable of interfaces, a disabled one is in reset"
+address_offset = 0x0A0
+STREAMEN = { bits = { lsb = 8 }, description = "Buffers for data (STREAM)" }
+TRGOEN = { bits = { lsb = 12 }, description = "Outputs of triggers" }
+TRGIxEN = { bits = { lsb = 16, count = 10 }, description = "Input of trigger x" }
+DCMDDIS = { bits = { lsb = 27 }, description = "Disable direct commands. It can be written only once after the reset of HSP" }
+CSEGEN = { bits = { lsb = 28 }, description = "Events by CSEGR" }
+CDEGEN = { bits = { lsb = 29 }, description = "Events by CDEGR" }
+HSEGEN = { bits = { lsb = 30 }, access = "read-only", description = "Shared events by HSP" }
+HDEGEN = { bits = { lsb = 31 }, access = "read-only", description = "Dedicated events by HSP" }
+
+# HSEG and CSEG have the number of the event, BUFF and TRGIN depend on it
+[EVTSRC0R]
+description = "Sources of events 1 to 8"
+address_offset = 0x0B4
+
+[EVTSRC0R.EVTxSRC]
+bits = { lsb = 0, width = 3, step = 4, count = 8, first = 1 }
+
+[EVTSRC0R.EVTxSRC.values]
+BUFF = { value = 2, description = "Buffer (x - 1) modulo 4" }
+TRGIN0_4 = { value = 3, description = "Trigger (x + 2) modulo 5" }
+TRGIN5_9 = { value = 4, description = "Trigger 5 + (x + 2) modulo 5" }
+HSEG = { value = 5, description = "Event by HSP" }
+CSEG = { value = 6, description = "Event by CSEGR" }
+
+[EVTSRC1R]
+description = "Sources of events 9 to 16"
+address_offset = 0x0B8
+
+[EVTSRC1R.EVTxSRC]
+bits = { lsb = 0, width = 3, step = 4, count = 8, first = 9 }
+
+[EVTSRC1R.EVTxSRC.values]
+BUFF = { value = 2, description = "Buffer (x - 1) modulo 4" }
+TRGIN0_4 = { value = 3, description = "Trigger (x + 2) modulo 5" }
+TRGIN5_9 = { value = 4, description = "Trigger 5 + (x + 2) modulo 5" }
+HSEG = { value = 5, description = "Event by HSP" }
+CSEG = { value = 6, description = "Event by CSEGR" }
+
+[EVTSRC2R]
+description = "Sources of events 17 to 22"
+address_offset = 0x0BC
+
+[EVTSRC2R.EVTxSRC]
+bits = { lsb = 0, width = 3, step = 4, count = 6, first = 17 }
+
+[EVTSRC2R.EVTxSRC.values]
+BUFF = { value = 2, description = "Buffer (x - 1) modulo 4" }
+TRGIN0_4 = { value = 3, description = "Trigger (x + 2) modulo 5" }
+TRGIN5_9 = { value = 4, description = "Trigger 5 + (x + 2) modulo 5" }
+HSEG = { value = 5, description = "Event by HSP" }
+CSEG = { value = 6, description = "Event by CSEGR" }
+
+[BUFFCFGR]
+description = "Configuration of buffers, can be changed only when ITFENR.STREAMEN is 0"
+address_offset = 0x0F4
+BUFFxDIR = { bits = { lsb = 0, count = 4 }, description = "Direction", values = { CPU_TO_HSP = 0, HSP_TO_CPU = 1 } }
+I2FEN = { bits = { lsb = 8 }, description = "Integers from CPU are converted to float" }
+COMB = { bits = { lsb = 16, count = 3 }, description = "Event of buffer x needs also the one of buffer x + 1" }
+
+[BUFFxDR]
+description = "Data of buffers"
+address_offset = 0x0F8
+count = 4
+read_action = "modify"
+BUFFDAT = { bits = { lsb = 0, width = 32 } }
+
+[TRGINCFGR]
+description = "Edges of input triggers, can be changed only when the input is disabled"
+address_offset = 0x120
+TRGxPOL = { bits = { lsb = 0, count = 10 }, values = { RISING = 0, FALLING = 1 } }
+
+[TRGOCFGR]
+description = "Sources of output triggers, can be changed only when ITFENR.TRGOEN is 0"
+address_offset = 0x124
+TRGOxSRC = { bits = { lsb = 0, width = 2, count = 4 }, values = { OFF = 0, BUFF = 1, SPE = 2, CAPTURE = 3 } }
+
+[CSEGR]
+description = "Shared events by CPU"
+address_offset = 0x12C
+CSEVT = { bits = { lsb = 1, width = 22 }, write_action = "oneToSet", description = "Bit for each of events 1 to 22, cleared by hardware when it is served" }
+
+[CDEGR]
+description = "Dedicated event by CPU (27), a write starts the task"
+address_offset = 0x130
+CTSKN = { bits = { lsb = 0, width = 6 }, description = "Number of the task" }
+CDEGBSY = { bits = { lsb = 31 }, access = "read-only", description = "Previous event isn't served yet" }
+
+[TRGINSELR0]
+description = "Sources of input triggers 0 to 3, can be changed only when the input is disabled"
+address_offset = 0x150
+TRGxSEL = { bits = { lsb = 0, width = 6, step = 8, count = 4 } }
+
+[TRGINSELR1]
+description = "Sources of input triggers 4 to 7, can be changed only when the input is disabled"
+address_offset = 0x154
+TRGxSEL = { bits = { lsb = 0, width = 6, step = 8, count = 4, first = 4 } }
+
+[TRGINSELR2]
+description = "Sources of input triggers 8 and 9, can be changed only when the input is disabled"
+address_offset = 0x158
+TRGxSEL = { bits = { lsb = 0, width = 6, step = 8, count = 2, first = 8 } }
+
+[BKOxCFGR]
+description = "Which flags of errors activate the break output"
+address_offset = 0x168
+count = 4
+ACCEREN = { bits = { lsb = 0 }, description = "ERR_ISR.ACCERRF" }
+FPUEREN = { bits = { lsb = 1 }, description = "ERR_ISR.FPUERRF" }
+OPCEREN = { bits = { lsb = 2 }, description = "ERR_ISR.OPCOERRF" }
+PFCTxEN = { bits = { lsb = 4, count = 4, first = 28 }, description = "Bit x of PFCTEVT_ISR" }
+FWEREN = { bits = { lsb = 12 }, description = "ERR_ISR.FWERRF" }
+HDEGOVEN = { bits = { lsb = 13 }, description = "ERR_ISR.HDEGOVRF" }
+
+[BKICFGR]
+description = "What stops the core"
+address_offset = 0x178
+ACCEREN = { bits = { lsb = 0 }, description = "ERR_ISR.ACCERRF" }
+FPUEREN = { bits = { lsb = 1 }, description = "ERR_ISR.FPUERRF" }
+OPCEREN = { bits = { lsb = 2 }, description = "ERR_ISR.OPCOERRF" }
+PFCTxEN = { bits = { lsb = 4, count = 4, first = 28 }, description = "Bit x of PFCTEVT_ISR" }
+FWEREN = { bits = { lsb = 12 }, description = "ERR_ISR.FWERRF" }
+HDEGOVEN = { bits = { lsb = 13 }, description = "ERR_ISR.HDEGOVRF" }
+FSATEN = { bits = { lsb = 14 }, description = "EVT_ISR.FPUSATF" }
+SSEN = { bits = { lsb = 17 }, description = "Single step, each change of the processing function" }
+
+[FWERR]
+description = "Error of the firmware"
+address_offset = 0x188
+access = "read-only"
+FWERRN = { bits = { lsb = 0, width = 10 }, description = "Number of the error" }
+
+[PARAMRx]
+description = "Parameters of messages"
+address_offset = 0x194
+count = 16
+reset_mask = 0
+PARAM = { bits = { lsb = 0, width = 32 } }
+
+[SPE_IER]
+description = "Interrupts of the core, for debugging"
+address_offset = 0x280
+access = "read-only"
+C2HMRDYIE = { bits = { lsb = 0 } }
+H2CMFREEIE = { bits = { lsb = 1 } }
+
+[SPE_ISR]
+description = "Flags of the core, for debugging"
+address_offset = 0x284
+access = "read-only"
+C2HMRDYF = { bits = { lsb = 0 }, description = "Message from CPU" }
+H2CMFREEF = { bits = { lsb = 1 }, description = "Message for CPU was read" }
+RSTREQF = { bits = { lsb = 4 }, description = "CR.RSTREQ is set" }
+BUFxEVTF = { bits = { lsb = 12, count = 4 }, description = "Buffer can be read or written by HSP" }
+
+[TCUCFGR]
+description = "Task comparators"
+address_offset = 0x340
+TSKCMP = { bits = { lsb = 0, width = 6, step = 8, count = 4 }, description = "Number of the detected task" }
+TCxEN = { bits = { lsb = 7, step = 8, count = 4 }, description = "Enable" }
+
+[TOVLPCR]
+description = "Detection of overlapping tasks with numbers between LTNB and HTNB"
+address_offset = 0x344
+TOVLPEN = { bits = { lsb = 0 }, description = "Enable" }
+LTNB = { bits = { lsb = 8, width = 6 }, description = "Lower limit, it isn't included" }
+HTNB = { bits = { lsb = 16, width = 6 }, description = "Higher limit, it isn't included" }
+
+[SNPR]
+description = "Internal signals at pins HSP_SNP, 0 is off"
+address_offset = 0x378
+SNPSELA = { bits = { lsb = 0, width = 3 }, description = "Set of signals for pins 0 to 2" }
+SNPSELB = { bits = { lsb = 4, width = 3 }, description = "Set of signals for pins 3 to 5" }
+
+[CCNTR]
+description = "Number of conflicts in BRAM"
+address_offset = 0x37C
+access = "read-only"
+CCNTR = { bits = { lsb = 0, width = 32 }, description = "Cleared when CAPCR.CCNTREN is 0" }
+
+[CAPDR]
+description = "Captured data, when CAPCR.FRCNTEN is 1"
+address_offset = 0x380
+access = "read-only"
+read_action = "modify"
+TSTAMP = { bits = { lsb = 0, width = 14 }, description = "Time" }
+IFHIST = { bits = { lsb = 14, width = 8 }, description = "Results of the last conditions" }
+IFCNT = { bits = { lsb = 22, width = 4 }, description = "Number of conditions since the previous processing function" }
+TSKNB = { bits = { lsb = 26, width = 6 }, description = "Number of the task" }
+
+[CAPDR_ALTERNATE]
+description = "Captured data, when CAPCR.FRCNTEN is 0"
+address_offset = 0x380
+alternative = "CAPDR"
+access = "read-only"
+read_action = "modify"
+original = [{ ref = "RM0487 19.7.34", name = "CAPDR" }]
+IFHIST = { bits = { lsb = 0, width = 15 }, description = "Results of the last conditions" }
+PFCTNB = { bits = { lsb = 16, width = 6 }, description = "Number of the processing function" }
+IFCNT = { bits = { lsb = 22, width = 4 }, description = "Number of conditions since the previous processing function" }
+TSKNB = { bits = { lsb = 26, width = 6 }, description = "Number of the task" }
+
+[CAPCR]
+description = "Control of capture"
+address_offset = 0x384
+CAPMOD = { bits = { lsb = 0, width = 2 }, description = "When to capture", values = { OFF = 0, BREAK = 1, TASK = 2, FUNCTION = 3 } }
+FRCNTEN = { bits = { lsb = 2 }, description = "Enable the counter of time" }
+PRESC = { bits = { lsb = 4, width = 5 }, description = "Clock of the counter is divided by 2^PRESC, at most 15" }
+TSKFLT = { bits = { lsb = 12 }, description = "Trigger by functions only in the task TSKCMP0" }
+CCNTREN = { bits = { lsb = 16 }, description = "Enable the counter of conflicts CCNTR" }
+
+[ERR_IER]
+description = "Interrupts by errors"
+address_offset = 0x398
+TRGIOVRIE = { bits = { lsb = 8 } }
+BxERRIE = { bits = { lsb = 12, count = 4 } }
+CAPOVRIE = { bits = { lsb = 16 } }
+FWERRIE = { bits = { lsb = 17 } }
+SCHERRIE = { bits = { lsb = 18 } }
+BKINIE = { bits = { lsb = 19 } }
+HDEGOVRIE = { bits = { lsb = 20 } }
+OPCOERRIE = { bits = { lsb = 22 } }
+ACCERRIE = { bits = { lsb = 23 } }
+UDFIE = { bits = { lsb = 24 }, description = "Underflow sets FPUERRF" }
+OVFIE = { bits = { lsb = 25 }, description = "Overflow sets FPUERRF" }
+DBZIE = { bits = { lsb = 26 }, description = "Division by zero sets FPUERRF" }
+INVIE = { bits = { lsb = 27 }, description = "Invalid operation sets FPUERRF" }
+DENORMIE = { bits = { lsb = 28 }, description = "Denormal number sets FPUERRF" }
+
+[EVT_IER]
+description = "Interrupts by events"
+address_offset = 0x39C
+H2CMRDYIE = { bits = { lsb = 0 } }
+C2HMFREEIE = { bits = { lsb = 1 } }
+DCDONEIE = { bits = { lsb = 2 } }
+CAPRDYIE = { bits = { lsb = 4 } }
+CDEGRDYIE = { bits = { lsb = 7 } }
+SOFWFEIE = { bits = { lsb = 8 } }
+EOFWFEIE = { bits = { lsb = 9 } }
+BxEVTIE = { bits = { lsb = 12, count = 4 } }
+SOTECPxIE = { bits = { lsb = 16, count = 4 } }
+EOTECPxIE = { bits = { lsb = 20, count = 4 } }
+TOVLPIE = { bits = { lsb = 28 } }
+FPUSATIE = { bits = { lsb = 31 } }
+
+[PFCTEVT_IER]
+description = "Interrupts by processing functions"
+address_offset = 0x3A0
+PFCTIE = { bits = { lsb = 0, width = 32 } }
+
+[ERR_ISR]
+description = "Flags of errors"
+address_offset = 0x3A4
+access = "read-only"
+TRGIOVRF = { bits = { lsb = 8 }, description = "Overrun of an input trigger, see ERRINFR.TRGIERR" }
+BxERRF = { bits = { lsb = 12, count = 4 }, description = "Overrun or underrun of the buffer" }
+CAPOVRF = { bits = { lsb = 16 }, description = "Overrun of CAPDR" }
+FWERRF = { bits = { lsb = 17 }, description = "Error of the firmware, see FWERR" }
+SCHERRF = { bits = { lsb = 18 }, description = "Error of the scheduler" }
+BKINF = { bits = { lsb = 19 }, description = "Break input" }
+HDEGOVRF = { bits = { lsb = 20 }, description = "Overrun of events by HSP" }
+OPCOERRF = { bits = { lsb = 22 }, description = "Invalid instruction" }
+ACCERRF = { bits = { lsb = 23 }, description = "Error of access, see ERRINFR" }
+FPUERRF = { bits = { lsb = 24 }, description = "Error of calculation, see ERRINFR" }
+
+[EVT_ISR]
+description = "Flags of events"
+address_offset = 0x3A8
+access = "read-only"
+H2CMRDYF = { bits = { lsb = 0 }, description = "Message for CPU" }
+C2HMFREEF = { bits = { lsb = 1 }, description = "Message for HSP was read" }
+DCDONEF = { bits = { lsb = 2 }, description = "Direct command is finished" }
+CAPRDYF = { bits = { lsb = 4 }, description = "Data in CAPDR, cleared by reading them" }
+CDEGRDYF = { bits = { lsb = 7 }, description = "CDEGR can be written" }
+SOFWFEF = { bits = { lsb = 8 }, description = "Core started to wait for an event" }
+EOFWFEF = { bits = { lsb = 9 }, description = "Core finished waiting for an event" }
+BxEVTF = { bits = { lsb = 12, count = 4 }, description = "Buffer can be read or written by CPU, cleared by it" }
+SOTECPxF = { bits = { lsb = 16, count = 4 }, description = "Start of the task by the comparator x" }
+EOTECPxF = { bits = { lsb = 20, count = 4 }, description = "End of the task by the comparator x" }
+TOVLPF = { bits = { lsb = 28 }, description = "Overlap of tasks" }
+FPUSATF = { bits = { lsb = 31 }, description = "Saturation" }
+
+[PFCTEVT_ISR]
+description = "Flags of processing functions"
+address_offset = 0x3AC
+access = "read-only"
+PFCTF = { bits = { lsb = 0, width = 32 } }
+
+[ERRINFR]
+description = "Details of errors"
+address_offset = 0x3B0
+access = "read-only"
+INEXACT = { bits = { lsb = 0 }, description = "Inexact result" }
+UDFLOW = { bits = { lsb = 1 }, description = "Underflow" }
+OVFLOW = { bits = { lsb = 2 }, description = "Overflow" }
+DIVZERO = { bits = { lsb = 3 }, description = "Division by zero" }
+INVALID = { bits = { lsb = 4 }, description = "Invalid operation" }
+DENORM = { bits = { lsb = 5 }, description = "Denormal number" }
+CMERR = { bits = { lsb = 8 }, description = "Core was out of its code memory" }
+DMERR = { bits = { lsb = 9 }, description = "Core was out of its data memory" }
+MAHBERR = { bits = { lsb = 11 }, description = "Error of the core at its internal bus" }
+SAHBERR = { bits = { lsb = 12 }, description = "Invalid access from outside" }
+TRGIERR = { bits = { lsb = 16, width = 10 }, description = "Bit for each input trigger with overrun" }
+
+[ERR_ICR]
+description = "Clear flags of errors, by writing 1"
+address_offset = 0x3B4
+access = "write-only"
+TRGIOVRC = { bits = { lsb = 8 } }
+BxERRC = { bits = { lsb = 12, count = 4 } }
+CAPOVRC = { bits = { lsb = 16 } }
+FWERRC = { bits = { lsb = 17 } }
+SCHERRC = { bits = { lsb = 18 } }
+BKINC = { bits = { lsb = 19 } }
+HDEGOVRC = { bits = { lsb = 20 } }
+OPCOERRC = { bits = { lsb = 22 } }
+ACCERRC = { bits = { lsb = 23 } }
+FPUERRC = { bits = { lsb = 24 } }
+
+[EVT_ICR]
+description = "Clear flags of events, by writing 1"
+address_offset = 0x3B8
+access = "write-only"
+H2CMRDYC = { bits = { lsb = 0 } }
+C2HMFREEC = { bits = { lsb = 1 } }
+DCDONEC = { bits = { lsb = 2 } }
+CDEGRDYC = { bits = { lsb = 7 } }
+SOFWFEC = { bits = { lsb = 8 } }
+EOFWFEC = { bits = { lsb = 9 } }
+SOTECPxC = { bits = { lsb = 16, count = 4 } }
+EOTECPxC = { bits = { lsb = 20, count = 4 } }
+TOVLPC = { bits = { lsb = 28 } }
+FPUSATC = { bits = { lsb = 31 } }
+
+[PFCTEVT_ICR]
+description = "Clear flags of processing functions, by writing 1"
+address_offset = 0x3BC
+access = "write-only"
+PFCTC = { bits = { lsb = 0, width = 32 } }
+
+[FWVERR]
+description = "Versions of the firmware"
+address_offset = 0x3DC
+access = "read-only"
+CROMINREV = { bits = { lsb = 0, width = 8 }, description = "ROM, minor" }
+CROMAJREV = { bits = { lsb = 8, width = 4 }, description = "ROM, major" }
+CRAMINREV = { bits = { lsb = 12, width = 8 }, description = "RAM, minor" }
+CRAMAJREV = { bits = { lsb = 20, width = 4 }, description = "RAM, major" }
+
+[SPEVERR]
+description = "Version of the core"
+address_offset = 0x3E0
+access = "read-only"
+SPEVER = { bits = { lsb = 0, width = 24 }, description = "Version" }
+PRODID = { bits = { lsb = 24, width = 8 }, description = "Product" }

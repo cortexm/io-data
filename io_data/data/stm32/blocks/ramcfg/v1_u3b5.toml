@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0), changed: registers of
+# memories as arrays, constants and descriptions are ours.
+#
+# RAMCFG of STM32U3B5 and U3C5 with SRAM1 to SRAM3, SRAM4 has no registers here. The same
+# generation as ramcfg_v1, but with parity instead of ECC. Smaller MCUs have ramcfg_v1_u3.
+#
+# Only SRAM2 and SRAM3 have parity, so only they have registers for it, and PCE, ALE and PED. It is
+# turned on by option bytes, or by software.
+#
+# By RM0487 Rev 3, not measured.
+
+description = "Configuration of internal RAM"
+features = []
+ref = "RM0487 6.6"
+
+# PEIE is at bit 1 there, although the comment of its mask says bit 0. P56WP of M2WPR2 has two
+# meanings, everything after it is shifted by one
+[[original]]
+header = ["stm32u3*"]
+missing = ["M2WPR2.P56WP"]
+bits = { "M?IER.PEIE" = { lsb = 1 } }
+
+[original.name]
+"M2WPR2.P57WP" = "P56WP"
+"M2WPR2.P58WP" = "P57WP"
+"M2WPR2.P59WP" = "P58WP"
+"M2WPR2.P60WP" = "P59WP"
+"M2WPR2.P61WP" = "P60WP"
+"M2WPR2.P62WP" = "P61WP"
+
+[variants]
+# only in imported chips
+u3b5 = []
+
+# PCE after reset is given by option bytes
+[MxCR]
+description = "Control of memory"
+address_offset = 0x00
+count = 3
+first = 1
+step = 0x40
+reset_mask = 0xFFFFFFFE
+PCE = { bits = { lsb = 0 }, description = "Parity, only in 2 and 3. Turned off only after PARKEYR" }
+ALE = { bits = { lsb = 4 }, description = "Address of error is stored in PEAR, only in 2 and 3" }
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+
+[MxIER]
+description = "Interrupt enable, only for memories with parity"
+address_offset = 0x44
+count = 2
+first = 2
+step = 0x40
+PEIE = { bits = { lsb = 0 }, description = "Interrupt by PED" }
+PENMI = { bits = { lsb = 3 }, write_action = "oneToSet", description = "NMI by PED instead of the interrupt, cleared only by reset of RAMCFG" }
+
+[MxISR]
+description = "Status of memory"
+address_offset = 0x08
+count = 3
+first = 1
+step = 0x40
+access = "read-only"
+PED = { bits = { lsb = 1 }, description = "Parity error, only in 2 and 3" }
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[MxPEAR]
+description = "Address of parity error"
+address_offset = 0x50
+count = 2
+first = 2
+step = 0x40
+access = "read-only"
+PEA = { bits = { lsb = 0, width = 32 } }
+
+# type of access in the manual is only rw
+[MxICR]
+description = "Clear flags of ISR"
+address_offset = 0x54
+count = 2
+first = 2
+step = 0x40
+write_action = "oneToClear"
+CPED = { bits = { lsb = 1 } }
+
+[M2WPR1]
+description = "Write protection of SRAM2, pages of 1 KB, cleared only by reset of RAMCFG"
+address_offset = 0x58
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32 } }
+
+[M2WPR2]
+description = "Write protection of SRAM2, pages 32 to 63"
+address_offset = 0x5C
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32, first = 32 } }
+
+[MxPARKEYR]
+description = "Unlock clearing of CR.PCE by 0xAE and 0x75"
+address_offset = 0x64
+count = 2
+first = 2
+step = 0x40
+access = "write-only"
+PARKEY = { bits = { lsb = 0, width = 8 } }
+
+[MxERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x28
+count = 3
+first = 1
+step = 0x40
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }

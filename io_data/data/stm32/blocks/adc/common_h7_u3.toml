@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U375 and from CMSIS headers of STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see adc_common_h7.
+#
+# Common registers of ADC1 and ADC2 of STM32U3: adc_common_h7_u5 with the queue of injected
+# channels and without the prescaler, the clock is divided only in RCC. MCUs without ADC2 have
+# only internal channels (feature `dual`: all but U335 and U345).
+#
+# DELAY is for 12 bits, lower resolutions have at most 10 (10 bits), 8 (8 bits) and 6 clocks
+# (6 bits), RM0487 table 218.
+#
+# Headers have also CCR.PRESC, the manual has its bits reserved.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["adc_common_h7_u5"]
+features = ["dual"]
+ref = "RM0487 23.8"
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "ADC_"
+
+[[original]]
+header = ["stm32u3*"]
+extra = ["CCR.PRESC"]
+
+# one type for all, although they have only ADC1
+[[original]]
+header = ["stm32u3[34]*"]
+missing = ["CCR.VREFEN"]
+extra = ["CCR.PRESC", "CSR", "CDR", "CDR2", "CCR.DUAL", "CCR.DELAY", "CCR.DAMDF"]
+
+[variants]
+# only in imported chips
+u335 = []
+u3 = ["dual"]
+
+[CSR]
+JQOVF_MST = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+JQOVF_SLV = { bits = { lsb = 26 }, description = "Overflow of injected queue" }
+
+[CCR]
+PRESC = false
+
+[CCR.DELAY.values]
+CYCLES_13 = false
+CYCLES_14 = false
+CYCLES_15 = false
+CYCLES_16 = false

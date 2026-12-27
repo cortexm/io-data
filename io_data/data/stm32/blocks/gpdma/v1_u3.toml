@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0), changed:
+# see gpdma_v1.
+#
+# GPDMA1 of all STM32U3: gpdma_v1 with 12 channels, 7 bits of REQSEL and 6 bits of TRIGSEL, and
+# with PFREQ. Channels 0 to 7 have FIFO of 8 bytes, 8 to 11 of 32 bytes, 10 and 11 also 2D
+# addressing. PFREQ works only in channels 0 and 1 (table 126).
+#
+# Requests of LPTIM by update must have BREQ = BLOCK (table 125).
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0487 15.8"
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "GPDMA_"
+
+[variants]
+# only in imported chips
+u3 = []
+
+[SECCFGR]
+SEC = { bits = { count = 12 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 12 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 12 } }
+
+[MISR]
+MIS = { bits = { count = 12 } }
+
+[SMISR]
+MIS = { bits = { count = 12 } }
+
+[CxLBAR]
+count = 12
+
+[CxFCR]
+count = 12
+
+[CxSR]
+count = 12
+
+[CxCR]
+count = 12
+
+[CxTR1]
+count = 12
+
+[CxTR2]
+count = 12
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channels 0 and 1, for reception of I3C" }
+TRIGSEL = { bits = { width = 6 } }
+
+[CxBR1]
+count = 12
+
+[CxSAR]
+count = 12
+
+[CxDAR]
+count = 12
+
+[CxTR3]
+address_offset = 0x5A4
+count = 2
+first = 10
+
+[CxBR2]
+address_offset = 0x5A8
+count = 2
+first = 10
+
+[CxLLR]
+count = 12

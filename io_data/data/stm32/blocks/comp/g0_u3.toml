@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0B1 and STM32U375 and from CMSIS headers of STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see comp_g0.
+#
+# COMP1 and COMP2 of STM32U3: comp_g0_u5 with 4 non-inverting inputs of COMP1 and one more
+# power mode. Pins are by STM32_open_pin_data (BSD-3-Clause).
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["comp_g0_u5"]
+features = ["comp2"]
+ref = "RM0487 26.3.2, 26.6"
+
+[[original]]
+ref = "RM0487 26.6"
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+header = ["stm32u3*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+svd = ["STM32U3*"]
+name = { "COMP?_CSR.BLANKING" = "BLANKSEL" }
+
+[variants]
+# only in imported chips
+u3 = ["comp2"]
+
+[COMP1_CSR.PWRMODE.values]
+HIGH = 0
+INTERMEDIATE = 1
+MEDIUM = 2
+LOW = 3
+
+[COMP1_CSR.INPSEL]
+bits = { width = 2 }
+
+[COMP1_CSR.INPSEL.values]
+INP4 = { value = 3, feature = [], description = "PA3" }
+INP5 = false
+INP6 = false
+
+[COMP2_CSR.PWRMODE.values]
+HIGH = 0
+INTERMEDIATE = 1
+MEDIUM = 2
+LOW = 3
+
+[COMP2_CSR.BLANKING.values]
+TIM8_OC5 = { value = 2, description = "Only when the MCU has TIM8" }

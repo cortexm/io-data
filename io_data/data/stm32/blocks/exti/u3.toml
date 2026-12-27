@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0),
+# changed: made as differences from exti_u5.
+#
+# EXTI of all STM32U3: as exti_u5, but only with 23 lines and without ports I and J.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 COMP1, 18 COMP2, 19 to 22 monitors of VDDUSB, VDDIO2 (not
+# U356 and U366), VDDA (1.6 V) and VDDA (1.8 V).
+#
+# By RM0487 Rev 3 (lines by table 137), not measured.
+
+include = ["exti_u5"]
+features = ["comp2"]
+ref = "RM0487 17.4"
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "EXTI_"
+
+[[original]]
+header = ["stm32u3*"]
+bits = { "EXTICR?.EXTI*" = { width = 4 } }
+name = { "SECCFGR1.SEC*" = "RPIF*", "PRIVCFGR1.PRIV*" = "RPIF*" }
+
+[variants]
+# only in imported chips
+u3 = ["comp2"]
+
+[RTSR1]
+RT = { bits = { count = 23 } }
+RTx = false
+
+[FTSR1]
+FT = { bits = { count = 23 } }
+FTx = false
+
+[SWIER1]
+SWI = { bits = { count = 23 } }
+SWIx = false
+
+[RPR1]
+RPIF = { bits = { count = 23 } }
+RPIFx = false
+
+[FPR1]
+FPIF = { bits = { count = 23 } }
+FPIFx = false
+
+[SECCFGR1]
+SEC = { bits = { count = 23 } }
+SECx = false
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 23 } }
+PRIVx = false
+
+[EXTICR1]
+EXTI = { values = { PI = false, PJ = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false, PJ = false } }
+
+[EXTICR3]
+EXTI = { values = { PI = false, PJ = false } }
+
+[EXTICR4]
+EXTI = { values = { PI = false, PJ = false } }
+
+[IMR1]
+IM = { bits = { count = 23 } }
+IMx = false
+
+[EMR1]
+EM = { bits = { count = 23 } }
+EMx = false

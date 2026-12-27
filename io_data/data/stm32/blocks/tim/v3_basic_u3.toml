@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32U375 and from CMSIS headers of STM32U3 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM6 and TIM7 of STM32U3: tim_v3_u5 without channels, it is tim_v3_basic_g4 with ADSYNC.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["tim_v3_u5"]
+description = "Timer, basic"
+ref = "RM0487 39.4"
+
+[variants]
+# only in imported chips
+u3 = ["trgo", "dma", "adsync"]

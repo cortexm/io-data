@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 234 chips of C0, F0, F1, F2,
-F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U5, WB
+limits of clocks, by manuals and datasheets (not measured). Other 242 chips of C0, F0, F1, F2,
+F3, F4, F7, G0, G4, H5 (not H5E and H5F), H7 (not H7R/S and H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB
 and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, F1, G4, H5, H7, L5, U0, U5, WB and WL have all limits). All 244 chips have pins and
-their alternate functions, by `STM32_open_pin_data`, 36 of 76 tables are compared with datasheets.
+the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB and WL have all limits). All 252 chips have pins and
+their alternate functions, by `STM32_open_pin_data`, 38 of 80 tables are compared with datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -746,8 +746,9 @@ Open questions:
   can be used in all of them: `DMA1_STR0` (F4 has `DMA1_Stream0`), `DMA1_CH1`,
   `TAMP_STAMP`, `LPUART1`, `HRTIM1_MST`, `USB_WKUP`, `USB` (`USB_FS`,
   `USB_DRD_FS`). Short names are the ones of newer manuals (`GPDMA1_CH0`). Interrupt shared
-  by more peripherals keeps all of them in its name (`TIM8_UP_TIM13`), and `TAMP` of newer series is another one than `TAMP_STAMP`. The rule
-  is in `_irq_name()` of the importer, a test checks all chips.
+  by more peripherals keeps all of them in its name (`TIM8_UP_TIM13`), and `TAMP` of newer
+  series is another one than `TAMP_STAMP`. The rule is in `_irq_name()` of the importer, a test
+  checks all chips.
 - The same bit has one name in all series, too, although manuals of older ones have another
   one. It is the name of newer manuals, or the one which most series have:
   - EXTI: `IMR.IM5`, `EMR.EM5`, `RTSR.RT5`, `FTSR.FT5`, `SWIER.SWI5`, `PR.PIF5` (`MR5`, `TR5`,
@@ -1217,6 +1218,26 @@ H553 have no SVD, neither in the archive nor in a pack. What is doubtful:
 - `SCB.CPUID` is `unverified`, revision of the core is only by headers (r0p0).
 - High-cycle data of FLASH (EDATA) and OBK aren't in memories.
 
+U3 (8 MCUs) is complete, by RM0487 and datasheets of U375, U385, U3B5 and U3C5. There are four silicons: U335
+and U345 (DEV_ID 0x42C), U356 and U366 (0x42B), U375 and U385 (0x454), U3B5 and U3C5 (0x42A). It is the
+nearest to U5, new blocks have suffix `_u3` and `_u3b5`, HSP1 of U3B5 and U3C5 is `hsp_v1`. Errata wasn't
+used. See also contradictions of RM0487 below. What is doubtful:
+
+- U335 and U345 are in no manual or datasheet. They are by headers, `STM32_open_pin_data` and HAL, the rest
+  (features of blocks, values after reset, limits of clocks) is only a guess by U356. It is said in their
+  tables.
+- U396 and U3A6 have only headers, they aren't imported.
+- Datasheets of U356 and U366 weren't found, their calibrations are only by the LL driver.
+- `RAMCFG.MxIER.PEIE` is at bit 0 in 6.6.2 (ours), at bit 1 in headers. To be measured.
+- `AES.SR.CCF` and `SAES.SR.CCF` are reserved in the manual, headers and U5 have them (ours).
+- `USART.ISR` and `LPUART1.ISR` after reset are 0xC0 as in U5, the manual has more bits.
+- `FWVERR` of HSP1 has versions of CRAM and CROM exchanged in the header, ours are by the manual.
+- Limits of clocks are with the booster, without it 24 MHz. Range 1 has 100 MHz in the LL driver.
+- `OCTOSPI1.DCR3.MAXTRAN`, `USB.CNTR.L1XACT` and `I2C.CR1.SWRST` are only in headers, `SAI1.PDMCR.CKEN3` is
+  against table 585, our data don't have them.
+- SRAM4 of U3B5 and U3C5 is shared with HSP1, its alias at 0x200A0000 isn't in memories.
+- `SCB.CPUID` is `unverified`, revision of the core is only by headers (r0p0).
+
 DMA requests of all imported MCUs were compared with stm32-data. Except of names these are
 the only differences, our data have what the manual says:
 
@@ -1249,9 +1270,9 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 135 chips were compared with tables of alternate functions in 75 datasheets, the header
-of each table says with which ones. The other 40 of 76 tables weren't (C0, F042, F1, F303x8,
-F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, and L4 except of L47x and L4+). Peripheral
+Pins of 139 chips were compared with tables of alternate functions in 79 datasheets, the header
+of each table says with which ones. The other 42 of 80 tables weren't (C0, F042, F1, F303x8,
+F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:
 

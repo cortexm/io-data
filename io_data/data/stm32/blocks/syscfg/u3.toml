@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS headers of STM32U3 of STMicroelectronics (Apache-2.0),
+# changed: made as differences from syscfg_u5.
+#
+# SYSCFG of all STM32U3: as syscfg_u5, but the state of erased memories (MESR) is in RAMCFG, and
+# the output for infrared is configured here. It has no PHY of OTG_HS and no HSPI1.
+#
+# By RM0487 Rev 3, not measured.
+
+include = ["syscfg_u5"]
+# vddio2: compensation cell of VDDIO2, not U356 and U366 (their headers have it)
+# tsc_comp: comparators for TSC, only U3Bx and U3Cx
+features = ["vddio2", "tsc_comp"]
+ref = "RM0487 13.3"
+MESR = false
+OTGHSPHYCR = false
+OTGHSPHYTUNER2 = false
+
+[[original]]
+svd = ["STM32U3*"]
+prefix = "SYSCFG_"
+
+# each bit of FPU_IE has its own name there and in the manual
+[[original]]
+header = ["stm32u3*"]
+missing = ["FPUIMR.FPU_IE"]
+extra = ["FPUIMR.FPU_??IE"]
+
+[[original]]
+header = ["stm32u3[56]*"]
+extra = ["CCCSR.EN2", "CCCSR.CS2", "CCCSR.RDY2", "CCVR.?CV2", "CCCR.?CC2"]
+
+[variants]
+# only in imported chips
+u335 = ["vddio2"]
+u356 = []
+u3b5 = ["vddio2", "tsc_comp"]
+
+[SECCFGR]
+SYSCFGSEC = { description = "Clock of SYSCFG in RCC and compensation cells" }
+
+[CFGR1]
+IR_POL = { bits = { lsb = 5 }, description = "Polarity of the output for infrared", values = { NORMAL = 0, INVERTED = 1 } }
+IR_MOD = { bits = { lsb = 6, width = 2 }, description = "Signal modulated for infrared", values = { TIM16 = 0, USART1 = 1, UART4 = 2 } }
+ENDCAP = false
+TSC_G2_IO1_COMP = { bits = { lsb = 24 }, feature = "tsc_comp", description = "Pin PB4 of TSC is measured by a comparator" }
+TSC_G2_IO3_COMP = { bits = { lsb = 25 }, feature = "tsc_comp", description = "Pin PB6 of TSC is measured by a comparator" }
+SRAMCACHED = false
+
+[CFGR2]
+SPL = { description = "Parity error of SRAM2" }
+
+[CCCSR]
+EN2 = { feature = "vddio2" }
+CS2 = { feature = "vddio2" }
+EN3 = false
+CS3 = false
+RDY2 = { feature = "vddio2" }
+RDY3 = false
+
+[CCVR]
+NCV2 = { feature = "vddio2" }
+PCV2 = { feature = "vddio2" }
+NCV3 = false
+PCV3 = false
+
+[CCCR]
+NCC2 = { feature = "vddio2" }
+PCC2 = { feature = "vddio2" }
+NCC3 = false
+PCC3 = false
