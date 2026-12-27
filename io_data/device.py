@@ -17,12 +17,13 @@ import re
 
 from io_data.common import DataError
 
+# names of WBA have one more character: STM32WBA55CG
+_LINE = re.compile(r'STM32(?:WBA[A-Z0-9]{2}|(?!WBA)[A-Z0-9]{4})')
 # line, pins, FLASH and version
-_PATTERN = re.compile(r'(STM32[A-Z0-9]{4})([A-Zx])([0-9A-Zx])(?:-([A-Z]))?')
+_PATTERN = re.compile(rf'({_LINE.pattern})([A-Zx])([0-9A-Zx])(?:-([A-Z]))?')
 _DEVICE = re.compile(
-    r'(STM32[A-Z0-9]{4})'
+    rf'({_LINE.pattern})'
     r'(?:([A-Zx])(?:([0-9A-Zx])(?:-([A-Z])|[A-Zx][0-9x]([0-9A-Z]*))?)?)?')
-_LINE_LENGTH = len('STM32F303')
 _ANY = 'x'
 
 
@@ -45,8 +46,12 @@ def flash_codes(devices):
 
 
 def line(name):
-    """Beginning of the name, common for all chips which can be the device"""
-    return name[:_LINE_LENGTH]
+    """Beginning of the name, common for all chips which can be the device
+
+    It is the whole name, when it is too short to have the line.
+    """
+    match = _LINE.match(name)
+    return match[0] if match else name
 
 
 def _is_same(first, second):

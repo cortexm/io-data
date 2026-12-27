@@ -15,6 +15,7 @@ CHIPS = {
     'C': ['STM32X100x8-A', 'STM32X100xB-A'],
     'P': ['STM32X200PB', 'STM32X200PC'],
     'R': ['STM32X200RB', 'STM32X200RC'],
+    'W': ['STM32WBA55xE', 'STM32WBA55xG'],
 }
 
 
@@ -33,12 +34,23 @@ class TestFind(unittest.TestCase):
                 ('STM32X200P', {'P': ('B', 'C')}),
                 ('STM32X200Px', {'P': ('B', 'C')}),
                 ('STM32X200xB', {'P': ('B',), 'R': ('B',)}),
+                # WBA has one more character
+                ('STM32WBA55CGU6', {'W': ('G',)}), ('STM32WBA55', {'W': ('E', 'G')}),
+                ('STM32WBA5', {}), ('STM32WBA52CGU6', {}),
                 # X in upper case is only the code of pins
                 ('STM32X200XB', {}), ('STM32X100XBT6', {'B': ('B',)}),
                 ('STM32X200VBT6', {}), ('STM32X100CZT6', {}),
                 ('STM32X300C6T6', {}), ('X100', {}), ('', {})):
             with self.subTest(name):
                 self.assertEqual(_device.find(name, CHIPS), expected)
+
+    def test_line(self):
+        for name, expected in (
+                ('STM32F303VCT6', 'STM32F303'), ('STM32F303xC', 'STM32F303'),
+                ('STM32WBA55CGU6', 'STM32WBA55'), ('STM32WB55CG', 'STM32WB55'),
+                ('STM32WBA5', 'STM32WBA5'), ('STM32F3', 'STM32F3'), ('', '')):
+            with self.subTest(name):
+                self.assertEqual(_device.line(name), expected)
 
     def test_version(self):
         """Letter after the temperature is a version, or only packing"""
