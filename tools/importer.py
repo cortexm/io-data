@@ -11,6 +11,9 @@ errors of the sources, which both of them have, don't matter:
                 instances
     versions    name and version of the peripheral in STM32_open_pin_data
 
+The newest series (C5, G5, H7P) aren't in STM32_open_pin_data, their pins and DEV_ID are
+from the pack of ST (tools/pack.py), without versions.
+
 Optional parts of the block (features) are the ones of the reference, changed
 when registers and bits of such a part appeared or disappeared in the sources.
 What none of the sources says (features which only instances differ in, meaning
@@ -53,6 +56,7 @@ from io_data import reader as _reader
 from io_data import svd as _svd
 from tools import compare as _compare
 from tools import header as _header
+from tools import pack as _pack
 from tools import pins as _pins
 from tools import series as _series
 
@@ -1628,13 +1632,17 @@ def _size_order(code):
         len(_FLASH_CODES) if code in 'xX' else _FLASH_CODES.index(code.upper()))
 
 
+def _header_dir(series):
+    """Directory with headers of a series, it can be a whole pack of ST"""
+    return _SOURCES / (
+        _SERIES[series][1] if series in _SERIES else f'cmsis-device-{series}')
+
+
 @functools.cache
 def header_paths(series):
     """Dict {(line, suffix): path}, line is F303 and suffix xc"""
     result = {}
-    directory = _SOURCES / (
-        _SERIES[series][1] if series in _SERIES else f'cmsis-device-{series}')
-    for path in sorted((directory / 'Include').glob('*.h')):
+    for path in sorted((_header_dir(series) / 'Include').glob('*.h')):
         match = _HEADER_NAME.fullmatch(path.stem)
         lines = _SHARED_HEADERS.get(
             path.stem, (match[1].upper(),) if match else ())
@@ -1651,6 +1659,9 @@ def header_paths(series):
 @functools.cache
 def _pin_files(line):
     """List of (letter of pins, codes of FLASH, revision, path) of a line"""
+    directory = _header_dir(series_of(line))
+    if _pack.is_pack(directory):
+        return _pack.pin_files(directory, line)
     result = []
     for path in sorted(_PINS.glob(f'STM32{line}*.xml')):
         match = _PIN_DEVICE.match(path.stem)
@@ -1700,6 +1711,7 @@ class Mcu:
         header_name: stm32f303xc
         core: CM4 or CM7 of an MCU with two cores, else None
         pin_directory: STM32_open_pin_data
+        pack: stm32c5xx-dfp when headers and pins are from a pack of ST, else None
     """
     pin_directory = _PINS
 
@@ -1712,6 +1724,8 @@ class Mcu:
         self._suffix = suffix
         self._path = header_paths(self.series)[line, suffix]
         self.header_name = self._path.stem
+        directory = _header_dir(self.series)
+        self.pack = directory.name if _pack.is_pack(directory) else None
 
     @functools.cached_property
     def header(self):
@@ -1849,9 +1863,9 @@ class Mcu:
 
     @functools.cached_property
     def pin_trees(self):
-        """Packages in STM32_open_pin_data, roots of their XML files"""
+        """Packages in STM32_open_pin_data or in a pack, roots of their XML files"""
         return [
-            ET.parse(path).getroot()
+            _pack.tree(path) if self.pack else ET.parse(path).getroot()
             for pins, codes, revision, path in _pin_files(self.line)
             if any(self._is_mine(pins, code, revision) for code in codes)]
 
@@ -3058,7 +3072,7 @@ def chip_table(mcu, proposals, references):
     elif mcu.frequency:
         # limits of buses and wait states are only in manuals
         result['clocks'] = {
-            'ref': 'STM32_open_pin_data', 'max': {'SYSCLK': mcu.frequency}}
+            'ref': mcu.pack or 'STM32_open_pin_data', 'max': {'SYSCLK': mcu.frequency}}
     offset = mcu.header.secure_offset
     if offset:
         result['secure_offset'] = offset
@@ -3084,11 +3098,18 @@ def chip_table(mcu, proposals, references):
 def _comment(mcu, proposals, unknown):
     """Lines of the comment at the beginning of a chip table"""
     missing = [item for item in proposals if not item.is_usable]
+    # headers in packs aren't under the license of cmsis-device-*
+    svd = f'SVD file {mcu.svd_name}' if mcu.svd_name else ''
+    origin = [
+        f"Derived from {f'{svd} (Apache-2.0), ' if svd else ''}CMSIS header"
+        f" {mcu.header_name} and",
+        f"descriptors of {mcu.pack} (BSD-3-Clause) of STMicroelectronics, changed:",
+    ] if mcu.pack else [
+        f"Derived from {f'{svd}, ' if svd else ''}CMSIS header {mcu.header_name}"
+        " (Apache-2.0)",
+        "and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:"]
     comment = [
-        "SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT", "",
-        f"Derived from {f'SVD file {mcu.svd_name}, ' if mcu.svd_name else ''}"
-        f"CMSIS header {mcu.header_name} (Apache-2.0)",
-        "and STM32_open_pin_data (BSD-3-Clause) of STMicroelectronics, changed:",
+        "SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT", "", *origin,
         "blocks are the ones of other chips, memories by manuals are from",
         "docs/import/memories.toml.", "",
         "Imported by tools/importer.py, nobody has reviewed or measured it. Who"

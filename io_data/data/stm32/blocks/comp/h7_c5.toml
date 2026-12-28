@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32C531 of STMicroelectronics (Apache-2.0 or BSD-3-Clause),
+# changed: see comp_h7.
+#
+# COMP1 and COMP2 of STM32C53x and C542: comp_h7 without OR, with more inputs, and with window mode
+# in both comparators. MCUs with one comparator have comp_h7_c5_c55x, C5J1, C5K1, C5P1 and C5Q1 have
+# another generation, comp_c5px.
+#
+# INPSEL has 3 bits in the manual and 2 bits in headers. Pins are by descriptors of the pack.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["comp_h7"]
+ref = "RM0522 23.8, tables 168, 169, 172 and 173"
+OR = false
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "COMP_"
+
+# it has only bits which are used
+[[original]]
+header = ["stm32c53*", "stm32c542xx"]
+extra = ["CFGR?.INPSEL_1"]
+bits = { "CFGR?.INPSEL" = { width = 1 } }
+
+[[original]]
+header = ["stm32c5*"]
+bits = { "CFGR?.INPSEL" = { width = 2 } }
+
+[variants]
+# only in imported chips
+c53x = []
+
+[ICFR]
+original = []
+
+[CFGR1]
+SCALEN = { description = "Buffer of VREFINT" }
+WINMODE = { bits = { lsb = 4 }, description = "Window mode, non-inverting input is the one of COMP2" }
+PWRMODE = { description = "Speed and consumption, 2 is reserved" }
+WINOUT = { bits = { lsb = 14 }, description = "Output", values = { COMP1 = 0, XOR = { value = 1, description = "COMP1 xor COMP2, for window mode" } } }
+INPSEL = { bits = { width = 3 }, values = { INP1 = { description = "PA0" }, INP2 = { description = "PB0" }, INP3 = { value = 2, description = "PB2" }, DAC1_CH1 = 3 } }
+LOCK = { description = "CFGR1 is read-only until reset" }
+
+[CFGR1.INMSEL]
+bits = { width = 4 }
+
+[CFGR1.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH1 = 4
+INM1 = { value = 5, description = "PC4" }
+INM2 = { value = 6, description = "PB1" }
+INM3 = { value = 7, description = "PA5" }
+TS = { value = 8, description = "Temperature sensor" }
+
+[CFGR1.BLANKING.values]
+TIM3_OC3 = false
+TIM3_OC4 = false
+TIM8_OC5 = false
+TIM15_OC1 = false
+TIM15_OC2 = 6
+
+[CFGR2]
+SCALEN = { description = "Buffer of VREFINT" }
+PWRMODE = { description = "Speed and consumption, 2 is reserved" }
+WINOUT = { bits = { lsb = 14 }, description = "Output", values = { COMP2 = 0, XOR = { value = 1, description = "COMP1 xor COMP2, for window mode" } } }
+INPSEL = { bits = { width = 3 }, values = { INP1 = { description = "PA3" }, INP2 = { description = "PB15" }, INP3 = { value = 2, description = "PC0" }, DAC1_CH2 = 3 } }
+LOCK = { description = "CFGR2 is read-only until reset" }
+
+[CFGR2.INMSEL]
+bits = { width = 4 }
+
+[CFGR2.INMSEL.values]
+DAC1 = false
+DAC2 = false
+DAC1_CH2 = 4
+INM1 = { value = 5, description = "PC1" }
+INM2 = { value = 6, description = "PC5" }
+INM3 = { value = 7, description = "PA2" }
+OPAMP1_OUT = 8
+
+[CFGR2.BLANKING.values]
+TIM1_OC5 = false
+TIM1_OC6 = 1
+TIM3_OC3 = false
+TIM3_OC4 = false
+TIM15_OC1 = false
+LPTIM1_CH1 = 6
+LPTIM1_CH2 = 7

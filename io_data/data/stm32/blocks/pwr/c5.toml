@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C531, STM32C551, STM32C5A3 and STM32C5P1 and from CMSIS headers of
+# STM32C5 of STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: some names, constants and
+# descriptions are ours.
+#
+# PWR of STM32C5: as pwr_h5_h503 without voltage scales, analog detector, levels of PVD and
+# registers of the supply. The RTC domain has its protection here, everything else of it is in RCC.
+#
+# STM32C53x, C542, C5J1 and C5K1 have pwr_c5_c53x with 4 wake up pins. SRAM2 has 1 to 3 parts which
+# can be off in Stop mode, features add them (RM0522 table 57):
+#   sram2_16: the first 16 KB have their own bit, all but C5J1, C5K1, C5P1 and C5Q1
+#   sram2_64: the part over 64 KB has its own bit, only C59x and C5A3
+#
+# C5P1 and C5Q1 are in no public manual, they are by headers and SVD.
+#
+# By RM0522 Rev 1, not measured.
+
+description = "Power control"
+features = ["sram2_16", "sram2_64"]
+ref = "RM0522 8.10"
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "PWR_"
+name = { "PMCR.SRAM1PDS" = "SRAM1SO" }
+
+[[original]]
+svd = ["STM32C53*", "STM32C542", "STM32C59*", "STM32C5A3"]
+name = { "PMCR.SRAM2PDS?" = "SRAM2_*_SO" }
+
+[[original]]
+svd = ["STM32C55*", "STM32C562"]
+name = { "PMCR.SRAM2PDS1" = "SRAM2_LSO", "PMCR.SRAM2PDS2" = "SRAM2_HSO" }
+
+[[original]]
+svd = ["STM32C5[JKPQ]1"]
+name = { "PMCR.SRAM2PDS2" = "SRAM2SO" }
+
+[[original]]
+header = ["stm32c5[3-9a]*"]
+name = { "PMCR.SRAM1PDS" = "SRAM1SO", "PMCR.SRAM2PDS?" = "SRAM2_*_SO" }
+
+[[original]]
+header = ["stm32c5[jkpq]1xx"]
+name = { "PMCR.SRAM1PDS" = "SRAM1SO", "PMCR.SRAM2PDS2" = "SRAM2SO" }
+
+[variants]
+# only in imported chips
+c55x = ["sram2_16"]
+c59x = ["sram2_16", "sram2_64"]
+c5px = []
+
+[PMCR]
+description = "Control of low-power modes"
+address_offset = 0x00
+LPMS = { bits = { lsb = 0, width = 2 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP0 = 0, STOP1 = 1, STANDBY = 2 } }
+CSSF = { bits = { lsb = 7 }, description = "Clear flags STOPF and SBF, always read as 0" }
+FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode" }
+SRAM2PDS3 = { bits = { lsb = 23 }, feature = "sram2_64", description = "SRAM2 from 64 KB is off in Stop mode" }
+SRAM2PDS1 = { bits = { lsb = 24 }, feature = "sram2_16", description = "First 16 KB of SRAM2 are off in Stop mode" }
+SRAM2PDS2 = { bits = { lsb = 25 }, description = "Rest of SRAM2 is off in Stop mode, or the whole one when it has no other bit" }
+SRAM1PDS = { bits = { lsb = 26 }, description = "SRAM1 is off in Stop mode" }
+
+[PMSR]
+description = "Status of low-power modes"
+address_offset = 0x04
+access = "read-only"
+STOPF = { bits = { lsb = 5 }, description = "MCU was in Stop mode" }
+SBF = { bits = { lsb = 6 }, description = "MCU was in Standby mode" }
+
+[RTCCR]
+description = "Protection of the RTC domain"
+address_offset = 0x24
+DRTCP = { bits = { lsb = 0 }, description = "Enable writing to the RTC domain" }
+
+[VMCR]
+description = "Voltage detector, can be locked by SBS.CFGR2.PVDL"
+address_offset = 0x34
+PVDE = { bits = { lsb = 0 }, description = "Detector of supply voltage (PVD)" }
+
+# it depends on the supply voltage, the manual has 0x00X00000
+[VMSR]
+description = "Status of the voltage detector"
+address_offset = 0x3C
+reset_mask = 0xFF0FFFFF
+access = "read-only"
+PVDO = { bits = { lsb = 22 }, description = "VDD is lower than the threshold" }
+
+[WUSCR]
+description = "Clear flags of wake up pins, by writing 1"
+address_offset = 0x40
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 7, first = 1 } }
+
+[WUSR]
+description = "Flags of wake up pins"
+address_offset = 0x44
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 7, first = 1 } }
+
+[WUCR]
+description = "Configuration of wake up pins, WUPP and WUPPUPD are changed before WUPEN"
+address_offset = 0x48
+WUPEN = { bits = { lsb = 0, count = 7, first = 1 } }
+WUPP = { bits = { lsb = 8, count = 7, first = 1 }, description = "Edge", values = { RISING = 0, FALLING = 1 } }
+WUPPUPD = { bits = { lsb = 16, width = 2, count = 7, first = 1 }, values = { NONE = 0, UP = 1, DOWN = 2 } }
+
+[IORETR]
+description = "Pins keep their output in Standby mode, without DBGMCU.CR.DBG_STANDBY"
+address_offset = 0x50
+IORETEN = { bits = { lsb = 0 }, description = "All pins, except of PA13 to PA15, PB4 and the ones working in Standby mode" }
+JTAGIORETEN = { bits = { lsb = 16 }, description = "Pins PA13 to PA15 and PB4" }
+
+[PRIVCFGR]
+description = "What can be accessed only by privileged code"
+address_offset = 0x104
+PRIV = { bits = { lsb = 1 }, description = "All bits of PWR" }

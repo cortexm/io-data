@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C531, STM32C551, STM32C5A3 and STM32C5P1 and from CMSIS headers of
+# STM32C5 of STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see dbgmcu_u5.
+#
+# DBGMCU of all STM32C5: as dbgmcu_u5 with a bit for Sleep mode, LPDMA1 and LPDMA2, and with keys of
+# the return from RDP level 2 and of boundary scan. LPDMA1 of STM32C53x and C542, and LPDMA2 of all but
+# C59x and C5A3, have only channels 0 to 3.
+#
+# APB1HFZR is in the manual, but it has no bits.
+#
+# TIM20 is only in C5P1 and C5Q1, which are in no public manual, its bit is by headers and SVD.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["dbgmcu_u5"]
+ref = "RM0522 49"
+APB1HFZR = false
+AHB3FZR = false
+
+# channels 4 to 7 are only in MCUs which have them
+[[original]]
+svd = ["STM32C5*"]
+prefix = "DBGMCU_"
+missing = ["AHB1FZR.DBG_LPDMA?_[4-7]_STOP"]
+extra = ["APB1HFZR"]
+access = { SR = "write-only", DBG_AUTH_HOST = "read-write", DBG_BSKEY_PWD = "read-write" }
+reset_value = { IDCODE = 0x6000 }
+
+[[original]]
+header = ["stm32c5*"]
+missing = ["AHB1FZR.DBG_LPDMA?_[4-7]_STOP"]
+extra = ["APB1HFZR"]
+access = ["SR"]
+
+[[original]]
+ref = "RM0522 49"
+extra = ["APB1HFZR"]
+
+[variants]
+# only in imported chips
+c5 = []
+
+[IDCODE]
+reset_value = 0x0000645A
+DEV_ID = { description = "Device, 0x44F in C53x and C542, 0x44E in C55x and C562, 0x45A in C59x and C5A3, 0x45C in C5J1 and C5K1, 0x45E in C5P1 and C5Q1" }
+
+[CR]
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks are running in Sleep mode" }
+
+[APB1LFZR]
+DBG_TIM12_STOP = { bits = { lsb = 6 }, peripheral = "TIM12" }
+DBG_I3C1_STOP = { bits = { lsb = 23 }, peripheral = "I3C1", description = "Timeout of stalled SCL" }
+
+[APB2FZR]
+DBG_TIM20_STOP = { bits = { lsb = 15 }, peripheral = "TIM20" }
+
+[AHB1FZR]
+description = "Channels of LPDMA1 and LPDMA2 stopped when the core is halted"
+DBG_GPDMAx_STOP = false
+DBG_LPDMA1_x_STOP = { bits = { lsb = 0, count = 8 }, peripheral = "LPDMA1", description = "Channel x" }
+DBG_LPDMA2_x_STOP = { bits = { lsb = 16, count = 8 }, peripheral = "LPDMA2", description = "Channel x" }
+
+[SR]
+reset_value = 0x00010003
+reset_mask = 0xFFFF00FF
+
+[DBG_AUTH_HOST]
+description = "OEM key for the return from RDP level 2, 4 writes. A wrong key locks the MCU"
+
+[DBG_AUTH_DEVICE]
+description = "Identification of the device for the return from RDP level 2"
+
+[DBG_BSKEY_PWD]
+description = "Key of boundary scan"
+address_offset = 0x10C
+access = "write-only"
+reset_mask = 0
+DBG_BSKEY_PWD = { bits = { lsb = 0, width = 32 } }
+
+[DBG_VALR]
+description = "Result of the check of the OEM key"
+address_offset = 0x110
+access = "read-only"
+reset_mask = 0xFFFFFFFC
+VAL_RDY = { bits = { lsb = 0 }, description = "The check is finished" }
+VAL_OEMKEY = { bits = { lsb = 1 }, description = "The key is right" }

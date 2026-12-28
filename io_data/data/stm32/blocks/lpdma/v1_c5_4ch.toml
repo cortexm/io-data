@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C531 and from CMSIS headers of STM32C5 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see gpdma_v1 and lpdma_v1.
+#
+# LPDMA with 4 channels: lpdma_v1_c5 without channels 4 to 7. It is LPDMA1 of C53x and C542, and LPDMA2
+# of all STM32C5 except of C59x and C5A3, which have 8 channels, and of C5J1 and C5K1, which don't have
+# it.
+#
+# By RM0522 Rev 1 (tables 86 to 92), not measured.
+
+include = ["lpdma_v1"]
+ref = "RM0522 14.8"
+SECCFGR = false
+SMISR = false
+
+# LPDMA1 of C53x and C542 has bits of 8 channels there
+[[original]]
+svd = ["STM32C5*"]
+prefix = "LPDMA_"
+extra = ["PRIVCFGR.PRIV[4-7]", "RCFGLOCKR.LOCK[4-7]", "MISR.MIS[4-7]"]
+width = { "C?TR2.TRIGSEL" = 5 }
+
+[[original]]
+header = ["stm32c5*"]
+extra = ["PRIVCFGR.PRIV[4-7]", "RCFGLOCKR.LOCK[4-7]", "MISR.MIS[4-7]"]
+bits = { "C?TR2.TRIGSEL" = { width = 5 } }
+
+[variants]
+# only in imported chips
+c5 = []
+
+[RCFGLOCKR]
+description = "Lock of PRIVCFGR until reset"
+
+[MISR]
+description = "Interrupts of channels"
+
+[CxTR1]
+SSEC = false
+DSEC = false
+
+[CxTR2]
+REQSEL = { bits = { width = 7 } }
+TRIGSEL = { bits = { width = 6 } }
+PFREQ = { bits = { lsb = 12 }, description = "Block can be ended by the peripheral, only channel 0" }

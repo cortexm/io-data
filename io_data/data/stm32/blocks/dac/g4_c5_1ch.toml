@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474 and STM32C5A3 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see dac_h7 and dac_g4.
+#
+# DAC of STM32C5 with one channel: dac_g4_c5 without channel 2 and without registers for both
+# channels. It is DAC1 of C55x, C562, C59x and C5A3 (RM0522 table 155), and by headers DAC1 and DAC2 of
+# C5J1 and C5K1.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["dac_g4"]
+ref = "RM0522 22.7"
+DHR12R2 = false
+DHR12L2 = false
+DHR8R2 = false
+DHR12RD = false
+DHR12LD = false
+DHR8RD = false
+DOR2 = false
+SHSR2 = false
+STR1 = false
+STR2 = false
+STMODR = false
+
+# SVD of the MCUs with one type for all DAC has also channel 2
+[[original]]
+svd = ["STM32C5*"]
+prefix = "DAC_"
+reset_value = { SHHR = 0x00010001, SHRR = 0x00010001 }
+
+[[original]]
+header = ["stm32c5*"]
+extra = ["CR.TSEL1_4"]
+
+[variants]
+# only in imported chips
+c5 = []
+
+[CR]
+EN = { bits = { count = 1 } }
+TEN = { bits = { count = 1 } }
+TSEL = { bits = { count = 1 } }
+WAVE = { bits = { count = 1 }, values = { SAWTOOTH = false } }
+MAMP = { bits = { count = 1 } }
+DMAEN = { bits = { count = 1 } }
+DMAUDRIE = { bits = { count = 1 } }
+CEN = { bits = { count = 1 } }
+
+[SWTRGR]
+SWTRIG = { bits = { count = 1 }, description = "Trigger, cleared by hardware" }
+SWTRIGB = false
+
+[SR]
+DACxRDY = { bits = { count = 1 } }
+DORSTAT = { bits = { count = 1 } }
+DMAUDR = { bits = { count = 1 } }
+CAL_FLAG = { bits = { count = 1 } }
+BWST = { bits = { count = 1 } }
+
+[CCR]
+reset_mask = 0xFFFFFFE0
+OTRIM = { bits = { count = 1 } }
+
+[MCR]
+DMADOUBLE = { bits = { count = 1 } }
+SINFORMAT = { bits = { count = 1 } }
+MODE = { bits = { count = 1 } }
+HFSEL = { bits = { lsb = 13, width = 3 }, description = "Mode by frequency of the kernel clock", values = { DISABLED = { value = 0, description = "Up to 80 MHz" }, ABOVE_80MHZ = 1, ABOVE_160MHZ = false } }
+
+[SHHR]
+reset_value = 0x00000001
+THOLD = { bits = { count = 1 } }
+
+[SHRR]
+reset_value = 0x00000001
+TREFRESH = { bits = { count = 1 } }

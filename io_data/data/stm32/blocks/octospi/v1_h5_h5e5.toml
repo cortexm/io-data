@@ -25,6 +25,8 @@ name = { "CR.FSEL" = "MSEL" }
 [variants]
 # only in imported chips
 h5e5 = ["refresh", "maxtran"]
+# only in imported chips, XSPI1 of STM32C591, C593 and C5A3 (RM0522 19.7, table 125)
+c59x = ["refresh"]
 
 [CR]
 BERRIE = false

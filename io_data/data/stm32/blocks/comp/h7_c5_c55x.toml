@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32C531 and STM32C551 of STMicroelectronics (Apache-2.0 or
+# BSD-3-Clause), changed: see comp_h7.
+#
+# COMP1 of STM32C55x, C562, C59x and C5A3: comp_h7_c5 with only one comparator, so without window
+# mode.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["comp_h7_c5"]
+description = "Comparator"
+ref = "RM0522 23.8, tables 166, 167, 172 and 173"
+CFGR2 = false
+
+[variants]
+# only in imported chips
+c5 = []
+
+[SR]
+CxVAL = { bits = { count = 1 } }
+CxIF = { bits = { count = 1 } }
+
+[ICFR]
+CCxIF = { bits = { count = 1 } }
+
+[CFGR1]
+WINMODE = false
+WINOUT = false
+
+[CFGR1.BLANKING.values]
+TIM5_OC3 = 3
+TIM5_OC4 = 4
+TIM8_OC5 = 5

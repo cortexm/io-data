@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5A3 and STM32C531 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see sbs_h5.
+#
+# SBS of STM32C5: sbs_h5 without TrustZone, control of debug and fast mode plus of pins, with one
+# compensation cell. PMCR selects pins of ADC1 in C53x and C542 and configures Ethernet in C59x and
+# C5A3, the other MCUs have nothing there. Its bit 31 is reserved, but it is 1 after reset.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["sbs_h5"]
+# next_hdpl: NEXTHDPLCR, eth: configuration of Ethernet, adc_remap: other pins of ADC1
+features = ["next_hdpl", "eth", "adc_remap"]
+ref = "RM0522 12.5"
+
+DBGCR = false
+DBGLOCKR = false
+RSSCMDR = false
+EPOCHSELCR = false
+SECCFGR = false
+CNSLCKR = false
+CSLCKR = false
+
+# PMCR is only in MCUs which have something in it
+[[original]]
+svd = ["STM32C5*"]
+prefix = "SBS_"
+missing = ["PMCR"]
+reset_value = { HDPLSR = 0x51, PMCR = 0, CCCSR = 0, CCSWCR = 0x7878, CCVALR = 0x88 }
+name = { NEXTHDPLCR = "SBS_NEXTTILCR", "NEXTHDPLCR.NEXTHDPL" = "NEXTTIL", "PMCR.ETH*" = "ETH1*" }
+
+[[original]]
+header = ["stm32c5*"]
+missing = ["PMCR"]
+name = { "PMCR.ETH*" = "ETH1*" }
+
+[variants]
+# only in imported chips
+c55x = []
+c53x = ["adc_remap"]
+c591 = ["next_hdpl"]
+c59x = ["next_hdpl", "eth"]
+
+[NEXTHDPLCR]
+description = "Level used for access to protected areas of FLASH"
+feature = "next_hdpl"
+
+# all bits of ETH and of ADC1_INx_REMAP are only in MCUs with the feature
+[PMCR]
+description = "Configuration of pins and of Ethernet"
+reset_value = 0x80000000
+PB6_FMP = false
+PB7_FMP = false
+PB8_FMP = false
+PB9_FMP = false
+ADC1_IN2_REMAP = { bits = { lsb = 0 }, feature = "adc_remap", description = "Pin of ADC1_IN2", values = { PA2 = 0, PC4 = 1 } }
+ADC1_IN5_REMAP = { bits = { lsb = 1 }, feature = "adc_remap", description = "Pin of ADC1_IN5", values = { PA5 = 0, PC5 = 1 } }
+ADC1_IN6_REMAP = { bits = { lsb = 2 }, feature = "adc_remap", description = "Pin of ADC1_IN6", values = { PA6 = 0, PB0 = 1 } }
+ADC1_IN7_REMAP = { bits = { lsb = 3 }, feature = "adc_remap", description = "Pin of ADC1_IN7", values = { PA7 = 0, PB1 = 1 } }
+ETH_SEL_PHY = { bits = { lsb = 24, width = 4 } }
+ETHINTPOL = { bits = { lsb = 28 }, feature = "eth", description = "Interrupt from PHY", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+ETHPDACK = { bits = { lsb = 29 }, access = "read-only", feature = "eth", description = "Ethernet is powered down, its clock can be stopped" }
+ETHTXLPI = { bits = { lsb = 30 }, access = "read-only", feature = "eth", description = "MAC is in low-power idle of the transmitter" }
+
+[MESR]
+reset_mask = 0xFFFEFFFE
+MCLR = { description = "SRAM2 and RAM of ICACHE were erased after power on, tamper or regression" }
+IPMEE = { description = "RAM of ICACHE was erased after tamper or regression" }
+
+[CCCSR]
+description = "Compensation cell of pins"
+reset_value = 0x00000002
+EN1 = { description = "Enable the cell" }
+CS1 = { description = "Code for pins" }
+EN2 = false
+CS2 = false
+RDY1 = { description = "Code of the cell is ready" }
+RDY2 = false
+
+[CCVALR]
+description = "Codes measured by the compensation cell"
+reset_value = 0x00000000
+reset_mask = 0xFFFFFF00
+ANSRC1 = { description = "NMOS" }
+APSRC1 = { description = "PMOS" }
+ANSRC2 = false
+APSRC2 = false
+
+[CCSWCR]
+description = "Codes for pins from software, used with CCCSR.CS1"
+reset_value = 0x00000078
+SW_ANSRC1 = { description = "NMOS" }
+SW_APSRC1 = { description = "PMOS" }
+SW_ANSRC2 = false
+SW_APSRC2 = false
+
+[CLCKR]
+description = "Locks of the core, until reset, only for privileged access"
+address_offset = 0x144
+write_action = "oneToSet"
+LOCKVTOR = { bits = { lsb = 0 }, description = "VTOR" }
+LOCKMPU = { bits = { lsb = 1 }, description = "MPU" }
+
+[ECCNMIR]
+description = "NMI of flash, only for privileged access"

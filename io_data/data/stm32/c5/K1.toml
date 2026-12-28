@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32C5K1 (Apache-2.0), CMSIS header stm32c5k1xx and
+# descriptors of stm32c5xx-dfp (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# This MCU is in no public manual or datasheet. Peripherals, addresses, interrupts
+# and memories are by the header and SVD, DMA requests by the LL driver, triggers,
+# wait states and pins by descriptors in the pack of ST. What these do not say is
+# only a guess, as in the other STM32C5 by RM0522: meanings of fields and values
+# after reset.
+#
+# Only what differs from STM32C5J1 is here, both have the same DEV_ID.
+
+include = ["STM32C5J1"]
+devices = ["STM32C5K1xC"]
+imported = true
+incomplete = false
+svd = "STM32C5K1"
+
+[memory.FLASH]
+size = "256K"
+
+# by the manual, not compared with a described chip
+[LPDMA1.requests]
+AES_OUT = 61
+AES_IN = 62
+
+# by the manual, not compared with a described chip
+[AES]
+block = "aes_f4_wba"
+base = 0x420C0000
+irq = { AES = 68 }

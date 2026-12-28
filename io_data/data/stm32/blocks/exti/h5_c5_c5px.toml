@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5J1 and STM32C5P1 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see exti_h5.
+#
+# EXTI of STM32C5J1, C5K1, C5P1 and C5Q1: exti_h5_c5 with other lines. They are in no public manual,
+# lines are by headers and by the HAL driver.
+#
+# Lines: 0 to 30 and 33 to 36 as in exti_h5_c5 (24 and 27 are reserved in C5J1 and C5K1), 37 output
+# 14 of PLAY1 (`play`, only C5P1 and C5Q1), 38 COMP3, 40 COMP4. Lines 31, 32 and 39 don't exist.
+#
+# Reset values of IMR are by the ones of the other STM32C5, direct lines are enabled. SVD has also
+# bits of lines which don't exist, and it doesn't have line 30.
+#
+# Not measured.
+
+include = ["exti_h5_c5"]
+features = ["comp2", "play"]
+ref = "RM0522 16.6"
+
+[[original]]
+svd = ["STM32C5[JK]1"]
+prefix = "EXTI_"
+reset_value = { IMR1 = 0xBFFE0000, IMR2 = 0x000000AB }
+missing = ["PRIVCFGR1.PRIV2[47]", "PRIVCFGR2.PRIV37", "?MR2.?M37"]
+
+[[original]]
+header = ["stm32c5[jk]1xx"]
+missing = ["PRIVCFGR1.PRIV2[47]", "PRIVCFGR2.PRIV37", "?MR2.?M37"]
+
+[[original]]
+svd = ["STM32C5[PQ]1"]
+prefix = "EXTI_"
+reset_value = { IMR1 = 0xBFFE0000, IMR2 = 0x0000008B }
+
+[variants]
+# only in imported chips
+c5jx = ["comp2"]
+c5px = ["comp2", "play"]
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 31 } }
+
+[RTSR2]
+RT39 = false
+RT37 = { bits = { lsb = 5 }, feature = "play" }
+RT38 = { bits = { lsb = 6 } }
+RT40 = { bits = { lsb = 8 } }
+
+[FTSR2]
+FT39 = false
+FT37 = { bits = { lsb = 5 }, feature = "play" }
+FT38 = { bits = { lsb = 6 } }
+FT40 = { bits = { lsb = 8 } }
+
+[SWIER2]
+SWI39 = false
+SWI37 = { bits = { lsb = 5 }, feature = "play" }
+SWI38 = { bits = { lsb = 6 } }
+SWI40 = { bits = { lsb = 8 } }
+
+[RPR2]
+RPIF39 = false
+RPIF37 = { bits = { lsb = 5 }, feature = "play" }
+RPIF38 = { bits = { lsb = 6 } }
+RPIF40 = { bits = { lsb = 8 } }
+
+[FPR2]
+FPIF39 = false
+FPIF37 = { bits = { lsb = 5 }, feature = "play" }
+FPIF38 = { bits = { lsb = 6 } }
+FPIF40 = { bits = { lsb = 8 } }
+
+[PRIVCFGR2]
+PRIV = { bits = { lsb = 1, count = 8, first = 33, skip = [39] } }
+
+[IMR1]
+reset_value = 0x7FFE0000
+unverified = true
+IM = { bits = { count = 31 } }
+
+[EMR1]
+EM = { bits = { count = 31 } }
+
+[IMR2]
+reset_value = 0x0000000A
+unverified = true
+IM = { bits = { lsb = 1, count = 8, first = 33, skip = [39] } }
+
+[EMR2]
+EM = { bits = { lsb = 1, count = 8, first = 33, skip = [39] } }

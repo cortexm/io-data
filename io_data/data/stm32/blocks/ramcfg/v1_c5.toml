@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5A3 and STM32C531 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see ramcfg_v1.
+#
+# RAMCFG of STM32C5: ramcfg_v1 with only two memories (SRAM1 and SRAM2), without wait states and
+# with other addresses of M2WPR3 and M2WPR4. Only SRAM2 has ECC and write protection.
+#
+# Number of pages in M2WPR is by the size of SRAM2: 32 in C53x and C542, 64 in C55x and C562, 128 in
+# C59x and C5A3. C5J1 and C5K1 have 20 of them and C5P1 and C5Q1 48 by headers.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["ramcfg_v1"]
+# wpr2: SRAM2 has more than 32 KB, wpr34: it has 128 KB
+features = ["wpr2", "wpr34"]
+ref = "RM0522 5.6"
+
+# SRAM2 of C5J1 and C5K1 has 20 pages, of C5P1 and C5Q1 48 pages
+[[original]]
+svd = ["STM32C5*"]
+prefix = "RAMCFG_"
+missing = ["M2WPR1.P[23]?WP", "M2WPR2.P4[89]WP", "M2WPR2.P[56]?WP"]
+
+[[original]]
+header = ["stm32c5[jkpq]1xx"]
+missing = ["M2WPR1.P[23]?WP", "M2WPR2.P4[89]WP", "M2WPR2.P[56]?WP"]
+
+# page 56 is missing there and the next ones are shifted
+[[original]]
+header = ["stm32c5*"]
+missing = ["M2WPR2.P56WP"]
+extra = ["WPR2"]
+
+[original.name]
+"M2WPR2.P57WP" = "P56WP"
+"M2WPR2.P58WP" = "P57WP"
+"M2WPR2.P59WP" = "P58WP"
+"M2WPR2.P60WP" = "P59WP"
+"M2WPR2.P61WP" = "P60WP"
+"M2WPR2.P62WP" = "P61WP"
+
+[variants]
+# only in imported chips
+c53x = []
+c55x = ["wpr2"]
+c59x = ["wpr2", "wpr34"]
+
+[MxCR]
+count = 2
+ECCE = { description = "ECC, only in SRAM2. Turned off only after ECCKEYR" }
+ALE = { description = "Address of error is stored in SEAR and DEAR, only in SRAM2" }
+WSC = false
+
+[MxISR]
+count = 2
+SEDC = { description = "One error was corrected by ECC, only in SRAM2" }
+DED = { description = "Two errors were found by ECC, only in SRAM2" }
+
+[MxERKEYR]
+count = 2
+
+[MxIER]
+count = 1
+skip = []
+
+[MxSEAR]
+count = 1
+skip = []
+
+[MxDEAR]
+count = 1
+skip = []
+
+[MxICR]
+count = 1
+skip = []
+
+[MxECCKEYR]
+count = 1
+skip = []
+
+[M2WPR2]
+feature = "wpr2"
+
+[M2WPR3]
+description = "Write protection of SRAM2, pages 64 to 95"
+address_offset = 0x70
+write_action = "oneToSet"
+feature = "wpr34"
+PxWP = { bits = { lsb = 0, count = 32, first = 64 } }
+
+[M2WPR4]
+description = "Write protection of SRAM2, pages 96 to 127"
+address_offset = 0x74
+write_action = "oneToSet"
+feature = "wpr34"
+PxWP = { bits = { lsb = 0, count = 32, first = 96 } }

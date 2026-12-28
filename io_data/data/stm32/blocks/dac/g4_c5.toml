@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474, STM32C531 and STM32C5P1 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see dac_h7 and dac_g4.
+#
+# DAC1 of STM32C53x, C542, C5P1 and C5Q1 with two channels: dac_g4 without the generator of sawtooth
+# and with another position of HFSEL. DAC with one channel is dac_g4_c5_1ch.
+#
+# OR is only in C5P1 and C5Q1 (`or`), by their headers and SVD, they are in no public manual.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["dac_g4"]
+features = ["or"]
+ref = "RM0522 22.7"
+STR1 = false
+STR2 = false
+STMODR = false
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "DAC_"
+
+[[original]]
+header = ["stm32c5*"]
+extra = ["CR.TSEL1_4"]
+
+[variants]
+# only in imported chips
+c53x = []
+c5px = ["or"]
+
+[CR.WAVE.values]
+SAWTOOTH = false
+
+[SWTRGR]
+SWTRIG = { description = "Trigger, cleared by hardware" }
+SWTRIGB = false
+
+[MCR]
+HFSEL = { bits = { lsb = 13, width = 3 }, description = "Mode by frequency of the kernel clock, for both channels", values = { DISABLED = { value = 0, description = "Up to 80 MHz" }, ABOVE_80MHZ = 1, ABOVE_160MHZ = false } }
+
+[OR]
+description = "Options"
+address_offset = 0x3EC
+feature = "or"
+OP = { bits = { lsb = 0, width = 2 }, unverified = true, description = "Control of glitches at the output", values = { REVERSE = { value = 0, description = "Forced to the reverse direction" }, DISABLED = 1, FORWARD = { value = 3, description = "Forced to the forward direction" } } }

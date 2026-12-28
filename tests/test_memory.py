@@ -548,7 +548,7 @@ class TestData(unittest.TestCase):
                     {name for name in chip.peripherals
                      if name in (
                          'DMA1', 'DMA2', 'BDMA', 'BDMA1', 'BDMA2', 'MDMA', 'GPDMA1',
-                         'GPDMA2', 'LPDMA1', 'HPDMA1')})
+                         'GPDMA2', 'LPDMA1', 'LPDMA2', 'HPDMA1')})
 
     def test_known_routes(self):
         """Some of the requests, checked by hand in the manuals"""
@@ -566,6 +566,10 @@ class TestData(unittest.TestCase):
                 # RM0481 table 142
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
+                    for channel in range(8)]),
+                # RM0522 table 90
+                ('STM32C5A3', 'USART1_TX', [
+                    (dma, channel, 13) for dma in ('LPDMA1', 'LPDMA2')
                     for channel in range(8)]),
                 # RM0477 table 90, the LL driver has the ones of SAES exchanged
                 ('STM32H7S7', 'USART1_TX', [

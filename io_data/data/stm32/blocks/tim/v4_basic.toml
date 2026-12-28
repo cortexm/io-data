@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32C5A3 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM6 and TIM7: tim_v4 without channels, it is tim_v3_basic_u3 with SR.UIOVRF.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["tim_v4"]
+description = "Timer, basic"
+ref = "RM0522 33.4"
+
+[variants]
+# only in imported chips
+c5 = ["trgo", "dma"]

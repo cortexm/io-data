@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WBA25 and STM32C5P1 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0), changed: see octospi_v1.
+#
+# XSPI1 of STM32C5P1 and STM32C5Q1: octospi_v1_wba with a flag of the bus error. Other STM32C5
+# have the full version, octospi_v1_h5_h5e5.
+#
+# Not measured. No manual of these MCUs is available, so it is only by SVD and headers.
+
+include = ["octospi_v1_wba"]
+ref = []
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "XSPI_"
+name = { "CR.FSEL" = "MSEL" }
+
+[[original]]
+header = ["stm32c5*"]
+name = { "CR.FSEL" = "MSEL" }
+
+[variants]
+# only in imported chips
+c5px = []
+
+[CR]
+BERRIE = { bits = { lsb = 21 }, unverified = true, description = "Interrupt by BERRF" }
+
+[SR]
+BERRF = { bits = { lsb = 6 }, unverified = true, description = "Bus error" }
+
+[FCR]
+CBERRF = { bits = { lsb = 6 }, unverified = true }

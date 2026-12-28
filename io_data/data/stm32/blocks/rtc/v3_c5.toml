@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C5A3 and from CMSIS headers of STM32C5 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see rtc_v3 and rtc_v3_binary.
+#
+# RTC of STM32C5: the one of H503 (rtc_v3_h5_h503) without the timestamp by an internal event, because
+# there is no VBAT. It has PRIVCFGR, but no registers for secure access.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["rtc_v3_binary"]
+ref = "RM0522 39.6"
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "RTC_"
+
+[variants]
+# only in imported chips
+c5 = []
+
+[CR]
+ITSE = false
+ALRAFCLR = { bits = { lsb = 27 }, description = "SR.ALRAF is cleared by hardware, the alarm is only a trigger" }
+ALRBFCLR = { bits = { lsb = 28 }, description = "SR.ALRBF is cleared by hardware, the alarm is only a trigger" }
+
+# written only by privileged access
+[PRIVCFGR]
+description = "What can be changed only by privileged access"
+address_offset = 0x1C
+ALRAPRIV = { bits = { lsb = 0 }, description = "Alarm A and SSRUF" }
+ALRBPRIV = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTPRIV = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSPRIV = { bits = { lsb = 3 }, description = "Timestamp" }
+CALPRIV = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITPRIV = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+PRIV = { bits = { lsb = 15 }, description = "All registers" }
+
+[SR]
+ITSF = false
+
+[MISR]
+ITSMF = false
+
+[SCR]
+CITSF = false

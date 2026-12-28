@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C5A3 and from CMSIS headers of STM32C5 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see gpdma_v1 and lpdma_v1.
+#
+# LPDMA with 8 channels: lpdma_v1 without TrustZone and with more requests and triggers. LPDMA1 of
+# STM32C5 has it, except of C53x and C542, and LPDMA2 of C59x and C5A3. The others have 4 channels
+# (lpdma_v1_c5_4ch). They are the only DMA of these MCUs, so they access all memories.
+#
+# By RM0522 Rev 1 (tables 86 to 92), not measured.
+
+include = ["lpdma_v1"]
+ref = "RM0522 14.8"
+SECCFGR = false
+SMISR = false
+
+# LPDMA2 with 4 channels has 8 of them there
+[[original]]
+svd = ["STM32C5*"]
+prefix = "LPDMA_"
+missing = [
+    "C[4-7]*", "PRIVCFGR.PRIV[4-7]", "RCFGLOCKR.LOCK[4-7]", "MISR.MIS[4-7]",
+]
+width = { "C?TR2.TRIGSEL" = 5 }
+
+[[original]]
+header = ["stm32c5*"]
+bits = { "C?TR2.TRIGSEL" = { width = 5 } }
+
+[variants]
+# only in imported chips
+c5 = []
+
+[PRIVCFGR]
+PRIV = { bits = { count = 8 } }
+
+[RCFGLOCKR]
+description = "Lock of PRIVCFGR until reset"
+LOCK = { bits = { count = 8 } }
+
+[MISR]
+description = "Interrupts of channels"
+MIS = { bits = { count = 8 } }
+
+[CxLBAR]
+count = 8
+
+[CxFCR]
+count = 8
+
+[CxSR]
+count = 8
+
+[CxCR]
+count = 8
+
+[CxTR1]
+count = 8
+SSEC = false
+DSEC = false
+
+[CxTR2]
+count = 8
+REQSEL = { bits = { width = 7 } }
+TRIGSEL = { bits = { width = 6 } }
+PFREQ = { bits = { lsb = 12 }, description = "Block can be ended by the peripheral, only channels 0 and 7" }
+
+[CxBR1]
+count = 8
+
+[CxSAR]
+count = 8
+
+[CxDAR]
+count = 8
+
+[CxLLR]
+count = 8

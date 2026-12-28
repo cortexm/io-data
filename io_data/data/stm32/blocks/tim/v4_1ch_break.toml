@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32C5A3 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM16 and TIM17: tim_v4 with one channel, complementary output and break. Unlike older ones
+# they can count down. Features are in tim_v4.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["tim_v4"]
+description = "Timer, one channel with complementary output"
+ref = "RM0522 35.9"
+
+[variants]
+# only in imported chips
+# C551, C552, C562, C591, C593, C5A3
+c55x = ["ch1", "updown", "dma", "break", "sbif", "tim16"]
+# C5J1, C5K1
+c5jx = ["ch1", "updown", "dma", "break", "sbif", "comp2", "comp34", "tim16"]
+# C5P1, C5Q1
+c5px = ["ch1", "updown", "dma", "break", "sbif", "comp2", "comp34", "tim16", "tim20", "play"]
+
+[CCMR1_OUTPUT]
+OC1CE = { description = "Clear output by OCREF_CLR" }
+
+[AF1]
+reset_value = 0x00000001

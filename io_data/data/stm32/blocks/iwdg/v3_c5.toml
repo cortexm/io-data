@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32C5 of STMicroelectronics (Apache-2.0 or BSD-3-Clause),
+# changed: see iwdg_v2.
+#
+# IWDG of STM32C5: iwdg_v3_u0 with SR.EWIF at bit 15 and with its clear bit in a new register ICR.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["iwdg_v3_u0"]
+ref = "RM0522 37.7"
+
+# the ones of C5J1, C5K1, C5P1 and C5Q1 have flag of the early interrupt at bit 14
+[[original]]
+svd = ["STM32C5*"]
+prefix = "IWDG_"
+missing = ["ICR", "SR.EWIF", "EWCR.EWIC"]
+extra = ["SR.EWIF", "EWCR.EWIC"]
+access = { KR = "read-write", SR = "read-write", ICR = "read-write" }
+
+[variants]
+# only in imported chips
+c5 = []
+
+[SR.EWIF]
+bits = { lsb = 15 }
+description = "Early interrupt, cleared by ICR.EWIC"
+
+[EWCR]
+EWIC = false
+
+[ICR]
+description = "Clear flag"
+address_offset = 0x18
+access = "write-only"
+EWIC = { bits = { lsb = 15 }, description = "Clear SR.EWIF by writing 1" }

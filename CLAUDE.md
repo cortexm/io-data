@@ -11,12 +11,13 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 262 chips of C0, F0, F1, F2,
+limits of clocks, by manuals and datasheets (not measured). Other 275 chips of C0, C5, F0, F1, F2,
 F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB,
 WBA and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 272 chips have pins and
-their alternate functions, by `STM32_open_pin_data`, 43 of 85 tables are compared with datasheets.
+the core (C0, C5, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 285 chips have pins and
+their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 46 of 90 tables are compared with
+datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
 ## Why
@@ -127,6 +128,11 @@ Already here:
   with `--dry-run` only prints it. `--check` hides each described chip, imports it
   and compares the result with our data, to be run after each change of its rules.
   See [Automatic import](#automatic-import-of-other-mcus)
+- `tools/pack.py`: pins, devices, DEV_ID and the limit of the core of series which
+  `STM32_open_pin_data` doesn't have (C5, G5, H7P), from their packs
+  (`Descriptors/pinout/*_pinout.json` and `.pdsc`). It gives them in the form of its XML
+  files, so the importer and `tools/pins.py` need only one reader. Packs don't have versions
+  of peripherals, so blocks must be given by a module in `tools/series/`
 - `tools/pins.py`: writes tables of pins of all described chips from
   `STM32_open_pin_data`: `python3 -m tools.pins`. `--chip STM32F407` prints `[pins]`
   for a chip described by hand. Comparison with tables of alternate functions in a
@@ -1193,6 +1199,30 @@ and U3. Errata wasn't used. What is doubtful:
 - Revision X of U575 and U585 differs (`CALFACT` of ADC, `TAMP.ATCKSEL`, no LSECSS in EXTI).
 - Ports without any pin in CubeMX aren't in chips (GPIOJ of U595, GPIOF of U5F7, ...), headers have them.
 
+C5 (13 MCUs) is complete, by RM0522 and its datasheets. There are five silicons: C531, C532 and C542 (DEV_ID
+0x44F), C551, C552 and C562 (0x44E), C591, C593 and C5A3 (0x45A), C5J1 and C5K1 (0x45C), C5P1 and C5Q1 (0x45E).
+None has TrustZone. Its pins and DEV_ID are from the pack (`tools/pack.py`). New blocks have suffix `_c5`,
+`tim_v4` is a new generation. Errata wasn't used, and differences from SVD weren't read line by line. What is
+doubtful:
+
+- C5J1, C5K1, C5P1 and C5Q1 are in no public manual or datasheet. They are by headers, SVD, the pack and LL drivers,
+  the rest (limits of clocks, wait states, features of blocks) is only a guess by RM0522. It is said in their tables.
+- Ethernet of C591 is in its header and SVD, but without interrupts, and RM0522 table 1 doesn't have it (ours neither).
+- COMP is one peripheral in C53x to C5A3, but COMP1 to COMP4 in C5J1 to C5Q1, where registers aren't shared.
+- TIM5 of C53x and C542 is only in RM0522 table 306, our data don't have it.
+- System memory has 48 KB in tables 24 to 26 (ours), 64 KB in the memory map and in headers.
+- `COMP` blanking 6 and 7 of C53x and C542 is LPTIM1 in table 173 (ours), TIM15 and LPTIM1 in the LL driver.
+- `EXTI.IMR2` of C59x and C5A3 is 0x6B after reset in the register map (ours), 0x7B in the text. To be measured.
+- `RCC.APB1LLPENR` and `APB2LPENR` of C53x and C542 after reset are by the text, SVD has other values.
+- `RCC.CK48SEL` of C5J1 to C5Q1 is `unverified`, `LSCOSEL2` of C5P1 and C5Q1 is only in the LL driver.
+- Widths of page numbers and protected areas of FLASH differ in headers, ours are by the manual.
+- XSPI1 has `ADOFF` and `BERR` in 19.7, table 125 says that they aren't there (ours).
+- `AES.SR.CCF`, `SAES.SR.CCF` and `SAES.CR.KEYPROT` are in our shared blocks, RM0522 has them reserved.
+- `UART7_TX` is the request 77 and `UART7_RX` 78, the other way round than others. The LL driver agrees.
+- Timers run from HCLK and not from their bus, our format can't say it.
+- `SCB.CPUID` is `unverified`: r0p4 is only in headers and in the pack.
+- FLASH is described with two banks and without the data area switched on, as after delivery.
+
 H7R and H7S (H7R3, H7R7, H7S3, H7S7) are complete except of I3C1, by RM0477, DS14359 and DS14360. All are the
 same silicon (DEV_ID 0x485). They have own rules in `tools/series/h7rs.py`. New blocks have suffix `_h7rs`,
 `hpdma_v1`, `xspi_v1`, `mce_v1` and `dcmipp_v1` (only pipe 0) are new peripherals. Errata wasn't used, and
@@ -1341,8 +1371,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 157 chips were compared with tables of alternate functions in 87 datasheets, the header
-of each table says with which ones. The other 42 of 85 tables weren't (C0, F042, F1, F303x8,
+Pins of 166 chips were compared with tables of alternate functions in 93 datasheets, the header
+of each table says with which ones. The other 44 of 90 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:
@@ -1499,7 +1529,7 @@ source of data, are in `../_sources/`, new ones belong there too:
 | `svd-stm32` | archive of original ST SVD files (221 files in `svd/<SERIES>/`), `tools/update.py` downloads them from the ST pack server |
 | `svd-cortexm` | archive of ARM CMSIS_6 headers `core_cm*.h` (`cmsis/`). ARM has no usable SVD of cores |
 | `_sources/cmsis-device-*` | CMSIS device headers of ST from GitHub (Apache-2.0) of all series except of C5, G5 and H7P, for comparison and import |
-| `_sources/stm32{c5,g5,h7p}xx-dfp` | packs of the newest series from GitHub: headers, SVD, and pins in `Descriptors/pinout`, `STM32_open_pin_data` doesn't have them. Their license is to be checked before anything is used |
+| `_sources/stm32{c5,g5,h7p}xx-dfp` | packs of the newest series from GitHub: headers, SVD, and pins in `Descriptors/pinout`, `STM32_open_pin_data` doesn't have them. They are under BSD-3-Clause (`LICENSE.md`) |
 | `_sources/STM32_open_pin_data` | XML files of STM32CubeMX from GitHub (BSD-3-Clause): version of each peripheral, pins, DEV_ID, sizes of memories |
 | `_sources/stm32*-hal-driver`, `stm32{c5,g5,h7p}xx-drivers` | HAL and LL drivers of ST from GitHub (BSD-3-Clause) of all series: numbers of DMA requests and triggers, only for comparison |
 | `pyswd` | SWD debugger in Python, consumer. Branch `v2-port` reads SVD packages through entry point group `cortexm.svd`, no such package exists any more, to be switched to this package |

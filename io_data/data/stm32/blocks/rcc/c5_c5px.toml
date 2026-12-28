@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5J1, STM32C5K1, STM32C5P1 and STM32C5Q1 and from their CMSIS headers of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see rcc_c5.
+#
+# RCC of STM32C5J1, C5K1, C5P1 and C5Q1: rcc_c5 with HSI 192 MHz and PSI up to 200 MHz, both divided
+# by 4 and not by 3, with another divider of ADC, and with bits of PLAY1, TIM20, DAC2 and more
+# comparators and amplifiers. C5P1 and C5Q1 don't have STOPWUCK and have LSCOSEL2 (`lscosel2`).
+#
+# Reset values of LPENR registers are the ones of C5P1 and C5Q1. C5J1 and C5K1 have other ones, they
+# are in tables of these chips: AHB1LPENR 0xC4025101, AHB2LPENR 0x01071C8F, AHB4LPENR 0,
+# APB1LLPENR 0x01FA6E7B, APB2LPENR 0x00077800. They have also CFGR2.AHB4DIS, but nothing is on AHB4.
+#
+# These MCUs are in no public manual (their RM0553 isn't available), everything what differs from
+# rcc_c5 is by headers and SVD. Not measured.
+
+include = ["rcc_c5"]
+features = ["stopwuck", "lscosel2"]
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "RCC_"
+missing = ["AHB4RSTR", "AHB4ENR", "AHB4LPENR", "CCIPR3"]
+extra = ["CFGR2.AHB4DIS", "AHB2*.AES*"]
+reset_value = { RSR = 0 }
+access = { "RSR.RMVF" = "write-only" }
+
+[[original]]
+header = ["stm32c5*"]
+missing = ["AHB4RSTR", "AHB4ENR", "AHB4LPENR", "CCIPR3"]
+extra = ["CFGR2.AHB4DIS"]
+
+[variants]
+# only in imported chips
+c5jx = ["stopwuck"]
+c5px = ["lscosel2"]
+
+[CR1]
+HSIDIV3ON = false
+HSIDIV3RDY = false
+PSIDIV3ON = false
+PSIDIV3RDY = false
+HSIDIV4ON = { bits = { lsb = 1 }, description = "HSI / 4" }
+HSIDIV4RDY = { bits = { lsb = 5 }, access = "read-only" }
+PSIDIV4ON = { bits = { lsb = 9 }, description = "PSI / 4" }
+PSIDIV4RDY = { bits = { lsb = 13 }, access = "read-only" }
+
+[CR2]
+PSIREFSRC = { values = { HSI_DIV18 = false, HSI_DIV24 = 2 } }
+PSIFREQ = { description = "Frequency of PSI", values = { MHZ100 = false, MHZ200 = 0, MHZ192 = 3 } }
+
+[CFGR1]
+SW = { values = { HSIDIV3 = false, HSIDIV4 = 0 } }
+SWS = { values = { HSIDIV3 = false, HSIDIV4 = 0 } }
+STOPWUCK = { feature = "stopwuck", values = { HSIDIV3 = false, HSIDIV4 = 0 } }
+MCO2SEL = { values = { PSIDIV3 = false, HSIDIV3 = false, PSIDIV4 = 6, HSIDIV4 = 7 } }
+
+[CIER]
+HSIDIV3RDYIE = false
+PSIDIV3RDYIE = false
+HSIDIV4RDYIE = { bits = { lsb = 3 } }
+PSIDIV4RDYIE = { bits = { lsb = 6 } }
+
+[CIFR]
+HSIDIV3RDYF = false
+PSIDIV3RDYF = false
+HSIDIV4RDYF = { bits = { lsb = 3 } }
+PSIDIV4RDYF = { bits = { lsb = 6 } }
+
+[CICR]
+HSIDIV3RDYC = false
+PSIDIV3RDYC = false
+HSIDIV4RDYC = { bits = { lsb = 3 } }
+PSIDIV4RDYC = { bits = { lsb = 6 } }
+
+[AHB2RSTR]
+DAC2RST = { bits = { lsb = 12 }, peripheral = "DAC2" }
+
+[APB1LRSTR]
+OPAMP3RST = { bits = { lsb = 9 }, peripheral = "OPAMP3" }
+OPAMP2RST = { bits = { lsb = 10 }, peripheral = "OPAMP2" }
+
+[APB1HRSTR]
+COMPRST = false
+COMP34RST = { bits = { lsb = 2 }, peripheral = ["COMP3", "COMP4"] }
+COMP12RST = { bits = { lsb = 3 }, peripheral = ["COMP1", "COMP2"] }
+
+[APB2RSTR]
+PLAY1RST = { bits = { lsb = 9 }, peripheral = "PLAY1", description = "Whole peripheral" }
+PLAY1APPRST = { bits = { lsb = 10 }, peripheral = "PLAY1", description = "Without the configuration and the matrix" }
+TIM20RST = { bits = { lsb = 15 }, peripheral = "TIM20" }
+
+[AHB2ENR]
+DAC2EN = { bits = { lsb = 12 }, peripheral = "DAC2" }
+
+[APB1LENR]
+OPAMP3EN = { bits = { lsb = 9 }, peripheral = "OPAMP3" }
+OPAMP2EN = { bits = { lsb = 10 }, peripheral = "OPAMP2" }
+
+[APB1HENR]
+COMPEN = false
+COMP34EN = { bits = { lsb = 2 }, peripheral = ["COMP3", "COMP4"] }
+COMP12EN = { bits = { lsb = 3 }, peripheral = ["COMP1", "COMP2"] }
+
+[APB2ENR]
+PLAY1APBEN = { bits = { lsb = 9 }, peripheral = "PLAY1", description = "Registers" }
+PLAY1EN = { bits = { lsb = 10 }, peripheral = "PLAY1", description = "Kernel clock" }
+TIM20EN = { bits = { lsb = 15 }, peripheral = "TIM20" }
+
+[AHB1LPENR]
+reset_value = 0xC4025103
+
+[AHB2LPENR]
+reset_value = 0x01071CFF
+DAC2LPEN = { bits = { lsb = 12 }, peripheral = "DAC2" }
+
+[APB1LLPENR]
+reset_value = 0x01FEEE7B
+OPAMP3LPEN = { bits = { lsb = 9 }, peripheral = "OPAMP3" }
+OPAMP2LPEN = { bits = { lsb = 10 }, peripheral = "OPAMP2" }
+
+[APB1HLPENR]
+reset_value = 0x0000020C
+COMPLPEN = false
+COMP34LPEN = { bits = { lsb = 2 }, peripheral = ["COMP3", "COMP4"] }
+COMP12LPEN = { bits = { lsb = 3 }, peripheral = ["COMP1", "COMP2"] }
+
+[APB2LPENR]
+reset_value = 0x0007FC00
+PLAY1LPEN = { bits = { lsb = 10 }, peripheral = "PLAY1" }
+TIM20LPEN = { bits = { lsb = 15 }, peripheral = "TIM20" }
+
+[APB3LPENR]
+reset_value = 0x00200042
+
+# SVD has HSI and PSI divided by 3 in CK48SEL, these outputs aren't there
+[CCIPR2]
+LPTIM1SEL = false
+ADCDACPRE = { bits = { lsb = 16, width = 8 }, description = "Divider of the clock of ADC and DAC - 1", values = { DIV1 = false, DIV2 = false, DIV4 = false, DIV8 = false, DIV16 = false, DIV32 = false, DIV64 = false, DIV128 = false } }
+CK48SEL = { unverified = true, values = { PSIDIV3 = false, HSIDIV3 = false, PSIDIV4 = 1, HSIDIV4 = 2 } }
+
+# headers, SVD and drivers don't have any selection of the clock of XSPI1
+[CCIPR3]
+description = "Kernel clock of PLAY1"
+XSPI1SEL = false
+PLAY1SEL = { bits = { lsb = 16, width = 3 }, peripheral = "PLAY1", values = { LSE = 0, LSI = 1, PCLK2 = 2, HSE = 3, HSIK = 4, HSIDIV4 = 5, PSIK = 6 } }
+PLAY1DIV = { bits = { lsb = 20, width = 4 }, peripheral = "PLAY1", description = "Divider of the clock of PLAY1", values = { DIV1 = 0, DIV2 = 1, DIV4 = 2, DIV8 = 3, DIV16 = 4, DIV32 = 5, DIV64 = 6, DIV128 = 7, DIV256 = 8, DIV512 = 9, DIV1024 = 10, DIV2048 = 11, DIV4096 = 12, DIV8192 = 13, DIV16384 = 14, DIV32768 = 15 } }
+
+[RTCCR]
+LSCOSEL2 = { bits = { lsb = 23 }, feature = "lscosel2", unverified = true, description = "Pin LSCO, by the LL driver", values = { PA2 = 0, PB2 = 1 } }

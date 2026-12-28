@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5A3 and STM32C531 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see exti_h5.
+#
+# EXTI of STM32C53x, C542, C55x, C562, C59x and C5A3: exti_h5 without TrustZone and with other lines.
+# C5J1, C5K1, C5P1 and C5Q1 have `exti_h5_c5_c5px`. Lines without RTSR and FTSR are direct.
+#
+# Lines: 0 to 15 are pins, 16 PVD, 17 RTC, 18 TAMP, 19 failure of LSE, 20 I2C1, 21 I3C1, 22 to 24 SPI1
+# to SPI3, 25 to 27 USART1 to USART3, 28 UART4, 29 UART5, 30 LPUART1, 31 LPTIM1, 32 USB, 33 I2C2,
+# 34 COMP1, 35 IWDG, 36 COMP2, 37 USART6, 38 UART7, 39 ETH.
+#
+# Bits of the last lines are here for all MCUs, as in the manual. By headers C53x and C542 don't have
+# lines 37 to 39 and C55x and C562 lines 36 to 39. Line 36 has edges only with COMP2 (`comp2`), line
+# 39 only with Ethernet (`eth`).
+#
+# IMR2 after reset is the one of C53x to C562. C59x and C5A3 have 0x6B (in their tables) by the
+# register map, the text has 0x7B with the bit of line 36, which they don't have.
+#
+# By RM0522 Rev 1 (lines by table 103), not measured.
+
+include = ["exti_h5"]
+features = ["comp2", "eth"]
+ref = "RM0522 16.6"
+
+SECCFGR1 = false
+SECCFGR2 = false
+LOCKR = false
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "EXTI_"
+reset_value = { IMR1 = 0xFFFFFFFF, IMR2 = 0x00000007 }
+missing = ["PRIVCFGR2.PRIV3[6-9]", "?MR2.?M3[6-9]"]
+
+[[original]]
+header = ["stm32c5*"]
+missing = ["PRIVCFGR2.PRIV3[6-9]", "?MR2.?M3[6-9]"]
+
+[variants]
+# only in imported chips
+c53x = ["comp2"]
+c55x = []
+c59x = ["eth"]
+
+[PRIVCFGR1]
+description = "Lines only for privileged access"
+
+[RTSR2]
+RT46 = false
+RT50 = false
+RT53 = false
+RT34 = { bits = { lsb = 2 } }
+RT36 = { bits = { lsb = 4 }, feature = "comp2" }
+RT39 = { bits = { lsb = 7 }, feature = "eth" }
+
+[FTSR2]
+FT46 = false
+FT50 = false
+FT53 = false
+FT34 = { bits = { lsb = 2 } }
+FT36 = { bits = { lsb = 4 }, feature = "comp2" }
+FT39 = { bits = { lsb = 7 }, feature = "eth" }
+
+[SWIER2]
+SWI46 = false
+SWI50 = false
+SWI53 = false
+SWI34 = { bits = { lsb = 2 } }
+SWI36 = { bits = { lsb = 4 }, feature = "comp2" }
+SWI39 = { bits = { lsb = 7 }, feature = "eth" }
+
+[RPR2]
+RPIF46 = false
+RPIF50 = false
+RPIF53 = false
+RPIF34 = { bits = { lsb = 2 } }
+RPIF36 = { bits = { lsb = 4 }, feature = "comp2" }
+RPIF39 = { bits = { lsb = 7 }, feature = "eth" }
+
+[FPR2]
+FPIF46 = false
+FPIF50 = false
+FPIF53 = false
+FPIF34 = { bits = { lsb = 2 } }
+FPIF36 = { bits = { lsb = 4 }, feature = "comp2" }
+FPIF39 = { bits = { lsb = 7 }, feature = "eth" }
+
+[PRIVCFGR2]
+PRIV = { bits = { count = 8 } }
+
+[EXTICR1]
+EXTI = { values = { PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PH = false, PI = false } }
+
+[EMR1]
+EM = { bits = { count = 32 } }
+
+[IMR2]
+reset_value = 0x0000000B
+IM = { bits = { count = 8 } }
+
+[EMR2]
+EM46 = false
+EM50 = false
+EM53 = false
+EM = { bits = { lsb = 0, count = 8, first = 32 }, description = "Event of line x" }

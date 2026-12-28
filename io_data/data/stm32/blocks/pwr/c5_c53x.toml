@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C531 and STM32C5J1 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see pwr_c5.
+#
+# PWR of STM32C53x, C542, C5J1 and C5K1: pwr_c5 only with wake up pins 1, 2, 4 and 5 (RM0522 8.10.7,
+# of C5J1 and C5K1 only by headers and SVD).
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["pwr_c5"]
+
+[variants]
+# only in imported chips
+c53x = ["sram2_16"]
+c5jx = []
+
+[WUSCR]
+CWUF = { bits = { count = 5, skip = [3] } }
+
+[WUSR]
+WUF = { bits = { count = 5, skip = [3] } }
+
+[WUCR]
+WUPEN = { bits = { count = 5, skip = [3] } }
+WUPP = { bits = { count = 5, skip = [3] } }
+WUPPUPD = { bits = { count = 5, skip = [3] } }

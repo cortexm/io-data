@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32C5J1 and STM32C5P1 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: constants and descriptions are ours.
+#
+# Comparator of STM32C5J1, C5K1, C5P1 and C5Q1, each of COMP1 to COMP4 is one peripheral with one
+# register. It is another generation than comp_h7_c5 of the other STM32C5: no flags, the interrupt
+# is from EXTI.
+#
+# Inputs and signals for blanking differ between instances, so their constants are in chips.
+#
+# These MCUs are in no public manual (their RM0553 isn't available), it is by headers, SVD, and
+# meanings of fields as in RM0522 23.8. Not measured.
+
+description = "Comparator"
+features = []
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "COMP_"
+
+[[original]]
+header = ["stm32c5*"]
+
+[variants]
+# only in imported chips
+c5px = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+unverified = true
+EN = { bits = { lsb = 0 }, description = "Enable" }
+BRGEN = { bits = { lsb = 1 }, description = "Divider of VREFINT, without it all its outputs are the same" }
+SCALEN = { bits = { lsb = 2 }, description = "Buffer of VREFINT" }
+POLARITY = { bits = { lsb = 3 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+WINOUT = { bits = { lsb = 5 }, description = "Output", values = { COMP = { value = 0, description = "This comparator" }, XOR = { value = 1, description = "XOR of both comparators of the pair, for window mode" } } }
+HYST = { bits = { lsb = 8, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+PWRMODE = { bits = { lsb = 12, width = 2 }, description = "Speed and consumption", values = { HIGH = 0, MEDIUM = 1, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 16, width = 4 }, description = "Inverting input" }
+INPSEL = { bits = { lsb = 20, width = 3 }, description = "Non-inverting input, 7 is the one of the other comparator of the pair" }
+BLANKING = { bits = { lsb = 24, width = 4 }, description = "Signal which blanks the output" }
+CVAL = { bits = { lsb = 30 }, access = "read-only", description = "Output" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }

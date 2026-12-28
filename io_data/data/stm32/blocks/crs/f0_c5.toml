@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32F0x2 of STMicroelectronics (Apache-2.0),
+# changed: see crs_h7.
+#
+# CRS of STM32C5: crs_f0 with 7 bits of TRIM and with HSE as one more source. It trims HSI144,
+# the measured clock is HSIDIV3 (48 MHz). TRIM is 48 after reset, not the middle of its range.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["crs_f0"]
+ref = "RM0522 10.7, tables 73 and 74"
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "CRS_"
+
+[variants]
+# only in imported chips
+c5 = []
+
+[CR]
+reset_value = 0x00003000
+TRIM = { bits = { width = 7 }, description = "Trimming of HSI144" }
+
+[CFGR.SYNCSRC.values]
+HSE_1MHZ = { value = 3, description = "HSE divided by RCC.CFGR1.RTCPRE to 1 MHz" }

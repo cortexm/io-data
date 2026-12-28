@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32C5A3 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0), changed: see tim_v2.
+#
+# TIM1, TIM8 and TIM20: tim_v4 with all channels, break 2 and 16 bits of the repetition
+# counter. Features are in tim_v4.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["tim_v4"]
+description = "Timer, advanced"
+ref = "RM0522 31.6"
+
+[variants]
+# only in imported chips
+# C531, C532, C542
+c53x = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2"]
+# C551, C552, C562, C591, C593, C5A3
+c55x = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "tim16"]
+# C5J1, C5K1
+c5jx = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim16"]
+# C5P1, C5Q1
+c5px = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim16", "tim20", "play"]
+
+[RCR.REP]
+bits = { width = 16 }
+
+[AF1]
+reset_value = 0x00000001
+
+[AF2]
+reset_value = 0x00000001

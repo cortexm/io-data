@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32C531 and STM32C5P1 and from CMSIS headers of STM32C5 of
+# STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see adc_h7 and adc_h7_u5.
+#
+# ADC1 to ADC3 of all STM32C5: as adc_h7_u3 (12 bits, no differential channels, configuration of
+# offsets has its own registers), without the queue of injected channels, with 14 channels and with
+# whole numbers of cycles for sampling.
+#
+# The manual calls thresholds AWDxLTR and AWDxHTR, ours are the names of older series.
+#
+# OR is reserved in the manual, headers of C5J1, C5K1, C5P1 and C5Q1 have its bits, their meaning is
+# by the LL driver (feature `or`). It moves some channels to other pins, or to amplifiers.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["adc_h7_u5"]
+features = ["or", "or_op67"]
+ref = "RM0522 21.6"
+DIFSEL = false
+CALFACT2 = false
+
+[[original]]
+ref = "RM0522 21.6"
+
+[original.name]
+"CFGR2.OSVR" = "OVSR"
+"OFCFGRx.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD?LTR"
+"HTR?" = "AWD?HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "ADC_"
+
+[original.name]
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "ADC_AWD*LTR"
+"HTR?" = "ADC_AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[[original]]
+header = ["stm32c5*"]
+
+[original.name]
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.*" = "OFCFGR1_*"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD*LTR"
+"HTR?" = "AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[variants]
+# only in imported chips
+c5 = []
+c5jx = ["or"]
+c5px = ["or", "or_op67"]
+
+# it is cleared by software here
+[ISR]
+LDORDY = { access = "read-write" }
+
+[IER]
+LDORDYIE = { bits = { lsb = 12 }, description = "Interrupt by LDORDY" }
+
+[CR]
+CALINDEX = false
+ADCALLIN = false
+
+[CFGR1.DMNGT.values]
+MDF = false
+
+[CFGR1.RES.values]
+BITS14 = false
+BITS12 = 0
+BITS10 = 1
+BITS8 = 2
+BITS6 = 3
+
+[SMPR1.SMP.values]
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_3 = 0
+CYCLES_5 = 1
+CYCLES_8 = 2
+CYCLES_13 = 3
+CYCLES_25 = 4
+CYCLES_48 = 5
+CYCLES_139 = 6
+CYCLES_289 = 7
+
+[SMPR2]
+description = "Sampling time of channels 10 to 13"
+
+[SMPR2.SMP]
+bits = { count = 4 }
+
+[SMPR2.SMP.values]
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_3 = 0
+CYCLES_5 = 1
+CYCLES_8 = 2
+CYCLES_13 = 3
+CYCLES_25 = 4
+CYCLES_48 = 5
+CYCLES_139 = 6
+CYCLES_289 = 7
+
+[PCSEL]
+PCSEL = { bits = { width = 14 } }
+
+[OFCFGRx]
+description = "Configuration of offset"
+address_offset = 0x50
+count = 4
+first = 1
+OFFSETPOS = { bits = { lsb = 24 }, description = "Sign of offset", values = { NEGATIVE = 0, POSITIVE = 1 } }
+USAT = { bits = { lsb = 25 }, description = "Unsigned saturation" }
+SSAT = { bits = { lsb = 26 }, description = "Signed saturation" }
+OFFSET_CH = { bits = { lsb = 27, width = 5 }, description = "Channel" }
+
+[OFRx]
+OFFSET = { bits = { width = 22 }, description = "Value subtracted from data, or added with OFCFGRx.OFFSETPOS" }
+OFFSETPOS = false
+USAT = false
+SSAT = false
+OFFSET_CH = false
+
+[GCOMP]
+reset_value = 0x00001000
+
+[AWD2CR]
+AWD2CH = { bits = { width = 14 } }
+
+[AWD3CR]
+AWD3CH = { bits = { width = 14 } }
+
+[LTR1]
+LTR1 = { bits = { width = 23 } }
+
+[HTR1]
+reset_value = 0x003FFFFF
+HTR1 = { bits = { width = 23 } }
+
+[LTR2]
+LTR2 = { bits = { width = 23 } }
+
+[HTR2]
+reset_value = 0x003FFFFF
+HTR2 = { bits = { width = 23 } }
+
+[LTR3]
+LTR3 = { bits = { width = 23 } }
+
+[HTR3]
+reset_value = 0x003FFFFF
+HTR3 = { bits = { width = 23 } }
+
+[CALFACT]
+description = "Calibration factor, set by calibration"
+I_APB_ADDR = false
+I_APB_DATA = false
+VALIDITY = false
+LATCH_COEF = false
+CAPTURE_COEF = false
+CALFACT = { bits = { lsb = 0, width = 7 }, description = "Can be written only when ADC is enabled and no conversion is running" }
+
+[OR]
+description = "Connection of channels"
+address_offset = 0xD0
+feature = "or"
+unverified = true
+OP3 = { bits = { lsb = 3 }, description = "Channel of the core voltage" }
+OP4 = { bits = { lsb = 4 }, description = "ADC1: channel 7 is OPAMP3 and not PA7. ADC3: channel 3 is PE7 and not PB13" }
+OP5 = { bits = { lsb = 5 }, description = "ADC1: channel 10 is OPAMP2 and not PC2. ADC3: channel 6 is PE10 and not PB14" }
+OP6 = { bits = { lsb = 6 }, feature = "or_op67", description = "ADC3: channel 7 is PE11 and not PC3" }
+OP7 = { bits = { lsb = 7 }, feature = "or_op67", description = "ADC3: channel 10 is PF12 and not PB15" }

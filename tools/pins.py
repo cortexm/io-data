@@ -4,7 +4,8 @@ CubeMX has one table of alternate functions for each silicon and a list of signa
 of pins for each package. We have one table of pins for each silicon, in
 io_data/data/stm32/pins, and chips say what they don't have. Names of signals are
 changed to the ones of our peripherals and of manuals. F1 has fields of AFIO instead
-of numbers, CubeMX has macros of the HAL driver for them.
+of numbers, CubeMX has macros of the HAL driver for them. The newest series (C5) are only
+in packs of ST, tools/pack.py reads them in the same form.
 
 Usage:
     python3 -m tools.pins                   write tables of all described chips
@@ -35,13 +36,14 @@ import xml.etree.ElementTree as ET
 
 from io_data import pin as _pin
 from io_data import reader as _reader
+from tools import pack as _pack
 
 _XMLNS = '{http://dummy.com}'
 _DIRECTORY = _reader.DATA_DIR / 'stm32' / 'pins'
 _LICENSE = """\
 # SPDX-License-Identifier: BSD-3-Clause AND MIT
 #
-# Derived from GPIO-{version}_Modes.xml and packages in STM32_open_pin_data of
+# Derived from {source} of
 # STMicroelectronics (BSD-3-Clause), changed: names are the ones of our peripherals,
 # analog functions don't have any number.
 #
@@ -58,6 +60,9 @@ imported = true
 _COMPARED = {
     'f031': 'DocID025743 and DS9773', 'f051': 'DocID022265 and DS9773',
     'f052': 'DS9826', 'f091': 'DS9773 (only F030xC)',
+    # names of PG10 and PG12 to PG15 are broken in tables of the last two, they were read by eye
+    'c53x': 'DS15125 and DS15135', 'c55x': 'DS14927 and DS14928',
+    'c59x': 'DS15136 and DS15137',
     'u37x': 'DS14830 and DS14861', 'u3bx': 'DS15096 and DS15097',
     'f302': 'DS9895 and DS9896', 'f303': 'DS9118 and DS9911',
     'f217': 'DS6329 and DocID17050',
@@ -88,21 +93,25 @@ _COMPARED = {
     'u53x': 'DS14216 and DS14217', 'u5x': 'DS13086 and DS13737',
     'u59x': 'DS13543 and DS13633', 'u5fg': 'DS14102 and DS14395',
     # DS13252 (WB5M) and DS14096 (WB1M) have no numbers
+    'wb05': 'DS14591', 'wb07': 'DS14676', 'wb09': 'DS14210',
     'wb15': 'DS13258 and DS13259', 'wb35': 'DS11929 and DS13047',
     # TSC_G3_IO1 at PA15 is only in the table of pins of DS11929
     'wb55': 'DS11929 and DS13047 (only WB50)',
     # DS14801 (WBA5M) has no numbers. TSC_G4_IO4 at PA2 of WBA50 isn't in DS14688
     'wba2': 'DS15003', 'wba5': 'DS14127 and DS14688', 'wba6': 'DS14736',
     # I2C1_SDA at PA15 in DS14084 is an error, others have I2C2_SDA
-    'wl': 'DS13105, DS13293 and DS14084'}
+    'wl': 'DS13105, DS13293 and DS14084',
+    'wl33': 'DS14221, DS14836 and DS14855', 'wl3r': 'DS15018'}
 
 _VERSION = re.compile(r'STM32([\w()-]+?)_gpio_v\d+_\d+')
 # names in CubeMX which don't say the MCU, the second one is by DEV_ID. The one with the name
-# of WB35 is for WB10 and WB15, and WB5M has the silicon of WB55
+# of WB35 is for WB10 and WB15, and WB5M has the silicon of WB55. Packs have only DEV_ID.
 _TABLE_NAMES = {
     'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
-    'c091xx': 'c091', 'h5(4-5)3x': 'h54x', 'h5(e-f)x': 'h5ex', 'h72': 'h723', 'h7a2': 'h7a3',
+    'c091xx': 'c091', 'die44e': 'c55x', 'die44f': 'c53x', 'die45a': 'c59x', 'die45c': 'c5jx',
+    'die45e': 'c5px', 'h5(4-5)3x': 'h54x', 'h5(e-f)x': 'h5ex', 'h72': 'h723', 'h7a2': 'h7a3',
     'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
+    'wb05x': 'wb05', 'wb07x': 'wb07', 'wb09x': 'wb09',
     'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55',
     'wbax': 'wba5'}
 _PIN_NAME = re.compile(r'P[A-Q]\d+(?=OSC|\W|$)')
@@ -147,6 +156,14 @@ _NAMES = {
         ('PWR', ('REGLP1S', 'REGLP2S', 'LDORDY')),
         ('RF', ('BUSY', 'DTB1', 'HSE32RDY', 'LDORDY', 'NRESET', 'SMPSRDY')),
         ('SUBGHZSPI', ('MISOOUT', 'MOSIOUT', 'NSSOUT', 'SCKOUT'))) for name in names},
+    # WL3, manuals have them without the name of the radio or with SUBG
+    **{f'MRSUBG_{name}': (f'MR_SUBG_{name}',) for name in (
+        'ANTENNA_SWITCH', 'RX_CLOCK', 'RX_DATA', 'RX_SEQUENCE', 'TX_CLOCK', 'TX_DATA',
+        'TX_SEQUENCE')},
+    # WB0, the radio is more peripherals, so they have the same prefix as in WB and WL
+    **{f'RADIO_{name}': (f'RF_{name}',) for name in (
+        'ACTIVITY', 'RX_SEQUENCE', 'TX_SEQUENCE',
+        *(f'ANTENNA_ID_{number}' for number in range(7)))},
     # one pin, RTC selects what is there
     'RTC_OUT_ALARM': ('RTC_OUT',),
     'RTC_OUT_CALIB': ('RTC_OUT',),
@@ -169,8 +186,13 @@ _COMPARATORS = {
 _POWER_STATES = {'PWR_CSTOP': 'PWR_CDSLEEP', 'PWR_NDSTOP2': 'PWR_D2PWREN'}
 # RM0434 34.3 has one name for both pins, as in L4
 _RTC_OUTPUTS = {'RTC_OUT1': 'RTC_OUT', 'RTC_OUT2': 'RTC_OUT'}
+# WL3 and WB0, names of other series
+_BREAKS = {f'TIM{timer}_BRK': f'TIM{timer}_BKIN' for timer in (16, 17)}
+_I2S_CLOCKS = {f'I2S{number}_SCK': f'I2S{number}_CK' for number in (2, 3)}
 # names in manuals which only some silicons have
 _NAMES_BY_MANUAL = {
+    'wl33': _BREAKS, 'wl3r': _BREAKS, 'wb05': _I2S_CLOCKS, 'wb07': _I2S_CLOCKS,
+    'wb09': _I2S_CLOCKS,
     'h723': _COMPARATORS | _POWER_STATES, 'h747': _COMPARATORS | _POWER_STATES,
     'h7a3': _COMPARATORS, 'wb35': _RTC_OUTPUTS, 'wb55': _RTC_OUTPUTS,
     # only one bank of NAND (RM0351 16.7, RM0390 11.7)
@@ -183,16 +205,23 @@ _PIN_NAMES_BY_MANUAL = {
     # RM0455 50.3.2 and 50.3.3, RTC is newer than in other H7
     ('h7a3', 'PC13', 'RTC_OUT'): 'RTC_OUT1',
     ('h7a3', 'PB2', 'RTC_OUT'): 'RTC_OUT2',
-    ('h7a3', 'PI8', 'RTC_OUT'): 'RTC_OUT2'}
+    ('h7a3', 'PI8', 'RTC_OUT'): 'RTC_OUT2',
+    # RM0530 5.7.3 and 5.7.12, CubeMX has there also the ones of PB8 to PB11
+    **{('wb07', f'PA{number}', f'PWR_WKUP{number + 12}'): f'PWR_WKUP{number}'
+       for number in range(8, 12)},
+    # RM0529 table 7 and DS14210 table 8, I2C1_SDA in CubeMX is an error
+    ('wb05', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA', ('wb09', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA'}
 
 # functions without any number, although CubeMX has 0 or 14 (L1) for some of them
 _ANALOG = re.compile(
     r'(SD)?ADC\d*_\w+|COMP\d_IN[PM]\w*|DAC\d?_OUT\d|OPAMP\d_V\w+'
-    r'|RCC_(OSC\w+|CK_IN|LSCO|VDDTCXO)|PWR_(WKUP\d?|PVD_IN)|RTC_(TAMP\d|TS|AF\d)'
-    r'|TAMP_OUT\d|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d')
+    r'|RCC_(OSC\w+|CK_IN|LSCO|VDDTCXO)|PWR_(WKUP\d{0,2}|PVD_IN)'
+    r'|RTC_(TAMP\d|TS|AF\d)|TAMP_OUT\d|VREF_OUT|\w+_VBUS|LCD_VLCD\d|UCPD\d_(DB)?CC\d'
+    # WL3
+    r'|DAC\d_VCMBUFF|LCSC_LC[ABT]')
 # functions which have a number only in some silicons, or only at some pins
 _SOMETIMES_ANALOG = re.compile(
-    r'USB_D[PM]|(USB1_)?OTG_[FH]S_D[PM]|SWPMI1_IO|RTC_OUT\d?')
+    r'USB_D[PM]|(USB1_)?OTG_[FH]S_D[PM]|SWPMI1_IO|RTC_OUT\d?|RCC_LCO')
 _ANALOG_IN_SERIES = {
     # touch sensing is only by analog switches of RI
     'l1': re.compile(r'TS_G\d+_IO\d|RTC_(REFIN|OUT)'),
@@ -204,7 +233,10 @@ _WITHOUT_EVENTOUT = {
     # DS8626 table 9
     'f417': ('PC13', 'PC14', 'PC15', 'PI8'),
     # DS10002, DS8576 and DS8669 tables of alternate functions
-    'l1': ('PH0', 'PH1', 'PH2')}
+    'l1': ('PH0', 'PH1', 'PH2'),
+    # WB0 and WL3 have only AF0 to AF7, tables in their manuals don't have it at any pin
+    **{table: tuple(f'P{port}{number}' for port in 'AB' for number in range(16))
+       for table in ('wb05', 'wb07', 'wb09', 'wl33', 'wl3r')}}
 
 # L4+ and L5 have them at the same pins as L476 (DS12023, DS12903, DS12737), CubeMX has only
 # the ones with a comparator
@@ -302,6 +334,35 @@ _FUNCTIONS_BY_MANUAL = {
     'u59x': _LPGPIO_PINS, 'u5fg': _LPGPIO_PINS,
     # DS14830 and DS14861 table 23, CubeMX has it only at PC9
     'u37x': {('PA13', 'USB_NOE'): 10}}
+# WB0 and WL3, CubeMX has only one number of SWD. RTC_OUT at PA8 is AF1 in RM0529 and RM0505
+# table 7 and in the HAL driver, datasheets have it as an additional function. RCC_LCO at PA10
+# is turned on in RCC, it isn't an alternate function
+_WB05_BY_MANUAL = {
+    ('PA2', 'SWDIO'): (0, 5, 7), ('PA3', 'SWCLK'): (0, 5, 7), ('PA8', 'RTC_OUT'): 1,
+    ('PA10', 'RCC_LCO'): None, ('PB14', 'I2C1_SMBA'): 0}
+# RM0511 tables 8 and 9, DS15018 tables 5 and 6
+_WL3_BY_MANUAL = {
+    ('PA2', 'SWDIO'): (0, 5), ('PA3', 'SWCLK'): (0, 5), ('PA8', 'RTC_OUT'): 0,
+    ('PA8', 'RTC_TAMP1'): 0, ('PA8', 'RTC_TS'): 0, ('PA9', 'RTC_OUT'): 2,
+    ('PA10', 'RCC_LCO'): None}
+_FUNCTIONS_BY_MANUAL |= {
+    'wb05': _WB05_BY_MANUAL, 'wb09': _WB05_BY_MANUAL,
+    # RM0530 tables 7 and 8. Functions without a number are selected by PWR.IOXCFG (5.7.15)
+    'wb07': {
+        ('PA2', 'SWDIO'): (0, 5, 7), ('PA3', 'SWCLK'): (0, 5, 7), ('PA12', 'SWDIO'): 1,
+        ('PA13', 'SWCLK'): 1, ('PA2', 'TIM1_BKIN'): 2, ('PA14', 'TIM1_BKIN'): 4,
+        ('PB12', 'TIM1_BKIN'): 3, ('PB11', 'TIM1_CH4N'): 4, ('PB15', 'TIM1_CH4N'): 3,
+        ('PB1', 'ADC1_PDM_CLK'): 1, ('PB2', 'ADC1_PDM_DATA'): 1, ('PB4', 'ADC1_PDM_DATA'): 3,
+        ('PB5', 'ADC1_PDM_CLK'): 3, ('PB12', 'ADC1_PDM_DATA'): 2, ('PB13', 'ADC1_PDM_CLK'): 2,
+        ('PA4', 'RTC_OUT'): None, ('PA5', 'RCC_LCO'): None, ('PA6', 'RCC_LCO'): None,
+        ('PA9', 'RCC_LCO'): None},
+    # LC_ACTIVITY isn't in CubeMX, and I2S isn't there in WL31
+    'wl33': {
+        **_WL3_BY_MANUAL, ('PB11', 'LCSC_ACTIVITY'): 2,
+        ('PA2', 'I2S3_MCK'): 3, ('PA3', 'I2S3_CK'): 3, ('PA9', 'I2S3_WS'): 3,
+        ('PA10', 'I2S3_MCK'): 3, ('PA11', 'I2S3_SD'): 3, ('PB5', 'I2S3_WS'): 3,
+        ('PB6', 'I2S3_CK'): 3, ('PB7', 'I2S3_SD'): 3},
+    'wl3r': _WL3_BY_MANUAL}
 # the same, but only in MCUs with two cores. State of Cortex-M4 of H745, DS12923 table 10
 _FUNCTIONS_OF_TWO_CORES = {
     'h747': {('PC4', 'PWR_C2DSLEEP'): 0, ('PC5', 'PWR_C2SLEEP'): 0}}
@@ -319,7 +380,8 @@ def _version(mcu):
 
 def table_name(mcu):
     """Name of the table of pins which the MCU uses"""
-    name = _VERSION.fullmatch(_version(mcu))[1].lower()
+    version = _version(mcu)
+    name = (version if mcu.pack else _VERSION.fullmatch(version)[1]).lower()
     return _TABLE_NAMES.get(name, name)
 
 
@@ -488,6 +550,8 @@ def functions(mcu, peripherals):
             numbers = {
                 key: _remapped(settings, fields) for key, settings
                 in _remaps(mcu.pin_directory, version).items()}
+        elif mcu.pack:
+            numbers, comparators = _pack.numbers(tree, _PIN_NAME), {}
         else:
             numbers, comparators = _numbers(mcu.pin_directory, version)
         for item in tree.iter(f'{_XMLNS}Pin'):
@@ -677,10 +741,11 @@ def _selection_text(number):
     return str(number)
 
 
-def table_text(version, table, compared=None):
+def table_text(version, table, compared=None, pack=None):
     """Table of pins in TOML, functions are sorted by their numbers
 
-    Compared are datasheets with which the table was compared.
+    Compared are datasheets with which the table was compared. Pack is its name, when the
+    table isn't from STM32_open_pin_data.
     """
     lines = []
     port = 'PA'
@@ -694,7 +759,8 @@ def table_text(version, table, compared=None):
                 table[pin].items(), key=_selection_key))
         lines.append(f"{pin} = {{ {items} }}" if items else f'{pin} = {{}}')
     return _LICENSE.format(
-        version=version,
+        source=f"packages with {version} in Descriptors/pinout of the pack {pack}" if pack
+        else f"GPIO-{version}_Modes.xml and packages in STM32_open_pin_data",
         compared=f"Numbers were compared with {compared}." if compared
         else "It wasn't compared with any datasheet.") + '\n'.join(lines) + '\n'
 
@@ -730,7 +796,7 @@ def _write_tables():
                 report.append(f"{name}: reviewed, not written, it is different")
             continue
         path.write_text(table_text(
-            _version(chips[0][0]), table, _COMPARED.get(name)))
+            _version(chips[0][0]), table, _COMPARED.get(name), chips[0][0].pack))
         report.append(
             f"{name}: {len(table)} pins, {sum(map(len, table.values()))}"
             " functions")
@@ -757,7 +823,12 @@ _DATASHEET_NAMES = (
     # the same signal, only newer datasheets have both names
     (r'^(USART\d+)_NSS$', r'\1_CTS'), (r'^SPI(\d)_NSS$', r'SPI\1_SS'),
     (r'^SAI(\d)_MCLK_', r'SAI\1_MCK_'), (r'^SAI(\d)_D(\d)$', r'SAI\1_PDM_DI\2'),
-    (r'^FMC_SDN', 'FMC_N'), (r'^TRGIO$', 'TRIG_INOUT'))
+    (r'^FMC_SDN', 'FMC_N'), (r'^TRGIO$', 'TRIG_INOUT'),
+    # WB0 and WL3
+    (r'^((LP)?US?ART)1_', r'\1_'), (r'^ADC1_PDM_', 'PDM_'), (r'^RF_', 'RADIO_RF_'),
+    (r'^RF_', 'RADIO_'), (r'^MR_SUBG_', 'SUBG_'), (r'^MR_SUBG_', ''), (r'^LCSC_', 'LC_'),
+    (r'^(TIM1[67])_BKIN$', r'\1_BRK'), (r'^(TIM1[67])_BKIN$', r'\1_BK'),
+    (r'^TIM1_BKIN', 'TIM_BKIN'), (r'^I2S(\d)_CK$', r'I2S\1_SCK'))
 
 
 def _columns(words):

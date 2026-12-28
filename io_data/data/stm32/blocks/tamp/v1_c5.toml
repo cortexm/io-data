@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32C5A3 and from CMSIS headers of STM32C5 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see tamp_v1 and tamp_v1_u5.
+#
+# TAMP of STM32C5: three inputs and six internal tampers, without active tampers, counter and
+# TrustZone. CFGR is in the place of SECCFGR, as in tamp_v1_h5_h503.
+#
+# Device secrets are backup registers, SRAM2, ICACHE, SAES, AES, HASH, CCB and PKA (RM0522 table 401).
+#
+# The manual has names POM instead of NOERASE, ours are the ones of tamp_v1_u5.
+#
+# By RM0522 Rev 1, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0522 40.6"
+ATCR1 = false
+ATSEEDR = false
+ATOR = false
+ATCR2 = false
+SECCFGR = false
+SMISR = false
+COUNT1R = false
+ERCFGR = false
+
+[[original]]
+ref = "RM0522 40.6.2, 40.6.3"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[[original]]
+svd = ["STM32C5*"]
+prefix = "TAMP_"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[[original]]
+header = ["stm32c5*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM" }
+
+[variants]
+# only in imported chips
+c5 = []
+
+[CR1]
+TAMPxE = { bits = { count = 3 } }
+ITAMP1E = false
+ITAMP2E = false
+ITAMP3E = { description = "Failure of LSE, needs RCC.RTCCR.LSECSSON" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE, needs RCC.CR1.HSECSSON" }
+ITAMP6E = { description = "Unexpected access by debug" }
+ITAMP7E = false
+ITAMP8E = false
+ITAMP9E = { description = "Fault of SAES, AES, PKA or RNG, in C53x to C56x only of RNG" }
+ITAMP12E = false
+ITAMP13E = false
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 3 } }
+TAMPxTRG = { bits = { count = 3 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { lsb = 2, count = 9, first = 3, skip = [7, 8, 10] } }
+
+[CFGR]
+description = "Zones of backup registers"
+address_offset = 0x20
+BKPRW = { bits = { lsb = 0, width = 8 }, description = "First register of zone 2" }
+BKPW = { bits = { lsb = 16, width = 8 }, description = "First register of zone 3" }
+
+[PRIVCFGR]
+CNT1PRIV = false
+
+[IER]
+TAMPxIE = { bits = { count = 3 } }
+ITAMPxIE = { bits = { lsb = 18, count = 9, first = 3, skip = [7, 8, 10] } }
+
+[SR]
+TAMPxF = { bits = { count = 3 } }
+ITAMPxF = { bits = { lsb = 18, count = 9, first = 3, skip = [7, 8, 10] } }
+
+[MISR]
+description = "Flags with enabled interrupt"
+TAMPxMF = { bits = { count = 3 } }
+ITAMPxMF = { bits = { lsb = 18, count = 9, first = 3, skip = [7, 8, 10] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 3 } }
+CITAMPxF = { bits = { lsb = 18, count = 9, first = 3, skip = [7, 8, 10] } }
+
+[OR]
+description = "Pins of tampers"
+address_offset = 0x50
+IN2_RMP = { bits = { lsb = 0 }, description = "Pin of TAMP_IN2", values = { PA0 = 0, PC1 = 1 } }
+IN3_RMP = { bits = { lsb = 2 }, description = "Pin of TAMP_IN3", values = { PA1 = 0, PA2 = 1 } }

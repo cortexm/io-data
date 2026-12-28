@@ -1,0 +1,346 @@
+# Memories and values of the vendor of STM32C5, see memories.toml for the format.
+#
+# FLASH always has two banks, the second one is right after the first one. A smaller size has only
+# the first pages of each bank. The smallest size of a line can have only one bank by the option
+# bit SINGLE_BANK, it isn't here. FLASH_EXT is the data area as after delivery. With the option
+# bit EDATA_EN it is 48 KB with high endurance at 0x09000000 instead, written by half-words.
+#
+# SRAM1 and SRAM2 are one after the other and both are also in the code region at 0x0A000000. ECC
+# of SRAM2 doesn't take any part of it. Which masters can access a memory is by the bus matrix.
+#
+# Ethernet is only in C593 and C5A3, LPDMA2 isn't in C5J1 and C5K1, FDCAN isn't in C531, C551 and
+# C591, the importer leaves them out. Sizes which aren't here are the ones of L476.
+
+[[memories]]
+chips = ["STM32C531", "STM32C532", "STM32C542"]
+base = "STM32L476"
+ref = "RM0522 2.1, 2.2.2 (table 3), 2.2.3 (table 4), 6.3.3, 6.3.9, 6.3.10, 6.3.11 (tables 24 to 26), 46.4.6"
+calibration = "DS15125 tables 21 and 55, DS15135 tables 22 and 56"
+
+[memories.FLASH]
+size = { B = "128K", C = "256K" }
+sectors = [{ count = 16, size = "8K" }]
+program = [16]
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.FLASH_EXT]
+description = "Data area of flash, only without the option bit EDATA_EN"
+base = 0x08400000
+size = "64K"
+access = "rx"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2 }
+sectors = [{ count = 16, size = "2K" }]
+program = [16]
+
+[memories.SRAM1]
+aliases = [0x0A000000]
+size = "32K"
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SRAM2]
+description = "With ECC"
+base = 0x20008000
+aliases = [0x0A008000]
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "48K"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2, step = "24K" }
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFE000
+size = 4608
+dma = ["LPDMA1", "LPDMA2"]
+program = [2]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 1696
+access = "rw"
+dma = ["LPDMA1", "LPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0522 50.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0522 50.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32C551", "STM32C552", "STM32C562"]
+base = "STM32L476"
+ref = "RM0522 2.1, 2.2.2 (table 3), 2.2.3 (table 4), 6.3.3, 6.3.9, 6.3.10, 6.3.11 (tables 24 to 26), 46.4.6"
+calibration = "DS14928 tables 22 and 56, DS14927 tables 23 and 57"
+
+[memories.FLASH]
+size = { C = "256K", E = "512K" }
+sectors = [{ count = 32, size = "8K" }]
+program = [16]
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.FLASH_EXT]
+description = "Data area of flash, only without the option bit EDATA_EN"
+base = 0x08400000
+size = "64K"
+access = "rx"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2 }
+sectors = [{ count = 16, size = "2K" }]
+program = [16]
+
+[memories.SRAM1]
+aliases = [0x0A000000]
+size = "64K"
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SRAM2]
+description = "With ECC"
+base = 0x20010000
+aliases = [0x0A010000]
+size = "64K"
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "48K"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2, step = "24K" }
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFE000
+size = 4608
+dma = ["LPDMA1", "LPDMA2"]
+program = [2]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 848
+access = "rw"
+dma = ["LPDMA1", "LPDMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0522 50.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0522 50.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32C591", "STM32C593", "STM32C5A3"]
+base = "STM32L476"
+ref = "RM0522 2.1, 2.2.2 (table 3), 2.2.3 (table 4), 6.3.3, 6.3.9, 6.3.10, 6.3.11 (tables 24 to 26), 46.4.6"
+calibration = "DS15136 tables 21 and 59, DS15137 tables 23 and 61"
+
+[memories.FLASH]
+size = { E = "512K", G = "1M" }
+sectors = [{ count = 64, size = "8K" }]
+program = [16]
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+
+[memories.FLASH_EXT]
+description = "Data area of flash, only without the option bit EDATA_EN"
+base = 0x08400000
+size = "64K"
+access = "rx"
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+banks = { count = 2 }
+sectors = [{ count = 16, size = "2K" }]
+program = [16]
+
+[memories.SRAM1]
+aliases = [0x0A000000]
+size = "128K"
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+
+[memories.SRAM2]
+description = "With ECC"
+base = 0x20020000
+aliases = [0x0A020000]
+size = "128K"
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "48K"
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+banks = { count = 2, step = "24K" }
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFE000
+size = 4608
+dma = ["LPDMA1", "LPDMA2", "ETH"]
+program = [2]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 1696
+access = "rw"
+dma = ["LPDMA1", "LPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0522 50.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0522 50.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
+
+# C5J1 to C5Q1 are in no public manual: sizes, addresses and calibrations are by headers and the LL
+# driver, pages by descriptors of the pack, the rest is as in the others.
+[[memories]]
+chips = ["STM32C5J1", "STM32C5K1"]
+base = "STM32L476"
+ref = "headers and descriptors of stm32c5xx-dfp, the rest as in RM0522 2.2 and 6.3"
+calibration = "stm32c5xx_ll_adc.h"
+
+[memories.FLASH]
+size = { 8 = "64K", B = "128K", C = "256K" }
+sectors = [{ count = 16, size = "8K" }]
+program = [16]
+dma = ["LPDMA1"]
+
+[memories.FLASH_EXT]
+description = "Data area of flash, only without the option bit EDATA_EN"
+base = 0x08400000
+size = "64K"
+access = "rx"
+dma = ["LPDMA1"]
+banks = { count = 2 }
+sectors = [{ count = 16, size = "2K" }]
+program = [16]
+
+[memories.SRAM1]
+aliases = [0x0A000000]
+size = "40K"
+dma = ["LPDMA1"]
+
+[memories.SRAM2]
+description = "With ECC"
+base = 0x2000A000
+aliases = [0x0A00A000]
+size = "20K"
+dma = ["LPDMA1"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "48K"
+dma = ["LPDMA1"]
+banks = { count = 2, step = "24K" }
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFE000
+size = 4608
+dma = ["LPDMA1"]
+program = [2]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 848
+access = "rw"
+dma = ["LPDMA1"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "headers of STM32C5" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "headers of STM32C5" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32C5P1", "STM32C5Q1"]
+base = "STM32L476"
+ref = "headers and descriptors of stm32c5xx-dfp, the rest as in RM0522 2.2 and 6.3"
+calibration = "stm32c5xx_ll_adc.h"
+
+[memories.FLASH]
+sectors = [{ count = 64, size = "8K" }]
+program = [16]
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.FLASH_EXT]
+description = "Data area of flash, only without the option bit EDATA_EN"
+base = 0x08400000
+size = "64K"
+access = "rx"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2 }
+sectors = [{ count = 16, size = "2K" }]
+program = [16]
+
+[memories.SRAM1]
+aliases = [0x0A000000]
+size = "80K"
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SRAM2]
+description = "With ECC"
+base = 0x20014000
+aliases = [0x0A014000]
+size = "48K"
+dma = ["LPDMA1", "LPDMA2"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+size = "48K"
+dma = ["LPDMA1", "LPDMA2"]
+banks = { count = 2, step = "24K" }
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFE000
+size = 4608
+dma = ["LPDMA1", "LPDMA2"]
+program = [2]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+size = 848
+access = "rw"
+dma = ["LPDMA1", "LPDMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "headers of STM32C5" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "headers of STM32C5" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
