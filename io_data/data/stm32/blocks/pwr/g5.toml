@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# PWR of STM32G553 to G564. It works as pwr_h5, but there is no backup RAM and no VBAT, only three
+# ranges of the core voltage, and the backup domain is called RTC domain. G534 and G544 have
+# pwr_g5_g54x.
+#
+# Levels of PVD and AVD are only in datasheets (DS14920 5.3.3, edges are about 80 mV apart). There
+# is no wake up pin 3.
+#
+# By RM0514 Rev 1, not measured.
+
+description = "Power control"
+features = []
+ref = "RM0514 10.11"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "PWR_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[LPMCR]
+description = "Control of low-power modes"
+address_offset = 0x00
+LPMS = { bits = { lsb = 0 }, description = "Mode after WFI or WFE with SLEEPDEEP", values = { STOP = 0, STANDBY = 1 } }
+CSSF = { bits = { lsb = 7 }, description = "Clear flags STOPF and SBF, always read as 0" }
+FLPS = { bits = { lsb = 9 }, description = "Flash in low power mode in Stop mode" }
+SRAM3PDS = { bits = { lsb = 23 }, description = "SRAM3 is off in Stop mode" }
+SRAM2PDS1 = { bits = { lsb = 24 }, description = "The first 16 KB of SRAM2 are off in Stop mode" }
+SRAM2PDS2 = { bits = { lsb = 25 }, description = "The rest of SRAM2 is off in Stop mode" }
+SRAM1PDS = { bits = { lsb = 26 }, description = "SRAM1 is off in Stop mode" }
+
+[PMSR]
+description = "Status of low-power modes"
+address_offset = 0x04
+access = "read-only"
+STOPF = { bits = { lsb = 5 }, description = "MCU was in Stop mode" }
+SBF = { bits = { lsb = 6 }, description = "MCU was in Standby mode" }
+
+[VOSCR]
+description = "Voltage range of the core"
+address_offset = 0x10
+reset_value = 0x00000010
+VOS = { bits = { lsb = 4, width = 2 }, description = "Higher voltage must be ready before the clock is faster", values = { RANGE2 = 1, RANGE1 = 2, RANGE0 = 3 } }
+
+[VOSSR]
+description = "Status of the voltage range"
+address_offset = 0x14
+reset_value = 0x00006009
+access = "read-only"
+SRAMLS = { bits = { lsb = 0 }, description = "SRAM works at low speed, in range 2" }
+VOSRDY = { bits = { lsb = 3 }, description = "Voltage is ready for VOS, only for a change to a higher one" }
+ACTVOSRDY = { bits = { lsb = 13 }, description = "Voltage is ready for ACTVOS" }
+ACTVOS = { bits = { lsb = 14, width = 2 }, description = "Used voltage range", values = { RANGE2 = 1, RANGE1 = 2, RANGE0 = 3 } }
+
+[TMCR]
+description = "Monitoring for tampers, reset only by power on and with the RTC domain"
+address_offset = 0x20
+MONEN = { bits = { lsb = 1 }, description = "Monitoring of VDD voltage and temperature" }
+
+[RTCCR]
+description = "Protection of the RTC domain"
+address_offset = 0x24
+DRTCP = { bits = { lsb = 0 }, description = "Enable writing to the RTC domain" }
+
+[TMSR]
+description = "Status of the monitoring for tampers, not changed by system reset"
+address_offset = 0x28
+reset_mask = 0xFF0FFFFF
+access = "read-only"
+VDDH = { bits = { lsb = 21 }, description = "VDD is too high" }
+TEMPL = { bits = { lsb = 22 }, description = "Temperature is too low" }
+TEMPH = { bits = { lsb = 23 }, description = "Temperature is too high" }
+
+[UCPDR]
+description = "USB Type-C, not changed by Standby mode"
+address_offset = 0x2C
+UCPD_DBDIS = { bits = { lsb = 0 }, description = "Disable pull-down resistors for dead battery at CC1 and CC2" }
+UCPD_STBY = { bits = { lsb = 1 }, description = "Keep configuration of UCPD in Standby mode, must be cleared after it" }
+
+[SCCR]
+description = "Supply of the core, reset only by power on"
+address_offset = 0x30
+reset_mask = 0xFFFFFCFE
+BYPASS = { bits = { lsb = 0 }, description = "External supply of the core, can be written only once after power on" }
+LDOEN = { bits = { lsb = 8 }, access = "read-only", description = "The package uses LDO" }
+SMPSEN = { bits = { lsb = 9 }, access = "read-only", description = "The package uses SMPS" }
+
+[VMCR]
+description = "Voltage detectors, PVDE and PLS can be locked by SBS.CFGR2.PVDL"
+address_offset = 0x34
+PVDE = { bits = { lsb = 0 }, description = "Detector of supply voltage (PVD)" }
+PLS = { bits = { lsb = 1, width = 2 }, description = "Level of PVD, by the rising edge", values = { MV2850 = 0, MV3040 = 1, PVD_IN = { value = 3, description = "Pin PVD_IN" } } }
+AVDEN = { bits = { lsb = 8 }, description = "Detector of analog voltage (AVD)" }
+ALS = { bits = { lsb = 9 }, description = "Level of AVD, by the rising edge", values = { MV2810 = 0, MV3000 = 1 } }
+
+[USBSCR]
+description = "Supply of USB"
+address_offset = 0x38
+USB33SV = { bits = { lsb = 25 }, description = "VDD is valid for USB, needed for USB" }
+
+[VMSR]
+description = "Status of voltage detectors"
+address_offset = 0x3C
+reset_mask = 0xFF0FFFFF
+access = "read-only"
+AVDO = { bits = { lsb = 19 }, description = "VDDA is lower than ALS" }
+PVDO = { bits = { lsb = 22 }, description = "VDD is lower than PLS" }
+
+[WUSCR]
+description = "Clear flags of wake up pins, by writing 1"
+address_offset = 0x40
+access = "write-only"
+CWUF = { bits = { lsb = 0, count = 8, first = 1, skip = [3] } }
+
+[WUSR]
+description = "Flags of wake up pins"
+address_offset = 0x44
+access = "read-only"
+WUF = { bits = { lsb = 0, count = 8, first = 1, skip = [3] } }
+
+[WUCR]
+description = "Configuration of wake up pins, WUPP and WUPPUPD are changed before WUPEN"
+address_offset = 0x48
+WUPEN = { bits = { lsb = 0, count = 8, first = 1, skip = [3] } }
+WUPP = { bits = { lsb = 8, count = 8, first = 1, skip = [3] }, description = "Edge", values = { RISING = 0, FALLING = 1 } }
+WUPPUPD = { bits = { lsb = 16, width = 2, count = 8, first = 1, skip = [3] }, values = { NONE = 0, UP = 1, DOWN = 2 } }
+
+[IORETR]
+description = "Pins keep their output in Standby mode"
+address_offset = 0x50
+IORETEN = { bits = { lsb = 0 }, description = "All pins, except of PA13 to PA15, PB4 and the ones working in Standby mode" }
+JTAGIORETEN = { bits = { lsb = 16 }, description = "Pins PA13 to PA15 and PB4" }
+
+[SECCFGR]
+description = "What can be accessed only by secure code"
+address_offset = 0x100
+WUPxSEC = { bits = { lsb = 0, count = 8, first = 1, skip = [3] }, description = "Bits of the wake up pin in WUSCR and WUCR" }
+RETSEC = { bits = { lsb = 11 }, description = "IORETR" }
+LPMSEC = { bits = { lsb = 12 }, description = "LPMCR" }
+SCMSEC = { bits = { lsb = 13 }, description = "SCCR and VMCR" }
+RTMSEC = { bits = { lsb = 14 }, description = "TMCR and RTCCR" }
+VUSBSEC = { bits = { lsb = 15 }, description = "USBSCR" }
+
+[PRIVCFGR]
+description = "What can be accessed only by privileged code"
+address_offset = 0x104
+SPRIV = { bits = { lsb = 0 }, description = "Secure bits of PWR" }
+NSPRIV = { bits = { lsb = 1 }, description = "Non-secure bits of PWR" }

@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 287 chips of C0, C5, F0, F1, F2,
-F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, N6, U0, U3, U5, WB, WB0,
+limits of clocks, by manuals and datasheets (not measured). Other 295 chips of C0, C5, F0, F1, F2,
+F3, F4, F7, G0, G4, G5, H5, H7, L0, L1, L4, L4+, L5, N6, U0, U3, U5, WB, WB0,
 WBA, WL and WL3 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, C5, F1, G4, H5, H7, L5, N6, U0, U3, U5, WB, WB0, WBA, WL and WL3 have all limits). All 297 chips
-have pins and their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 52 of 96 tables are compared with
+the core (C0, C5, F1, G4, G5, H5, H7, L5, N6, U0, U3, U5, WB, WB0, WBA, WL and WL3 have all limits). All 305 chips
+have pins and their alternate functions, by `STM32_open_pin_data` (C5, G5 and H7P by packs), 55 of 99 tables are compared with
 datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -1229,6 +1229,47 @@ by line. What is doubtful:
 - The limit of 64 MHz is with HSI, with the direct HSE it is 48 or 50 MHz. Our format can't say it.
 - `SYSTICK.CALIB` is `unverified`, revision of the core (r0p1) is only by headers.
 
+H7P (H7P4 and H7P5) is complete, by RM0533 and DS15208. Both are the same silicon (DEV_ID 0x47B). It has own rules in
+`tools/series/h7p.py`, pins and DEV_ID are from the pack (`tools/pack.py`). New blocks have suffix `_h7p`, `hrtim_v2` and
+`tim_v4_1ch` are shared with G5. H7P5 was compared with its header and SVD, but remaining differences have no notes. What
+is doubtful:
+
+- The limit of the core is 520 MHz in RM0533, HAL and one table of DS15208 (ours), 550 MHz in its other table and in the
+  pack.
+- `HCLK` of SCALE2 can have 175 MHz, but the table of wait states ends at 150 MHz (ours).
+- NPU of H7P5 has no registers in any source, so it is no peripheral. That its interrupts are at RCC, and the ones of CTI
+  at DBGMCU, is our decision.
+- Registers of TCM in the core are computed from sizes, masters of OTP are `unverified`.
+- `SBS.BKLOCKR` is 0x88 after reset only in SVD, 0 in RM0533 (ours). `LPUART.ISR` is 0x8000C0 in RM0533, ours is 0xC0.
+- `CRS.CR.TRIM` has 6 bits in RM0533 (ours), 7 bits in the header.
+- `COMP.ICFR` after reset is 4 in the text, but its only bit is 16 (ours 0). `ADC.AWDxSR` and `RAMECC.MxCR` have other
+  addresses in the text than in the register map (ours).
+- `FLASH.CRCCR` and `EXTI.IMR3` have reserved bits set after reset.
+- Triggers 8 and 9 of ADC depend on bits of `OR`, their names have both sources.
+- Sizes of FIFO of OTG_FS after reset are as measured on L476, `unverified`. `OTG_FS_ID` at `PA10` is only in the pack.
+
+G5 (G534, G544, G553, G554, G563 and G564) is complete, by RM0514 and its datasheets. There are two silicons: G534 and
+G544 (DEV_ID 0x44B), G553 to G564 (0x44A). It has TrustZone, pins and DEV_ID are from the pack. It is near to H5 and C5,
+with analog peripherals of G4. New blocks have suffix `_g5` and `_g5_g54x`, or are shared with H7P. Only G564 was compared
+fully with its header and SVD, G544 mostly, others only partly, and remaining differences have no notes. What is doubtful:
+
+- G533 is only in DS15281, it has no header, so it isn't imported.
+- Reset values of G534 and G544 (`LPENR` of RCC, `EXTI.IMR`) are computed, RM0514 has only the ones of bigger chips. To be
+  measured first.
+- 280 MHz (RANGE0) is only up to 105 °C of the junction, our format can't say it.
+- System memory has 192 KB in RM0514 (ours), 64 KB in headers.
+- The trigger 41 of GPDMA (`TIM5_TRGO`) is in the LL driver and in the pack, not in RM0514 (ours neither).
+- The trigger `LPTIM1_OC2` of ADC is 20 in RM0514 (ours), 0 in the LL driver, which is also EXTI15.
+- `EXTI.EXTICR` has fields with 8 bits in RM0514 (ours), 4 bits in headers.
+- `ADOFF` and `BERR` of XSPI1, `UCPD1.CFGR3`, `HRTIM1.OR` of G534 and G544, and registers of POSENC for the master are only
+  in headers, our data don't have them.
+- Super-blocks of MPCBB1 to MPCBB3 in table 28 don't agree with sizes of SRAM, ours are 2, 4 and 1. Names `FLASH` and
+  `FLASH_REG` of GTZC1_TZIC are the other way round than in H5.
+- `SBS.CCCSR.CS1` is 1 after reset by its text, the register is 0 (ours).
+- `HRTIM1_CHE1L` and `HRTIM1_CHE2L` at `PA11` and `PA12` of G534 and G544 are only in the pack.
+- `SCB.CPUID` is `unverified`: r0p4 is only in headers and in the pack.
+- High-cycle data of FLASH and OBK aren't in memories.
+
 N6 (N645, N647, N655 and N657) is complete, by RM0486 and DS14791. All are the same silicon (DEV_ID 0x486). It is the
 only series with Cortex-M55, and it has **no FLASH**, only a boot ROM, so its devices are `STM32N657x0`. New blocks have
 suffix `_n6`. Errata wasn't used, differences from SVD weren't read line by line, and 11 peripherals which have another
@@ -1432,8 +1473,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 178 chips were compared with tables of alternate functions in 101 datasheets, the header
-of each table says with which ones. The other 44 of 96 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
+Pins of 186 chips were compared with tables of alternate functions in 106 datasheets, the header
+of each table says with which ones. The other 44 of 99 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

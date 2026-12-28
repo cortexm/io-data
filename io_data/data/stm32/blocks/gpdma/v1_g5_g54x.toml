@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G534 and STM32G544 and from CMSIS headers of STM32G5 of
+# STMicroelectronics (Apache-2.0 and BSD-3-Clause), changed: see gpdma_v1.
+#
+# GPDMA1 and GPDMA2 of STM32G53x and STM32G54x: gpdma_v1 with 6 channels, 8 bits of REQSEL and 6
+# bits of TRIGSEL, with PFREQ and with draining of FIFO. Channels 0 to 3 have FIFO of 8 bytes,
+# channels 4 and 5 of 32 bytes and 2D addressing (table 161). PFREQ works only in channel 0
+# (table 165). G55x and G56x have gpdma_v1_g5.
+#
+# Both instances have the same requests and triggers. The request of LPTIM1 by update must have
+# BREQ = BLOCK (table 164).
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0514 17.8"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "GPDMA_"
+
+[variants]
+# only in imported chips
+g54x = []
+
+[SECCFGR]
+SEC = { bits = { count = 6 } }
+
+[PRIVCFGR]
+PRIV = { bits = { count = 6 } }
+
+[RCFGLOCKR]
+LOCK = { bits = { count = 6 } }
+
+[MISR]
+MIS = { bits = { count = 6 } }
+
+[SMISR]
+MIS = { bits = { count = 6 } }
+
+[CxLBAR]
+count = 6
+
+[CxFCR]
+count = 6
+
+[CxSR]
+count = 6
+DRAININGF = { bits = { lsb = 1 }, description = "FIFO is being emptied by CxCR.DRAINFIFO" }
+
+[CxCR]
+count = 6
+DRAINFIFO = { bits = { lsb = 3 }, access = "write-only", description = "Write the rest of FIFO to the destination and end the transfer, only when it is suspended" }
+
+[CxTR1]
+count = 6
+
+[CxTR2]
+count = 6
+REQSEL = { bits = { width = 8 } }
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channel 0, for reception of I3C" }
+TRIGSEL = { bits = { width = 6 } }
+
+[CxBR1]
+count = 6
+
+[CxSAR]
+count = 6
+
+[CxDAR]
+count = 6
+
+[CxTR3]
+address_offset = 0x2A4
+count = 2
+first = 4
+
+[CxBR2]
+address_offset = 0x2A8
+count = 2
+first = 4
+
+[CxLLR]
+count = 6

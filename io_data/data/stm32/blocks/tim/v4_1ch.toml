@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32C5A3, STM32H7P5 and STM32G564 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see tim_v2 and tim_v4.
+#
+# TIM10, TIM11, TIM13 and TIM14 of STM32H7P and STM32G5: tim_v4_2ch with one channel and without
+# the slave mode and TRGO, their OC1 is a trigger of other timers. Features are in tim_v4.
+#
+# By RM0533 Rev 1 (37.8) and RM0514 Rev 1 (44.8), not measured.
+
+include = ["tim_v4"]
+description = "Timer, one channel"
+ref = "RM0533 37.8, RM0514 44.8"
+CR2 = false
+AF1 = false
+AF2 = false
+
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "TIM_"
+extra = ["CNT.UIFCPY_CNT"]
+name = { "CCMR?_INPUT" = "TIM_CCMR*", "CCMR?_OUTPUT" = "TIM_CCMR*_ALTERNATE1", "CCMR?_OUTPUT.OC?M_3" = "OC*M_1" }
+
+[variants]
+# only in imported chips
+h7p = ["ch1"]
+
+[CCMR1_OUTPUT]
+OC1CE = false
+OC1M_4_3 = false
+OC1M_3 = { bits = { lsb = 16 }, description = "Bit 3 of OC1M" }

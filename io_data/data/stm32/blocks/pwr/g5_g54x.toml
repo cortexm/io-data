@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see pwr_g5.
+#
+# PWR of STM32G534 and G544: pwr_g5 without SRAM3, SMPS, USB, UCPD and the wake up pin 8. Only 16
+# KB of SRAM1 and 32 KB of SRAM2 can be off in Stop mode.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["pwr_g5"]
+
+UCPDR = false
+USBSCR = false
+
+[variants]
+# only in imported chips
+g54x = []
+
+[LPMCR]
+SRAM3PDS = false
+SRAM2PDS1 = { description = "The first 16 KB of SRAM2 are off in Stop mode" }
+SRAM2PDS2 = { description = "The second 16 KB of SRAM2 are off in Stop mode" }
+SRAM1PDS = { description = "The first 16 KB of SRAM1 are off in Stop mode" }
+
+[SCCR]
+SMPSEN = false
+
+[WUSCR]
+CWUF = { bits = { count = 7 } }
+
+[WUSR]
+WUF = { bits = { count = 7 } }
+
+[WUCR]
+WUPEN = { bits = { count = 7 } }
+WUPP = { bits = { count = 7 } }
+WUPPUPD = { bits = { count = 7 } }
+
+[SECCFGR]
+WUPxSEC = { bits = { count = 7 } }
+VUSBSEC = false

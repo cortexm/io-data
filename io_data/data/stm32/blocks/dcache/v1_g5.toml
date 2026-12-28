@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see dcache_v1.
+#
+# DCACHE of STM32G553 to G564, for the memory of XSPI1: dcache_v1 with ECC.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["dcache_v1"]
+ref = "RM0514 9.7"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "DCACHE_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[CR]
+ECCEN = { bits = { lsb = 4 }, description = "ECC, changed only when the cache is disabled" }
+
+[SR]
+SERRF = { bits = { lsb = 8 }, access = "read-write", write_action = "oneToSet", description = "One error was corrected by ECC, it can be set for tests" }
+DERRF = { bits = { lsb = 9 }, access = "read-write", write_action = "oneToSet", description = "Two errors were found by ECC, it can be set for tests" }
+
+[IER]
+SERRIE = { bits = { lsb = 8 }, description = "Interrupt by SERRF" }
+DERRIE = { bits = { lsb = 9 }, description = "Interrupt by DERRF" }
+
+[FCR]
+CSERRF = { bits = { lsb = 8 } }
+CDERRF = { bits = { lsb = 9 } }

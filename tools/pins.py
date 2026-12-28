@@ -83,6 +83,10 @@ _COMPARED = {
     # inputs of SPDIFRX are from 0, too. PH0 and PH1 have TRACED0 and TRACED1 at AF15 only in
     # tables of alternate functions, in the ones of pins it is EVENTOUT
     'h7rs': 'DS14359 and DS14360',
+    # OTG_FS_ID at PA10 isn't there, the pack has it without a number
+    'h7p': 'DS15208',
+    # HRTIM1_CHE1L and _CHE2L at PA11 and PA12 aren't there, only the pack has them
+    'g54x': 'DS14970 and DS15281', 'g56x': 'DS14920 and DS15237',
     'l152x8': 'DocID17659 and DocID024295',
     'l15xxa': 'DocID024330 and DocID025966', 'l162xd': 'DS8576 and DS8669',
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
@@ -113,7 +117,8 @@ _VERSION = re.compile(r'STM32([\w()-]+?)_gpio_v\d+_\d+')
 _TABLE_NAMES = {
     'c0xx': 'c011', 'c0xx_453': 'c031', 'c051xx': 'c051', 'c071xx': 'c071',
     'c091xx': 'c091', 'die44e': 'c55x', 'die44f': 'c53x', 'die45a': 'c59x', 'die45c': 'c5jx',
-    'die45e': 'c5px', 'h5(4-5)3x': 'h54x', 'h5(e-f)x': 'h5ex', 'h72': 'h723', 'h7a2': 'h7a3',
+    'die45e': 'c5px', 'die44a': 'g56x', 'die44b': 'g54x', 'die47b': 'h7p',
+    'h5(4-5)3x': 'h54x', 'h5(e-f)x': 'h5ex', 'h72': 'h723', 'h7a2': 'h7a3',
     'u3(3-4)5x': 'u33x', 'u3(5-6)6x': 'u35x', 'u375x': 'u37x', 'u3(b-c)x': 'u3bx',
     'wb05x': 'wb05', 'wb07x': 'wb07', 'wb09x': 'wb09',
     'wb35x': 'wb15', 'wb3x': 'wb35', 'wb55x': 'wb55', 'wb5mx': 'wb55',
@@ -138,6 +143,13 @@ _NAMES = {
     'JTDO-SWO': ('JTDO', 'TRACESWO'),
     'JTDO-TRACESWO': ('JTDO', 'TRACESWO'),
     'JTRST': ('NJTRST',),
+    # H7P
+    'DBTRGI': ('TRGIN',),
+    'DBTRGO': ('TRGOUT',),
+    'DBTRGIO': ('TRGIO',),
+    # G5, brackets are an error in the pack of G534 and G544
+    'HRTIM[1_CHE1L]': ('HRTIM1_CHE1L',),
+    'HRTIM[1_CHE2L]': ('HRTIM1_CHE2L',),
     # WB
     'TRIG_INOUT': ('TRGIO',),
     'TRACECK': ('TRACECLK',),
@@ -570,7 +582,10 @@ def functions(mcu, peripherals):
                 key: _remapped(settings, fields) for key, settings
                 in _remaps(mcu.pin_directory, version).items()}
         elif mcu.pack:
-            numbers, comparators = _pack.numbers(tree, _PIN_NAME), {}
+            comparators = {}
+            numbers = {
+                (pin, _signal(name)): number for (pin, name), number
+                in _pack.numbers(tree, _PIN_NAME).items()}
         else:
             numbers, comparators = _numbers(mcu.pin_directory, version)
         for item in tree.iter(f'{_XMLNS}Pin'):
@@ -843,6 +858,7 @@ _DATASHEET_NAMES = (
     (r'^(USART\d+)_NSS$', r'\1_CTS'), (r'^SPI(\d)_NSS$', r'SPI\1_SS'),
     (r'^SAI(\d)_MCLK_', r'SAI\1_MCK_'), (r'^SAI(\d)_D(\d)$', r'SAI\1_PDM_DI\2'),
     (r'^FMC_SDN', 'FMC_N'), (r'^TRGIO$', 'TRIG_INOUT'),
+    (r'^TRG(IO?)N?$', r'DBTRG\1'), (r'^TRGOUT$', 'DBTRGO'),
     # WB0 and WL3
     (r'^((LP)?US?ART)1_', r'\1_'), (r'^ADC1_PDM_', 'PDM_'), (r'^RF_', 'RADIO_RF_'),
     (r'^RF_', 'RADIO_'), (r'^MR_SUBG_', 'SUBG_'), (r'^MR_SUBG_', ''), (r'^LCSC_', 'LC_'),

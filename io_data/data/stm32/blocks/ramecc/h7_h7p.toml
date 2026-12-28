@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7p5xx of STMicroelectronics
+# (Apache-2.0), changed: see ramecc_h7.
+#
+# RAMECC1 of STM32H7P: ramecc_h7 with 7 monitors numbered from 0 and a test of ECC. Data and
+# the code of the error are only in RAMECC2 (ramecc_h7_h7p_d2). Monitors: 0 to 3 AXI SRAM1 to
+# SRAM4, 4 ITCM, 5 and 6 both halves of DTCM.
+#
+# By RM0533 Rev 1 (table 18), not measured. The offset of MxCR in the text (0x00 for monitor
+# -1) is the one of others.
+
+include = ["ramecc_h7"]
+ref = "RM0533 4.3.2, 4.6"
+MxFDRL = false
+MxFDRH = false
+MxFECR = false
+
+[[original]]
+header = ["stm32h7p*"]
+extra = ["M?FDR*", "M?FECR"]
+
+[variants]
+# only in imported chips
+h7p = []
+
+[MxCR]
+count = 7
+first = 0
+ECCTEA = { bits = { lsb = 16 }, description = "Test of ECC, the memory with its code is not accessed" }
+
+[MxSR]
+count = 7
+first = 0
+
+[MxFAR]
+count = 7
+first = 0

@@ -1,0 +1,113 @@
+# Memories and values of the vendor of STM32H7P4 and H7P5, see memories.toml for the format.
+#
+# Masters are by table 2 of RM0533, SDMMC1 can access only memories on AXI. NPU of H7P5 can access
+# all of them except BKPSRAM and message RAM of FDCAN, too, but it is no peripheral in our data.
+# AXISRAM1 is erased by each power on. AHBSRAM3 belongs to HSP1 when it is enabled, a part of it is
+# also at 0x30018000 (16 KB, HSPBRAMAB, RM0533 2.4), the alias isn't here.
+#
+# External memories (XSPI1, FMC) are not here.
+
+[[memories]]
+chips = ["STM32H7P4", "STM32H7P5"]
+base = "STM32H743"
+ref = "RM0533 2.1.1 (table 2), 2.3.2 (table 6), 2.4 (table 8), 5.3.3 (tables 23 and 24)"
+calibration = "DS15208 table 93"
+SRAM1 = false
+SRAM2 = false
+SRAM3 = false
+SRAM4 = false
+AXISRAM = false
+
+[memories.FLASH]
+banks = { count = 2 }
+sectors = [{ count = 128, size = "8K" }]
+program = [16]
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.ITCM]
+size = "192K"
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.DTCM]
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.AXISRAM1]
+description = "SRAM on AXI, erased by power on"
+base = 0x2FFB0000
+size = "128K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.AXISRAM2]
+description = "SRAM on AXI"
+base = 0x2FFD0000
+size = "64K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.AXISRAM3]
+description = "SRAM on AXI"
+base = 0x2FFE0000
+size = "64K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.AXISRAM4]
+description = "SRAM on AXI"
+base = 0x2FFF0000
+size = "64K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.AHBSRAM1]
+description = "SRAM on AHB"
+base = 0x30000000
+size = "16K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.AHBSRAM2]
+description = "SRAM on AHB"
+base = 0x30004000
+size = "16K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.AHBSRAM3]
+description = "SRAM on AHB, it belongs to HSP1 when it is enabled"
+base = 0x30008000
+size = "64K"
+access = "rwx"
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.BKPSRAM]
+dma = ["HPDMA1", "GPDMA1"]
+
+[memories.FDCANRAM]
+description = "Message RAM of all FDCAN"
+size = 0x9F0
+dma = ["HPDMA1", "GPDMA1"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+ref = "RM0533 table 6, 49.3.3"
+
+[memories.SYSTEM]
+size = "128K"
+banks = { count = 2, step = "64K" }
+dma = ["HPDMA1", "GPDMA1", "SDMMC1"]
+
+[memories.OTP]
+description = "Written only once, 16 blocks which can be locked, masters are not verified"
+base = 0x08FFF000
+size = "1K"
+access = "r"
+dma = ["HPDMA1", "GPDMA1"]
+sectors = [{ count = 16, size = 64 }]
+program = [2]
+
+[memories.factory]
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0533 53.2" }
+UID = { address = 0x08FFF800, ref = "RM0533 53.1" }
+PACKAGE = { address = 0x08FFF80E, size = 2, description = "Code of the package", ref = "RM0533 53.2" }
+VREFINT_CAL = { address = 0x08FFF810 }
+TS_CAL1 = { address = 0x08FFF814 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140 }

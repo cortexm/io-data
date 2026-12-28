@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L412 and STM32L4P5 (see rtc_v3 and rtc_v3_binary) and from CMSIS
+# header stm32h7p5xx of STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# RTC of STM32H7P: rtc_v3_h5_h503 with selection and source of timestamps by tampers, as STM32U3
+# has it in rtc_v3_u5. It includes rtc_v3_binary, because blocks can't be deeper.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["rtc_v3_binary"]
+ref = "RM0533 42.6"
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "RTC_"
+
+[variants]
+# only in imported chips
+h7p = []
+
+[CR]
+ALRAFCLR = { bits = { lsb = 27 }, description = "SR.ALRAF is cleared by hardware, the alarm is only a trigger" }
+ALRBFCLR = { bits = { lsb = 28 }, description = "SR.ALRBF is cleared by hardware, the alarm is only a trigger" }
+
+# written only by privileged access
+[PRIVCFGR]
+description = "What can be changed only by privileged access"
+address_offset = 0x1C
+ALRAPRIV = { bits = { lsb = 0 }, description = "Alarm A and SSRUF" }
+ALRBPRIV = { bits = { lsb = 1 }, description = "Alarm B" }
+WUTPRIV = { bits = { lsb = 2 }, description = "Wake-up timer" }
+TSPRIV = { bits = { lsb = 3 }, description = "Timestamp" }
+CALPRIV = { bits = { lsb = 13 }, description = "Calibration, shift, summer time and reference clock" }
+INITPRIV = { bits = { lsb = 14 }, description = "Calendar, initialization and prescalers" }
+PRIV = { bits = { lsb = 15 }, description = "All registers" }
+
+[TAMPTSCR]
+description = "Timestamps by tampers when CR.TAMPTS is 0, must be 0 before initialization"
+address_offset = 0x64
+TAMPxTS = { bits = { lsb = 0, count = 5, first = 1 }, description = "By the tamper input" }
+ITAMPTS = { bits = { lsb = 16 }, description = "By any internal tamper" }
+
+[TSIDR]
+description = "Source of the timestamp, valid when SR.TSF is set"
+address_offset = 0x68
+access = "read-only"
+
+[TSIDR.TSID]
+bits = { lsb = 0, width = 6 }
+values = { PIN = 0, TAMP1 = 1, TAMP2 = 2, TAMP3 = 3, TAMP4 = 4, TAMP5 = 5, INTERNAL_TAMPER = 16, INTERNAL_EVENT = 32 }

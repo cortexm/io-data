@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S (see pwr_h7rs) and from CMSIS header stm32h7p5xx
+# of STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# PWR of STM32H7P: pwr_h7rs with three voltage scales, 8 wake up pins, a simpler supply and with
+# pulls of pins in Standby mode only for I3C and XSPI.
+#
+# SMPS or LDO is only read, it is given by the package. BYPASS can be written once after power
+# on.
+#
+# By RM0533 Rev 1, not measured. Voltage levels are by DS15208 Rev 1.
+
+include = ["pwr_h7rs"]
+ref = "RM0533 6.8"
+PUCRN = false
+PDCRN = false
+PUCRO = false
+PDCRO = false
+PDCRP = false
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "PWR_"
+
+[variants]
+# only in imported chips
+h7p = []
+
+[SR1]
+reset_value = 0x00000002
+ACTVOS = { bits = { width = 2 }, values = { LOW = false, HIGH = false, SCALE2 = 1, SCALE1 = 2, SCALE0 = 3 } }
+ACTVOSRDY = { bits = { lsb = 2 } }
+
+[CSR2]
+LDOEN = { access = "read-only", description = "LDO regulator is used, valid after writing BYPASS" }
+SDEN = false
+SMPSEN = { bits = { lsb = 2 }, access = "read-only", description = "SMPS step-down converter is used, valid after writing BYPASS" }
+SMPSEXTHP = false
+SDHILEVEL = false
+EN_XSPIM1 = false
+EN_XSPIM2 = false
+SDEXTRDY = false
+SDRDY = { bits = { lsb = 16 }, access = "read-only", description = "Supply from SMPS is ready" }
+USB33DEN = false
+USBREGEN = false
+USB33RDY = false
+USBHSREGEN = false
+
+[CSR4]
+reset_value = 0x00000006
+VOS = { bits = { width = 2 }, values = { LOW = false, HIGH = false, SCALE2 = { value = 1, description = "The lowest consumption" }, SCALE1 = 2, SCALE0 = { value = 3, description = "The highest frequency" } } }
+VOSRDY = { bits = { lsb = 2 } }
+
+[WKUPCR]
+WKUPC = { bits = { count = 8 } }
+
+[WKUPFR]
+WKUPF = { bits = { count = 8 } }
+
+[WKUPEPR]
+WKUPEN = { bits = { count = 8 } }
+WKUPP = { bits = { count = 8 } }
+WKUPPUPD = { bits = { count = 8 } }
+
+[APCR]
+reset_value = 0
+PN7_PUPD = false
+PO5_PUPD = false
+I3CPBx_PU = false
+
+# only for pins which are used by I3C or XSPI
+[I3CPUCR]
+description = "Pull-up of I3C pins in Standby mode, with APCR.APC"
+address_offset = 0x34
+I3CPA15_PU = { bits = { lsb = 10 } }
+I3CPB3_PU = { bits = { lsb = 11 } }
+I3CPB4_PU = { bits = { lsb = 12 } }
+I3CPB8_PU = { bits = { lsb = 13 } }
+I3CPB9_PU = { bits = { lsb = 14 } }
+I3CPC8_PU = { bits = { lsb = 15 } }
+I3CPC9_PU = { bits = { lsb = 16 } }
+I3CPD0_PU = { bits = { lsb = 17 } }
+I3CPD1_PU = { bits = { lsb = 18 } }
+I3CPD6_PU = { bits = { lsb = 19 } }
+I3CPD7_PU = { bits = { lsb = 20 } }
+I3CPE5_PU = { bits = { lsb = 21 } }
+I3CPE6_PU = { bits = { lsb = 22 } }
+I3CPG13_PU = { bits = { lsb = 25 } }
+I3CPG14_PU = { bits = { lsb = 26 } }
+I3CPH11_PU = { bits = { lsb = 27 } }
+I3CPH12_PU = { bits = { lsb = 28 } }
+I3CPI2_PU = { bits = { lsb = 29 } }
+
+[XSPIPUCR]
+description = "Pull-up of XSPI pins in Standby mode, with APCR.APC"
+address_offset = 0x38
+XSPIPG10_PU = { bits = { lsb = 17 } }
+XSPIPD3_PU = { bits = { lsb = 18 } }
+XSPIPD2_PU = { bits = { lsb = 19 } }
+XSPIPD1_PU = { bits = { lsb = 20 } }
+XSPIPD0_PU = { bits = { lsb = 21 } }
+XSPIPB2_PU = { bits = { lsb = 22 } }
+XSPIPB1_PU = { bits = { lsb = 23 } }
+XSPIPA5_PU = { bits = { lsb = 24 } }
+XSPIPA4_PU = { bits = { lsb = 25 } }
+XSPIPA3_PU = { bits = { lsb = 26 } }
+XSPIPA2_PU = { bits = { lsb = 27 } }
+XSPIPA0_PU = { bits = { lsb = 28 } }
+XSPIPF2_PU = { bits = { lsb = 29 } }
+XSPIPH1_PU = { bits = { lsb = 30 } }
+XSPIPH0_PU = { bits = { lsb = 31 } }
+
+[XSPIPDCR]
+description = "Pull-down of XSPI pins in Standby mode, with APCR.APC"
+address_offset = 0x3C
+XSPIPG10_PD = { bits = { lsb = 17 } }
+XSPIPD3_PD = { bits = { lsb = 18 } }
+XSPIPD2_PD = { bits = { lsb = 19 } }
+XSPIPD1_PD = { bits = { lsb = 20 } }
+XSPIPD0_PD = { bits = { lsb = 21 } }
+XSPIPB2_PD = { bits = { lsb = 22 } }
+XSPIPB1_PD = { bits = { lsb = 23 } }
+XSPIPA5_PD = { bits = { lsb = 24 } }
+XSPIPA4_PD = { bits = { lsb = 25 } }
+XSPIPA3_PD = { bits = { lsb = 26 } }
+XSPIPA2_PD = { bits = { lsb = 27 } }
+XSPIPA0_PD = { bits = { lsb = 28 } }
+XSPIPF2_PD = { bits = { lsb = 29 } }
+XSPIPH1_PD = { bits = { lsb = 30 } }
+XSPIPH0_PD = { bits = { lsb = 31 } }

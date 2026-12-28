@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H723 (see dts_v1) and from CMSIS headers of STM32G5 of
+# STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# Digital temperature sensor of STM32G5: dts_v1 with other triggers.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["dts_v1"]
+ref = "RM0514 27.6, table 244"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "DTS_"
+
+[variants]
+# only in imported chips
+g5 = ["quick"]
+
+[CFGR1.TS1_INTRIG_SEL.values]
+LPTIM1_OUT = false
+LPTIM2_OUT = false
+LPTIM3_OUT = false
+LPTIM1_CH1 = 1
+TIM26_TRGO = 3

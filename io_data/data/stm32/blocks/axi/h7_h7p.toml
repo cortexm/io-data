@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 (see axi_h7) and from CMSIS header stm32h7p5xx of
+# STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# AXI interconnect of STM32H7P (AXIM in the header): axi_h7 with ports numbered from 0:
+#   INI: 0 AHB, 1 SDMMC1, 2 HPDMA1, 3 Cortex-M7, 4 and 5 NPU
+#   TARG: 0 AHB SRAM, 1 FMC, 2 XSPI1, 3 AXI SRAM3, 4 AXI SRAM2, 5 AXI SRAM1, 6 flash,
+#         7 AXI SRAM4, 8 AHB peripherals
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["axi_h7"]
+ref = "RM0533 2.2.4"
+PERIPH_ID_3 = false
+
+[[original]]
+ref = "RM0533 2.2.4"
+name = { "TARG*_FN_MOD_ISS_BM" = "TARG*_FN_MOD_BM_ISS", "INI*_READ_QOS.AR_QOS" = "RQOS", "INI*_WRITE_QOS.AW_QOS" = "WQOS", "INI*_FN_MOD_AHB.*_INC_OVERRIDE" = "*_INCR_OVERRIDE", "PERIPH_ID_4.KCOUNT4" = "COUNT4K" }
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "AXI_"
+name = { "TARG*_FN_MOD_ISS_BM" = "TARG*_FN_MOD_BM_ISS", "INI*_READ_QOS.AR_QOS" = "RQOS", "INI*_WRITE_QOS.AW_QOS" = "WQOS", "INI*_FN_MOD_AHB.*_INC_OVERRIDE" = "*_INCR_OVERRIDE", "PERIPH_ID_4.KCOUNT4" = "COUNT4K" }
+
+[[original]]
+header = ["stm32h7p*"]
+name = { "TARG*_FN_MOD_ISS_BM" = "TARG*_FN_MOD_BM_ISS", "INI*_READ_QOS.AR_QOS" = "RQOS", "INI*_WRITE_QOS.AW_QOS" = "WQOS", "INI*_FN_MOD_AHB.*_INC_OVERRIDE" = "*_INCR_OVERRIDE", "PERIPH_ID_4.KCOUNT4" = "COUNT4K" }
+
+[variants]
+# only in imported chips
+h7p = []
+
+[PERIPH_ID_2]
+reset_value = 0x0000006B
+
+[TARGx_FN_MOD_ISS_BM]
+count = 9
+first = 0
+
+[TARGx_FN_MOD2]
+count = 9
+first = 0
+skip = [1, 2, 3, 4, 5, 6, 7]
+
+[TARGx_FN_MOD_LB]
+count = 9
+first = 0
+skip = [1, 2, 3, 4, 5, 6, 7]
+
+[TARGx_FN_MOD]
+count = 9
+first = 0
+skip = []
+
+[INIx_FN_MOD2]
+count = 2
+first = 0
+skip = []
+
+[INIx_FN_MOD_AHB]
+count = 2
+first = 0
+skip = []
+
+[INIx_READ_QOS]
+first = 0
+reset_value = [6, 4, 8, 0, 2, 2]
+
+[INIx_WRITE_QOS]
+first = 0
+reset_value = [6, 4, 8, 0, 2, 2]
+
+[INIx_FN_MOD]
+first = 0

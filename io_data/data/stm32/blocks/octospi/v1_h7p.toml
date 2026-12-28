@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32L4S9 (see octospi_v1) and from CMSIS header stm32h7p5xx of
+# STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# XSPI1 of STM32H7P: octospi_v1_h5_h543 with a switch of prefetch for AXI. It has 8 data pins, so
+# it isn't xspi_v1. MAXTRAN isn't there, there is no other XSPI to share pins with.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["octospi_v1_h5_h543"]
+ref = "RM0533 22.7"
+
+[[original]]
+ref = "RM0533 22.7.1"
+name = { "CR.FSEL" = "MSEL" }
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "XSPI_"
+name = { "CR.FSEL" = "MSEL" }
+
+[[original]]
+header = ["stm32h7p*"]
+name = { "CR.FSEL" = "MSEL" }
+
+[variants]
+# only in imported chips
+h7p = ["refresh"]
+
+[CR]
+NOPREF_AXI = { bits = { lsb = 26 }, description = "No prefetch for AXI transactions which don't allow it" }

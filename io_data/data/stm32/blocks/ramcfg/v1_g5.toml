@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see ramcfg_v1.
+#
+# RAMCFG of STM32G553 to G564, 1 to 3 are SRAM1 to SRAM3. Differences from ramcfg_v1: all three
+# memories have ECC, SRAM1 has write protection, too, no wait states. ECC is turned on by option
+# bytes. G534 and G544 have ramcfg_v1_g5_g54x.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["ramcfg_v1"]
+ref = "RM0514 6.6"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "RAMCFG_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[MxCR]
+count = 3
+ECCE = { description = "ECC, its value after reset is by option bytes. Turned off only after ECCKEYR" }
+ALE = { description = "Address of error is stored in SEAR and DEAR" }
+WSC = false
+
+[MxIER]
+description = "Interrupt enable"
+address_offset = 0x04
+count = 3
+first = 1
+skip = []
+
+[MxISR]
+count = 3
+SEDC = { description = "One error was corrected by ECC" }
+DED = { description = "Two errors were found by ECC" }
+
+[MxSEAR]
+address_offset = 0x0C
+count = 3
+first = 1
+skip = []
+
+[MxDEAR]
+address_offset = 0x10
+count = 3
+first = 1
+skip = []
+
+[MxICR]
+address_offset = 0x14
+count = 3
+first = 1
+skip = []
+
+[M1WPR1]
+description = "Write protection of SRAM1, pages of 1 KB, cleared only by reset of RAMCFG"
+address_offset = 0x18
+write_action = "oneToSet"
+PxWP = { bits = { lsb = 0, count = 32 } }
+
+[MxECCKEYR]
+address_offset = 0x24
+count = 3
+first = 1
+skip = []
+
+[MxERKEYR]
+count = 3

@@ -1,0 +1,265 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed: registers of
+# the external memory, constants and descriptions are ours, bits are linked to peripherals.
+#
+# GTZC1_TZSC of STM32G5: which peripherals and external memories can be accessed only by secure or
+# privileged software. SRAM is in blocks mpcbb_v1. It works as tzsc_h5, but bits of peripherals are
+# at other places.
+#
+# Bits are linked to their peripherals, so a chip has only the ones of peripherals which it has.
+#
+# MPCWM1 is for XSPI1 (table 26), it has sub-regions A and B, units of START and LENGTH are 128 KB.
+# Their registers are only in STM32G55x and G56x (feature xspi).
+#
+# By RM0514 Rev 1, not measured.
+
+description = "Security of peripherals and external memories"
+features = ["xspi"]
+ref = "RM0514 5.6"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "GTZC1_TZSC_"
+
+# only the peripheral, without SEC and PRIV
+[[original]]
+header = ["stm32g5*"]
+extra = ["MPCWM*"]
+name = { "SECCFGR?.*SEC" = "*", "PRIVCFGR?.*PRIV" = "*" }
+
+[variants]
+# only in imported chips
+g55x = ["xspi"]
+# only in imported chips
+g54x = []
+
+[CR]
+description = "Control register"
+address_offset = 0x000
+LCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Registers SECCFGRx and PRIVCFGRx are locked until reset" }
+
+[SECCFGR1]
+description = "Peripherals only for secure access 1"
+address_offset = 0x010
+TIM2SEC = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3SEC = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4SEC = { bits = { lsb = 2 }, peripheral = "TIM4" }
+TIM5SEC = { bits = { lsb = 3 }, peripheral = "TIM5" }
+TIM6SEC = { bits = { lsb = 4 }, peripheral = "TIM6" }
+TIM7SEC = { bits = { lsb = 5 }, peripheral = "TIM7" }
+TIM12SEC = { bits = { lsb = 6 }, peripheral = "TIM12" }
+TIM13SEC = { bits = { lsb = 7 }, peripheral = "TIM13" }
+TIM14SEC = { bits = { lsb = 8 }, peripheral = "TIM14" }
+WWDGSEC = { bits = { lsb = 9 }, peripheral = "WWDG" }
+IWDGSEC = { bits = { lsb = 10 }, peripheral = "IWDG" }
+SPI2SEC = { bits = { lsb = 11 }, peripheral = "SPI2" }
+SPI3SEC = { bits = { lsb = 12 }, peripheral = "SPI3" }
+USART2SEC = { bits = { lsb = 13 }, peripheral = "USART2" }
+USART3SEC = { bits = { lsb = 14 }, peripheral = "USART3" }
+UART4SEC = { bits = { lsb = 15 }, peripheral = "UART4" }
+UART5SEC = { bits = { lsb = 16 }, peripheral = "UART5" }
+I2C1SEC = { bits = { lsb = 17 }, peripheral = "I2C1" }
+I2C2SEC = { bits = { lsb = 18 }, peripheral = "I2C2" }
+I3C1SEC = { bits = { lsb = 19 }, peripheral = "I3C1" }
+CRSSEC = { bits = { lsb = 20 }, peripheral = "CRS" }
+UART6SEC = { bits = { lsb = 21 }, peripheral = "UART6" }
+DAC1SEC = { bits = { lsb = 24 }, peripheral = "DAC1" }
+DAC2SEC = { bits = { lsb = 25 }, peripheral = "DAC2" }
+TIM9SEC = { bits = { lsb = 26 }, peripheral = "TIM9" }
+TIM10SEC = { bits = { lsb = 27 }, peripheral = "TIM10" }
+TIM11SEC = { bits = { lsb = 28 }, peripheral = "TIM11" }
+DTSSEC = { bits = { lsb = 30 }, peripheral = "DTS" }
+
+[SECCFGR2]
+description = "Peripherals only for secure access 2"
+address_offset = 0x014
+FDCAN1SEC = { bits = { lsb = 0 }, peripheral = "FDCAN1" }
+FDCAN2SEC = { bits = { lsb = 1 }, peripheral = "FDCAN2" }
+FDCAN3SEC = { bits = { lsb = 2 }, peripheral = "FDCAN3" }
+UCPD1SEC = { bits = { lsb = 3 }, peripheral = "UCPD1" }
+TIM1SEC = { bits = { lsb = 8 }, peripheral = "TIM1" }
+SPI1SEC = { bits = { lsb = 9 }, peripheral = "SPI1" }
+TIM8SEC = { bits = { lsb = 10 }, peripheral = "TIM8" }
+USART1SEC = { bits = { lsb = 11 }, peripheral = "USART1" }
+TIM15SEC = { bits = { lsb = 12 }, peripheral = "TIM15" }
+TIM16SEC = { bits = { lsb = 13 }, peripheral = "TIM16" }
+TIM17SEC = { bits = { lsb = 14 }, peripheral = "TIM17" }
+HRTIM1SEC = { bits = { lsb = 18 }, peripheral = "HRTIM1" }
+USBSEC = { bits = { lsb = 19 }, peripheral = "USB" }
+TIM20SEC = { bits = { lsb = 20 }, peripheral = "TIM20" }
+OPAMP1SEC = { bits = { lsb = 21 }, peripheral = "OPAMP1" }
+OPAMP2SEC = { bits = { lsb = 22 }, peripheral = "OPAMP2" }
+OPAMP3SEC = { bits = { lsb = 23 }, peripheral = "OPAMP3" }
+TIM26SEC = { bits = { lsb = 24 }, peripheral = "TIM26" }
+LPUART1SEC = { bits = { lsb = 25 }, peripheral = "LPUART1" }
+I2C3SEC = { bits = { lsb = 26 }, peripheral = "I2C3" }
+I2C4SEC = { bits = { lsb = 27 }, peripheral = "I2C4" }
+LPTIM1SEC = { bits = { lsb = 28 }, peripheral = "LPTIM1" }
+COMP1SEC = { bits = { lsb = 29 }, peripheral = "COMP1" }
+COMP2SEC = { bits = { lsb = 30 }, peripheral = "COMP2" }
+COMP3SEC = { bits = { lsb = 31 }, peripheral = "COMP3" }
+
+[SECCFGR3]
+description = "Peripherals only for secure access 3"
+address_offset = 0x018
+COMP4SEC = { bits = { lsb = 0 }, peripheral = "COMP4" }
+COMP5SEC = { bits = { lsb = 1 }, peripheral = "COMP5" }
+COMP6SEC = { bits = { lsb = 2 }, peripheral = "COMP6" }
+COMP7SEC = { bits = { lsb = 3 }, peripheral = "COMP7" }
+COMP8SEC = { bits = { lsb = 4 }, peripheral = "COMP8" }
+VREFBUFSEC = { bits = { lsb = 5 }, peripheral = "VREFBUF" }
+TIM27SEC = { bits = { lsb = 6 }, peripheral = "TIM27" }
+POSENC1SEC = { bits = { lsb = 7 }, peripheral = "POSENC1" }
+POSENC2SEC = { bits = { lsb = 8 }, peripheral = "POSENC2" }
+CRCSEC = { bits = { lsb = 9 }, peripheral = "CRC" }
+CORDIC1SEC = { bits = { lsb = 10 }, peripheral = "CORDIC" }
+FMAC1SEC = { bits = { lsb = 11 }, peripheral = "FMAC1" }
+FMAC2SEC = { bits = { lsb = 12 }, peripheral = "FMAC2" }
+ICACHESEC = { bits = { lsb = 13 }, peripheral = "ICACHE" }
+DCACHESEC = { bits = { lsb = 14 }, peripheral = "DCACHE1" }
+ADC12SEC = { bits = { lsb = 15 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
+ADC3SEC = { bits = { lsb = 16 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+AESSEC = { bits = { lsb = 17 }, peripheral = "AES" }
+HASHSEC = { bits = { lsb = 18 }, peripheral = "HASH" }
+RNGSEC = { bits = { lsb = 19 }, peripheral = "RNG" }
+SAESSEC = { bits = { lsb = 20 }, peripheral = "SAES" }
+PKASEC = { bits = { lsb = 21 }, peripheral = "PKA" }
+DAC5SEC = { bits = { lsb = 22 }, peripheral = "DAC5" }
+DAC6SEC = { bits = { lsb = 23 }, peripheral = "DAC6" }
+DAC7SEC = { bits = { lsb = 24 }, peripheral = "DAC7" }
+XSPI1SEC = { bits = { lsb = 25 }, peripheral = "XSPI1", description = "Registers of XSPI1" }
+RAMCFGSEC = { bits = { lsb = 27 }, peripheral = "RAMCFG" }
+DAC8SEC = { bits = { lsb = 28 }, peripheral = "DAC8" }
+DAC9SEC = { bits = { lsb = 29 }, peripheral = "DAC9" }
+DAC10SEC = { bits = { lsb = 30 }, peripheral = "DAC10" }
+CCBSEC = { bits = { lsb = 31 }, peripheral = "CCB" }
+
+[PRIVCFGR1]
+description = "Peripherals only for privileged access 1"
+address_offset = 0x020
+TIM2PRIV = { bits = { lsb = 0 }, peripheral = "TIM2" }
+TIM3PRIV = { bits = { lsb = 1 }, peripheral = "TIM3" }
+TIM4PRIV = { bits = { lsb = 2 }, peripheral = "TIM4" }
+TIM5PRIV = { bits = { lsb = 3 }, peripheral = "TIM5" }
+TIM6PRIV = { bits = { lsb = 4 }, peripheral = "TIM6" }
+TIM7PRIV = { bits = { lsb = 5 }, peripheral = "TIM7" }
+TIM12PRIV = { bits = { lsb = 6 }, peripheral = "TIM12" }
+TIM13PRIV = { bits = { lsb = 7 }, peripheral = "TIM13" }
+TIM14PRIV = { bits = { lsb = 8 }, peripheral = "TIM14" }
+WWDGPRIV = { bits = { lsb = 9 }, peripheral = "WWDG" }
+IWDGPRIV = { bits = { lsb = 10 }, peripheral = "IWDG" }
+SPI2PRIV = { bits = { lsb = 11 }, peripheral = "SPI2" }
+SPI3PRIV = { bits = { lsb = 12 }, peripheral = "SPI3" }
+USART2PRIV = { bits = { lsb = 13 }, peripheral = "USART2" }
+USART3PRIV = { bits = { lsb = 14 }, peripheral = "USART3" }
+UART4PRIV = { bits = { lsb = 15 }, peripheral = "UART4" }
+UART5PRIV = { bits = { lsb = 16 }, peripheral = "UART5" }
+I2C1PRIV = { bits = { lsb = 17 }, peripheral = "I2C1" }
+I2C2PRIV = { bits = { lsb = 18 }, peripheral = "I2C2" }
+I3C1PRIV = { bits = { lsb = 19 }, peripheral = "I3C1" }
+CRSPRIV = { bits = { lsb = 20 }, peripheral = "CRS" }
+UART6PRIV = { bits = { lsb = 21 }, peripheral = "UART6" }
+DAC1PRIV = { bits = { lsb = 24 }, peripheral = "DAC1" }
+DAC2PRIV = { bits = { lsb = 25 }, peripheral = "DAC2" }
+TIM9PRIV = { bits = { lsb = 26 }, peripheral = "TIM9" }
+TIM10PRIV = { bits = { lsb = 27 }, peripheral = "TIM10" }
+TIM11PRIV = { bits = { lsb = 28 }, peripheral = "TIM11" }
+DTSPRIV = { bits = { lsb = 30 }, peripheral = "DTS" }
+
+[PRIVCFGR2]
+description = "Peripherals only for privileged access 2"
+address_offset = 0x024
+FDCAN1PRIV = { bits = { lsb = 0 }, peripheral = "FDCAN1" }
+FDCAN2PRIV = { bits = { lsb = 1 }, peripheral = "FDCAN2" }
+FDCAN3PRIV = { bits = { lsb = 2 }, peripheral = "FDCAN3" }
+UCPD1PRIV = { bits = { lsb = 3 }, peripheral = "UCPD1", original = [{ ref = "RM0514 5.6.6", name = "UCPDPRIV" }] }
+TIM1PRIV = { bits = { lsb = 8 }, peripheral = "TIM1" }
+SPI1PRIV = { bits = { lsb = 9 }, peripheral = "SPI1" }
+TIM8PRIV = { bits = { lsb = 10 }, peripheral = "TIM8" }
+USART1PRIV = { bits = { lsb = 11 }, peripheral = "USART1" }
+TIM15PRIV = { bits = { lsb = 12 }, peripheral = "TIM15" }
+TIM16PRIV = { bits = { lsb = 13 }, peripheral = "TIM16" }
+TIM17PRIV = { bits = { lsb = 14 }, peripheral = "TIM17" }
+HRTIM1PRIV = { bits = { lsb = 18 }, peripheral = "HRTIM1" }
+USBPRIV = { bits = { lsb = 19 }, peripheral = "USB" }
+TIM20PRIV = { bits = { lsb = 20 }, peripheral = "TIM20" }
+OPAMP1PRIV = { bits = { lsb = 21 }, peripheral = "OPAMP1" }
+OPAMP2PRIV = { bits = { lsb = 22 }, peripheral = "OPAMP2" }
+OPAMP3PRIV = { bits = { lsb = 23 }, peripheral = "OPAMP3" }
+TIM26PRIV = { bits = { lsb = 24 }, peripheral = "TIM26" }
+LPUART1PRIV = { bits = { lsb = 25 }, peripheral = "LPUART1" }
+I2C3PRIV = { bits = { lsb = 26 }, peripheral = "I2C3" }
+I2C4PRIV = { bits = { lsb = 27 }, peripheral = "I2C4" }
+LPTIM1PRIV = { bits = { lsb = 28 }, peripheral = "LPTIM1" }
+COMP1PRIV = { bits = { lsb = 29 }, peripheral = "COMP1" }
+COMP2PRIV = { bits = { lsb = 30 }, peripheral = "COMP2" }
+COMP3PRIV = { bits = { lsb = 31 }, peripheral = "COMP3" }
+
+[PRIVCFGR3]
+description = "Peripherals only for privileged access 3"
+address_offset = 0x028
+COMP4PRIV = { bits = { lsb = 0 }, peripheral = "COMP4" }
+COMP5PRIV = { bits = { lsb = 1 }, peripheral = "COMP5" }
+COMP6PRIV = { bits = { lsb = 2 }, peripheral = "COMP6" }
+COMP7PRIV = { bits = { lsb = 3 }, peripheral = "COMP7" }
+COMP8PRIV = { bits = { lsb = 4 }, peripheral = "COMP8" }
+VREFBUFPRIV = { bits = { lsb = 5 }, peripheral = "VREFBUF" }
+TIM27PRIV = { bits = { lsb = 6 }, peripheral = "TIM27" }
+POSENC1PRIV = { bits = { lsb = 7 }, peripheral = "POSENC1" }
+POSENC2PRIV = { bits = { lsb = 8 }, peripheral = "POSENC2" }
+CRCPRIV = { bits = { lsb = 9 }, peripheral = "CRC" }
+CORDIC1PRIV = { bits = { lsb = 10 }, peripheral = "CORDIC" }
+FMAC1PRIV = { bits = { lsb = 11 }, peripheral = "FMAC1" }
+FMAC2PRIV = { bits = { lsb = 12 }, peripheral = "FMAC2" }
+ICACHEPRIV = { bits = { lsb = 13 }, peripheral = "ICACHE" }
+DCACHEPRIV = { bits = { lsb = 14 }, peripheral = "DCACHE1" }
+ADC12PRIV = { bits = { lsb = 15 }, peripheral = ["ADC1", "ADC2", "ADC12_COMMON"] }
+ADC3PRIV = { bits = { lsb = 16 }, peripheral = ["ADC3", "ADC3_COMMON"] }
+AESPRIV = { bits = { lsb = 17 }, peripheral = "AES" }
+HASHPRIV = { bits = { lsb = 18 }, peripheral = "HASH" }
+RNGPRIV = { bits = { lsb = 19 }, peripheral = "RNG" }
+SAESPRIV = { bits = { lsb = 20 }, peripheral = "SAES" }
+PKAPRIV = { bits = { lsb = 21 }, peripheral = "PKA" }
+DAC5PRIV = { bits = { lsb = 22 }, peripheral = "DAC5" }
+DAC6PRIV = { bits = { lsb = 23 }, peripheral = "DAC6" }
+DAC7PRIV = { bits = { lsb = 24 }, peripheral = "DAC7" }
+XSPI1PRIV = { bits = { lsb = 25 }, peripheral = "XSPI1", description = "Registers of XSPI1" }
+RAMCFGPRIV = { bits = { lsb = 27 }, peripheral = "RAMCFG" }
+DAC8PRIV = { bits = { lsb = 28 }, peripheral = "DAC8" }
+DAC9PRIV = { bits = { lsb = 29 }, peripheral = "DAC9" }
+DAC10PRIV = { bits = { lsb = 30 }, peripheral = "DAC10" }
+CCBPRIV = { bits = { lsb = 31 }, peripheral = "CCB" }
+
+[MPCWM1ACFGR]
+description = "Sub-region A of XSPI1"
+address_offset = 0x040
+feature = "xspi"
+SREN = { bits = { lsb = 0 }, description = "Sub-region enable" }
+SRLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Sub-region is locked until reset" }
+SEC = { bits = { lsb = 8 }, description = "Only secure access" }
+PRIV = { bits = { lsb = 9 }, description = "Only privileged access" }
+
+# with TZEN the whole memory is secure after reset
+[MPCWM1AR]
+description = "Position of the sub-region A of XSPI1"
+address_offset = 0x044
+feature = "xspi"
+SUBA_START = { bits = { lsb = 0, width = 11 } }
+SUBA_LENGTH = { bits = { lsb = 16, width = 12 }, description = "Length, 0 disables the sub-region" }
+
+[MPCWM1BCFGR]
+description = "Sub-region B of XSPI1"
+address_offset = 0x048
+feature = "xspi"
+SREN = { bits = { lsb = 0 }, description = "Sub-region enable" }
+SRLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Sub-region is locked until reset" }
+SEC = { bits = { lsb = 8 }, description = "Only secure access" }
+PRIV = { bits = { lsb = 9 }, description = "Only privileged access" }
+
+[MPCWM1BR]
+description = "Position of the sub-region B of XSPI1"
+address_offset = 0x04C
+feature = "xspi"
+SUBB_START = { bits = { lsb = 0, width = 11 } }
+SUBB_LENGTH = { bits = { lsb = 16, width = 12 }, description = "Length, 0 disables the sub-region" }

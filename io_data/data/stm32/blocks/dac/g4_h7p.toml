@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474 and STM32H7P5 of STMicroelectronics (Apache-2.0 or
+# BSD-3-Clause), changed: see dac_h7 and dac_g4.
+#
+# DAC1 to DAC4 of STM32H7P: dac_g4 with 32 triggers and with extended sawtooth, which has its own
+# reset value and limits. DAC1 has buffers of outputs, the others don't (RM0533 table 260).
+# STM32G5 has only one channel in each DAC (dac_g4_g5).
+#
+# The highest bit of the trigger is TSELx_4, constants in the chip table are the ones with 0 there.
+# STMODR has the same sources in one field.
+#
+# OR is only for DAC2 to DAC4.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["dac_g4"]
+ref = "RM0533 27.7"
+
+[[original]]
+ref = "RM0533 27.7.27"
+name = { "OR.OP1" = "OP[1:0]", "OR.OP2" = "OP[3:2]" }
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "DAC_"
+
+[[original]]
+header = ["stm32h7p*"]
+
+[variants]
+# only in imported chips
+h7p = []
+
+[CR]
+TSELx_4 = { bits = { lsb = 15, count = 2, step = 16, first = 1 }, description = "The highest bit of TSEL" }
+
+[MCR]
+HFSEL = { bits = { lsb = 13, width = 3 }, description = "Mode by frequency of the kernel clock, for both channels" }
+
+[STR1]
+STEXT1 = { bits = { lsb = 13 }, description = "Extended sawtooth, reset value is in STEXTRST and limits in STEXTMM1" }
+
+[STR2]
+STEXT2 = { bits = { lsb = 13 }, description = "Extended sawtooth, reset value is in STEXTRST and limits in STEXTMM2" }
+
+[STMODR]
+STRSTTRIGSEL = { bits = { width = 5 } }
+STINCTRIGSEL = { bits = { width = 5 } }
+
+[STEXTRST]
+description = "Reset values of extended sawtooth"
+address_offset = 0x64
+STEXTRSTDATA = { bits = { lsb = 0, width = 16, count = 2, first = 1 }, description = "Value after reset of sawtooth, the lowest 4 bits are a fraction" }
+
+[STEXTMM1]
+description = "Limits of extended sawtooth of channel 1"
+address_offset = 0x68
+reset_value = 0x0FFF0000
+STEXTMIN1 = { bits = { lsb = 0, width = 12 }, description = "Minimum" }
+STEXTMAX1 = { bits = { lsb = 16, width = 12 }, description = "Maximum" }
+
+[STEXTMM2]
+description = "Limits of extended sawtooth of channel 2"
+address_offset = 0x6C
+reset_value = 0x0FFF0000
+STEXTMIN2 = { bits = { lsb = 0, width = 12 }, description = "Minimum" }
+STEXTMAX2 = { bits = { lsb = 16, width = 12 }, description = "Maximum" }
+
+[OR]
+description = "Options"
+address_offset = 0x3EC
+OP = { bits = { lsb = 0, width = 2, count = 2, first = 1 }, description = "Control of glitches at the output, only DAC2 to DAC4", values = { DISABLED = 0, REVERSE = { value = 1, description = "Forced to the reverse direction" }, FORWARD = { value = 2, description = "Forced to the forward direction" } } }

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 (see vrefbuf_h7) and from CMSIS headers of STM32H7P and STM32G5
+# of STMicroelectronics (Apache-2.0), changed: constants and descriptions are ours.
+#
+# VREFBUF of STM32H7P and STM32G5: vrefbuf_u5 with other voltages.
+#
+# By RM0533 Rev 1 and RM0514 Rev 1, voltages by DS15208 and DS14920, not measured.
+
+include = ["vrefbuf_u5"]
+ref = "RM0533 28.5, RM0514 29.5, DS15208, DS14920"
+
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "VREFBUF_"
+
+[variants]
+# only in imported chips
+h7p = []
+
+[CSR.VRS]
+values = { MV2900 = 0, MV2500 = 1, MV2048 = 2, MV1800 = 3, MV1500 = false }

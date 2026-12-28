@@ -1,0 +1,562 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32G474 (see hrtim_v1_g4) and CMSIS headers
+# stm32g564xx and stm32h7p5xx of STMicroelectronics (Apache-2.0), changed: see hrtim_v1,
+# constants and descriptions are ours.
+#
+# HRTIM of STM32G5 and STM32H7P: hrtim_v1_g4 with all timers and common registers at other
+# addresses, 8 faults and their pairs, 16 external events, crossbar override and modes of
+# dead time. STM32G5 has DLL (feature dll), STM32H7P doesn't have it, but it has two of these
+# timers, which can be synchronized (feature sync). STM32G55x and STM32G56x have inputs from
+# PLAY (feature play).
+#
+# Timers don't see external events 1 to 16 directly, each of them has 10 inputs A to J, which
+# are selected in EESELxR. So fields of timers have letters of these inputs, also in BMTRGR.
+# Triggers of ADC are still by events 1 to 10.
+#
+# Register EEFxR3 is HRTIM_TIMxEEFR3 in the manuals, the name is the one of hrtim_v1_g4.
+#
+# By RM0514 Rev 1 (STM32G5) and RM0533 Rev 1 (STM32H7P), not measured.
+
+include = ["hrtim_v1_g4"]
+ref = "RM0514 40.5, RM0533 33.5"
+features = ["dll", "sync", "play"]
+
+[[original]]
+header = ["stm32h7p*", "stm32g5*"]
+
+[original.name]
+"RST?R" = "RSTXR"
+"CPT??CR" = "CPT*XCR"
+"MCMP2R.MCMP" = "MCMP2"
+"MCMP3R.MCMP" = "MCMP3"
+"MCMP4R.MCMP" = "MCMP4"
+"RST??R.SRT" = "SST"
+"FLTINR2.FLT?SRC_1" = "FLT*SRC"
+"EECR7.EE*SRC_2" = "EE*SRC"
+"BDTAUPR.TIM*" = "TIMA*"
+"BDTBUPR.TIM*" = "TIMB*"
+"BDTCUPR.TIM*" = "TIMC*"
+"BDTDUPR.TIM*" = "TIMD*"
+"BDTEUPR.TIM*" = "TIME*"
+"BDTFUPR.TIM*" = "TIMF*"
+
+[variants]
+# only in imported chips: G534, G544
+g54x = ["dll"]
+# only in imported chips: G554, G564
+g55x = ["dll", "play"]
+# only in imported chips: H7P4, H7P5
+h7p = ["sync"]
+
+# Master timer
+
+[MCR.CKPSC.values]
+MUL32 = { value = 0, feature = "dll" }
+MUL16 = { value = 1, feature = "dll" }
+MUL8 = { value = 2, feature = "dll" }
+MUL4 = { value = 3, feature = "dll" }
+MUL2 = { value = 4, feature = "dll" }
+
+[MCR.SYNCIN.values]
+OTHER_HRTIM = { value = 1, description = "The other HRTIM", feature = "sync" }
+INTERNAL = { description = "Other timer of the chip" }
+
+[MCR.SYNCOUT.values]
+OTHER_HRTIM = { value = 1, description = "The other HRTIM, no pulse at the pin", feature = "sync" }
+
+# Timers A to F
+
+[TIMxCR]
+address_offset = 0x100
+step = 0x100
+
+[TIMxCR.CKPSC.values]
+MUL32 = { value = 0, feature = "dll" }
+MUL16 = { value = 1, feature = "dll" }
+MUL8 = { value = 2, feature = "dll" }
+MUL4 = { value = 3, feature = "dll" }
+MUL2 = { value = 4, feature = "dll" }
+
+[TIMxISR]
+address_offset = 0x104
+step = 0x100
+COT = { bits = { lsb = 5 }, description = "Crossbar override was triggered" }
+CORDE = { bits = { lsb = 15 }, description = "Crossbar override can be armed again, only with delayed faults" }
+COS = { bits = { lsb = 22 }, description = "Crossbar is overridden now" }
+COTS = { bits = { lsb = 23 }, description = "State of the trigger of crossbar override" }
+
+[TIMxICR]
+address_offset = 0x108
+step = 0x100
+COTC = { bits = { lsb = 5 } }
+CORDEC = { bits = { lsb = 15 } }
+
+[TIMxDIER]
+address_offset = 0x10C
+step = 0x100
+COTIE = { bits = { lsb = 5 } }
+CORDEIE = { bits = { lsb = 15 } }
+COTDE = { bits = { lsb = 21 } }
+CORDEDE = { bits = { lsb = 31 } }
+
+[CNTxR]
+address_offset = 0x110
+step = 0x100
+
+[PERxR]
+address_offset = 0x114
+step = 0x100
+
+[REPxR]
+address_offset = 0x118
+step = 0x100
+
+[CMP1xR]
+address_offset = 0x11C
+step = 0x100
+
+[CMP1CxR]
+address_offset = 0x120
+step = 0x100
+
+[CMP2xR]
+address_offset = 0x124
+step = 0x100
+
+[CMP3xR]
+address_offset = 0x128
+step = 0x100
+
+[CMP4xR]
+address_offset = 0x12C
+step = 0x100
+
+[CPT1xR]
+address_offset = 0x130
+step = 0x100
+
+[CPT2xR]
+address_offset = 0x134
+step = 0x100
+
+[DTxR]
+address_offset = 0x138
+step = 0x100
+
+[DTxR.DTM]
+bits = { lsb = 26, width = 2 }
+description = "Mode, 3 is ignored"
+
+[DTxR.DTM.values]
+COMPLEMENTARY = 0
+INSERTION = { value = 1, feature = "dll" }
+INSERTION_DISARM = { value = 2, feature = "dll" }
+
+[SETx1R]
+address_offset = 0x13C
+step = 0x100
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTx1R]
+address_offset = 0x140
+step = 0x100
+EXTEVNT = { bits = { first = "A" } }
+
+[SETx2R]
+address_offset = 0x144
+step = 0x100
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTx2R]
+address_offset = 0x148
+step = 0x100
+EXTEVNT = { bits = { first = "A" } }
+
+[EEFxR1]
+description = "Filters of external events A to E in timer"
+address_offset = 0x14C
+step = 0x100
+EExLTCH = { bits = { first = "A" } }
+
+[EEFxR1.EExFLTR]
+bits = { width = 5, first = "A" }
+description = "Blanking or window, compare values must not be 0, others with UDM"
+
+[EEFxR1.EExFLTR.values]
+BLANK_TIMFLTR1 = { description = "From other timer" }
+WINDOW_TIMWIN = { description = "From other timer" }
+BLANK_AFTER_CMP1 = { value = 16, description = "From compare 1 to reset or roll-over" }
+BLANK_AFTER_CMP2 = 17
+BLANK_CMP1_CMP2 = { value = 18, description = "From compare 1 to 2" }
+BLANK_CMP3_CMP4 = 19
+WINDOW_AFTER_CMP1 = { value = 20, description = "From compare 1 to reset or roll-over" }
+WINDOW_AFTER_CMP2 = 21
+WINDOW_CMP1_CMP2 = { value = 22, description = "From compare 1 to 2" }
+WINDOW_CMP3_CMP4 = 23
+WINDOW_TIMWIN2 = 24
+WINDOW_TIMWIN3 = 25
+BLANK_PERIOD_CMP1 = { value = 26, description = "From period to compare 1" }
+BLANK_PERIOD_CMP2 = 27
+BLANK_PUSH_PULL = { value = 28, description = "To compare 1 in one half of push-pull, always in the other one" }
+
+[EEFxR2]
+description = "Filters of external events F to J in timer"
+address_offset = 0x150
+step = 0x100
+EExLTCH = { bits = { first = "F" } }
+
+[EEFxR2.EExFLTR]
+bits = { width = 5, first = "F" }
+description = "Blanking or window, compare values must not be 0, others with UDM"
+
+[EEFxR2.EExFLTR.values]
+BLANK_TIMFLTR1 = { description = "From other timer" }
+WINDOW_TIMWIN = { description = "From other timer" }
+BLANK_AFTER_CMP1 = { value = 16, description = "From compare 1 to reset or roll-over" }
+BLANK_AFTER_CMP2 = 17
+BLANK_CMP1_CMP2 = { value = 18, description = "From compare 1 to 2" }
+BLANK_CMP3_CMP4 = 19
+WINDOW_AFTER_CMP1 = { value = 20, description = "From compare 1 to reset or roll-over" }
+WINDOW_AFTER_CMP2 = 21
+WINDOW_CMP1_CMP2 = { value = 22, description = "From compare 1 to 2" }
+WINDOW_CMP3_CMP4 = 23
+WINDOW_TIMWIN2 = 24
+WINDOW_TIMWIN3 = 25
+BLANK_PERIOD_CMP1 = { value = 26, description = "From period to compare 1" }
+BLANK_PERIOD_CMP2 = 27
+BLANK_PUSH_PULL = { value = 28, description = "To compare 1 in one half of push-pull, always in the other one" }
+
+[RSTAR]
+address_offset = 0x154
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTBR]
+address_offset = 0x254
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTCR]
+address_offset = 0x354
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTDR]
+address_offset = 0x454
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTER]
+address_offset = 0x554
+EXTEVNT = { bits = { first = "A" } }
+
+[RSTFR]
+address_offset = 0x654
+EXTEVNT = { bits = { first = "A" } }
+
+[CHPxR]
+address_offset = 0x158
+step = 0x100
+
+[CPTxACR]
+address_offset = 0x15C
+EXEVxCPT = { bits = { first = "A" } }
+
+[CPTxBCR]
+address_offset = 0x25C
+EXEVxCPT = { bits = { first = "A" } }
+
+[CPTxCCR]
+address_offset = 0x35C
+EXEVxCPT = { bits = { first = "A" } }
+
+[CPTxDCR]
+address_offset = 0x45C
+EXEVxCPT = { bits = { first = "A" } }
+
+[CPTxECR]
+address_offset = 0x55C
+EXEVxCPT = { bits = { first = "A" } }
+
+[CPTxFCR]
+address_offset = 0x65C
+EXEVxCPT = { bits = { first = "A" } }
+
+# constants of DLYPRT have events of timers A to C, others have H and I
+[OUTxR]
+address_offset = 0x164
+step = 0x100
+DLYPRT = { description = "Delayed protection, events F and G are for timers A to C, H and I for D to F" }
+
+[FLTxR]
+address_offset = 0x168
+step = 0x100
+FLTxEN = { bits = { count = 8 } }
+FLT1A2EN = { bits = { lsb = 16 }, description = "Both faults 1 and 2 are active" }
+FLT2A3EN = { bits = { lsb = 17 }, description = "Both faults 2 and 3 are active" }
+FLT3A4EN = { bits = { lsb = 18 }, description = "Both faults 3 and 4 are active" }
+FLT4A5EN = { bits = { lsb = 19 }, description = "Both faults 4 and 5 are active" }
+FLT5A6EN = { bits = { lsb = 20 }, description = "Both faults 5 and 6 are active" }
+FLT6A7EN = { bits = { lsb = 21 }, description = "Both faults 6 and 7 are active" }
+FLT7A8EN = { bits = { lsb = 22 }, description = "Both faults 7 and 8 are active" }
+
+[TIMxCR2]
+address_offset = 0x16C
+step = 0x100
+TRGHLFT = { bits = { lsb = 21 }, description = "Compare 2 is set to a half of the period when no event comes in it, with TRGHLF" }
+ADCTRGCHx = { bits = { lsb = 22, count = 2, first = 1 }, description = "Triggers of ADC only when the output is active, only in push-pull mode" }
+COE = { bits = { lsb = 24 }, description = "Crossbar override" }
+COR = { bits = { lsb = 25 }, description = "Crossbar override is armed again, cleared by hardware" }
+COM = { bits = { lsb = 26 }, description = "How crossbar override ends", values = { CYCLE = { value = 0, description = "By reset or roll-over after the end of the trigger, only for forcing by events" }, LATCHED = { value = 1, description = "By COR" } } }
+DCDCOE = { bits = { lsb = 27 }, description = "Crossbar override of triggers for dual channel DAC" }
+
+[EEFxR3]
+description = "Counters of external events Y and Z in timer"
+address_offset = 0x170
+step = 0x100
+EEVACE = false
+EEVACRES = false
+EEVARSTM = false
+EEVASEL = false
+EEVACNT = false
+EEVxCE = { bits = { lsb = 0, count = 2, step = 16, first = "Y" }, description = "Enable" }
+EEVxCRES = { bits = { lsb = 1, count = 2, step = 16, first = "Y" }, description = "Reset of the counter, cleared by hardware" }
+EEVxRSTM = { bits = { lsb = 2, count = 2, step = 16, first = "Y" }, description = "When reset or roll-over of timer resets the counter", values = { ALWAYS = 0, NO_EVENT = { value = 1, description = "Only after a period without any event" } } }
+EEVxSEL = { bits = { lsb = 4, width = 4, count = 2, step = 16, first = "Y" }, description = "Source", values = { EEVA = 0, EEVB = 1, EEVC = 2, EEVD = 3, EEVE = 4, EEVF = 5, EEVG = 6, EEVH = 7, EEVI = 8, EEVJ = 9 } }
+EEVxCNT = { bits = { lsb = 8, width = 6, count = 2, step = 16, first = "Y" }, description = "Number of events minus 1" }
+
+# External events of the input: own one (A to J have 1 to 10), the next one (2 to 11), and the
+# second one: A to D have 11 to 14, E 15, F 16, G to J 11 to 14
+[EESELxR]
+description = "External events connected to inputs of timer, only when it is stopped"
+address_offset = 0x174
+count = 6
+step = 0x100
+first = "A"
+EEVxSEL = { bits = { lsb = [0, 3, 6, 9, 12, 16, 19, 22, 25, 28], width = 2, first = "A" }, description = "Event of the input", values = { OWN = 0, SECOND = 1, OWN_AND_NEXT = { value = 2, description = "Both are active" }, OWN_AND_SECOND = 3 } }
+
+[COTRGxR]
+description = "Triggers of crossbar override in timer"
+address_offset = 0x178
+count = 6
+step = 0x100
+first = "A"
+SWT = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Trigger by software" }
+FLTx = { bits = { lsb = 1, count = 8, first = 1 }, description = "Fault" }
+FLT1A2 = { bits = { lsb = 9 }, description = "Both faults 1 and 2" }
+FLT2A3 = { bits = { lsb = 10 }, description = "Both faults 2 and 3" }
+FLT3A4 = { bits = { lsb = 11 }, description = "Both faults 3 and 4" }
+FLT4A5 = { bits = { lsb = 12 }, description = "Both faults 4 and 5" }
+FLT5A6 = { bits = { lsb = 13 }, description = "Both faults 5 and 6" }
+FLT6A7 = { bits = { lsb = 14 }, description = "Both faults 6 and 7" }
+FLT7A8 = { bits = { lsb = 15 }, description = "Both faults 7 and 8" }
+EEVx = { bits = { lsb = 16, count = 10, first = "A" }, description = "External event" }
+EXT_TRG = { bits = { lsb = 26, count = 6 }, description = "External trigger" }
+
+[COFExR]
+description = "Outputs of timer in crossbar override"
+address_offset = 0x17C
+count = 6
+step = 0x100
+first = "A"
+COFMA = { bits = { lsb = 0, width = 3 }, description = "Mode of output 1", values = { DELAY1 = { value = 0, description = "Inactive after DLY1FLTD" }, DELAY2 = { value = 1, description = "Inactive after DLY2FLTD" }, INACTIVE = 2, ACTIVE = 3, EVENT = { value = 4, description = "Active by events EEVxFRCA" } } }
+EEVxFRCA = { bits = { lsb = 4, count = 10, first = "A" }, description = "External event makes output 1 active" }
+COFMB = { bits = { lsb = 16, width = 3 }, description = "Mode of output 2", values = { DELAY1 = { value = 0, description = "Inactive after DLY1FLTD" }, DELAY2 = { value = 1, description = "Inactive after DLY2FLTD" }, INACTIVE = 2, ACTIVE = 3, EVENT = { value = 4, description = "Active by events EEVxFRCB" } } }
+EEVxFRCB = { bits = { lsb = 20, count = 10, first = "A" }, description = "External event makes output 2 active" }
+
+[CODExR]
+description = "Delays of faults in crossbar override of timer"
+address_offset = 0x180
+count = 6
+step = 0x100
+first = "A"
+DLYxFLTD = { bits = { lsb = 0, width = 9, count = 2, step = 16, first = 1 }, description = "Delay in clocks of dead time" }
+
+# Common registers
+
+[CR1]
+address_offset = 0x700
+RMUDIS = { bits = { lsb = 8 }, description = "Update of the master timer is disabled in the other HRTIM" }
+RTxUDIS = { bits = { lsb = 9, count = 6, first = "A" }, description = "Update of timer is disabled in the other HRTIM" }
+
+[CR2]
+address_offset = 0x704
+DBSS = { bits = { lsb = 24, width = 3 }, description = "Timer whose DMA request starts burst DMA", values = { MASTER = 1, TIMA = 2, TIMB = 3, TIMC = 4, TIMD = 5, TIME = 6, TIMF = 7 } }
+
+[ISR]
+address_offset = 0x708
+FLT7 = { bits = { lsb = 7 }, description = "Fault" }
+FLT8 = { bits = { lsb = 8 }, description = "Fault" }
+DLLRDY = { feature = "dll" }
+
+[ICR]
+address_offset = 0x70C
+FLT7C = { bits = { lsb = 7 } }
+FLT8C = { bits = { lsb = 8 } }
+DLLRDYC = { feature = "dll" }
+
+[IER]
+address_offset = 0x710
+FLT7IE = { bits = { lsb = 7 } }
+FLT8IE = { bits = { lsb = 8 } }
+DLLRDYIE = { feature = "dll" }
+
+[OENR]
+address_offset = 0x714
+
+[ODISR]
+address_offset = 0x718
+
+[ODSR]
+address_offset = 0x71C
+
+[BMCR]
+address_offset = 0x720
+BMCLK = { values = { EVENT1 = { description = "On-chip event 1" } } }
+
+[BMTRGR]
+address_offset = 0x724
+TAEEV7 = false
+TDEEV8 = false
+EEV7 = false
+EEV8 = false
+TAEEVG = { bits = { lsb = 27 }, description = "Period of timer A after external event G" }
+TDEEVH = { bits = { lsb = 28 }, description = "Period of timer D after external event H" }
+EEVG = { bits = { lsb = 29 }, description = "External event G with filters of timer A" }
+EEVH = { bits = { lsb = 30 }, description = "External event H with filters of timer D" }
+
+[BMCMPR]
+address_offset = 0x728
+
+[BMPER]
+address_offset = 0x72C
+
+# sources have 3 bits, the higher ones are in EECR7
+[EECR1]
+address_offset = 0x730
+EExSRC = { description = "Source, plus 4 with EExSRC_2, before EExFAST" }
+
+[EECR2]
+address_offset = 0x734
+EExSRC = { description = "Source, plus 4 with EExSRC_2" }
+
+[EECR3]
+address_offset = 0x738
+
+[ADC1R]
+address_offset = 0x73C
+
+[ADC2R]
+address_offset = 0x740
+
+[ADC3R]
+address_offset = 0x744
+
+[ADC4R]
+address_offset = 0x748
+
+[DLLCR]
+address_offset = 0x74C
+feature = "dll"
+
+[FLTINR1]
+address_offset = 0x750
+FLTxSRC = { description = "Source, with FLTxSRC_1 it is external event x or external trigger x", values = { PIN = { value = 0, description ="With FLTxSRC_1 external event x" }, INTERNAL = { description = "Comparator, with FLTxSRC_1 external trigger x" } } }
+
+[FLTINR2]
+description = "Fault inputs 5 and 6, higher bits of sources and clock of filters"
+address_offset = 0x754
+FLT5SRC = { description = "Source, with FLT5SRC_1 it is external event 5 or external trigger 5", values = { PIN = { value = 0, description ="With FLT5SRC_1 external event 5" }, INTERNAL = { description = "Comparator, with FLT5SRC_1 external trigger 5" } } }
+FLT6SRC = { description = "Source, with FLT6SRC_1 it is external event 6 or external trigger 6", values = { PIN = { value = 0, description ="With FLT6SRC_1 external event 6" }, INTERNAL = { description = "Comparator, with FLT6SRC_1 external trigger 6" } } }
+FLTxSRC_1 = { bits = { count = 8 }, description = "Source is external event or external trigger with the number of the fault" }
+
+[BDMUPR]
+address_offset = 0x758
+
+[BDTxUPR]
+address_offset = 0x75C
+TIMEESELR = { bits = { lsb = 23 } }
+TIMCOTRGR = { bits = { lsb = 24 } }
+TIMCOFER = { bits = { lsb = 25 } }
+TIMCODER = { bits = { lsb = 26 } }
+
+[BDMADR]
+address_offset = 0x770
+
+[BDTFUPR]
+address_offset = 0x774
+TIMEESELR = { bits = { lsb = 23 } }
+TIMCOTRGR = { bits = { lsb = 24 } }
+TIMCOFER = { bits = { lsb = 25 } }
+TIMCODER = { bits = { lsb = 26 } }
+
+[ADCER]
+address_offset = 0x778
+
+[ADCUR]
+address_offset = 0x77C
+
+[ADCPS1]
+address_offset = 0x780
+
+[ADCPS2]
+address_offset = 0x784
+
+[FLTINR3]
+address_offset = 0x788
+FLTxBLKS = { description = "Blanking window, ends by compare 3" }
+
+[FLTINR4]
+description = "Blanking and counters of faults 5 to 8"
+address_offset = 0x78C
+FLTxBLKE = { bits = { count = 4 } }
+FLTxBLKS = { bits = { count = 4 }, description = "Blanking window, ends by compare 3" }
+FLTxCNT = { bits = { count = 4 } }
+FLTxCRES = { bits = { count = 4 } }
+FLTxRSTM = { bits = { count = 4 } }
+
+[FLTINR5]
+description = "Fault inputs 7 and 8, others than FLTxE only when it is 0"
+address_offset = 0x790
+FLTxE = { bits = { lsb = 0, count = 2, step = 8, first = 7 }, description = "Enable" }
+FLTxP = { bits = { lsb = 1, count = 2, step = 8, first = 7 }, description = "Polarity", values = { ACTIVE_LOW = 0, ACTIVE_HIGH = 1 } }
+FLTxSRC = { bits = { lsb = 2, count = 2, step = 8, first = 7 }, description = "Source, with FLTxSRC_1 it is external event x or external trigger x", values = { PIN = { value = 0, description = "With FLTxSRC_1 external event x" }, INTERNAL = { value = 1, description = "Comparator, with FLTxSRC_1 external trigger x" } } }
+FLTxF = { bits = { lsb = 3, width = 4, count = 2, step = 8, first = 7 }, description = "Filter, sampling clock (FLTS is divided by FLTSD) and number of equal samples", values = { NONE = { value = 0, description = "Asynchronous" }, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, FLTS_DIV2_N6 = 4, FLTS_DIV2_N8 = 5, FLTS_DIV4_N6 = 6, FLTS_DIV4_N8 = 7, FLTS_DIV8_N6 = 8, FLTS_DIV8_N8 = 9, FLTS_DIV16_N5 = 10, FLTS_DIV16_N6 = 11, FLTS_DIV16_N8 = 12, FLTS_DIV32_N5 = 13, FLTS_DIV32_N6 = 14, FLTS_DIV32_N8 = 15 } }
+FLTxLCK = { bits = { lsb = 7, count = 2, step = 8, first = 7 }, description = "Lock of the fault, only once after reset" }
+
+[EECR4]
+description = "External events 11 to 13"
+address_offset = 0x7A0
+EExSRC = { bits = { lsb = 0, width = 2, count = 3, step = 6, first = 11 }, description = "Source, plus 4 with EExSRC_2, before EExFAST", values = { SRC1 = { value = 0, description = "hrtim_eevx_1" }, SRC2 = 1, SRC3 = 2, SRC4 = 3 } }
+EExPOL = { bits = { lsb = 2, count = 3, step = 6, first = 11 }, description = "Polarity, only for LEVEL", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+EExSNS = { bits = { lsb = 3, width = 2, count = 3, step = 6, first = 11 }, description = "Sensitivity", values = { LEVEL = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+EExFAST = { bits = { lsb = 5, count = 3, step = 6, first = 11 }, description = "Without synchronization to clock of HRTIM" }
+
+[EECR5]
+description = "External events 14 to 16"
+address_offset = 0x7A4
+EExSRC = { bits = { lsb = 0, width = 2, count = 3, step = 6, first = 14 }, description = "Source, plus 4 with EExSRC_2", values = { SRC1 = { value = 0, description = "hrtim_eevx_1" }, SRC2 = 1, SRC3 = 2, SRC4 = 3 } }
+EExPOL = { bits = { lsb = 2, count = 3, step = 6, first = 14 }, description = "Polarity, only for LEVEL", values = { ACTIVE_HIGH = 0, ACTIVE_LOW = 1 } }
+EExSNS = { bits = { lsb = 3, width = 2, count = 3, step = 6, first = 14 }, description = "Sensitivity", values = { LEVEL = 0, RISING = 1, FALLING = 2, BOTH = 3 } }
+
+[EECR6]
+description = "Digital filters of external events 14 to 16"
+address_offset = 0x7A8
+EExF = { bits = { lsb = 0, width = 4, count = 3, step = 6, first = 14 }, description = "Filter, sampling clock (EEVS is divided by EEVSD) and number of equal samples", values = { NONE = 0, HRTIM_N2 = 1, HRTIM_N4 = 2, HRTIM_N8 = 3, EEVS_DIV2_N6 = 4, EEVS_DIV2_N8 = 5, EEVS_DIV4_N6 = 6, EEVS_DIV4_N8 = 7, EEVS_DIV8_N6 = 8, EEVS_DIV8_N8 = 9, EEVS_DIV16_N5 = 10, EEVS_DIV16_N6 = 11, EEVS_DIV16_N8 = 12, EEVS_DIV32_N5 = 13, EEVS_DIV32_N6 = 14, EEVS_DIV32_N8 = 15 } }
+
+[EECR7]
+description = "Higher bits of sources of external events"
+address_offset = 0x7AC
+EExSRC_2 = { bits = { lsb = 0, count = 16, step = 2, first = 1 } }
+
+[CR3]
+description = "Which updates can be disabled by the other HRTIM"
+address_offset = 0x7C0
+RMUDISA = { bits = { lsb = 0 }, description = "Master timer" }
+RTxUDISA = { bits = { lsb = 1, count = 6, first = "A" }, description = "Timer" }
+
+# what is connected to both positions of a bit is in tables of the manual
+[OR]
+description = "Selection of internal signals connected to inputs"
+address_offset = 0x7FC
+BMTRGSEL = { bits = { lsb = 0 }, feature = "play", description = "Trigger of burst mode", values = { TIM26_TRGO = 0, PLAY1_OUT13 = 1 } }
+UPDENSEL = { bits = { lsb = 1 }, feature = "play", description = "Enable of update 1", values = { TIM10_OC1 = 0, PLAY1_OUT14 = 1 } }
+INSYNCSEL = { bits = { lsb = 2 }, feature = "play", description = "Synchronization input 3", values = { PIN = 0, PLAY1_OUT15 = 1 } }
+HSPBKSEL = { bits = { lsb = 0 }, feature = "sync", description = "Break of HSP is a system fault, output 0 for HRTIM1 and 2 for HRTIM2" }

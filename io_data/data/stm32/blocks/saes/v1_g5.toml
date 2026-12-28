@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32g564xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4 and aes_f4_u5.
+#
+# SAES of STM32G563 and G564: saes_v1 with all modes, without SR.CCF (only ISR.CCF is there) and
+# without the test key. saes_v1 can't be included, there would be too many levels, so changes of
+# aes_f4_u5 are here again.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["aes_f4_u5"]
+description = "Secure AES coprocessor"
+features = []
+ref = "RM0514 35.8"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "SAES_"
+name = { "CR.GCMPH" = "CPHASE", "SR.RDERR" = "RDERRF", "SR.WRERR" = "WRERRF" }
+
+[[original]]
+header = ["stm32g5*"]
+name = { "CR.GCMPH" = "CPHASE", "SR.RDERR" = "RDERRF", "SR.WRERR" = "WRERRF" }
+
+[variants]
+# only in imported chips
+g5 = []
+
+[CR]
+KEYPROT = { bits = { lsb = 19 }, description = "Access from another security context than the one which loaded the key is an error" }
+KMOD = { description = "What the key is used for", values = { WRAPPED = { value = 1, description = "Only for other keys, decrypted key is loaded to KEYR" }, SHARED = { description = "The same, and the key is given to AES" } } }
+KSHAREID = { bits = { lsb = 26, width = 2 }, description = "Who can take over the shared key", values = { AES = 0 } }
+
+[CR.CHMOD.values]
+CTR = 2
+
+[CR.KEYSEL]
+bits = { lsb = 28, width = 3 }
+description = "Source of the key"
+
+[CR.KEYSEL.values]
+SOFTWARE = { value = 0, description = "KEYR" }
+DHUK = { value = 1, description = "Derived from the unique key of hardware" }
+BHK = { value = 2, description = "Boot key in backup registers" }
+DHUK_XOR_BHK = 4
+
+[SR]
+CCF = false
+BUSY = { description = "Encryption, initialization, reading of a random number, or loading of a key" }
+
+[IER]
+RNGEIE = { bits = { lsb = 3 }, description = "Error of RNG" }
+
+[ISR]
+KEIF = { description = "Error of the key: it can't be loaded, wrong order of writes, or access from another security context" }
+RNGEIF = { bits = { lsb = 3 }, description = "Random number can't be read" }
+
+[ICR]
+RNGEIF = { bits = { lsb = 3 }, description = "Error of RNG, a new number is read then" }

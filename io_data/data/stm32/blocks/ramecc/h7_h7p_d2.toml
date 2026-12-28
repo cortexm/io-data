@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 and CMSIS header stm32h7p5xx of STMicroelectronics
+# (Apache-2.0), changed: see ramecc_h7.
+#
+# RAMECC2 of STM32H7P: ramecc_h7 with one monitor, for the backup SRAM. RAMECC1 is
+# ramecc_h7_h7p.
+#
+# By RM0533 Rev 1 (table 18), not measured. ECCTEA does nothing here by the manual.
+
+include = ["ramecc_h7"]
+ref = "RM0533 4.3.2, 4.6"
+MxFDRL = false
+MxFDRH = false
+
+[variants]
+# only in imported chips
+h7p = []
+
+[MxCR]
+address_offset = 0x40
+count = 1
+first = 1
+
+[MxSR]
+address_offset = 0x44
+count = 1
+first = 1
+
+[MxFAR]
+address_offset = 0x48
+count = 1
+first = 1
+
+[MxFDR]
+description = "Data with the error"
+address_offset = 0x4C
+count = 1
+first = 1
+access = "read-only"
+FDATA = { bits = { lsb = 0, width = 32 } }
+
+[MxFECR]
+address_offset = 0x54
+count = 1
+first = 1

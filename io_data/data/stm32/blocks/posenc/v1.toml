@@ -1,0 +1,219 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# constants and descriptions are ours.
+#
+# Interface of position encoders of STM32G553 to G564, masters of the protocols Hiperface-DSL and
+# EnDat3. Only common registers are here. Registers of both masters are at the beginning
+# (0x0000 to 0x00FF of Hiperface-DSL, 0x0000 to 0x0FFF of EnDat3), at the same addresses. The manual
+# has only addresses of the ones of Hiperface-DSL (table 664), nothing of EnDat3, and headers have
+# only their names, so they aren't described.
+#
+# Registers of the Hiperface-DSL master are only written directly. They are read by an address in
+# D0AR or D1AR, the result is in D0R or D1R.
+#
+# What selects STRBSEL is in the table of interconnections, it has no constants here.
+#
+# By RM0514 Rev 1, not measured.
+
+description = "Position encoder interface"
+features = []
+ref = "RM0514 57.6"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "POSENC_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[CR1]
+description = "Control register 1"
+address_offset = 0x3800
+reset_value = 0x0000000F
+ENCSEL = { bits = { lsb = 0, width = 4 }, description = "Protocol", values = { ENDAT3 = 0, HIPERFACE_DSL = 4, NONE = 15 } }
+NSTRBRSYNC = { bits = { lsb = 4 }, description = "Strobe isn't synchronized, changed only without a protocol" }
+STRBSEL = { bits = { lsb = 8, width = 5 }, description = "Number of the strobe" }
+
+# only for Hiperface-DSL
+[CR2]
+description = "Control register 2, what is read automatically with each frame"
+address_offset = 0x3804
+HDVEL = { bits = { lsb = 10 }, description = "Read velocity to HD_VEL20R" }
+HDVPOSCRC = { bits = { lsb = 13 }, description = "Read CRC of the safe position 1 to HD_VPOSCRCR" }
+HDFRZ = { bits = { lsb = 16 }, description = "Registers of Hiperface-DSL are frozen" }
+
+[CR2.HDPOS]
+bits = { lsb = 8, width = 2 }
+description = "Read fast position to HD_POS30R and HD_POS4R"
+
+[CR2.HDPOS.values]
+OFF = 0
+SINGLE_17 = { value = 1, description = "17 bits of a turn, POS0 to POS2" }
+SINGLE_17_MULTI_12 = { value = 2, description = "Also 12 bits of the number of turns, POS0 to POS3" }
+SINGLE_23_MULTI_12 = { value = 3, description = "23 bits of a turn and 12 bits of turns, POS0 to POS4" }
+
+[CR2.HDVPOS]
+bits = { lsb = 11, width = 2 }
+description = "Read safe position 1 to HD_VPOS30R and HD_VPOS4R"
+
+[CR2.HDVPOS.values]
+OFF = 0
+SINGLE_17 = { value = 1, description = "17 bits of a turn, VPOS0 to VPOS2" }
+SINGLE_17_MULTI_12 = { value = 2, description = "Also 12 bits of the number of turns, VPOS0 to VPOS3" }
+SINGLE_23_MULTI_12 = { value = 3, description = "23 bits of a turn and 12 bits of turns, VPOS0 to VPOS4" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x3810
+GTCIE = { bits = { lsb = 0 }, description = "Interrupt by GTCF" }
+WRTCIE = { bits = { lsb = 1 }, description = "Interrupt by WRTCF" }
+D0RTCIE = { bits = { lsb = 8 }, description = "Interrupt by D0RTCF" }
+D1RTCIE = { bits = { lsb = 9 }, description = "Interrupt by D1RTCF" }
+HDVPOSCRCTCIE = { bits = { lsb = 10 }, description = "Interrupt by HDVPOSCRCTCF" }
+HDVPOSTCIE = { bits = { lsb = 12 }, description = "Interrupt by HDVPOSRTCF" }
+HDVELTCIE = { bits = { lsb = 13 }, description = "Interrupt by HDVELRTCF" }
+HDFPOSTCIE = { bits = { lsb = 15 }, description = "Interrupt by HDFPOSRTCF" }
+HDFPOSIE = { bits = { lsb = 16 }, description = "Interrupt by HDFPOSF" }
+HDVPOS1IE = { bits = { lsb = 17 }, description = "Interrupt by HDVPOS1F" }
+HDVPOS2IE = { bits = { lsb = 18 }, description = "Interrupt by HDVPOS2F" }
+HDFRELIE = { bits = { lsb = 19 }, description = "Interrupt by HDFRELF" }
+HDFRESIE = { bits = { lsb = 20 }, description = "Interrupt by HDFRESF" }
+
+[ICR]
+description = "Clear flags of ISR, by writing 1"
+address_offset = 0x3814
+access = "write-only"
+CGTCF = { bits = { lsb = 0 } }
+CWRTCF = { bits = { lsb = 1 } }
+CD0RTCF = { bits = { lsb = 8 } }
+CD1RTCF = { bits = { lsb = 9 } }
+HDCVPOSCRCTCF = { bits = { lsb = 10 } }
+HDCVPOSTCF = { bits = { lsb = 12 }, description = "Clear HDVPOSRTCF" }
+HDCVELTCF = { bits = { lsb = 13 }, description = "Clear HDVELRTCF" }
+HDCFPOSTCF = { bits = { lsb = 15 }, description = "Clear HDFPOSRTCF" }
+HDCFPOSF = { bits = { lsb = 16 } }
+HDCVPOS1F = { bits = { lsb = 17 } }
+HDCVPOS2F = { bits = { lsb = 18 } }
+HDCFRELF = { bits = { lsb = 19 } }
+HDCFRESF = { bits = { lsb = 20 } }
+
+[MISR]
+description = "Flags which are enabled in IER"
+address_offset = 0x3818
+access = "read-only"
+GTCMF = { bits = { lsb = 0 } }
+WRTCMF = { bits = { lsb = 1 } }
+D0RTCMF = { bits = { lsb = 8 } }
+D1RTCMF = { bits = { lsb = 9 } }
+HDVPOSCRCTCMF = { bits = { lsb = 10 } }
+HDVPOSRTCMF = { bits = { lsb = 12 } }
+HDVELRTCMF = { bits = { lsb = 13 } }
+HDFPOSRTCMF = { bits = { lsb = 15 } }
+HDFPOSMF = { bits = { lsb = 16 } }
+HDVPOS1MF = { bits = { lsb = 17 } }
+HDVPOS2MF = { bits = { lsb = 18 } }
+HDFRELMF = { bits = { lsb = 19 } }
+HDFRESMF = { bits = { lsb = 20 } }
+
+[ISR]
+description = "Flags"
+address_offset = 0x381C
+access = "read-only"
+GTCF = { bits = { lsb = 0 }, description = "Any access to registers of the master is finished" }
+WRTCF = { bits = { lsb = 1 }, description = "Write is finished" }
+D0RTCF = { bits = { lsb = 8 }, description = "D0R was read" }
+D1RTCF = { bits = { lsb = 9 }, description = "D1R was read" }
+HDVPOSCRCTCF = { bits = { lsb = 10 }, description = "CRC of the safe position 1 was read" }
+HDVPOSRTCF = { bits = { lsb = 12 }, description = "Safe position 1 was read" }
+HDVELRTCF = { bits = { lsb = 13 }, description = "Velocity was read" }
+HDFPOSRTCF = { bits = { lsb = 15 }, description = "Fast position was read" }
+HDFPOSF = { bits = { lsb = 16 }, description = "New fast position" }
+HDVPOS1F = { bits = { lsb = 17 }, description = "New safe position 1" }
+HDVPOS2F = { bits = { lsb = 18 }, description = "New safe position 2" }
+HDFRELF = { bits = { lsb = 19 }, description = "Long message" }
+HDFRESF = { bits = { lsb = 20 }, description = "Short message" }
+
+[SR1]
+description = "Status register 1"
+address_offset = 0x3820
+access = "read-only"
+GBSY = { bits = { lsb = 0 }, description = "Any access to registers of the master is running" }
+WRBSY = { bits = { lsb = 1 }, description = "Write is running" }
+D0RDBSY = { bits = { lsb = 8 }, description = "Read to D0R is running" }
+D1RDBSY = { bits = { lsb = 9 }, description = "Read to D1R is running" }
+HDINT = { bits = { lsb = 20 }, description = "Interrupt line of Hiperface-DSL" }
+HDINTS = { bits = { lsb = 21 }, description = "Interrupt line of the safe channel of Hiperface-DSL" }
+
+[SR2]
+description = "Online status of Hiperface-DSL"
+address_offset = 0x3824
+access = "read-only"
+ONLINESTATUSD = { bits = { lsb = 0, width = 16 }, description = "Drive interface" }
+ONLINESTATUS1 = { bits = { lsb = 16, width = 16 }, description = "Safe interface 1" }
+
+[SR3]
+description = "Online status of Hiperface-DSL"
+address_offset = 0x3828
+access = "read-only"
+ONLINESTATUS2 = { bits = { lsb = 0, width = 16 }, description = "Safe interface 2" }
+
+[D0AR]
+description = "Address of a register of Hiperface-DSL, writing starts reading to D0R"
+address_offset = 0x3A04
+D0ADD = { bits = { lsb = 0, width = 8 } }
+
+[D1AR]
+description = "Address of a register of Hiperface-DSL, writing starts reading to D1R"
+address_offset = 0x3A08
+D1ADD = { bits = { lsb = 0, width = 8 } }
+
+[D0R]
+description = "Register which was read by D0AR"
+address_offset = 0x3B04
+access = "read-only"
+D0 = { bits = { lsb = 0, width = 32 } }
+
+[D1R]
+description = "Register which was read by D1AR"
+address_offset = 0x3B08
+access = "read-only"
+D1 = { bits = { lsb = 0, width = 32 } }
+
+[HD_VPOSCRCR]
+description = "CRC of the safe position 1"
+address_offset = 0x3B0C
+access = "read-only"
+VPOSCRCL = { bits = { lsb = 0, width = 8 } }
+VPOSCRCH = { bits = { lsb = 8, width = 8 } }
+
+[HD_VPOS4R]
+description = "Safe position 1"
+address_offset = 0x3B10
+access = "read-only"
+VPOS4 = { bits = { lsb = 0, width = 8 } }
+
+[HD_VPOS30R]
+description = "Safe position 1"
+address_offset = 0x3B14
+access = "read-only"
+VPOS = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[HD_VEL20R]
+description = "Velocity"
+address_offset = 0x3B18
+access = "read-only"
+VEL = { bits = { lsb = 0, width = 8, count = 3 } }
+
+[HD_POS4R]
+description = "Fast position"
+address_offset = 0x3B1C
+access = "read-only"
+POS4 = { bits = { lsb = 0, width = 8 } }
+
+[HD_POS30R]
+description = "Fast position"
+address_offset = 0x3B20
+access = "read-only"
+POS = { bits = { lsb = 0, width = 8, count = 4 } }

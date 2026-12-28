@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G554 and STM32G564 and from CMSIS headers of STM32G5 of
+# STMicroelectronics (Apache-2.0 and BSD-3-Clause), changed: see gpdma_v1.
+#
+# GPDMA1 and GPDMA2 of STM32G55x and STM32G56x: gpdma_v1_h5 with draining of FIFO. Channels 0 to 3
+# have FIFO of 8 bytes, channels 4 to 7 of 32 bytes, 6 and 7 also 2D addressing (table 149). PFREQ
+# works only in channel 0 (table 153). G53x and G54x have gpdma_v1_g5_g54x.
+#
+# Both instances have the same requests, and the same triggers except of the one of PLAY1.
+# The request of LPTIM1 by update must have BREQ = BLOCK (table 152).
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["gpdma_v1_h5"]
+ref = "RM0514 16.8"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "GPDMA_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[CxSR]
+DRAININGF = { bits = { lsb = 1 }, description = "FIFO is being emptied by CxCR.DRAINFIFO" }
+
+[CxCR]
+DRAINFIFO = { bits = { lsb = 3 }, access = "write-only", description = "Write the rest of FIFO to the destination and end the transfer, only when it is suspended" }
+
+[CxTR2]
+PFREQ = { description = "Peripheral can end the transfer before the end of block, only channel 0, for reception of I3C" }

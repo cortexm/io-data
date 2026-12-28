@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see exti_h5.
+#
+# EXTI of STM32G553 to G564: exti_h5 with other lines (table 176 of RM0514). G534 and G544 have
+# exti_h5_g5_g54x.
+#
+# - 16: PVD
+# - 17 to 30: direct, TAMP, RTC, I2C, I3C, USART and UART
+# - 33 to 36: COMP1 to COMP4
+# - 37, 38: direct, LPUART1 and LPTIM1
+# - 40 to 42: direct, SPI1 to SPI3
+# - 47, 48: direct, USB and UCPD1
+# - 50: DTS
+# - 51: PLAY1_OUT14
+# - 52: direct, I2C4
+# - 53: AVD
+# - 54 to 57: COMP5 to COMP8
+# - 58: direct, LSECSS
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["exti_h5"]
+ref = "RM0514 19.6"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "EXTI_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[SECCFGR1]
+SEC = { bits = { count = 31 } }
+
+[PRIVCFGR1]
+PRIV = { bits = { count = 31 } }
+
+[RTSR2]
+RT46 = false
+RT50 = false
+RT53 = false
+RT = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Rising edge of line x" }
+
+[FTSR2]
+FT46 = false
+FT50 = false
+FT53 = false
+FT = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Falling edge of line x" }
+
+[SWIER2]
+SWI46 = false
+SWI50 = false
+SWI53 = false
+SWI = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Event of line x" }
+
+[RPR2]
+RPIF46 = false
+RPIF50 = false
+RPIF53 = false
+RPIF = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Rising edge of line x" }
+
+[FPR2]
+FPIF46 = false
+FPIF50 = false
+FPIF53 = false
+FPIF = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Falling edge of line x" }
+
+[SECCFGR2]
+SEC = { bits = { lsb = 1, count = 26, first = 33, skip = [39, 43, 44, 45, 46, 49] } }
+
+[PRIVCFGR2]
+PRIV = { bits = { lsb = 1, count = 26, first = 33, skip = [39, 43, 44, 45, 46, 49] } }
+
+[EXTICR1]
+EXTI = { values = { PI = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = false } }
+
+[EXTICR3]
+EXTI = { values = { PH = false, PI = false } }
+
+[EXTICR4]
+EXTI = { values = { PH = false } }
+
+[IMR1]
+reset_value = 0x7FFE0000
+IM = { bits = { count = 31 } }
+
+[IMR2]
+reset_value = 0x04118760
+IM = { bits = { lsb = 1, count = 26, first = 33, skip = [39, 43, 44, 45, 46, 49] } }
+
+[EMR2]
+EM46 = false
+EM50 = false
+EM53 = false
+EM = { bits = { lsb = 1, count = 25, first = 33, skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 52] }, description = "Event of line x" }

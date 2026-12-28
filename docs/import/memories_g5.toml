@@ -1,0 +1,143 @@
+# Memories and values of the vendor of STM32G5, see memories.toml for the format.
+#
+# Both GPDMA can access all memories (RM0514 2.1.5). SRAM is without ECC, as after delivery. FLASH
+# has always two banks. Its high-cycle data (0x09000000) replace pages at the end of each bank only
+# when an option turns them on, so they aren't here, neither is storage of keys (OBK).
+#
+# System memory has 192 KB in RM0514 7.3.3, 64 KB in headers.
+#
+# External memory (XSPI1) is not here.
+
+[[memories]]
+chips = ["STM32G534", "STM32G544"]
+base = "STM32L476"
+ref = "RM0514 2.1.5, 2.3.2 (figure 3), 2.3.3, 6.3.1 (table 35), 7.3.3, 7.3.10 (table 41)"
+calibration = "DS15281 tables 23 and 66, DS14970 tables 24 and 67"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { 8 = "64K", B = "128K", C = "256K" }
+sectors = [{ count = 16, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM1]
+description = "Optional ECC"
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "20K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20005000
+secure = 0x30005000
+aliases = [0x0A005000, 0x0E005000]
+size = "40K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "192K"
+banks = false
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.FDCANRAM]
+description = "Message RAM of FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 848
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = "FDCAN1"
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0514 7.3.10, 61.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0514 7.3.10, 61.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }
+
+[[memories]]
+chips = ["STM32G553", "STM32G554", "STM32G563", "STM32G564"]
+base = "STM32L476"
+ref = "RM0514 2.1.5, 2.3.2 (figure 2), 2.3.3, 6.3.1 (table 35), 7.3.3, 7.3.10 (table 41)"
+calibration = "DS15237 tables 24 and 76, DS14920 tables 25 and 77"
+
+[memories.FLASH]
+secure = 0x0C000000
+size = { B = "128K", C = "256K", E = "512K" }
+sectors = [{ count = 32, size = "8K" }]
+program = [16]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM1]
+description = "Optional ECC"
+secure = 0x30000000
+aliases = [0x0A000000, 0x0E000000]
+size = "32K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM2]
+description = "Optional ECC"
+base = 0x20008000
+secure = 0x30008000
+aliases = [0x0A008000, 0x0E008000]
+size = "64K"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SRAM3]
+description = "Optional ECC"
+base = 0x20018000
+secure = 0x30018000
+aliases = [0x0A018000, 0x0E018000]
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.SYSTEM]
+base = 0x0BF80000
+secure = 0x0FF80000
+size = "192K"
+banks = false
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.OTP]
+description = "Each half-word can be written only once"
+base = 0x08FFF000
+size = "2K"
+program = [2]
+dma = ["GPDMA1", "GPDMA2"]
+
+[memories.USBRAM]
+description = "Packet memory of USB"
+base = 0x40016400
+secure = 0x50016400
+size = "2K"
+access = "rw"
+dma = []
+peripheral = "USB"
+
+[memories.FDCANRAM]
+description = "Message RAM of all FDCAN"
+base = 0x4000AC00
+secure = 0x5000AC00
+size = 2544
+access = "rw"
+dma = ["GPDMA1", "GPDMA2"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+
+[memories.factory]
+UID = { address = 0x08FFF800, ref = "RM0514 7.3.10, 61.1" }
+FLASH_SIZE = { address = 0x08FFF80C, ref = "RM0514 7.3.10, 61.2" }
+VREFINT_CAL = { address = 0x08FFF810, vdda = 3300 }
+TS_CAL1 = { address = 0x08FFF814, vdda = 3300 }
+TS_CAL2 = { address = 0x08FFF818, temperature = 140, vdda = 3300 }

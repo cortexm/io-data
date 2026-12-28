@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4P5 and STM32U575 (see tamp_v1 and tamp_v1_u5) and from CMSIS
+# headers of STM32G5 of STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# TAMP of STM32G5: tamp_v1_u5 with 2 inputs, more internal tampers, selection of outputs only in
+# ATCR2, selection of pins (OR) and more device secrets, which can be selected one by one.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0514 50.6"
+
+[[original]]
+ref = "RM0514 50.6.2, 50.6.3, 50.6.18"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "TAMP_"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[[original]]
+header = ["stm32g5*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[variants]
+# only in imported chips
+g5 = []
+
+[CR1]
+TAMPxE = { bits = { count = 2 } }
+ITAMP1E = { description = "Voltage of VDD, needs PWR.TMCR.MONEN" }
+ITAMP2E = { description = "Temperature, needs PWR.TMCR.MONEN" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE" }
+ITAMP6E = { description = "Access by JTAG or SWD when the product state doesn't allow it" }
+ITAMP7E = { description = "Analog watchdog 1 of ADC2" }
+ITAMP12E = { description = "Analog watchdog 2 of ADC2" }
+ITAMP13E = { description = "Analog watchdog 1 of ADC3" }
+ITAMP14E = { bits = { lsb = 29 }, description = "Analog watchdog 2 of ADC3" }
+ITAMP15E = { bits = { lsb = 30 }, description = "System fault" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 2 } }
+TAMPxMSK = { bits = { count = 2 } }
+TAMPxTRG = { bits = { count = 2 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { count = 15, skip = [10] } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 2 } }
+ATOSEL = false
+
+[ATCR2.ATOSEL]
+bits = { width = 1, step = 3, count = 2 }
+values = { OUT3 = false, OUT4 = false, OUT5 = false, OUT6 = false, OUT7 = false, OUT8 = false }
+
+[IER]
+TAMPxIE = { bits = { count = 2 } }
+ITAMPxIE = { bits = { count = 15, skip = [10] } }
+
+[SR]
+TAMPxF = { bits = { count = 2 } }
+ITAMPxF = { bits = { count = 15, skip = [10] } }
+
+[MISR]
+TAMPxMF = { bits = { count = 2 } }
+ITAMPxMF = { bits = { count = 15, skip = [10] } }
+
+[SMISR]
+TAMPxMF = { bits = { count = 2 } }
+ITAMPxMF = { bits = { count = 15, skip = [10] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 2 } }
+CITAMPxF = { bits = { count = 15, skip = [10] } }
+
+[OR]
+description = "Pins of tampers"
+address_offset = 0x50
+IN1_RMP = { bits = { lsb = 0 }, description = "Pin of TAMP_IN1", values = { PA0 = 0, PB9 = 1 } }
+IN2_RMP = { bits = { lsb = 2 }, description = "Pin of TAMP_IN2", values = { PA1 = 0, PC13 = 1 } }
+OUT1_RMP = { bits = { lsb = 4 }, description = "Pin of TAMP_OUT1", values = { PA2 = 0, PC13 = 1 } }
+OUT2_RMP = { bits = { lsb = 6 }, description = "Pin of TAMP_OUT2", values = { PB9 = 0, PE3 = 1 } }
+
+[ERCFGR]
+description = "Which device secrets are blocked or erased"
+reset_value = 0x80000000
+ERCFG0 = false
+ERCFG1 = { bits = { lsb = 1 }, description = "SRAM2" }
+ERCFG2 = { bits = { lsb = 2 }, description = "RHUK, AES, SAES and CCB" }
+ERCFG3 = { bits = { lsb = 3 }, description = "ICACHE" }
+ERCFG4 = { bits = { lsb = 4 }, description = "HASH" }
+ERCFG5 = { bits = { lsb = 5 }, description = "PKA and its RAM" }
+ERCFG6 = { bits = { lsb = 6 }, description = "DCACHE" }
+ERCFG7 = { bits = { lsb = 7 }, description = "Keys of OTFDEC and CRC" }
+ERCFG8 = { bits = { lsb = 8 }, description = "SRAM1" }
+ERCFG31 = { bits = { lsb = 31 }, description = "Backup registers and BHKLOCK" }

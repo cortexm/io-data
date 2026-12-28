@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32H743 and from CMSIS headers of STM32U5 (Apache-2.0) and stm32h7p5xx
+# (BSD-3-Clause) of STMicroelectronics, changed: see i2c_v2.
+#
+# I2C of STM32H7P: i2c_v2_u5 with levels of SMBus 3, without the autonomous mode. STM32G5 has the
+# levels in SBS.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["i2c_v2_u5"]
+ref = "RM0533 44.9"
+
+[[original]]
+header = ["stm32h7p*"]
+extra = ["OAR2.OA2MASK0*"]
+
+[variants]
+# only in imported chips
+h7p = ["wakeup", "smbus"]
+
+[CR1]
+SMB3 = { bits = { lsb = 25 }, description = "Voltage levels of SMBus 3" }

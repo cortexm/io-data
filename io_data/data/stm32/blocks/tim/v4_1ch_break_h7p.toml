@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32C5A3, STM32H7P5 and STM32G564 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see tim_v2 and tim_v4.
+#
+# TIM16 and TIM17 of STM32H7P and STM32G5: as tim_v4_1ch_break, but inputs of break have other
+# sources, all these MCUs have COMP1 to COMP8. Features are in tim_v4, `play` are outputs of PLAY1
+# (STM32G5) or HSP1 (STM32H7P).
+#
+# DIER.DIRIE is in both manuals, but there is no flag of the direction, so it isn't here.
+#
+# By RM0533 Rev 1 (38.8, table 436) and RM0514 Rev 1 (45.8, table 519), not measured.
+
+include = ["tim_v4"]
+description = "Timer, one channel with complementary output"
+ref = "RM0533 38.8, RM0514 45.8"
+
+[[original]]
+ref = "RM0533 38.8.3, RM0514 45.8.3"
+extra = ["DIER.DIRIE"]
+
+# numbers of the higher part of a field are not in SVD
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "TIM_"
+extra = ["AF1.BKCMP*", "CNT.UIFCPY_CNT", "DIER.DIRIE"]
+
+[original.name]
+"CCMR?_INPUT" = "TIM_CCMR*"
+"CCMR?_OUTPUT" = "TIM_CCMR*_ALTERNATE1"
+"CCMR?_OUTPUT.OC?M_4_3" = "OC*M_1"
+
+# one type is for all timers
+[[original]]
+header = ["stm32h7p*", "stm32g5*"]
+extra = ["AF1.BKCMP*", "AF2.BK2CMP*"]
+
+[variants]
+# only in imported chips
+# also G553, G554, G563 and G564
+h7p = ["ch1", "updown", "dma", "break", "sbif", "comp2", "comp34", "tim20", "play"]
+# G534, G544
+g54x = ["ch1", "updown", "dma", "break", "sbif", "comp2", "comp34"]
+
+[CCMR1_OUTPUT]
+OC1CE = { description = "Clear output by OCREF_CLR" }
+
+[AF1]
+reset_value = 0x00000001
+BKCMP5E = { description = "Break by COMP5" }
+BKCMP6E = { description = "Break by COMP6" }
+BKCMP7E = { bits = { lsb = 7 }, feature = "break", description = "Break by COMP7" }
+BKCMP8E = { description = "Break by COMP8" }
+BKCMP9E = { feature = "break", description = "Break by BKIN2 of TIM1" }
+BKCMP10E = { feature = "break", description = "Break by BKIN2 of TIM8" }
+BKCMP11E = { description = "Break by BKIN2 of TIM20" }
+BKCMP13E = { description = "Break by the first output of PLAY1 or HSP1" }
+BKCMP14E = { description = "Break by the second output of PLAY1 or HSP1" }
+BKCMP15E = { bits = { lsb = 26 }, feature = "break", description = "Break by BKIN of TIM1" }
+BKCMP16E = { bits = { lsb = 27 }, feature = "break", description = "Break by BKIN of TIM8" }
+BKCMP17E = { bits = { lsb = 28 }, feature = ["break", "tim20"], description = "Break by BKIN of TIM20" }
+BKCMP18E = { bits = { lsb = 29 }, feature = "break", description = "Break by BKIN of TIM15" }
+BKCMP19E = { bits = { lsb = 30 }, feature = "break", description = "Break by BKIN of TIM16, only in TIM17" }
+BKCMP20E = { bits = { lsb = 31 }, feature = "break", description = "Break by BKIN of TIM17, only in TIM16" }

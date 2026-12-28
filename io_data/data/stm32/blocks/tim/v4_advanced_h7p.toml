@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32C5A3, STM32H7P5 and STM32G564 of STMicroelectronics
+# (Apache-2.0 or BSD-3-Clause), changed: see tim_v2 and tim_v4.
+#
+# TIM1, TIM8 and TIM20 of STM32H7P and STM32G5 (G53x and G54x don't have TIM20): as tim_v4_advanced, but inputs of break have other
+# sources, all these MCUs have COMP1 to COMP8. Features are in tim_v4, others are:
+#   hrtim, hrtim2: faults of HRTIM1 and HRTIM2
+#   play: outputs of PLAY1 (STM32G5) or HSP1 (STM32H7P), which ones differs by the timer
+#
+# BKINx of a timer isn't an input of the same timer, it is reserved there.
+#
+# By RM0533 Rev 1 (34.6, tables 375 and 376) and RM0514 Rev 1 (41.6, tables 458 and 459), not
+# measured.
+
+include = ["tim_v4"]
+description = "Timer, advanced"
+ref = "RM0533 34.6, RM0514 41.6"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim20", "play", "hrtim", "hrtim2"]
+
+# numbers of the higher part of a field are not in SVD
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "TIM_"
+extra = ["AF1.BKCMP*", "AF2.BK2CMP*", "CNT.UIFCPY_CNT"]
+missing = ["CNT_ALTERNATE"]
+width = { "CNT.CNT" = 31 }
+
+[original.name]
+"CR2.MMS_3" = "MMS_1"
+"SMCR.SMS_4_3" = "SMS_1"
+"SMCR.TS_4_3" = "TS_1"
+"CCMR?_INPUT" = "TIM_CCMR*"
+"CCMR?_OUTPUT" = "TIM_CCMR*_ALTERNATE1"
+"CCMR?_OUTPUT.OC?M_4_3" = "OC*M_1"
+"CCMR?.OC?M_4_3" = "OC*M_1"
+
+# one type is for all timers
+[[original]]
+header = ["stm32h7p*", "stm32g5*"]
+extra = ["AF1.BKCMP*", "AF2.BK2CMP*"]
+
+[variants]
+# only in imported chips
+h7p = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim20", "play", "hrtim", "hrtim2"]
+# G554, G564
+g554 = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim20", "play", "hrtim"]
+# G553, G563
+g553 = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "tim20", "play"]
+# G534, G544
+g54x = ["ch1", "ch2", "ch34", "ch56", "updown", "index", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "break2", "sbif", "comp2", "comp34", "hrtim"]
+
+[RCR.REP]
+bits = { width = 16 }
+
+[AF1]
+reset_value = 0x00000001
+BKCMP5E = { description = "Break by COMP5" }
+BKCMP6E = { description = "Break by COMP6" }
+BKCMP7E = { bits = { lsb = 7 }, feature = "break", description = "Break by COMP7" }
+BKCMP8E = { description = "Break by COMP8" }
+BKCMP9E = { feature = ["break", "hrtim"], description = "Break by FLT1 of HRTIM1" }
+BKCMP10E = { feature = ["break", "hrtim"], description = "Break by FLT2 of HRTIM1" }
+BKCMP11E = { feature = ["break", "hrtim2"], description = "Break by FLT1 of HRTIM2" }
+BKCMP12E = { bits = { lsb = 23 }, feature = ["break", "hrtim2"], description = "Break by FLT2 of HRTIM2" }
+BKCMP13E = { description = "Break by the first output of PLAY1 or HSP1" }
+BKCMP14E = { description = "Break by the second output of PLAY1 or HSP1" }
+BKCMP15E = { bits = { lsb = 26 }, feature = "break", description = "Break by BKIN of TIM1, not in TIM1" }
+BKCMP16E = { bits = { lsb = 27 }, feature = "break", description = "Break by BKIN of TIM8, not in TIM8" }
+BKCMP17E = { bits = { lsb = 28 }, feature = ["break", "tim20"], description = "Break by BKIN of TIM20, not in TIM20" }
+BKCMP18E = { bits = { lsb = 29 }, feature = "break", description = "Break by BKIN of TIM15" }
+BKCMP19E = { bits = { lsb = 30 }, feature = "break", description = "Break by BKIN of TIM16" }
+BKCMP20E = { bits = { lsb = 31 }, feature = "break", description = "Break by BKIN of TIM17" }
+
+[AF2]
+reset_value = 0x00000001
+BK2CMP5E = { description = "Break 2 by COMP5" }
+BK2CMP6E = { description = "Break 2 by COMP6" }
+BK2CMP7E = { feature = "break2", description = "Break 2 by COMP7" }
+BK2CMP8E = { bits = { lsb = 8 }, feature = "break2", description = "Break 2 by COMP8" }
+BK2CMP13E = { description = "Break 2 by the first output of PLAY1 or HSP1" }
+BK2CMP14E = { description = "Break 2 by the second output of PLAY1 or HSP1" }
+BK2CMP15E = { bits = { lsb = 26 }, feature = "break2", description = "Break 2 by BKIN2 of TIM1 (BKIN in STM32H7P), not in TIM1" }
+BK2CMP16E = { bits = { lsb = 27 }, feature = "break2", description = "Break 2 by BKIN2 of TIM8 (BKIN in STM32H7P), not in TIM8" }
+BK2CMP17E = { bits = { lsb = 28 }, feature = ["break2", "tim20"], description = "Break 2 by BKIN2 of TIM20 (BKIN in STM32H7P), not in TIM20" }

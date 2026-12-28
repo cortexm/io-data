@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32H7P5 (Apache-2.0), CMSIS header stm32h7p5xx and
+# descriptors of stm32h7pxx-dfp (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32H7P4 is here, both have the same DEV_ID.
+
+include = ["STM32H7P4"]
+devices = ["STM32H7P5xG", "STM32H7P5xI"]
+imported = true
+incomplete = false
+svd = "STM32H7P5"
+
+# by the manual, not compared with a described chip
+[HSP1.values]
+"TRGINSELR0.TRGxSEL" = { NPU_IT3 = 5 }
+"TRGINSELR1.TRGxSEL" = { NPU_IT3 = 5 }
+"TRGINSELR2.TRGxSEL" = { NPU_IT3 = 5 }
+
+# by the manual, not compared with a described chip
+[RCC]
+features = ["npu"]
+irq = { NPU_IT0 = 102, NPU_IT1 = 103, NPU_IT2 = 104 }
+
+# by the manual, not compared with a described chip
+[DBGMCU]
+features = ["npu"]

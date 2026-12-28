@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32g564xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4 and aes_f4_u5.
+#
+# AES of STM32G544, G563 and G564: aes_f4_u5 without SR.CCF, only ISR.CCF is there. G544 has no
+# SAES, so also no shared key.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["aes_f4_u5"]
+ref = "RM0514 34.8"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "AES_"
+name = { "CR.GCMPH" = "CPHASE", "SR.RDERR" = "RDERRF", "SR.WRERR" = "WRERRF" }
+
+[[original]]
+header = ["stm32g5*"]
+extra = ["CR.KEYPROT", "CR.KSHAREID", "CR.KEYSEL", "IER.RNGEIE", "ISR.RNGEIF", "ICR.RNGEIF"]
+name = { "CR.GCMPH" = "CPHASE", "SR.RDERR" = "RDERRF", "SR.WRERR" = "WRERRF" }
+
+[variants]
+# only in imported chips
+g5 = []
+
+[SR]
+CCF = false

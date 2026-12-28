@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see ramcfg_v1.
+#
+# RAMCFG of STM32G534 and G544: ramcfg_v1_g5 without SRAM3. Only pages which the memories have can
+# be protected (20 KB of SRAM1 and 40 KB of SRAM2).
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["ramcfg_v1_g5"]
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "RAMCFG_"
+extra = ["RAMCFG_M3*"]
+
+[variants]
+# only in imported chips
+g54x = []
+
+[MxCR]
+count = 2
+
+[MxIER]
+count = 2
+
+[MxISR]
+count = 2
+
+[MxSEAR]
+count = 2
+
+[MxDEAR]
+count = 2
+
+[MxICR]
+count = 2
+
+[MxECCKEYR]
+count = 2
+
+[MxERKEYR]
+count = 2

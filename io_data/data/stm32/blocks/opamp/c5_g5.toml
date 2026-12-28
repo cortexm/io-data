@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see opamp_c5.
+#
+# OPAMP1 to OPAMP3 of STM32G553 to G564, each of them is one peripheral: opamp_c5 without TSTREF.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["opamp_c5"]
+ref = "RM0514 31.6"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "OPAMP_"
+
+[variants]
+# only in imported chips
+g55x = []
+
+[CSR]
+TSTREF = false

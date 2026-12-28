@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32G474 and STM32G564 of STMicroelectronics (Apache-2.0 or
+# BSD-3-Clause), changed: see dac_h7 and dac_g4.
+#
+# All DAC of STM32G5, each has only one channel: as dac_g4_h7p, which has two. DAC1 and DAC2 have
+# buffers of outputs, DAC5 to DAC10 don't (RM0514 table 245).
+#
+# The highest bit of the trigger is TSELx_4, constants in the chip table are the ones with 0 there.
+# STMODR has the same sources in one field.
+#
+# OR is only for DAC5 to DAC10. Bits of channel 2 in SHHR and SHRR are 1 after reset in the manual,
+# although they are reserved.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["dac_g4"]
+ref = "RM0514 28.7"
+DHR12R2 = false
+DHR12L2 = false
+DHR8R2 = false
+DHR12RD = false
+DHR12LD = false
+DHR8RD = false
+DOR2 = false
+SHSR2 = false
+STR2 = false
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "DAC_"
+reset_value = { SHHR = 0x00010001, SHRR = 0x00010001 }
+
+[[original]]
+header = ["stm32g5*"]
+
+[variants]
+# only in imported chips
+g5 = []
+
+[CR]
+EN = { bits = { count = 1 } }
+TEN = { bits = { count = 1 } }
+TSEL = { bits = { count = 1 } }
+WAVE = { bits = { count = 1 } }
+MAMP = { bits = { count = 1 } }
+DMAEN = { bits = { count = 1 } }
+DMAUDRIE = { bits = { count = 1 } }
+CEN = { bits = { count = 1 } }
+TSELx_4 = { bits = { lsb = 15, count = 1, first = 1 }, description = "The highest bit of TSEL" }
+
+[SWTRGR]
+SWTRIG = { bits = { count = 1 } }
+SWTRIGB = { bits = { count = 1 } }
+
+[SR]
+DACxRDY = { bits = { count = 1 } }
+DORSTAT = { bits = { count = 1 } }
+DMAUDR = { bits = { count = 1 } }
+CAL_FLAG = { bits = { count = 1 } }
+BWST = { bits = { count = 1 } }
+
+[CCR]
+reset_mask = 0xFFFFFFE0
+OTRIM = { bits = { count = 1 } }
+
+[MCR]
+DMADOUBLE = { bits = { count = 1 } }
+SINFORMAT = { bits = { count = 1 } }
+MODE = { bits = { count = 1 } }
+HFSEL = { bits = { lsb = 13, width = 3 }, description = "Mode by frequency of the kernel clock" }
+
+[SHHR]
+reset_value = 0x00000001
+THOLD = { bits = { count = 1 } }
+
+[SHRR]
+reset_value = 0x00000001
+TREFRESH = { bits = { count = 1 } }
+
+[STR1]
+STEXT1 = { bits = { lsb = 13 }, description = "Extended sawtooth, reset value is in STEXTRST and limits in STEXTMM1" }
+
+[STMODR]
+STRSTTRIGSEL = { bits = { width = 5, count = 1 } }
+STINCTRIGSEL = { bits = { width = 5, count = 1 } }
+
+[STEXTRST]
+description = "Reset value of extended sawtooth"
+address_offset = 0x64
+STEXTRSTDATA1 = { bits = { lsb = 0, width = 16 }, description = "Value after reset of sawtooth, the lowest 4 bits are a fraction" }
+
+[STEXTMM1]
+description = "Limits of extended sawtooth"
+address_offset = 0x68
+reset_value = 0x0FFF0000
+STEXTMIN1 = { bits = { lsb = 0, width = 12 }, description = "Minimum" }
+STEXTMAX1 = { bits = { lsb = 16, width = 12 }, description = "Maximum" }
+
+[OR]
+description = "Options"
+address_offset = 0x3EC
+OP = { bits = { lsb = 0, width = 2 }, description = "Control of glitches at the output, only DAC5 to DAC10", values = { DISABLED = 0, REVERSE = { value = 1, description = "Forced to the reverse direction" }, FORWARD = { value = 2, description = "Forced to the forward direction" } } }

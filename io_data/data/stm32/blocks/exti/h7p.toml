@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S (see exti_h7rs) and from CMSIS header
+# stm32h7p5xx of STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# EXTI of STM32H7P: exti_h7rs with other events and with configurable events also in the third
+# group. The port of lines 0 to 15 is in SBS.EXTICR.
+#
+# Events which can be configured (edge, software trigger, pending bit): 0 to 15 pins, 16 PVD and
+# AVD, 17 RTC alarms, 18 RTC timestamp, 19 RTC wake up, 20 VBUS of OTG_FS, 21 TAMP, 34 ADF1,
+# 46 CSS of LSE, 49 LPTIM2 channel 1, 51 LPTIM3 channel 1, 60 to 63 COMP1 to COMP4, 68 to 71
+# COMP5 to COMP8.
+#
+# Direct events: 22 to 24 I2C1 to I2C3, 25 I3C1, 26 to 28 USART1 to USART3, 29 USART6, 30 UART4,
+# 31 UART5, 32 UART7, 33 UART8, 35 LPUART1, 36 to 41 SPI1 to SPI6, 42 UART9, 43 OTG_FS,
+# 44 USART10, 45 UCPD1, 47 LPTIM1, 48 LPTIM2, 50 LPTIM3, 52 LPTIM4, 53 LPTIM5, 55 to 58 pins
+# WKUP1 to WKUP4, 59 IWDG, 64 to 67 pins WKUP5 to WKUP8, 77 DTS (RM0533 table 112).
+#
+# Reserved bits 8 to 12 of IMR3 are also set after reset.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["exti_h7rs"]
+ref = "RM0533 16.6"
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "EXTI_"
+
+[[original]]
+header = ["stm32h7p*"]
+name = { "PR?.PIF*" = "PR*", "SWIER?.SWI*" = "SW*" }
+
+[variants]
+# only in imported chips
+h7p = []
+
+[RTSR2]
+description = "Trigger by rising edge, events 34 to 63"
+RT = { bits = { count = 30, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53, 54, 55, 56, 57, 58, 59] } }
+
+[FTSR2]
+description = "Trigger by falling edge, events 34 to 63"
+FT = { bits = { count = 30, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53, 54, 55, 56, 57, 58, 59] } }
+
+[SWIER2]
+description = "Software trigger, events 34 to 63, reads always 0"
+SWI = { bits = { count = 30, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53, 54, 55, 56, 57, 58, 59] } }
+
+[RTSR3]
+description = "Trigger by rising edge, events 68 to 71"
+address_offset = 0x40
+RT = { bits = { lsb = 4, count = 4, first = 68 } }
+
+[FTSR3]
+description = "Trigger by falling edge, events 68 to 71"
+address_offset = 0x44
+FT = { bits = { lsb = 4, count = 4, first = 68 } }
+
+[SWIER3]
+description = "Software trigger, events 68 to 71, reads always 0"
+address_offset = 0x48
+SWI = { bits = { lsb = 4, count = 4, first = 68 } }
+
+[IMR1]
+IM = { bits = { skip = [] } }
+
+[EMR1]
+EM = { bits = { skip = [] } }
+
+[IMR2]
+description = "Interrupt mask, events 32 to 63"
+reset_value = 0x0FB5BFFB
+IM = { bits = { count = 32, skip = [54] } }
+
+[EMR2]
+description = "Event mask, events 32 to 63"
+EM = { bits = { count = 32, skip = [54] } }
+
+[PR2]
+description = "Pending bits, events 34 to 63"
+PIF = { bits = { count = 30, skip = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 50, 52, 53, 54, 55, 56, 57, 58, 59] } }
+
+[IMR3]
+description = "Interrupt mask, events 64 to 71 and 77"
+reset_value = 0x00003F0F
+IM = { bits = { lsb = 0, count = 8, first = 64 } }
+
+[EMR3]
+description = "Event mask, events 64 to 71 and 77"
+EM = { bits = { lsb = 0, count = 8, first = 64 } }
+
+[PR3]
+description = "Pending bits, events 68 to 71"
+address_offset = 0xA8
+reset_mask = 0
+write_action = "oneToClear"
+PIF = { bits = { lsb = 4, count = 4, first = 68 } }

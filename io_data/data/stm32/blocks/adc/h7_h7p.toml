@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H7P5 and STM32G564 and from CMSIS headers of STM32H7P and
+# STM32G5 of STMicroelectronics (Apache-2.0 or BSD-3-Clause), changed: see adc_h7 and adc_h7_u5.
+#
+# ADC1 to ADC4 of STM32H7P and ADC1 to ADC3 of STM32G5: 12 bits, 20 channels, differential and
+# pseudo-differential inputs, the queue of injected channels. New is own oversampling of injected
+# channels (CFGR3), channels which made flags of watchdogs (AWDxSR), and filters of all watchdogs.
+# STM32C5 and STM32N6 have similar ones (adc_h7_c5, adc_h7_n6).
+#
+# Manuals call thresholds AWDxLTR and AWDxHTR, ours are the names of older series.
+#
+# Bits of OR have another order in both series, so they have only numbers.
+#
+# By RM0533 Rev 1 (25.6) and RM0514 Rev 1 (26.6), not measured.
+
+include = ["adc_h7_u5"]
+ref = "RM0533 25.6, RM0514 26.6"
+CALFACT2 = false
+
+# AWDxSR has the address of GCOMP in the text of both, the right one is in register maps
+[[original]]
+ref = "RM0533 25.6, RM0514 26.6"
+
+[original.name]
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"CFGR2.OSVR" = "OVSR"
+"OFCFGRx.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD?LTR"
+"HTR?" = "AWD?HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR?.AWDFILT?" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "ADC_"
+
+[original.name]
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "ADC_AWD*LTR"
+"HTR?" = "ADC_AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR?.AWDFILT?" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[[original]]
+header = ["stm32h7p*", "stm32g5*"]
+
+[original.name]
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD*LTR"
+"HTR?" = "AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR?.AWDFILT?" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+
+[variants]
+# only in imported chips
+h7p = []
+
+[ISR]
+JQOVF = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+LDORDY = { access = "read-write" }
+
+[IER]
+JQOVFIE = { bits = { lsb = 10 }, description = "Interrupt by JQOVF" }
+LDORDYIE = { bits = { lsb = 12 }, description = "Interrupt by LDORDY" }
+
+[CR]
+CALINDEX = false
+ADCALLIN = false
+ADCALDIF = { bits = { lsb = 30 }, description = "Which inputs are calibrated", values = { SINGLE_ENDED = 0, DIFFERENTIAL = 1 } }
+
+[CFGR1]
+JQM = { bits = { lsb = 21 }, description = "Injected queue can be empty" }
+JQDIS = { bits = { lsb = 31 }, description = "Disable injected queue" }
+
+[CFGR1.DMNGT]
+description = "Where regular data go, ADF is only in STM32H7P"
+
+[CFGR1.DMNGT.values]
+MDF = false
+ADF = 2
+
+[CFGR1.RES.values]
+BITS14 = false
+BITS12 = 0
+BITS10 = 1
+BITS8 = 2
+BITS6 = 3
+
+[CFGR2]
+JOVSE = false
+PDIFF = { bits = { lsb = 2 }, description = "Channels in DIFSEL are pseudo-differential" }
+PDIFFREF = { bits = { lsb = 3 }, description = "Reference of pseudo-differential mode", values = { VREF_N = 0, HALF_VREF_P = 1 } }
+
+[SMPR1.SMP.values]
+CYCLES_5 = false
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_2_5 = 0
+CYCLES_4_5 = 1
+CYCLES_7_5 = 2
+CYCLES_12_5 = 3
+CYCLES_24_5 = 4
+CYCLES_47_5 = 5
+CYCLES_256_5 = 6
+CYCLES_848_5 = 7
+
+[SMPR2.SMP.values]
+CYCLES_5 = false
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_2_5 = 0
+CYCLES_4_5 = 1
+CYCLES_7_5 = 2
+CYCLES_12_5 = 3
+CYCLES_24_5 = 4
+CYCLES_47_5 = 5
+CYCLES_256_5 = 6
+CYCLES_848_5 = 7
+
+[OFCFGRx]
+description = "Configuration of offset"
+address_offset = 0x50
+count = 4
+first = 1
+OFFSETPOS = { bits = { lsb = 24 }, description = "Sign of offset", values = { NEGATIVE = 0, POSITIVE = 1 } }
+USAT = { bits = { lsb = 25 }, description = "Unsigned saturation" }
+SSAT = { bits = { lsb = 26 }, description = "Signed saturation" }
+OFFSET_CH = { bits = { lsb = 27, width = 5 }, description = "Channel" }
+
+[OFRx]
+OFFSET = { bits = { width = 22 }, description = "Value subtracted from data, or added with OFCFGRx.OFFSETPOS" }
+OFFSETPOS = false
+USAT = false
+SSAT = false
+OFFSET_CH = false
+
+[GCOMP]
+reset_value = 0x00001000
+
+[AWDxSR]
+description = "Channels which made the flag of a watchdog, cleared also by CR.ADDIS"
+address_offset = 0x74
+count = 3
+first = 1
+write_action = "oneToClear"
+AWDS_CH = { bits = { lsb = 0, width = 20 }, description = "Bit for each channel" }
+
+[CFGR3]
+description = "Oversampling of injected channels, can be changed only without a running injected conversion"
+address_offset = 0x90
+JOVSPAR = { bits = { lsb = 0 }, description = "Channels are oversampled in parallel, JOVSE is needed, too" }
+JOVSE = { bits = { lsb = 1 }, description = "Oversampling" }
+JOVSIVE = { bits = { lsb = 2 }, description = "Unfinished sum can be read in JDRx" }
+JOVSS = { bits = { lsb = 5, width = 4 }, description = "Right shift of oversampled data, 0 to 8" }
+TJOVS = { bits = { lsb = 9 }, description = "Each conversion of oversampling needs its trigger" }
+JOVSR = { bits = { lsb = 16, width = 10 }, description = "Ratio of oversampling - 1" }
+JLSHIFT = { bits = { lsb = 28, width = 4 }, description = "Left shift of data" }
+
+[JOVSCR1]
+description = "Conversions left to the end of oversampling"
+address_offset = 0x94
+access = "read-only"
+JOVSC1 = { bits = { lsb = 0, width = 10 }, description = "The 1st injected conversion" }
+JOVSC2 = { bits = { lsb = 16, width = 10 }, description = "The 2nd injected conversion" }
+
+[JOVSCR2]
+description = "Conversions left to the end of oversampling"
+address_offset = 0x98
+access = "read-only"
+JOVSC3 = { bits = { lsb = 0, width = 10 }, description = "The 3rd injected conversion" }
+JOVSC4 = { bits = { lsb = 16, width = 10 }, description = "The 4th injected conversion" }
+
+[LTR1]
+LTR1 = { bits = { width = 23 } }
+
+[HTR1]
+reset_value = 0x003FFFFF
+HTR1 = { bits = { width = 23 } }
+
+[LTR2]
+LTR2 = { bits = { width = 23 } }
+
+[HTR2]
+reset_value = 0x003FFFFF
+HTR2 = { bits = { width = 23 } }
+AWDFILT2 = { bits = { lsb = 29, width = 3 }, description = "Number of consecutive detections which set the flag - 1" }
+
+[LTR3]
+LTR3 = { bits = { width = 23 } }
+
+[HTR3]
+reset_value = 0x003FFFFF
+HTR3 = { bits = { width = 23 } }
+AWDFILT3 = { bits = { lsb = 29, width = 3 }, description = "Number of consecutive detections which set the flag - 1" }
+
+[DIFSEL]
+DIFSEL = { description = "Bit for each differential or pseudo-differential channel" }
+
+[CALFACT]
+description = "Offset calibration, can be written only when ADC is enabled and no conversion is running"
+I_APB_ADDR = false
+I_APB_DATA = false
+VALIDITY = false
+LATCH_COEF = false
+CAPTURE_COEF = false
+CALFACT_S = { bits = { lsb = 0, width = 7 }, description = "Single-ended channels" }
+CALFACT_D = { bits = { lsb = 16, width = 7 }, description = "Differential channels" }
+
+[OR]
+description = "Options, triggers are for both ADC of a pair (ADC1 with ADC2, ADC3 with ADC4)"
+address_offset = 0xD0
+OP0 = { bits = { lsb = 0 }, description = "Channel of the core voltage, in STM32H7P only ADC3" }
+OP1 = { bits = { lsb = 1 }, description = "STM32H7P: regular trigger 8 is TIM4_CC4 (ADC3 and ADC4: TIM4_CC1). STM32G5: disable redundancy" }
+OP2 = { bits = { lsb = 2 }, description = "STM32H7P: regular trigger 9 is TIM4_TRGO. STM32G5: redundancy on bit 3 and not 5" }
+OP3 = { bits = { lsb = 3 }, description = "STM32H7P: injected trigger 9 is TIM4_TRGO (ADC3 and ADC4: trigger 8 is TIM4_CC3). STM32G5: buffer of the internal reference" }
+OP4 = { bits = { lsb = 4 }, description = "STM32H7P: injected trigger 9 of ADC3 and ADC4 is TIM4_TRGO. STM32G5: regular trigger 8 is TIM4_CC4 (ADC3: TIM4_CC1)" }
+OP5 = { bits = { lsb = 5 }, description = "STM32H7P: enable redundancy. STM32G5: regular trigger 9 is TIM4_TRGO" }
+OP6 = { bits = { lsb = 6 }, description = "STM32H7P: redundancy on bit 3 and not 5. STM32G5: injected trigger 9 is TIM4_TRGO (ADC3: trigger 8 is TIM4_CC3)" }
+OP7 = { bits = { lsb = 7 }, description = "STM32H7P: no dynamic biasing of the internal reference. STM32G5: injected trigger 9 of ADC3 is TIM4_TRGO" }

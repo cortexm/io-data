@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H7P5 and from CMSIS header stm32h7p5xx of STMicroelectronics
+# (Apache-2.0 and BSD-3-Clause), changed: see gpdma_v1.
+#
+# GPDMA1 of STM32H7Px: gpdma_v1_h7rs with 8 bits of REQSEL and with draining of FIFO. Channels 0 to
+# 11 have FIFO of 8 bytes, channels 12 to 15 have 32 bytes and 2D addressing (table 93). PFREQ
+# works only in channels 0 and 15 (table 97).
+#
+# Requests of LPTIM by update must have BREQ = BLOCK (table 96).
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["gpdma_v1_h7rs"]
+ref = "RM0533 13.8"
+
+# SVD has fields of 2D addressing only in channels 12 to 15
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "GPDMA_"
+missing = ["C*BR1.BRC", "C*BR1.*DEC", "C*LLR.UT3", "C*LLR.UB2"]
+
+# HPDMA and GPDMA have one type
+[[original]]
+header = ["stm32h7p*"]
+bits = { "C*TR2.TRIGSEL" = { width = 7 } }
+
+[variants]
+# only in imported chips
+h7p = []
+
+[CxSR]
+DRAININGF = { bits = { lsb = 1 }, description = "FIFO is being emptied by CxCR.DRAINFIFO" }
+
+[CxCR]
+DRAINFIFO = { bits = { lsb = 3 }, access = "write-only", description = "Write the rest of FIFO to the destination and end the transfer, only when it is suspended" }
+
+[CxTR2]
+REQSEL = { bits = { width = 8 } }

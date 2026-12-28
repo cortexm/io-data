@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see exti_h5.
+#
+# EXTI of STM32G534 and G544: exti_h5_g5 without lines 23 (I2C3), 27 (USART3), 42 (SPI3), 47 (USB),
+# 48 (UCPD1), 51 (PLAY1) and 52 (I2C4). RM0514 has values of IMR1 and IMR2 after reset only for
+# STM32G55x and G56x, ours are without these lines.
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["exti_h5_g5"]
+
+[variants]
+# only in imported chips
+g54x = []
+
+[SECCFGR1]
+SEC = { bits = { skip = [23, 27] } }
+
+[PRIVCFGR1]
+PRIV = { bits = { skip = [23, 27] } }
+
+[RTSR2]
+RT = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[FTSR2]
+FT = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[SWIER2]
+SWI = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[RPR2]
+RPIF = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[FPR2]
+FPIF = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[SECCFGR2]
+SEC = { bits = { skip = [39, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[PRIVCFGR2]
+PRIV = { bits = { skip = [39, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[IMR1]
+reset_value = 0x777E0000
+IM = { bits = { skip = [23, 27] } }
+
+[IMR2]
+reset_value = 0x04000360
+IM = { bits = { skip = [39, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }
+
+[EMR2]
+EM = { bits = { skip = [37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52] } }

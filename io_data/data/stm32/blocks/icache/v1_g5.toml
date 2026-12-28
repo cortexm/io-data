@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see icache_v1.
+#
+# ICACHE of STM32G5: icache_v1 with ECC. Features:
+#   master2: remapped regions can use the slow bus, too, not in G534 and G544 (RM0514 8.7.7)
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["icache_v1"]
+features = ["remap", "master2"]
+ref = "RM0514 8.7"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "ICACHE_"
+
+[variants]
+# only in imported chips
+g55x = ["remap", "master2"]
+g54x = ["remap"]
+
+[CR]
+ECCEN = { bits = { lsb = 4 }, description = "ECC, changed only when the cache is disabled" }
+
+[SR]
+SERRF = { bits = { lsb = 8 }, access = "read-write", write_action = "oneToSet", description = "One error was corrected by ECC, it can be set for tests" }
+DERRF = { bits = { lsb = 9 }, access = "read-write", write_action = "oneToSet", description = "Two errors were found by ECC, it can be set for tests" }
+
+[IER]
+SERRIE = { bits = { lsb = 8 } }
+DERRIE = { bits = { lsb = 9 } }
+
+[FCR]
+CSERRF = { bits = { lsb = 8 } }
+CDERRF = { bits = { lsb = 9 } }
+
+[CRRx]
+MSTSEL = { feature = "master2" }

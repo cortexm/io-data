@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L4P5 and STM32U575 (see tamp_v1 and tamp_v1_u5) and from CMSIS
+# header stm32h7p5xx of STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# TAMP of STM32H7P: tamp_v1_u5 without registers for secure access, with 5 inputs, more internal
+# tampers and selection of outputs only in ATCR2. There is no key in backup registers (BHKLOCK).
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0533 43.6"
+SECCFGR = false
+SMISR = false
+
+[[original]]
+ref = "RM0533 43.6.2, 43.6.3, 43.6.16"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "TAMP_"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[[original]]
+header = ["stm32h7p*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG*" = "RPCFG*" }
+
+[variants]
+# only in imported chips
+h7p = []
+
+[CR1]
+TAMPxE = { bits = { count = 5 } }
+ITAMP1E = { description = "Voltage of the backup domain, needs PWR.CSR1.MONEN" }
+ITAMP2E = { description = "Temperature, needs PWR.CSR1.MONEN" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE" }
+ITAMP6E = { description = "Access by JTAG or SWD when the state of the MCU isn't open" }
+ITAMP7E = { description = "Analog watchdog 1 of ADC2" }
+ITAMP9E = { description = "Fault of RNG" }
+ITAMP12E = { description = "Analog watchdog 2 of ADC2" }
+ITAMP13E = { description = "Analog watchdog 1 of ADC3" }
+ITAMP14E = { bits = { lsb = 29 }, description = "Analog watchdog 2 of ADC3" }
+ITAMP15E = { bits = { lsb = 30 }, description = "System fault" }
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 5 } }
+TAMPxTRG = { bits = { count = 5 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { count = 15, skip = [10] } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 5 } }
+ATOSEL = false
+
+[ATCR2.ATOSEL]
+bits = { count = 5 }
+values = { OUT6 = false, OUT7 = false, OUT8 = false }
+
+[CFGR]
+description = "Zones of backup registers"
+address_offset = 0x20
+BKPRW = { bits = { lsb = 0, width = 8 }, description = "First register of zone 2, zone 1 before it can be protected by BKPRWPRIV" }
+BKPW = { bits = { lsb = 16, width = 8 }, description = "First register of zone 3, writes to zone 2 before it can be protected by BKPWPRIV" }
+
+[IER]
+TAMPxIE = { bits = { count = 5 } }
+ITAMPxIE = { bits = { count = 15, skip = [10] } }
+
+[SR]
+TAMPxF = { bits = { count = 5 } }
+ITAMPxF = { bits = { count = 15, skip = [10] } }
+
+[MISR]
+description = "Flags with enabled interrupt"
+TAMPxMF = { bits = { count = 5 } }
+ITAMPxMF = { bits = { count = 15, skip = [10] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 5 } }
+CITAMPxF = { bits = { count = 15, skip = [10] } }
+
+[ERCFGR]
+reset_value = 0x80000000
+ERCFG0 = { description = "Backup RAM is one of them, too" }
+ERCFG1 = { bits = { lsb = 1 }, description = "AXI SRAM1 is one of them, too" }
+ERCFG4 = { bits = { lsb = 4 }, description = "HASH is one of them, too" }
+ERCFG31 = { bits = { lsb = 31 }, description = "Backup registers are one of them" }

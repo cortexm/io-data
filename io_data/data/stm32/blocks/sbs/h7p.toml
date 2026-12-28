@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R and STM32H7S (see sbs_h7rs) and from CMSIS header stm32h7p5xx
+# of STMicroelectronics (Apache-2.0), changed: descriptions are ours.
+#
+# SBS of STM32H7P: sbs_h7rs with one compensation cell, with erase of AXI SRAM1 and with errors
+# of all AXI SRAM and of the data cache connected to break of timers.
+#
+# By RM0533 Rev 1, not measured.
+
+include = ["sbs_h7rs"]
+ref = "RM0533 10.5"
+
+[[original]]
+svd = ["STM32H7P*"]
+prefix = "SBS_"
+
+[[original]]
+header = ["stm32h7p*"]
+name = { "EXTICR?.EXTI*" = "PC_EXTI*" }
+
+[variants]
+# only in imported chips
+h7p = []
+
+[BOOTSR]
+reset_mask = 0
+
+[PMCR]
+description = "Analog switches"
+reset_value = 0
+ETH_PHYSEL = false
+AXISRAM_WS = false
+
+# flags are 1 when the erase is done
+[MESR]
+MEF = false
+BKPMEF = { bits = { lsb = 0 }, description = "Backup RAM was erased after power on or tamper" }
+AXIRMEF = { bits = { lsb = 1 }, description = "AXI SRAM1 was erased after power on or tamper" }
+
+[CCCSR]
+description = "Compensation cell of pins, it needs CSI"
+COMP_EN = { description = "Enable the cell" }
+COMP_CODESEL = { description = "Code for pins" }
+COMP_RDY = { description = "Code of the cell is ready" }
+XSPI1_COMP_EN = false
+XSPI1_COMP_CODESEL = false
+XSPI2_COMP_EN = false
+XSPI2_COMP_CODESEL = false
+XSPI1_COMP_RDY = false
+XSPI2_COMP_RDY = false
+XSPI1_IOHSLV = false
+XSPI2_IOHSLV = false
+
+[CCVALR]
+description = "Codes measured by the compensation cell"
+XSPI1_NSRC = false
+XSPI1_PSRC = false
+XSPI2_NSRC = false
+XSPI2_PSRC = false
+
+[CCSWVALR]
+description = "Codes for pins from software, used with CCCSR.COMP_CODESEL"
+XSPI1_SW_NSRC = false
+XSPI1_SW_PSRC = false
+XSPI2_SW_NSRC = false
+XSPI2_SW_PSRC = false
+
+[BKLOCKR]
+reset_value = 0
+unverified = false
+DCACHEECC_BL = { bits = { lsb = 8 }, description = "Error of two bits in ECC of the data cache" }
+ARAM4ECC_BL = { bits = { lsb = 20 }, description = "Error of two bits in ECC of AXI SRAM4" }
+ARAM2ECC_BL = { bits = { lsb = 22 }, description = "Error of two bits in ECC of AXI SRAM2" }
+
+[EXTICR1]
+EXTI = { values = { PI = 8, PM = false, PN = false, PO = false, PP = false } }
+
+[EXTICR2]
+EXTI = { values = { PI = 8, PM = false, PN = false, PO = false, PP = false } }
+
+[EXTICR3]
+EXTI = { values = { PI = 8, PM = false, PN = false, PO = false, PP = false } }
+
+[EXTICR4]
+EXTI = { values = { PI = 8, PM = false, PN = false, PO = false, PP = false } }

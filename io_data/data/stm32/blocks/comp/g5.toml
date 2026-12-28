@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32G564 and from CMSIS headers of STM32G5 of STMicroelectronics
+# (Apache-2.0 and BSD-3-Clause), changed: constants and descriptions are ours.
+#
+# Comparator of STM32G5, each of COMP1 to COMP8 is one peripheral. CSR is similar to the one of
+# comp_g4, a digital filter was added. Window mode is by pairs (COMP1 and COMP2, ...). Interrupts
+# are from EXTI.
+#
+# Inputs and signals for blanking differ between instances, so their constants are in chips. The
+# last non-inverting input (INPSEL = 3) and INMSEL = 9 are the ones of the other comparator of the
+# pair.
+#
+# By RM0514 Rev 1, not measured.
+
+description = "Comparator"
+features = []
+ref = "RM0514 30.6"
+
+[[original]]
+ref = "RM0514 30.6.1"
+name = { "CSR.POLARITY" = "POL", "CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "COMP_"
+name = { "CSR.POLARITY" = "POL", "CSR.BLANKING" = "BLANKSEL" }
+
+[[original]]
+header = ["stm32g5*"]
+name = { "CSR.POLARITY" = "POL", "CSR.BLANKING" = "BLANKSEL" }
+
+[variants]
+# only in imported chips
+g5 = []
+
+[CSR]
+description = "Control and status"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+INMSEL = { bits = { lsb = 4, width = 4 }, description = "Inverting input" }
+INPSEL = { bits = { lsb = 8, width = 2 }, description = "Non-inverting input" }
+WINOUT = { bits = { lsb = 14 }, description = "Output", values = { COMP = { value = 0, description = "This comparator" }, WINDOW = { value = 1, description = "Both comparators of the pair, for window mode" } } }
+POLARITY = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 3 }, description = "Hysteresis", values = { NONE = 0, MV10 = 1, MV20 = 2, MV30 = 3, MV40 = 4, MV50 = 5, MV60 = 6, MV70 = 7 } }
+BLANKING = { bits = { lsb = 19, width = 4 }, description = "Signal which blanks the output" }
+BRGEN = { bits = { lsb = 23 }, description = "Divider of VREFINT for all comparators, without it all its outputs are the same" }
+SCALEN = { bits = { lsb = 24 }, description = "Buffer of VREFINT for all comparators" }
+DGLT = { bits = { lsb = 25 }, description = "Analog filter of glitches" }
+VALUE = { bits = { lsb = 30 }, access = "read-only", description = "Output, before WINOUT" }
+LOCK = { bits = { lsb = 31 }, description = "CSR and FLTR are read-only until reset" }
+
+[FLTR]
+description = "Digital filter of the output"
+address_offset = 0x04
+FPSC = { bits = { lsb = 0, width = 2 }, description = "Clock of the filter", values = { PCLK = 0, PCLK_DIV2 = 1, PCLK_DIV4 = 2, PCLK_DIV8 = 3 } }
+
+[FLTR.FSEL]
+bits = { lsb = 8, width = 4 }
+description = "Sampling clock and number of equal samples, DIVx is a divider of the clock selected by FPSC"
+
+[FLTR.FSEL.values]
+NONE = 0
+PCLK_N2 = 1
+PCLK_N4 = 2
+PCLK_N8 = 3
+DIV2_N6 = 4
+DIV2_N8 = 5
+DIV4_N6 = 6
+DIV4_N8 = 7
+DIV8_N6 = 8
+DIV8_N8 = 9
+DIV16_N5 = 10
+DIV16_N6 = 11
+DIV16_N8 = 12
+DIV32_N5 = 13
+DIV32_N6 = 14
+DIV32_N8 = 15

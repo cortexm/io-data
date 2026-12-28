@@ -37,6 +37,8 @@ u5 = ["autocr"]
 h563 = ["i2s"]
 # only in imported chips, SPI1 to SPI3 of H543 and H553
 h543 = ["i2s", "drds"]
+# only in imported chips, SPI3 of STM32G553 to G564 (RM0514 table 634)
+g55x = ["drds"]
 
 [CR2]
 TSER = false

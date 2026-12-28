@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed:
+# see sbs_h5.
+#
+# SBS of STM32G5. Differences from sbs_h5: one compensation cell of pins, swapping of flash banks
+# at run time, secure access port, SMBus 3 of I2C, and no Ethernet.
+#
+# CCCSR.CS1 is 1 after reset by the text of the bit, the value of the register is 0 (ours).
+#
+# By RM0514 Rev 1, not measured.
+
+include = ["sbs_h5"]
+# i2c34: I2C3 and I2C4, not in G534 and G544
+features = ["i2c34"]
+ref = "RM0514 14.5"
+
+[[original]]
+svd = ["STM32G5*"]
+prefix = "SBS_"
+
+[variants]
+# only in imported chips
+g55x = ["i2c34"]
+# only in imported chips
+g54x = []
+
+[DBGCR2]
+description = "Opening of the secure access port. Reset only by a debug reset"
+address_offset = 0x028
+SEC_AP_UNLOCK = { bits = { lsb = 0, width = 8 }, description = "Secure access port of AHB, all other values are closed", values = { OPEN = 0xB4 } }
+
+[PMCR]
+description = "Configuration of pins and of I2C"
+I2C1SMB3EN = { bits = { lsb = 0 }, description = "Voltage levels of SMBus 3 at I2C1" }
+I2C3SMB3EN = { bits = { lsb = 2 }, feature = "i2c34", description = "Voltage levels of SMBus 3 at I2C3" }
+I2C4SMB3EN = { bits = { lsb = 3 }, feature = "i2c34", description = "Voltage levels of SMBus 3 at I2C4" }
+PB8_FMP = false
+ETH_SEL_PHY = false
+
+[MESR]
+MCLR = { description = "All SRAM and RAM of ICACHE, DCACHE1 and PKA were erased after power on, tamper or regression" }
+
+[CCCSR]
+description = "Compensation cell of pins"
+EN1 = { description = "Enable the cell" }
+CS1 = { description = "Code for pins" }
+EN2 = false
+CS2 = false
+RDY1 = { description = "Code of the cell is ready" }
+RDY2 = false
+
+[CCVALR]
+description = "Codes measured by the compensation cell"
+ANSRC1 = { description = "NMOS" }
+APSRC1 = { description = "PMOS" }
+ANSRC2 = false
+APSRC2 = false
+
+[CCSWCR]
+description = "Codes for pins from software, used with CCCSR.CS1"
+reset_value = 0x00000078
+SW_ANSRC1 = { description = "NMOS" }
+SW_APSRC1 = { description = "PMOS" }
+SW_ANSRC2 = false
+SW_APSRC2 = false
+
+[CFGR2]
+DCECCL = { bits = { lsb = 4 }, description = "Error of two bits in ECC of DCACHE1" }
+
+[SWAPLOCKR]
+description = "Lock of swapping of flash banks"
+address_offset = 0x170
+reset_value = 0x000000B4
+SWAP_LOCK = { bits = { lsb = 0, width = 8 }, description = "Changes of FB_MODE and of the option SWAP_BANK", values = { LOCKED = 0xB4, UNLOCKED = 0xC3 } }
+
+[FBMODER]
+description = "Swapping of flash banks"
+address_offset = 0x174
+reset_value = 0x000000C3
+FB_MODE = { bits = { lsb = 0, width = 8 }, description = "Bank at the lower address", values = { BANK2 = 0xB4, BANK1 = 0xC3 } }

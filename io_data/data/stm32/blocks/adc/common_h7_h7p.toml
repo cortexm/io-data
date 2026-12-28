@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32H7P5 and STM32G564 of STMicroelectronics (Apache-2.0 or
+# BSD-3-Clause), changed: see adc_common_h7.
+#
+# Common registers of a pair of ADC in STM32H7P (ADC1 and ADC2, ADC3 and ADC4) and in STM32G5 (ADC1
+# and ADC2): adc_common_h7_u5 with the queue of injected channels, but without the prescaler, the
+# clock is divided only in RCC. STM32G5 has no channel of VBAT (feature `vbat`), and its ADC3 is
+# alone, so only internal channels are there (without the feature `dual`).
+#
+# DELAY is for 12 bits, lower resolutions have at most 11 (10 bits), 9 (8 bits) and 7 clocks
+# (6 bits), RM0533 table 253, RM0514 table 238.
+#
+# By RM0533 Rev 1 (25.7) and RM0514 Rev 1 (26.7), not measured.
+
+include = ["adc_common_h7_u5"]
+features = ["dual", "vbat"]
+ref = "RM0533 25.7, RM0514 26.7"
+
+# one type for all
+[[original]]
+svd = ["STM32H7P*", "STM32G5*"]
+prefix = "ADCC_"
+
+[[original]]
+header = ["stm32h7p*", "stm32g5*"]
+extra = ["CSR", "CDR", "CDR2"]
+
+[variants]
+# only in imported chips
+g5_single = []
+g5 = ["dual"]
+h7p = ["dual", "vbat"]
+
+[CSR]
+JQOVF_MST = { bits = { lsb = 10 }, description = "Overflow of injected queue" }
+JQOVF_SLV = { bits = { lsb = 26 }, description = "Overflow of injected queue" }
+
+[CCR]
+PRESC = false
+VBATEN = { feature = "vbat" }
+
+[CCR.DELAY.values]
+CYCLES_14 = false
+CYCLES_15 = false
+CYCLES_16 = false

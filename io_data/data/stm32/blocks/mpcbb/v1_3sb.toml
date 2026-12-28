@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers of STM32G5 of STMicroelectronics (Apache-2.0), changed: see mpcbb_v1.
+#
+# mpcbb_v1 for 40 KB of SRAM, 3 super-blocks: GTZC1_MPCBB2 (SRAM2) of STM32G534 and G544.
+#
+# By RM0514 Rev 1 (5.8 and table 27), not measured.
+
+include = ["mpcbb_v1"]
+ref = "RM0514 5.8"
+
+[variants]
+# only in imported chips
+priv = ["priv"]
+
+[CFGLOCKR1]
+SPLCK = { bits = { count = 3 } }
+
+[SECCFGRx]
+count = 3
+
+[PRIVCFGRx]
+count = 3

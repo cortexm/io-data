@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND BSD-3-Clause AND MIT
+#
+# Derived from SVD file STM32G544 (Apache-2.0), CMSIS header stm32g544xx and
+# descriptors of stm32g5xx-dfp (BSD-3-Clause) of STMicroelectronics, changed:
+# blocks are the ones of other chips, memories by manuals are from
+# docs/import/memories.toml.
+#
+# Imported by tools/importer.py, nobody has reviewed or measured it. Who fixes
+# something here must change imported to "changed", then it isn't written again.
+#
+# Only what differs from STM32G534 is here, both have the same DEV_ID.
+
+include = ["STM32G534"]
+devices = ["STM32G544x8", "STM32G544xB", "STM32G544xC"]
+imported = true
+incomplete = false
+svd = "STM32G544"
+
+# by the manual, not compared with a described chip
+[GPDMA1.requests]
+AES_OUT = 111
+AES_IN = 112
+
+# by the manual, not compared with a described chip
+[GPDMA2.requests]
+AES_OUT = 111
+AES_IN = 112
+
+# by the manual, not compared with a described chip
+[RCC]
+reset_value = { AHB4LPENR = 0x0001FE0F }
+
+# by the manual, not compared with a described chip
+[AES]
+block = "aes_f4_g5"
+base = 0x46006000
+irq = { AES = 119 }
