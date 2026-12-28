@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB07 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: see rcc_wb0.
+#
+# RCC of STM32WB06 and STM32WB07, the oldest one: no status of the system clock, LPUART only with
+# 16 MHz, TIM1 instead of TIM2, SPI1, SPI2 and I2C2. The slow clock can be also the oscillator of
+# PWR (LSI_LPMU).
+#
+# Reset values of CFGR and APB2ENR are by the manual, SVD has 0x240 and 0. The manual has 0 for
+# CSCMDR in the text.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["rcc_wb0"]
+ref = "RM0530 6.6"
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+extra = ["ICSCR", "DBGR"]
+name = { "CIFR.*F" = "*IF", "APB1*.USART*" = "USART1*" }
+reset_value = { CFGR = 0x240, APB2ENR = 0, CSCMDR = 0x80 }
+
+[[original]]
+header = ["stm32wb0[67]"]
+extra = ["ICSCR", "CR.FMRAT", "CFGR.ANADIV"]
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[CFGR]
+reset_value = 0x00000440
+SMPSINV = { bits = { lsb = 0 }, description = "Invert the clock of SMPS, not the one of ADC" }
+HSESEL_STATUS = false
+CLKSYSDIV_STATUS = false
+LPUCLKSEL = false
+LCOEN = false
+IOBOOSTCKEN = false
+
+[CFGR.CLKSLOWSEL.values]
+LSI_LPMU = 0
+
+[CFGR.LCOSEL.values]
+LSI_LPMU = 1
+
+[CFGR.SPI3I2SCLKSEL]
+bits = { lsb = 22, width = 1 }
+values = { MHZ64 = false }
+
+[CFGR.SPI2I2SCLKSEL]
+description = "Clock of I2S in SPI2, it can't be slower than the system clock"
+bits = { lsb = 23 }
+values = { MHZ16 = 0, MHZ32 = 1 }
+
+[CIER]
+LPURSTIE = false
+
+[CIFR]
+LPURSTF = false
+
+[CSCMDR]
+reset_value = 0
+
+[APB0RSTR]
+TIM2RST = false
+TIM16RST = false
+TIM17RST = false
+TIM1RST = { bits = { lsb = 0 }, peripheral = "TIM1" }
+
+[APB1RSTR]
+SPI2RST = { bits = { lsb = 12 }, peripheral = "SPI2" }
+
+[APB0ENR]
+TIM2EN = false
+TIM16EN = false
+TIM17EN = false
+TIM1EN = { bits = { lsb = 0 }, peripheral = "TIM1" }
+
+[APB1ENR]
+SPI2EN = { bits = { lsb = 12 }, peripheral = "SPI2" }
+
+[APB2ENR]
+reset_value = 0x00000002
+
+[APB2ENR.CLKBLEDIV]
+bits = { lsb = 1, width = 2 }
+values = { MHZ32 = 1, MHZ16 = 2 }

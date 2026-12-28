@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours, bits are linked to
+# peripherals.
+#
+# SYSCFG of STM32WL3. There is no EXTI: interrupts of pins, of PWR and of some signals of the
+# radio, COMP and LCSC are here. STM32WB0 has nearly the same one (syscfg_wb0).
+#
+# Each signal has its type of detection (DT), both edges (IBE), polarity (IEV), enable (IE) and
+# flag (ISC). A flag is set also when its interrupt isn't enabled. Interrupts of ports go to
+# GPIOA and GPIOB, others to BATTERY, COMP1, MRSUBG_BUSY, MRSUBG_TX_RX_SEQUENCE and
+# LCSC_LC_ACTIVITY.
+#
+# Bits of LC_ACTIVITY are only in the register map (table 20) and in headers, not in the text.
+# Identification of the MCU is here, DBGMCU doesn't have it.
+#
+# By RM0511 Rev 7, not measured. STM32WL3R isn't in the manual, it is by its header and SVD.
+
+description = "System configuration"
+ref = "RM0511 8.2"
+
+[[original]]
+svd = ["STM32WL3*"]
+missing = ["INTAI_*.LC_ACTIVITY_*"]
+extra = ["RF_DTB_CONFIG"]
+name = { "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR", "SR1" = "SYSCFG_SR1" }
+
+[[original]]
+header = ["stm32wl3*"]
+name = { "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+# REVISION and VERSION are the ones of the manual, 0x120 in SVD
+[DIE_ID]
+description = "Version of the silicon"
+address_offset = 0x00
+reset_value = 0x00000124
+reset_mask = 0xFFFFFF00
+access = "read-only"
+REVISION = { bits = { lsb = 0, width = 4 }, description = "Change of metal layers" }
+VERSION = { bits = { lsb = 4, width = 4 }, description = "Version of the cut" }
+PRODUCT = { bits = { lsb = 8, width = 4 } }
+
+[JTAG_ID]
+description = "Identification code"
+address_offset = 0x04
+reset_value = 0x02027041
+reset_mask = 0x0FFFFFFF
+access = "read-only"
+MANUF_ID = { bits = { lsb = 1, width = 11 }, description = "Code of ST, 0x020" }
+PART_NUMBER = { bits = { lsb = 12, width = 16 } }
+VERSION_NUMBER = { bits = { lsb = 28, width = 4 } }
+
+[I2C_FMP_CTRL]
+description = "High drive of I2C pins for fast mode plus"
+address_offset = 0x08
+I2C1_PA0_FMP = { bits = { lsb = 0 }, peripheral = "I2C1" }
+I2C1_PA1_FMP = { bits = { lsb = 1 }, peripheral = "I2C1" }
+I2C1_PB6_FMP = { bits = { lsb = 2 }, peripheral = "I2C1" }
+I2C1_PB7_FMP = { bits = { lsb = 3 }, peripheral = "I2C1" }
+I2C1_PB10_FMP = { bits = { lsb = 4 }, peripheral = "I2C1" }
+I2C1_PB11_FMP = { bits = { lsb = 5 }, peripheral = "I2C1" }
+I2C2_PA6_FMP = { bits = { lsb = 6 }, peripheral = "I2C2" }
+I2C2_PA7_FMP = { bits = { lsb = 7 }, peripheral = "I2C2" }
+I2C2_PA13_FMP = { bits = { lsb = 8 }, peripheral = "I2C2" }
+I2C2_PA14_FMP = { bits = { lsb = 9 }, peripheral = "I2C2" }
+
+[IO_DTR]
+description = "Detection of interrupts by pins"
+address_offset = 0x0C
+PAx_DT = { bits = { lsb = 0, width = 1, count = 16 }, values = { EDGE = 0, LEVEL = 1 } }
+PBx_DT = { bits = { lsb = 16, width = 1, count = 16 }, values = { EDGE = 0, LEVEL = 1 } }
+
+[IO_IBER]
+description = "Interrupts by both edges of pins"
+address_offset = 0x10
+PAx_IBE = { bits = { lsb = 0, width = 1, count = 16 } }
+PBx_IBE = { bits = { lsb = 16, width = 1, count = 16 } }
+
+[IO_IEVR]
+description = "Polarity of interrupts by pins"
+address_offset = 0x14
+PAx_IEV = { bits = { lsb = 0, width = 1, count = 16 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+PBx_IEV = { bits = { lsb = 16, width = 1, count = 16 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+
+[IO_IER]
+description = "Enable interrupts by pins"
+address_offset = 0x18
+PAx_IE = { bits = { lsb = 0, width = 1, count = 16 } }
+PBx_IE = { bits = { lsb = 16, width = 1, count = 16 } }
+
+[IO_ISCR]
+description = "Flags of interrupts by pins, cleared by writing 1"
+address_offset = 0x1C
+write_action = "oneToClear"
+PAx_ISC = { bits = { lsb = 0, width = 1, count = 16 } }
+PBx_ISC = { bits = { lsb = 16, width = 1, count = 16 } }
+
+[PWR_IER]
+description = "Enable interrupts of PWR"
+address_offset = 0x20
+BORH_IE = { bits = { lsb = 0 }, description = "VDD is below BORH" }
+PVD_IE = { bits = { lsb = 1 }, description = "Voltage detector" }
+WKUP_IE = { bits = { lsb = 2 }, description = "Wake up event" }
+
+[PWR_ISCR]
+description = "Flags of PWR, cleared by writing 1"
+address_offset = 0x24
+write_action = "oneToClear"
+BORH_ISC = { bits = { lsb = 0 }, description = "VDD was below BORH" }
+PVD_ISC = { bits = { lsb = 1 }, description = "Voltage was below the level of the detector" }
+WKUP_ISC = { bits = { lsb = 2 }, description = "Wake up event, also the one which came just before Deepstop" }
+
+[GPIO_SWA_CTRL]
+description = "Analog function of PB14"
+address_offset = 0x28
+ATB1_NPVD = { bits = { lsb = 0 }, values = { PVD = 0, ATB1 = { value = 1, description = "Analog test bus" } } }
+
+[INTAI_DTR]
+description = "Detection of internal signals"
+address_offset = 0x2C
+TX_DT = { bits = { lsb = 0 }, description = "Transmit sequence of the radio", values = { EDGE = 0, LEVEL = 1 } }
+RX_DT = { bits = { lsb = 1 }, description = "Receive sequence of the radio", values = { EDGE = 0, LEVEL = 1 } }
+COMP_DT = { bits = { lsb = 4 }, peripheral = "COMP", values = { EDGE = 0, LEVEL = 1 } }
+RFIP_BUSY_STATUS_DT = { bits = { lsb = 5 }, description = "Radio is busy", values = { EDGE = 0, LEVEL = 1 } }
+LC_ACTIVITY_DT = { bits = { lsb = 6 }, peripheral = "LCSC", values = { EDGE = 0, LEVEL = 1 } }
+
+[INTAI_IBER]
+description = "Interrupts by both edges of internal signals"
+address_offset = 0x30
+TX_IBE = { bits = { lsb = 0 } }
+RX_IBE = { bits = { lsb = 1 } }
+COMP_IBE = { bits = { lsb = 4 }, peripheral = "COMP" }
+RFIP_BUSY_STATUS_IBE = { bits = { lsb = 5 } }
+LC_ACTIVITY_IBE = { bits = { lsb = 6 }, peripheral = "LCSC" }
+
+[INTAI_IEVR]
+description = "Polarity of internal signals"
+address_offset = 0x34
+TX_IEV = { bits = { lsb = 0 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+RX_IEV = { bits = { lsb = 1 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+COMP_IEV = { bits = { lsb = 4 }, peripheral = "COMP", values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+RFIP_BUSY_STATUS_IEV = { bits = { lsb = 5 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+LC_ACTIVITY_IEV = { bits = { lsb = 6 }, peripheral = "LCSC", values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+
+[INTAI_IER]
+description = "Enable interrupts by internal signals"
+address_offset = 0x38
+TX_IE = { bits = { lsb = 0 } }
+RX_IE = { bits = { lsb = 1 } }
+COMP_IE = { bits = { lsb = 4 }, peripheral = "COMP" }
+RFIP_BUSY_STATUS_IE = { bits = { lsb = 5 } }
+LC_ACTIVITY_IE = { bits = { lsb = 6 }, peripheral = "LCSC" }
+
+# RM0511 doesn't say how its flags are cleared, HAL writes 1 as to the other registers
+[INTAI_ISCR]
+description = "Flags of internal signals"
+address_offset = 0x3C
+TX_ISC = { bits = { lsb = 0 }, write_action = "oneToClear" }
+RX_ISC = { bits = { lsb = 1 }, write_action = "oneToClear" }
+TX_ISEDGE = { bits = { lsb = 2 }, access = "read-only", description = "Edge which set TX_ISC", values = { FALLING = 0, RISING = 1 } }
+RX_ISEDGE = { bits = { lsb = 3 }, access = "read-only", description = "Edge which set RX_ISC", values = { FALLING = 0, RISING = 1 } }
+COMP_ISC = { bits = { lsb = 4 }, peripheral = "COMP", write_action = "oneToClear" }
+RFIP_BUSY_STATUS_ISC = { bits = { lsb = 5 }, write_action = "oneToClear" }
+LC_ACTIVITY_ISC = { bits = { lsb = 6 }, peripheral = "LCSC", write_action = "oneToClear" }
+LC_ACTIVITY_ISEDGE = { bits = { lsb = 7 }, peripheral = "LCSC", access = "read-only", description = "Edge which set LC_ACTIVITY_ISC", values = { FALLING = 0, RISING = 1 } }
+
+[SR1]
+description = "Status"
+address_offset = 0x40
+access = "read-only"
+RFIP_BUSY_STATUS = { bits = { lsb = 5 }, description = "Radio is busy, don't change the system clock" }

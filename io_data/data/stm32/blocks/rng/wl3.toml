@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: descriptions are ours.
+#
+# RNG of STM32WL3, STM32WB05, STM32WB06 and STM32WB07. It isn't related to RNG of other series: it
+# runs after reset, gives 16 bits, has no interrupt and only 32 bit accesses are allowed. Reading
+# of VAL without its clock is a bus error.
+#
+# SVD has also test registers and identification of the block, the manual doesn't.
+#
+# By RM0511 Rev 7, RM0529 Rev 5 and RM0530 Rev 4, not measured.
+
+description = "Random number generator"
+ref = "RM0511 17.3, RM0529 14.2, RM0530 13.2"
+
+[[original]]
+svd = ["STM32WL3*", "STM32WB0*"]
+prefix = "RNG_"
+extra = ["RNG_TCR", "RNG_ITIP", "RNGPERIPHID?", "RNGPCELLID?"]
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+RNG_DIS = { bits = { lsb = 2 }, description = "Turn off, also its oscillators" }
+TST_CLK = { bits = { lsb = 3 }, write_action = "oneToSet", description = "Start the test of the clock, its result is REVCLK. It reads as 0" }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+RNGRDY = { bits = { lsb = 0 }, access = "read-only", description = "VAL is ready, otherwise its reading waits" }
+REVCLK = { bits = { lsb = 1 }, access = "read-only", description = "Clock is present, 4 clocks after TST_CLK" }
+FAULT = { bits = { lsb = 2 }, write_action = "oneToClear", description = "Suspicious sequence of bits, cleared by writing 1" }
+
+# reading takes the value, the next one is ready after 20 clocks
+[VAL]
+description = "Random value"
+address_offset = 0x08
+reset_mask = 0xFFFF0000
+access = "read-only"
+read_action = "modify"
+RANDOM_VALUE = { bits = { lsb = 0, width = 16 } }

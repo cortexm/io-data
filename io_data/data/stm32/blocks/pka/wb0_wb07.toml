@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB07 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: descriptions are ours.
+#
+# PKA of STM32WB06 and STM32WB07, older than pka_v1 and not compatible with it: it has only one
+# operation, multiplication of a point by a scalar on the curve P-256. STM32WB05 and STM32WB09 have
+# pka_v1_wb0 and pka_v1_wb0_wb09.
+#
+# Operands are in its RAM: k at 0x6C from its beginning, the point at 0x90 and 0xB4 (and the result,
+# too), 9 words each, and the error at 0x00 (RM0530 table 40).
+#
+# By RM0530 Rev 4, not measured.
+
+description = "Public key accelerator, only multiplication on the curve P-256"
+ref = "RM0530 14.2, 2.2.2"
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+prefix = "PKA_"
+missing = ["RAM*"]
+reset_value = { CSR = 0 }
+
+[[original]]
+header = ["stm32wb0[67]"]
+missing = ["RAMx.*"]
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[CSR]
+description = "Command and status"
+address_offset = 0x00
+reset_value = 0x00000002
+GO = { bits = { lsb = 0 }, description = "Start, it must be written back to 0 before the end" }
+READY = { bits = { lsb = 1 }, access = "read-only", description = "Ready for the next operation" }
+SFT_RST = { bits = { lsb = 7 }, description = "Reset of the core, not of RAM, released by writing 0" }
+
+# write 1 clears a flag, but it stays cleared until 0 is written, so it isn't write_action
+[ISR]
+description = "Interrupt flags, cleared by writing 1 and then 0"
+address_offset = 0x04
+PROC_END = { bits = { lsb = 0 }, description = "End of the operation" }
+RAM_ERR = { bits = { lsb = 2 }, description = "RAM was accessed during the operation" }
+ADD_ERR = { bits = { lsb = 3 }, description = "Access to a wrong address" }
+
+[IEN]
+description = "Enable interrupts"
+address_offset = 0x08
+READY_EN = { bits = { lsb = 0 }, description = "Interrupt by PROC_END" }
+RAMERR_EN = { bits = { lsb = 2 }, description = "Interrupt by RAM_ERR" }
+ADDERR_EN = { bits = { lsb = 3 }, description = "Interrupt by ADD_ERR" }
+
+[RAMx]
+description = "Operands and results"
+address_offset = 0x400
+count = 256
+# content is random after power on
+reset_mask = 0
+DATA = { bits = { lsb = 0, width = 32 } }

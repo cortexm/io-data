@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB05 and STM32WB09 and from CMSIS headers of STM32WB0 of
+# STMicroelectronics (Apache-2.0), changed: see rcc_wl3.
+#
+# RCC of STM32WB05 and STM32WB09: rcc_wl3 with HSE of 32 MHz. CFGR.CLKSYSDIV gives the same
+# frequency from RC64MPLL and from HSE, except of 64 MHz which HSE can't make. The peripheral
+# clock is 16 MHz, both sources give it. There are no clocks for Sleep mode (SMENR) and no KRMR.
+#
+# Not here, because the manuals don't have them: ICSCR (trimming loaded by hardware), DBGR and
+# CFGR.SMPSINV of SVD.
+#
+# By RM0529 Rev 5 and RM0505 Rev 5, not measured.
+
+include = ["rcc_wl3"]
+ref = "RM0529 6.6, RM0505 6.6"
+KRMR = false
+AHBSMENR = false
+APB0SMENR = false
+APB1SMENR = false
+
+[[original]]
+svd = ["STM32WB0*"]
+extra = ["ICSCR", "DBGR", "CFGR.SMPSINV"]
+name = { "CIFR.*F" = "*IF", "CFGR.IOBOOSTCKEN" = "IOBOOSTCLKEXTEN", "APB1*.USART*" = "USART1*" }
+
+[[original]]
+header = ["stm32wb0*"]
+extra = ["ICSCR", "CFGR.SMPSINV", "CR.FMRAT"]
+name = { "CFGR.IOBOOSTCKEN" = "IOBOOSTCLKEN" }
+
+[variants]
+# only in imported chips
+wb0 = []
+
+[CR]
+FMRAT = false
+
+[CFGR]
+STOPHSI = { description = "Stop RC64MPLL, started again by hardware for the system clock of 64 MHz" }
+IOBOOSTCKEN = { bits = { lsb = 18 }, description = "Booster uses the clock of RCC" }
+
+[CFGR.CLKSYSDIV]
+description = "Divider of 64 MHz for the system clock, also with HSESEL. More than DIV4 can't be used with the radio enabled, hardware replaces it by DIV4"
+
+[CFGR.CLKSYSDIV.values]
+DIV2 = { value = 1, description = "The highest one with HSE" }
+DIV4 = { value = 2, description = "16 MHz" }
+DIV8 = { value = 3, description = "8 MHz" }
+DIV16 = { value = 4, description = "4 MHz" }
+DIV32 = { value = 5, description = "2 MHz" }
+DIV64 = { value = 6, description = "1 MHz" }
+
+[CFGR.SMPSDIV]
+description = "Clock of SMPS"
+
+[CFGR.SPI3I2SCLKSEL]
+values = { CLK_ROOT_DIV2 = false, CLK_ROOT_DIV = false, CLK_SYS = false, MHZ16 = 0, MHZ32 = 1, MHZ64 = { value = 2, description = "Not with HSESEL" } }
+
+[CFGR.MCOSEL]
+values = { CLK_ROOT_DIV_512 = false, RC64MPLL_DIV2048 = 5 }
+
+[APB0RSTR]
+TIM17RST = { bits = { lsb = 2 }, peripheral = "TIM17" }
+
+[AHBRSTR]
+PKARST = { bits = { lsb = 16 }, peripheral = "PKA" }
+
+[APB2RSTR]
+MRSUBGRST = false
+LPAWURRST = false
+MRBLERST = { bits = { lsb = 0 }, peripheral = ["BLUE", "RADIO_CTRL", "RRM", "WAKEUP"] }
+
+[AHBENR]
+PKAEN = { bits = { lsb = 16 }, peripheral = "PKA" }
+
+[APB0ENR]
+TIM17EN = { bits = { lsb = 2 }, peripheral = "TIM17" }
+
+[APB2ENR]
+MRSUBGEN = false
+LPAWUREN = false
+MRBLEEN = { bits = { lsb = 0 }, peripheral = ["BLUE", "RADIO_CTRL", "RRM", "WAKEUP"] }
+
+# RM0529 has values with two bits (as in STM32WB07) at this only one, headers and RM0505 one bit
+[APB2ENR.CLKBLEDIV]
+description = "Clock of the radio, it can't be faster than the system clock"
+bits = { lsb = 2 }
+values = { MHZ32 = 0, MHZ16 = 1 }
+
+[RFSWHSECR]
+reset_value = 0x00000030
+ISTARTUP = false
+AMPLTHRESH = false
+GMC = { bits = { lsb = 4, width = 3 }, description = "Transconductance, highest 2.84 mA/V with 7" }
+SATRG = { bits = { lsb = 3 }, description = "Threshold of the sense amplifier, ratio of currents", values = { R1_2 = 0, R3_4 = 1 } }
+
+[RFHSECR]
+AMPLREADY = false

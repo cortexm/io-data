@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WB09 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# TIM16 and TIM17 of STM32WB05 and STM32WB09: tim_v2_1ch_break with a bidirectional break
+# input, without its filter (BKF) and without a break by DFSDM. Only TIM17 has the source of
+# TI1 (feature or).
+#
+# The manuals have breaks by two comparators in AF1, but no STM32WB0 has any, so they are not
+# here.
+#
+# By RM0529 Rev 5 and RM0505, not measured.
+
+include = ["tim_v2_1ch_break"]
+ref = "RM0529 17.4, RM0505 17.4"
+OR = false
+OR2 = false
+OR3 = false
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["TISEL"]
+extra = ["AF1.BKCMP*"]
+
+[variants]
+# only in imported chips
+tim16 = ["ch1", "dma", "break", "af", "tisel"]
+tim17 = ["ch1", "dma", "break", "af", "tisel", "or"]
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+
+[OR1.TI1_RMP]
+description = "Source of TI1, 3 is MCO too"
+values = { GPIO = 0, LCO = 1, MCO = 2 }
+
+[AF1]
+BKDFBKE = false
+BKCMP1E = false
+BKCMP2E = false
+BKCMP1P = false
+BKCMP2P = false

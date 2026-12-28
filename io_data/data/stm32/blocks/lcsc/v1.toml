@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: names, constants and descriptions are ours.
+#
+# LC sensor controller of STM32WL33. It counts revolutions of a wheel by damping of two LC
+# circuits (LCA at PB1, LCB at PA14), the third one (LCT at PB2) detects tampering. It controls
+# COMP, DAC and VCMBUFF, all times are in clocks of the slow clock.
+#
+# Flags of ISR are at bits 0 to 3 by the register map of the manual, headers and SVD, the text
+# (15.8.11) has them at bits 1 to 4.
+#
+# Not here, because the manual doesn't have them: TST_CFG, ANATST_CFG (only mentioned in the
+# chapter of DAC) and VER.
+#
+# By RM0511 Rev 7, not measured.
+
+description = "LC sensor controller"
+ref = "RM0511 15.8"
+
+[[original]]
+svd = ["STM32WL3*"]
+prefix = "LCSC_"
+extra = ["LCSC_TST_CFG", "LCSC_ANATST_CFG", "LCSC_VER"]
+missing = ["PULSE_CR.PULSETRIM"]
+name = { COMP_CNT = "LCSC_COMP_CTN" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR0]
+description = "Times of measurement"
+address_offset = 0x00
+reset_value = 0x000B005C
+TMEAS = { bits = { lsb = 0, width = 14 }, description = "Period of measurements, 0 is only one of them" }
+TCAP = { bits = { lsb = 16, width = 6 }, description = "Duration of capture of one circuit" }
+TICAP = { bits = { lsb = 24, width = 3 }, description = "Time between captures - 2" }
+
+[CR1]
+description = "Damping of LCA and LCB, times of VCMBUFF"
+address_offset = 0x04
+reset_value = 0x3C010C80
+LCAB_DAMP_THRES = { bits = { lsb = 0, width = 8 }, description = "Count which says that metal is near" }
+TREC_VCM = { bits = { lsb = 10, width = 9 }, description = "Recovery of VCMBUFF between measurements, at least 2" }
+TSTART_VCM = { bits = { lsb = 20, width = 11 }, description = "Start of VCMBUFF before the first measurement, at least 2" }
+
+[CR2]
+description = "Tamper detection"
+address_offset = 0x08
+reset_value = 0x00008000
+TAMP_PSC = { bits = { lsb = 0, width = 8 }, description = "LCT is measured once in so many measurements, 0 is never" }
+LCT_DAMP_THRES = { bits = { lsb = 8, width = 8 }, description = "Count which says that metal is near LCT" }
+
+[PULSE_CR]
+description = "Pulses which excite circuits"
+address_offset = 0x0C
+reset_value = 0x00000070
+LCAB_PULSE_WIDTH = { bits = { lsb = 0, width = 4 }, description = "Width for LCA and LCB, at least 5", original = [{ ref = "RM0511 15.8.4", name = "LCAB_PULSEWIDTH" }] }
+PULSETRIM = { bits = { lsb = 4, width = 4 }, description = "Trimming of the generator" }
+LCT_PULSE_WIDTH = { bits = { lsb = 8, width = 4 }, description = "Width for LCT", original = [{ ref = "RM0511 15.8.4", name = "LCT_PULSEWIDTH" }] }
+
+[ENR]
+description = "Enable, also of interrupts and wake up"
+address_offset = 0x10
+CLKWISE_IE = { bits = { lsb = 0 }, description = "By CLKWISE_F" }
+ACLKWISE_IE = { bits = { lsb = 1 }, description = "By ACLKWISE_F" }
+TAMP_IE = { bits = { lsb = 2 }, description = "By TAMP_F" }
+CNT_OFB_WKP_IE = { bits = { lsb = 3 }, description = "By CNT_OFB_F" }
+LCSC_EN = { bits = { lsb = 31 }, description = "Start measuring" }
+
+[WHEEL_SR]
+description = "Numbers of revolutions"
+address_offset = 0x14
+access = "read-only"
+CLKWISE = { bits = { lsb = 0, width = 16 }, description = "Clockwise" }
+ACLKWISE = { bits = { lsb = 16, width = 16 }, description = "Anticlockwise" }
+
+[CONFR]
+description = "Numbers of revolutions which set flags"
+address_offset = 0x18
+CLKWISE_THRES = { bits = { lsb = 0, width = 16 }, description = "Clockwise" }
+ACLKWISE_THRES = { bits = { lsb = 16, width = 16 }, description = "Anticlockwise" }
+
+[COMP_CNT]
+description = "The last counts of pulses of COMP"
+address_offset = 0x1C
+access = "read-only"
+CMP_LCA_CNT = { bits = { lsb = 0, width = 8 } }
+CMP_LCB_CNT = { bits = { lsb = 10, width = 8 } }
+CMP_LCT_CNT = { bits = { lsb = 20, width = 8 } }
+
+[SR]
+description = "State"
+address_offset = 0x20
+access = "read-only"
+CLKWISE_STATE = { bits = { lsb = 0, width = 2 }, description = "Position by the clockwise detection", values = { Q1 = 0, Q2 = 1, Q3 = 2, Q4 = 3 } }
+ACLKWISE_STATE = { bits = { lsb = 2, width = 2 }, description = "Position by the anticlockwise detection", values = { Q1 = 0, Q2 = 1, Q3 = 2, Q4 = 3 } }
+LAST_DIR = { bits = { lsb = 4, width = 2 }, description = "The last direction, 1 is unknown, too", values = { UNKNOWN = 0, CLOCKWISE = 2, ANTICLOCKWISE = 3 } }
+
+[STAT]
+description = "Extremes of counts of LCA and LCB"
+address_offset = 0x24
+reset_value = 0xFF0000FF
+MIN_LCAB_CNT = { bits = { lsb = 0, width = 8 }, access = "read-only", description = "The lowest count" }
+MAX_LCAB_CNT = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "The highest count" }
+MIN_LCAB_CNT_BOUND = { bits = { lsb = 16, width = 8 }, description = "Lower limit for CNT_OFB_F" }
+MAX_LCAB_CNT_BOUND = { bits = { lsb = 24, width = 8 }, description = "Higher limit for CNT_OFB_F" }
+
+[ISR]
+description = "Interrupt flags, cleared by writing 1"
+address_offset = 0x44
+write_action = "oneToClear"
+CLKWISE_F = { bits = { lsb = 0 }, description = "CLKWISE_THRES was reached" }
+ACLKWISE_F = { bits = { lsb = 1 }, description = "ACLKWISE_THRES was reached" }
+TAMP_F = { bits = { lsb = 2 }, description = "Tampering" }
+CNT_OFB_F = { bits = { lsb = 3 }, description = "Count is out of limits in STAT" }

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB09 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: see flash_wl3.
+#
+# FLASH of STM32WB09: flash_wb0 with 256 pages, so all numbers of pages have one more bit. SVD has
+# widths of STM32WB05 in ADDRESS and PAGEPROT.
+#
+# By RM0505 Rev 5, not measured.
+
+include = ["flash_wb0"]
+features = ["ram_size"]
+ref = "RM0505 9.3"
+
+[variants]
+# only in imported chips
+wb09 = ["ram_size"]
+
+# 0x11 by the register map, bit 0 is reserved. The text has no value, SVD has this one
+[CONFIG]
+reset_value = 0x00000010
+
+[SIZE]
+FLASH_SIZE = { bits = { width = 17 } }
+
+[ADDRESS]
+XADDR = { bits = { width = 11 }, description = "Row, its bits 10:3 are the page" }
+
+[PAGEPROT0]
+SEGSIZE = { bits = { width = 8 } }
+SEGOFFSET = { bits = { width = 8 } }
+
+[PAGEPROT1]
+SEGSIZE = { bits = { width = 8 } }
+SEGOFFSET = { bits = { width = 8 } }

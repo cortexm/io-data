@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WB07 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# TIM1 of STM32WB06 and STM32WB07: tim_v2_advanced without DMA, trigger outputs, system break and
+# breaks by DFSDM.
+#
+# The manual has breaks by two comparators in AF1 and AF2, but these MCUs don't have any, so they
+# are not here.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["tim_v2_advanced"]
+ref = "RM0530 16.4"
+OR1 = false
+OR2 = false
+OR3 = false
+OR = false
+
+[[original]]
+header = ["stm32wb0[67]"]
+extra = ["AF1.BKCMP*", "AF2.BK2CMP*"]
+
+[variants]
+# only in imported chips
+wb07 = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "occs", "etr", "break", "bkf", "break2", "af"]
+
+[CR2]
+MMS2 = false
+
+[SMCR]
+MSM = false
+
+[CCER]
+CC4NE = { bits = { lsb = 14 }, description = "Enable complementary output" }
+
+[AF1]
+ETRSEL = false
+BKDFBKE = false
+BKCMP1E = false
+BKCMP2E = false
+BKCMP1P = false
+BKCMP2P = false
+
+[AF2]
+BK2DFBKE = false
+BK2CMP1E = false
+BK2CMP2E = false
+BK2CMP1P = false
+BK2CMP2P = false

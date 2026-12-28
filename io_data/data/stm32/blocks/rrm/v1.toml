@@ -1,0 +1,441 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and from CMSIS headers of STM32WB0 of STMicroelectronics (Apache-2.0),
+# changed: both parts are one block, arrays and descriptions are ours.
+#
+# Resource manager of the radio of STM32WB05 and STM32WB09 (STM32WB06 and STM32WB07 have
+# rrm_v1_wb07), as in headers together with 8 bit registers of the radio itself, which begin at
+# 0x100. SVD has them as another peripheral and RM0505 with offsets from there. Registers of the
+# radio are set by firmware of ST, the user shouldn't change them.
+#
+# Reset values of AGC0_DIG_ENG, AGC1_DIG_ENG and AGC10_DIG_ENG to AGC19_DIG_ENG are by RM0505, by
+# SVD and by the list in RM0530. Fields in RM0529 have other ones.
+#
+# By RM0529 Rev 5 and RM0505 Rev 5, not measured.
+
+description = "Resource manager of the radio and registers of the radio"
+ref = "RM0529 25.4.4, 25.5, RM0505 25.4, 25.5"
+
+[[original]]
+svd = ["STM32WB0*"]
+missing = ["AFC0_*", "AFC2_*", "AFC3_*"]
+extra = ["DEMOD_IQ2_DIG_TST", "DEMOD_IQ2_DIG_TST.*", "VIT_CONF_DIG_ENG.SPARE"]
+
+[original.name]
+"UDRA_IRQ_STATUS.CMD_START" = "CMD_STARD"
+"AGC1?_DIG_ENG.ATT_*" = ["ATT_*_0", "ATT_*_1", "ATT_*_2", "ATT_*_3", "ATT_*_4", "ATT_*_5", "ATT_*_6", "ATT_*_7", "ATT_*_8", "ATT_*_9"]
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["AGC1?_DIG_ENG.ATT_*", "ANTSW?_DIG_USR", "ANTSW?_DIG_USR.*", "SYNTHCAL0_DIG_ENG", "SYNTHCAL0_DIG_ENG.*", "VIT_CONF_DIG_ENG.*", "DTB5_DIG_ENG.*"]
+extra = ["*.SPARE*", "*.RESERVE*", "RRM_*", "RRM_*.*", "AGC*_DIG_ENG", "AGC*_DIG_ENG.*", "AFC?_DIG_ENG", "AFC?_DIG_ENG.*", "DTB0_*", "MOD?_DIG_TST", "MOD?_DIG_TST.*", "CBIAS*", "CBIAS*.*", "ANTSW_DIG?_USR", "IRQ_STATUS_DIG_OUT", "AGC?_ANA_TST", "AGC?_ANA_TST.*", "*.*PREEMPT", "*.CMD_NUMBER_ERROR", "RADIO_FSM_USR.TXMODE", "LDO_ANA_ENG.*", "VIT_CONF_DIG_ENG.VIT_CONF"]
+
+[original.name]
+"UDRA_IRQ_STATUS.CMD_START" = "CMD_STARD"
+"AGC1?_DIG_ENG.ATT_*" = ["ATT_*_0", "ATT_*_1", "ATT_*_2", "ATT_*_3", "ATT_*_4", "ATT_*_5", "ATT_*_6", "ATT_*_7", "ATT_*_8", "ATT_*_9"]
+
+[variants]
+# only in imported chips
+wb0 = []
+
+[UDRA_CTRL0]
+description = "Control of commands from RAM"
+address_offset = 0x10
+RELOAD_RDCFGPTR = { bits = { lsb = 0 }, description = "Read the address of commands from RAM again, cleared by hardware" }
+
+[UDRA_IRQ_ENABLE]
+description = "Enable interrupts of commands from RAM"
+address_offset = 0x14
+RADIO_CFG_PTR_RELOADED = { bits = { lsb = 0 }, description = "Address of commands was read" }
+CMD_START = { bits = { lsb = 1 }, description = "Start of the command" }
+CMD_END = { bits = { lsb = 2 }, description = "End of the command" }
+
+[UDRA_IRQ_STATUS]
+description = "Interrupt flags of commands from RAM"
+address_offset = 0x18
+write_action = "oneToClear"
+RADIO_CFG_PTR_RELOADED = { bits = { lsb = 0 }, description = "Address of commands was read" }
+CMD_START = { bits = { lsb = 1 }, description = "Start of the command" }
+CMD_END = { bits = { lsb = 2 }, description = "End of the command" }
+
+[UDRA_RADIO_CFG_PTR]
+description = "Address of commands"
+address_offset = 0x1C
+access = "read-only"
+RADIO_CONFIG_ADDRESS = { bits = { lsb = 0, width = 32 }, description = "Address in RAM, taken from GlobalStatMach" }
+
+[SEMA_IRQ_ENABLE]
+description = "Enable interrupts of the semaphore"
+address_offset = 0x20
+LOCK = { bits = { lsb = 0 }, description = "Some port has it" }
+UNLOCK = { bits = { lsb = 1 }, description = "No port has it" }
+
+[SEMA_IRQ_STATUS]
+description = "Interrupt flags of the semaphore"
+address_offset = 0x24
+write_action = "oneToClear"
+LOCK = { bits = { lsb = 0 }, description = "Some port has it" }
+UNLOCK = { bits = { lsb = 1 }, description = "No port has it" }
+
+[BLE_IRQ_ENABLE]
+description = "Enable interrupts of the port of Bluetooth LE"
+address_offset = 0x28
+PORT_GRANT = { bits = { lsb = 0 }, description = "It has the semaphore" }
+PORT_RELEASE = { bits = { lsb = 1 }, description = "It released the semaphore" }
+PORT_CMD_START = { bits = { lsb = 3 }, description = "Start of its command" }
+PORT_CMD_END = { bits = { lsb = 4 }, description = "End of its command" }
+
+[BLE_IRQ_STATUS]
+description = "Interrupt flags of the port of Bluetooth LE"
+address_offset = 0x2C
+write_action = "oneToClear"
+PORT_GRANT = { bits = { lsb = 0 }, description = "It has the semaphore" }
+PORT_RELEASE = { bits = { lsb = 1 }, description = "It released the semaphore" }
+CMD_START = { bits = { lsb = 3 }, description = "Start of its command" }
+CMD_END = { bits = { lsb = 4 }, description = "End of its command" }
+
+[VP_CPU_CMD_BUS]
+description = "Command of the core"
+address_offset = 0x60
+COMMAND = { bits = { lsb = 0, width = 3 }, description = "Number of the command" }
+COMMAND_REQ = { bits = { lsb = 3 }, description = "Request, cleared by hardware at the end" }
+
+[VP_CPU_SEMA_BUS]
+description = "Request of the semaphore by the core"
+address_offset = 0x64
+TAKE_PRIO = { bits = { lsb = 0, width = 3 }, description = "Priority, 7 is the highest" }
+TAKE_REQ = { bits = { lsb = 3 }, description = "Take and keep the semaphore, 0 releases it" }
+
+[VP_CPU_IRQ_ENABLE]
+description = "Enable interrupts of the port of the core"
+address_offset = 0x68
+PORT_GRANT = { bits = { lsb = 0 }, description = "It has the semaphore" }
+PORT_RELEASE = { bits = { lsb = 1 }, description = "It released the semaphore" }
+PORT_CMD_START = { bits = { lsb = 3 }, description = "Start of its command" }
+PORT_CMD_END = { bits = { lsb = 4 }, description = "End of its command" }
+
+[VP_CPU_IRQ_STATUS]
+description = "Interrupt flags of the port of the core"
+address_offset = 0x6C
+write_action = "oneToClear"
+PORT_GRANT = { bits = { lsb = 0 }, description = "It has the semaphore" }
+PORT_RELEASE = { bits = { lsb = 1 }, description = "It released the semaphore" }
+CMD_START = { bits = { lsb = 3 }, description = "Start of its command" }
+CMD_END = { bits = { lsb = 4 }, description = "End of its command" }
+
+# registers of the radio, the ones of AA, channel, power and PHY are written by the sequencer
+[AA0_DIG_USR]
+description = "Access address, bits 7:0"
+address_offset = 0x100
+reset_value = 0xD6
+AA_7_0 = { bits = { lsb = 0, width = 8 } }
+
+[AA1_DIG_USR]
+description = "Access address, bits 15:8"
+address_offset = 0x104
+reset_value = 0xBE
+AA_15_8 = { bits = { lsb = 0, width = 8 } }
+
+[AA2_DIG_USR]
+description = "Access address, bits 23:16"
+address_offset = 0x108
+reset_value = 0x89
+AA_23_16 = { bits = { lsb = 0, width = 8 } }
+
+[AA3_DIG_USR]
+description = "Access address, bits 31:24"
+address_offset = 0x10C
+reset_value = 0x8E
+AA_31_24 = { bits = { lsb = 0, width = 8 } }
+
+[DEM_MOD_DIG_USR]
+description = "Channel"
+address_offset = 0x110
+reset_value = 0x26
+CHANNEL_NUM = { bits = { lsb = 1, width = 7 }, description = "Frequency is 2402 + 2 * n MHz" }
+
+[RADIO_FSM_USR]
+description = "Calibration and power"
+address_offset = 0x114
+reset_value = 0x04
+EN_CALIB_CBP = { bits = { lsb = 1 }, description = "Enable calibration of the charge pump" }
+EN_CALIB_SYNTH = { bits = { lsb = 2 }, description = "Enable calibration of the synthesizer" }
+PA_POWER = { bits = { lsb = 3, width = 5 }, description = "Power of the transmitter" }
+
+[PHYCTRL_DIG_USR]
+description = "Selection of PHY"
+address_offset = 0x118
+
+[PHYCTRL_DIG_USR.RXTXPHY]
+description = "PHY"
+bits = { lsb = 0, width = 3 }
+values = { LE_1M = 0, LE_2M = 1, CODED_S8 = 4, CODED_S2 = 6 }
+
+[AFC1_DIG_ENG]
+description = "Frequency control loop"
+address_offset = 0x148
+reset_value = 0x44
+AFC_DELAY_AFTER = { bits = { lsb = 0, width = 4 }, description = "Decay after the access address is detected" }
+AFC_DELAY_BEFORE = { bits = { lsb = 4, width = 4 }, description = "Decay before the access address is detected" }
+
+[CR0_DIG_ENG]
+description = "Clock recovery loop"
+address_offset = 0x154
+reset_value = 0x44
+CR_GAIN_AFTER = { bits = { lsb = 0, width = 4 }, description = "Gain is 2^-n after the access address is detected" }
+CR_GAIN_BEFORE = { bits = { lsb = 4, width = 4 }, description = "Gain is 2^-n before the access address is detected" }
+
+[CR0_LR]
+description = "Clock recovery loop with coded PHY"
+address_offset = 0x168
+reset_value = 0x66
+CR_LR_GAIN_AFTER = { bits = { lsb = 0, width = 4 }, description = "Gain is 2^-n after the access address is detected" }
+CR_LR_GAIN_BEFORE = { bits = { lsb = 4, width = 4 }, description = "Gain is 2^-n before the access address is detected" }
+
+[VIT_CONF_DIG_ENG]
+description = "Viterbi decoder"
+address_offset = 0x16C
+VIT_EN = { bits = { lsb = 0 }, description = "Enable" }
+
+[LR_PD_THR_DIG_ENG]
+description = "Detection of a preamble with coded PHY"
+address_offset = 0x184
+reset_value = 0x50
+LR_PD_THR = { bits = { lsb = 0, width = 8 }, description = "Threshold" }
+
+[LR_RSSI_THR_DIG_ENG]
+description = "Detection of a signal with coded PHY"
+address_offset = 0x188
+reset_value = 0x1B
+LR_RSSI_THR = { bits = { lsb = 0, width = 8 }, description = "Threshold of RSSI or of the peak" }
+
+[LR_AAC_THR_DIG_ENG]
+description = "Correlation of the access address with coded PHY"
+address_offset = 0x18C
+reset_value = 0x38
+LR_AAC_THR = { bits = { lsb = 0, width = 8 }, description = "Threshold" }
+
+[SYNTHCAL0_DIG_ENG]
+description = "Calibration of the synthesizer"
+address_offset = 0x1A8
+SYNTHCAL_DEBUG_BUS_SEL = { bits = { lsb = 0, width = 4 }, description = "What is in SYNTHCAL3_DIG_OUT" }
+
+[SYNTHCAL0_DIG_ENG.SYNTH_IF_FREQ_CAL]
+description = "Frequency of calibration"
+bits = { lsb = 6, width = 2 }
+values = { MIDDLE = { value = 0, description = "Between both of them, channel - 0.8 MHz" }, TX = 1, RX = { value = 2, description = "Channel - 1.6 MHz" } }
+
+[DTB5_DIG_ENG]
+description = "Test of the state machine"
+address_offset = 0x1F0
+RXTX_START_SEL = { bits = { lsb = 0 }, description = "Signals are driven by this register" }
+TX_ACTIVE = { bits = { lsb = 1 }, description = "Force the signal of transmitting" }
+RX_ACTIVE = { bits = { lsb = 2 }, description = "Force the signal of receiving" }
+INITIALIZE = { bits = { lsb = 3 }, description = "Force the signal of initialization" }
+PORT_SELECTED_EN = { bits = { lsb = 4 }, description = "Enable PORT_SELECTED_0" }
+PORT_SELECTED_0 = { bits = { lsb = 5 }, description = "Force selection of the port" }
+
+[RXADC_ANA_USR]
+description = "Trimming of ADC of the receiver"
+address_offset = 0x248
+reset_value = 0x1B
+RFD_RXADC_DELAYTRIM_I = { bits = { lsb = 0, width = 3 }, description = "Delay of the channel I" }
+RFD_RXADC_DELAYTRIM_Q = { bits = { lsb = 3, width = 3 }, description = "Delay of the channel Q" }
+RXADC_DELAYTRIM_I_TST_SEL = { bits = { lsb = 6 }, description = "Use the value of I from here" }
+RXADC_DELAYTRIM_Q_TST_SEL = { bits = { lsb = 7 }, description = "Use the value of Q from here" }
+
+# RM0529 has bit 1 as RFD_LDO_TRANSFO_BYPASS, too, RM0505 and SVD don't
+[LDO_ANA_ENG]
+description = "Bypass of regulators"
+address_offset = 0x254
+RFD_RF_REG_BYPASS = { bits = { lsb = 0 }, description = "Regulator of the radio" }
+
+[CBIAS0_ANA_ENG]
+description = "Trimming of bias currents"
+address_offset = 0x274
+reset_value = 0x88
+RFD_CBIAS_IBIAS_TRIM = { bits = { lsb = 0, width = 4 } }
+RFD_CBIAS_IPTAT_TRIM = { bits = { lsb = 4, width = 4 } }
+
+[CBIAS1_ANA_ENG]
+description = "Source of trimming of bias currents"
+address_offset = 0x278
+CBIAS0_TRIM_TST_SEL = { bits = { lsb = 7 }, description = "Use values from CBIAS0_ANA_ENG" }
+
+[SYNTHCAL0_DIG_OUT]
+description = "Calibration of the oscillator, its amplitude"
+address_offset = 0x280
+access = "read-only"
+VCO_CALAMP_OUT_6_0 = { bits = { lsb = 0, width = 7 }, description = "Bits 6:0" }
+
+[SYNTHCAL1_DIG_OUT]
+description = "Calibration of the oscillator, its amplitude"
+address_offset = 0x284
+reset_value = 0x01
+access = "read-only"
+VCO_CALAMP_OUT_10_7 = { bits = { lsb = 0, width = 4 }, description = "Bits 10:7" }
+
+[SYNTHCAL2_DIG_OUT]
+description = "Calibration of the oscillator, its frequency"
+address_offset = 0x288
+reset_value = 0x40
+access = "read-only"
+VCO_CALFREQ_OUT = { bits = { lsb = 0, width = 7 } }
+
+[SYNTHCAL3_DIG_OUT]
+description = "Calibration of the synthesizer for debugging"
+address_offset = 0x28C
+access = "read-only"
+SYNTHCAL_DEBUG_BUS = { bits = { lsb = 0, width = 8 } }
+
+[SYNTHCAL4_DIG_OUT]
+description = "Calibration of the modulator"
+address_offset = 0x290
+reset_value = 0x18
+access = "read-only"
+MOD_REF_DAC_WORD_OUT = { bits = { lsb = 0, width = 6 } }
+
+[SYNTHCAL5_DIG_OUT]
+description = "Calibration of the charge pump"
+address_offset = 0x294
+reset_value = 0x07
+access = "read-only"
+CBP_CALIB_WORD = { bits = { lsb = 0, width = 4 } }
+
+[FSM_STATUS_DIG_OUT]
+description = "State of the radio"
+address_offset = 0x298
+access = "read-only"
+SYNTH_CAL_ERROR = { bits = { lsb = 7 }, description = "Error of calibration of PLL" }
+
+[FSM_STATUS_DIG_OUT.STATUS]
+description = "State"
+bits = { lsb = 0, width = 5 }
+
+[FSM_STATUS_DIG_OUT.STATUS.values]
+IDLE = 0
+ACTIVE1 = 1
+VBG_BOOST = 2
+ENA_CURR = 3
+ACTIVE2 = 4
+ENA_LDO = 16
+SYNTH_SETUP = 17
+CALIB10 = 18
+CALIB01 = 19
+CALIB11 = 20
+LOCKRXTX = 21
+EN_RX = 24
+EN_PA = 25
+RX = 26
+TX = 28
+PA_DWN_ANA = 30
+
+[RSSI0_DIG_OUT]
+description = "Strength of the received signal, bits 7:0"
+address_offset = 0x2A4
+reset_value = 0x08
+access = "read-only"
+RSSI_MEAS_OUT_7_0 = { bits = { lsb = 0, width = 8 } }
+
+[RSSI1_DIG_OUT]
+description = "Strength of the received signal, bits 15:8"
+address_offset = 0x2A8
+reset_value = 0x08
+access = "read-only"
+RSSI_MEAS_OUT_15_8 = { bits = { lsb = 0, width = 8 } }
+
+[AGC_DIG_OUT]
+description = "Attenuation of AGC"
+address_offset = 0x2AC
+access = "read-only"
+AGC_ATT_OUT = { bits = { lsb = 0, width = 4 } }
+
+[DEMOD_DIG_OUT]
+description = "Status of the demodulator with coded PHY"
+address_offset = 0x2B0
+access = "read-only"
+CI_FIELD = { bits = { lsb = 0, width = 2 }, description = "Received coding indicator" }
+AAC_FOUND = { bits = { lsb = 2 }, description = "Access address was found" }
+PD_FOUND = { bits = { lsb = 3 }, description = "Preamble was found" }
+RX_END = { bits = { lsb = 4 }, description = "End of receiving" }
+
+[AGC2_ANA_TST]
+description = "Trimming of the antenna"
+address_offset = 0x2BC
+AGC2_ANA_TST_SEL = { bits = { lsb = 0 }, description = "Use the value from here" }
+AGC_ANTENNAE_USR_TRIM = { bits = { lsb = 1, width = 3 } }
+
+[AGC0_DIG_ENG]
+description = "AGC, high threshold"
+address_offset = 0x2C0
+reset_value = 0x4A
+AGC_THR_HIGH = { bits = { lsb = 0, width = 6 }, description = "High threshold" }
+AGC_ENABLE = { bits = { lsb = 6 }, description = "Enable AGC" }
+
+[AGC1_DIG_ENG]
+description = "AGC, low threshold and lock"
+address_offset = 0x2C4
+reset_value = 0x84
+AGC_THR_LOW_6 = { bits = { lsb = 0, width = 6 }, description = "Low threshold for steps of 6 dB" }
+AGC_AUTOLOCK = { bits = { lsb = 6 }, description = "Lock by a steady level" }
+AGC_LOCK_SYNC = { bits = { lsb = 7 }, description = "Lock by the detected access address" }
+
+[AGCx_DIG_ENG]
+description = "Attenuation of AGC in its step x - 10"
+address_offset = 0x2E8
+count = 10
+first = 10
+reset_value = [0x00, 0x10, 0x20, 0x30, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D]
+ATT_IF = { bits = { lsb = 0, width = 3 }, description = "Of the intermediate frequency" }
+ATT_LNA = { bits = { lsb = 3 }, description = "Of the amplifier" }
+ATT_ANT = { bits = { lsb = 4, width = 2 }, description = "Of the antenna" }
+
+[RXADC_HW_TRIM_OUT]
+description = "Factory trimming of ADC of the receiver"
+address_offset = 0x324
+reset_value = 0x1B
+reset_mask = 0xFFFFFFC0
+access = "read-only"
+HW_RXADC_DELAYTRIM_I = { bits = { lsb = 0, width = 3 }, description = "Delay of the channel I" }
+HW_RXADC_DELAYTRIM_Q = { bits = { lsb = 3, width = 3 }, description = "Delay of the channel Q" }
+
+[CBIAS0_HW_TRIM_OUT]
+description = "Factory trimming of bias currents"
+address_offset = 0x328
+reset_value = 0x88
+reset_mask = 0xFFFFFF00
+access = "read-only"
+HW_CBIAS_IBIAS_TRIM = { bits = { lsb = 0, width = 4 } }
+HW_CBIAS_IPTAT_TRIM = { bits = { lsb = 4, width = 4 } }
+
+[AGC_HW_TRIM_OUT]
+description = "Factory trimming of the antenna"
+address_offset = 0x330
+reset_value = 0x06
+reset_mask = 0xFFFFFFF1
+access = "read-only"
+HW_AGC_ANTENNAE_TRIM = { bits = { lsb = 1, width = 3 } }
+
+[ANTSW0_DIG_USR]
+description = "Sampling of IQ in receiving"
+address_offset = 0x340
+reset_value = 0x1C
+RX_TIME_TO_SAMPLE = { bits = { lsb = 0, width = 7 }, description = "Time of the first sample - 4.5 us, in 250 ns" }
+
+[ANTSW1_DIG_USR]
+description = "Switching of antennas in receiving"
+address_offset = 0x344
+reset_value = 0x0B
+RX_TIME_TO_SWITCH = { bits = { lsb = 0, width = 6 }, description = "Delay in 250 ns" }
+
+[ANTSW2_DIG_USR]
+description = "Switching of antennas in transmitting with 1 Mb/s"
+address_offset = 0x348
+reset_value = 0x29
+TX_TIME_TO_SWITCH = { bits = { lsb = 0, width = 7 }, description = "Delay in 125 ns" }
+
+[ANTSW3_DIG_USR]
+description = "Switching of antennas in transmitting with 2 Mb/s"
+address_offset = 0x34C
+reset_value = 0x23
+TX_TIME_TO_SWITCH_2M = { bits = { lsb = 0, width = 7 }, description = "Delay in 125 ns" }

@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours, names of masked interrupts are the
+# ones of the manual.
+#
+# FLASH of STM32WL3. It is controlled by commands, there are no keys and no option bytes. Pages
+# have 2 KB, a row 256 bytes, one word or four of them are written at once, each word only twice
+# without an erase. STM32WB0 has nearly the same one (flash_wb0).
+#
+# SIZE also tells which memories the MCU has. The last word of OTP locks the whole OTP.
+#
+# The reset value of CONFIG is by SVD, RM0511 has 0x18 in the text (bit 3 is reserved) and bits 4
+# and 0 (LONGACCESS, without any description) in the register map. Bit 5 of IRQMASK is reserved,
+# although it is 1 after reset. In SVD there are FNREADY and CMDSLEEPERR at this bit.
+#
+# By RM0511 Rev 7, not measured. STM32WL3R isn't in the manual, it is by its header and SVD.
+
+description = "Embedded flash memory"
+ref = "RM0511 9.3, 9.4, 9.5"
+
+[[original]]
+svd = ["STM32WL3*"]
+extra = ["IRQSTAT.FNREADY_MIS", "IRQMASK.FNREADYM", "IRQRAW.CMDSLEEPERR_RIS", "UNLOCK*"]
+name = { "CONFIG.WAIT_STATES" = "WAIT_STATE", "IRQSTAT.CMDERR_MIS" = "CMDBUSYERR_MIS", "IRQMASK.CMDERRM" = "CMDBUSYERRM", "IRQRAW.CMDERR_RIS" = "CMDBUSYERR_RIS", "SIZE.SWD_DISABLE" = "JTAG_DISABLE", "SIZE.PKG_SIZE" = "PACKAGE_SIZE" }
+
+[[original]]
+header = ["stm32wl3*"]
+missing = ["PAGEPROT?.SEG*"]
+extra = ["PAGEPROT?.SEG?"]
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[COMMAND]
+description = "Start of an operation"
+address_offset = 0x00
+
+[COMMAND.COMMAND]
+description = "Code of the operation, its end is CMDDONE in IRQRAW"
+bits = { lsb = 0, width = 8 }
+
+[COMMAND.COMMAND.values]
+ERASE = { value = 0x11, description = "Erase the page in ADDRESS" }
+WRITE = { value = 0x33, description = "Write DATA0 to ADDRESS" }
+MASSREAD = { value = 0x55, description = "Compare all words with DATA0 and make a signature" }
+SLEEP = { value = 0xAA, description = "Low power, only WAKEUP can be used then" }
+WAKEUP = 0xBB
+BURSTWRITE = { value = 0xCC, description = "Write DATA0 to DATA3 to an aligned address" }
+OTPWRITE = 0xEE
+
+[CONFIG]
+description = "Configuration"
+address_offset = 0x04
+reset_value = 0x00000010
+REMAP = { bits = { lsb = 1 }, description = "SRAM0 is at address 0 instead of FLASH" }
+DIS_GROUP_WRITE = { bits = { lsb = 2 }, description = "BURSTWRITE writes only one word" }
+WAIT_STATES = { bits = { lsb = 4, width = 2 }, description = "Wait states of reading, 1 for 64 MHz" }
+SLEEP_SM = { bits = { lsb = 6 }, description = "FLASH sleeps in Sleep mode" }
+
+[IRQSTAT]
+description = "Interrupt flags which are not masked, cleared by writing 1, in IRQRAW, too"
+address_offset = 0x08
+write_action = "oneToClear"
+CMDDONE_MIS = { bits = { lsb = 0 }, description = "Command ended" }
+CMDSTART_MIS = { bits = { lsb = 1 }, description = "Command started" }
+CMDERR_MIS = { bits = { lsb = 2 }, description = "Command was written when FLASH was busy" }
+ILLCMD_MIS = { bits = { lsb = 3 }, description = "Unknown command" }
+READOK_MIS = { bits = { lsb = 4 }, description = "All words read by MASSREAD were as DATA0" }
+
+[IRQMASK]
+description = "Masks of interrupts, 1 disables them"
+address_offset = 0x0C
+reset_value = 0x0000003F
+CMDDONEM = { bits = { lsb = 0 } }
+CMDSTARTM = { bits = { lsb = 1 } }
+CMDERRM = { bits = { lsb = 2 } }
+ILLCMDM = { bits = { lsb = 3 } }
+READOKM = { bits = { lsb = 4 } }
+
+[IRQRAW]
+description = "Flags without masks, cleared by writing 1, in IRQSTAT, too"
+address_offset = 0x10
+reset_value = 0x00000001
+write_action = "oneToClear"
+CMDDONE_RIS = { bits = { lsb = 0 }, description = "Command ended" }
+CMDSTART_RIS = { bits = { lsb = 1 }, description = "Command started" }
+CMDERR_RIS = { bits = { lsb = 2 }, description = "Command was written when FLASH was busy" }
+ILLCMD_RIS = { bits = { lsb = 3 }, description = "Unknown command" }
+READOK_RIS = { bits = { lsb = 4 }, description = "All words read by MASSREAD were as DATA0" }
+
+[SIZE]
+description = "Memories and protection of the MCU"
+address_offset = 0x14
+reset_mask = 0x00000000
+access = "read-only"
+FLASH_SIZE = { bits = { lsb = 0, width = 16 }, description = "Address of the last word, number of words - 1" }
+RAM_SIZE = { bits = { lsb = 17 }, description = "Size of RAM", values = { KB16 = 0, KB32 = 1 } }
+FLASH_SECURE = { bits = { lsb = 19 }, description = "Main memory is locked by a key of the customer" }
+SWD_DISABLE = { bits = { lsb = 20 }, description = "Debugger can't be used" }
+PKG_SIZE = { bits = { lsb = 21, width = 2 }, description = "Package", values = { QFN32 = 2, QFN48 = 3 } }
+
+[ADDRESS]
+description = "Address of the operation, number of the word in FLASH"
+address_offset = 0x18
+YADDR = { bits = { lsb = 0, width = 6 }, description = "Word in the row" }
+XADDR = { bits = { lsb = 6, width = 10 }, description = "Row, its bits 9:3 are the page" }
+
+[LFSRVAL]
+description = "Signature made by MASSREAD"
+address_offset = 0x24
+reset_value = 0xFFFFFFFF
+access = "read-only"
+LFSRVAL = { bits = { lsb = 0, width = 32 } }
+
+# Each segment is one 16 bit field SEGx in the manual. They can overlap.
+[PAGEPROT0]
+description = "Write protection, segments 0 and 1"
+address_offset = 0x34
+SEGSIZE = { bits = { lsb = 0, width = 7, count = 2, step = 16 }, description = "Number of pages, 0 is none" }
+SEGOFFSET = { bits = { lsb = 8, width = 7, count = 2, step = 16 }, description = "The first page" }
+
+[PAGEPROT1]
+description = "Write protection, segments 2 and 3"
+address_offset = 0x38
+SEGSIZE = { bits = { lsb = 0, width = 7, count = 2, step = 16, first = 2 }, description = "Number of pages, 0 is none" }
+SEGOFFSET = { bits = { lsb = 8, width = 7, count = 2, step = 16, first = 2 }, description = "The first page" }
+
+[DATA0]
+description = "Word to be written, or to be compared by MASSREAD"
+address_offset = 0x40
+reset_value = 0xFFFFFFFF
+DATA0 = { bits = { lsb = 0, width = 32 } }
+
+[DATA1]
+description = "The second word of BURSTWRITE"
+address_offset = 0x44
+reset_value = 0xFFFFFFFF
+DATA1 = { bits = { lsb = 0, width = 32 } }
+
+[DATA2]
+description = "The third word of BURSTWRITE"
+address_offset = 0x48
+reset_value = 0xFFFFFFFF
+DATA2 = { bits = { lsb = 0, width = 32 } }
+
+[DATA3]
+description = "The fourth word of BURSTWRITE"
+address_offset = 0x4C
+reset_value = 0xFFFFFFFF
+DATA3 = { bits = { lsb = 0, width = 32 } }

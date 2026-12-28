@@ -1,0 +1,261 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours, bits are linked to
+# peripherals.
+#
+# PWR of STM32WL3: Deepstop and Shutdown modes, step-down converter (SMPS), pull resistors and
+# wake up by pins. The core voltage has no scales. PWR has no interrupt of its own, its flags
+# are in SYSCFG (PWR_IER and PWR_ISCR).
+#
+# All registers are kept in Deepstop mode, and only power on resets SDWN_WUF and DBGR.
+#
+# Not here, because the manual doesn't have them: CR1.SELBORH (threshold of BORH, its values
+# are not known), test bits of DBGR and DBGSMPS, DBG_STATUS_REG1 and 2 and ENGTRIM2 of SVD.
+#
+# By RM0511 Rev 7, not measured. STM32WL3R isn't in the manual, it is by its header and SVD.
+
+description = "Power control"
+ref = "RM0511 5.6"
+
+[[original]]
+svd = ["STM32WL3*"]
+extra = ["CR1.SELBORH", "DBGR.SMPSFRDY", "DBGR.KELVIN_TEST", "DBGR.DIS_PRECH", "DBGSMPS.*", "TRIMR.SPARE", "TRIMR.BOF_TRIM", "ENGTRIM.SPARE", "DBG_STATUS_REG?", "ENGTRIM2"]
+reset_value = { CR5 = 0x6014, SR2 = 0xF3F6 }
+
+[[original]]
+header = ["stm32wl3*"]
+missing = ["CR1.ENBOR[HL]"]
+extra = ["ENGTRIM2"]
+bits = { "BOF_TUNE.BOF_TUNE" = { width = 3 } }
+name = { "PUCR?.PU*" = "P*", "PDCR?.PD*" = "P*", "IWUP.WMRSUBGHP" = "WMRSUBGP" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR1]
+description = "Low-power mode and brownout"
+address_offset = 0x00
+reset_value = 0x00000114
+LPMS = { bits = { lsb = 0 }, description = "Mode when the core and the radio are in deep sleep", values = { DEEPSTOP = 0, SHUTDOWN = 1 } }
+ENSDNBOR = { bits = { lsb = 1 }, description = "Brownout reset in Shutdown mode" }
+IBIAS_RUN_AUTO = { bits = { lsb = 2 }, description = "Bias current is controlled by hardware" }
+IBIAS_RUN_STATE = { bits = { lsb = 3 }, description = "Bias current in Run mode, when IBIAS_RUN_AUTO is 0" }
+APC = { bits = { lsb = 4 }, description = "Pull resistors are by PUCRx and PDCRx, not by PUPDR of GPIO" }
+ENBORH = { bits = { lsb = 5 }, description = "Monitor VDD by a higher threshold, writing of FLASH is blocked below it" }
+ENBORL = { bits = { lsb = 8 }, description = "Brownout reset in Run mode, 1.6 V" }
+
+# levels in mV
+[CR2]
+description = "Voltage detector, what is kept in Deepstop and regulator of the radio"
+address_offset = 0x04
+PVDE = { bits = { lsb = 0 }, description = "Programmable voltage detector" }
+PVDLS = { bits = { lsb = 1, width = 3 }, description = "Level of the voltage detector", values = { MV2050 = 0, MV2200 = 1, MV2360 = 2, MV2520 = 3, MV2640 = 4, MV2810 = 5, MV2910 = 6 } }
+DBGRET = { bits = { lsb = 4 }, description = "PA2 and PA3 (SWD) are kept after Deepstop" }
+RAMRET1 = { bits = { lsb = 5 }, memory = "SRAM1", description = "SRAM1 is kept in Deepstop" }
+LPREG_FORCE_VH = { bits = { lsb = 6 }, description = "Low-power regulator gives 1.2 V in Deepstop, not 1 V" }
+LPREG_VH_STATUS = { bits = { lsb = 7 }, access = "read-only", description = "Low-power regulator gives 1.2 V, LCD and scaler of COMP request it, too" }
+GPIORET = { bits = { lsb = 8 }, description = "Pins are kept in Deepstop and after it" }
+RFREGEN = { bits = { lsb = 10 }, description = "Regulator of the radio, HSE and the radio turn it on, too" }
+RFREGCEXT = { bits = { lsb = 11 }, description = "External capacitor of the regulator of the radio" }
+RFREGBYP = { bits = { lsb = 12 }, description = "Radio is supplied from SMPS, without its regulator" }
+RFREGRDY = { bits = { lsb = 13 }, access = "read-only", description = "Regulator of the radio is ready" }
+RFREGON_STATUS = { bits = { lsb = 14 }, access = "read-only", description = "Regulator of the radio is on" }
+
+# It isn't in RM0511, only in headers and in the LL driver. RM0530 has it at the same place.
+[CR2.ENTS]
+description = "Temperature sensor"
+bits = { lsb = 9 }
+peripheral = "ADC1"
+unverified = true
+
+[IEWU]
+description = "Enable wake up from Deepstop by peripherals"
+address_offset = 0x08
+EIWL0 = { bits = { lsb = 0 }, peripheral = "LPUART1", description = "LPUART1" }
+EIWL1 = { bits = { lsb = 1 }, peripheral = "RTC", description = "RTC" }
+EIWL2 = { bits = { lsb = 2 }, peripheral = "LCD", description = "LCD" }
+EIWL3 = { bits = { lsb = 3 }, peripheral = "COMP", description = "COMP" }
+EIWL4 = { bits = { lsb = 4 }, peripheral = "LCSC", description = "LCSC" }
+EWMRSUBG = { bits = { lsb = 8 }, peripheral = "MR_SUBG", description = "Radio" }
+EWMRSUBGHCPU = { bits = { lsb = 9 }, peripheral = "MR_SUBG", description = "Timer of the radio for the core" }
+EWLPAWUR = { bits = { lsb = 10 }, peripheral = "LPAWUR", description = "Wake up radio" }
+
+[IWUP]
+description = "Edge of wake up events of peripherals"
+address_offset = 0x0C
+IWUP0 = { bits = { lsb = 0 }, peripheral = "LPUART1", values = { RISING = 0, FALLING = 1 } }
+IWUP1 = { bits = { lsb = 1 }, peripheral = "RTC", values = { RISING = 0, FALLING = 1 } }
+IWUP2 = { bits = { lsb = 2 }, peripheral = "LCD", values = { RISING = 0, FALLING = 1 } }
+IWUP3 = { bits = { lsb = 3 }, peripheral = "COMP", values = { RISING = 0, FALLING = 1 } }
+IWUP4 = { bits = { lsb = 4 }, peripheral = "LCSC", values = { RISING = 0, FALLING = 1 } }
+WMRSUBGHP = { bits = { lsb = 8 }, peripheral = "MR_SUBG", values = { RISING = 0, FALLING = 1 }, original = [{ ref = "RM0511 5.6.4", name = "WMRSUBGP" }] }
+WMRSUBGHCPUP = { bits = { lsb = 9 }, peripheral = "MR_SUBG", values = { RISING = 0, FALLING = 1 } }
+WLPAWURP = { bits = { lsb = 10 }, peripheral = "LPAWUR", values = { RISING = 0, FALLING = 1 } }
+
+[IWUF]
+description = "Flags of wake up by peripherals, cleared by writing 1. Deepstop isn't entered with a set flag"
+address_offset = 0x10
+write_action = "oneToClear"
+IWUF0 = { bits = { lsb = 0 }, peripheral = "LPUART1" }
+IWUF1 = { bits = { lsb = 1 }, peripheral = "RTC" }
+IWUF2 = { bits = { lsb = 2 }, peripheral = "LCD" }
+IWUF3 = { bits = { lsb = 3 }, peripheral = "COMP" }
+IWUF4 = { bits = { lsb = 4 }, peripheral = "LCSC" }
+WMRSUBGF = { bits = { lsb = 8 }, peripheral = "MR_SUBG" }
+WMRSUBGHCPUF = { bits = { lsb = 9 }, peripheral = "MR_SUBG" }
+WLPAWURF = { bits = { lsb = 10 }, peripheral = "LPAWUR" }
+
+# levels of pins depend on the board
+[SR2]
+description = "Status"
+address_offset = 0x14
+reset_value = 0x00000306
+reset_mask = 0xFFFF0F0F
+access = "read-only"
+SMPSBYPR = { bits = { lsb = 0 }, description = "SMPS is in precharge, its output is VDD" }
+SMPSENR = { bits = { lsb = 1 }, description = "SMPS runs" }
+SMPSRDY = { bits = { lsb = 2 }, description = "SMPS is ready" }
+IOBOOTVAL2 = { bits = { lsb = 4, width = 4 }, description = "Levels of PB12 to PB15 at power on" }
+REGLPS = { bits = { lsb = 8 }, description = "Low-power regulator is ready" }
+REGMS = { bits = { lsb = 9 }, description = "Main regulator is ready" }
+PVDO = { bits = { lsb = 11 }, description = "VDD is below the level of the voltage detector" }
+IOBOOTVAL = { bits = { lsb = 12, width = 4 }, description = "Levels of PA8 to PA11 at power on" }
+
+[CR5]
+description = "SMPS"
+address_offset = 0x1C
+reset_value = 0x00006024
+SMPSBOMSEL = { bits = { lsb = 4, width = 2 }, description = "External parts, by table 12 of RM0511", values = { BOM1 = 0, BOM2 = 1, BOM3 = 2 } }
+SMPS_BOF_STATIC = { bits = { lsb = 6 }, description = "Static bypass on the fly" }
+NOSMPS_BOF = { bits = { lsb = 7 }, description = "SMPS is off, only with bypass on the fly" }
+SMPSLPOPEN = { bits = { lsb = 8 }, description = "SMPS in Deepstop", values = { PRECHARGE = { value = 0, description = "Output is VDD" }, OPEN = { value = 1, description = "Output is floating" } } }
+SMPSFBYP = { bits = { lsb = 9 }, description = "Force precharge, output is VDD" }
+NOSMPS = { bits = { lsb = 10 }, description = "SMPS isn't used, only for a board without its coil" }
+SMPS_ENA_DCM = { bits = { lsb = 11 }, description = "Discontinuous conduction mode" }
+CLKDETR_DISABLE = { bits = { lsb = 12 }, description = "Turn off the detection of a missing clock, which bypasses SMPS" }
+SMPS_PRECH_CUR_SEL = { bits = { lsb = 13, width = 2 }, description = "Limit of current in precharge", values = { UA2500 = 0, MA5 = 1, MA10 = 2, MA20 = 3 } }
+SMPS_BOF_DYN = { bits = { lsb = 15 }, description = "Dynamic bypass on the fly" }
+
+[CR5.SMPSLVL]
+description = "Output of SMPS in mV, 0 and 1 are 1200, 15 is 2400, too. Not to be changed by more than one step when it runs"
+bits = { lsb = 0, width = 4 }
+values = { MV1200 = 2, MV1300 = 3, MV1400 = 4, MV1500 = 5, MV1600 = 6, MV1700 = 7, MV1800 = 8, MV1900 = 9, MV2000 = 10, MV2100 = 11, MV2200 = 12, MV2300 = 13, MV2400 = 14 }
+
+[PUCRA]
+description = "Pull-up of port A when CR1.APC is set"
+address_offset = 0x20
+reset_value = 0x0000FFF7
+PUA = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PDCRA]
+description = "Pull-down of port A when CR1.APC is set, stronger than PUCRA"
+address_offset = 0x24
+reset_value = 0x00000008
+PDA = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PUCRB]
+description = "Pull-up of port B when CR1.APC is set"
+address_offset = 0x28
+reset_value = 0x0000FFFF
+PUB = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[PDCRB]
+description = "Pull-down of port B when CR1.APC is set, stronger than PUCRB"
+address_offset = 0x2C
+PDB = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[EWUA]
+description = "Enable wake up from Deepstop by pins of port A"
+address_offset = 0x30
+EWU = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[WUPA]
+description = "Edge of wake up by pins of port A"
+address_offset = 0x34
+WUP = { bits = { lsb = 0, width = 1, count = 16 }, values = { RISING = 0, FALLING = 1 } }
+
+[WUFA]
+description = "Flags of wake up by pins of port A, cleared by writing 1"
+address_offset = 0x38
+write_action = "oneToClear"
+WUF = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[EWUB]
+description = "Enable wake up from Deepstop by pins of port B"
+address_offset = 0x40
+EWU = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[WUPB]
+description = "Edge of wake up by pins of port B"
+address_offset = 0x44
+WUP = { bits = { lsb = 0, width = 1, count = 16 }, values = { RISING = 0, FALLING = 1 } }
+
+[WUFB]
+description = "Flags of wake up by pins of port B, cleared by writing 1"
+address_offset = 0x48
+write_action = "oneToClear"
+WUF = { bits = { lsb = 0, width = 1, count = 16 } }
+
+[SDWN_WUEN]
+description = "Enable wake up from Shutdown"
+address_offset = 0x4C
+WUEN = { bits = { lsb = 0 }, description = "By PB0" }
+
+[SDWN_WUPOL]
+description = "Level of wake up from Shutdown"
+address_offset = 0x50
+WUPOL = { bits = { lsb = 0 }, values = { HIGH = 0, LOW = 1 } }
+
+[SDWN_WUF]
+description = "Flag of wake up from Shutdown"
+address_offset = 0x54
+WUF = { bits = { lsb = 0 }, write_action = "zeroToClear", description = "By PB0" }
+
+# RM0511 has 4 bits in the description, 3 bits in the register map and in headers
+[BOF_TUNE]
+description = "Voltage of bypass on the fly"
+address_offset = 0x58
+reset_value = 0x00000004
+BOF_TUNE = { bits = { lsb = 0, width = 4 }, description = "In mV as CR5.SMPSLVL", values = { MV1200 = 2, MV1300 = 3, MV1400 = 4, MV1500 = 5, MV1600 = 6, MV1700 = 7, MV1800 = 8, MV1900 = 9, MV2000 = 10, MV2100 = 11, MV2200 = 12, MV2300 = 13, MV2400 = 14 } }
+
+[DBGR]
+description = "Debug"
+address_offset = 0x84
+DEEPSTOP2 = { bits = { lsb = 0 }, description = "Debugger isn't lost in Deepstop" }
+
+[EXTSRR]
+description = "Flags of Deepstop and of the radio, cleared by writing 1"
+address_offset = 0x88
+write_action = "oneToClear"
+DEEPSTOPF = { bits = { lsb = 9 }, description = "MCU was in Deepstop" }
+RFPHASEF = { bits = { lsb = 10 }, description = "Radio is awake, cleared also when it can sleep" }
+
+[DBGSMPS]
+description = "Limits of current of SMPS"
+address_offset = 0x8C
+reset_value = 0x00008000
+DIS_ILIM = { bits = { lsb = 12 }, description = "Turn off the limit" }
+ILIM_BOOST = { bits = { lsb = 13 }, values = { MA110 = 0, MA130 = 1 } }
+BOF_CUR_SEL = { bits = { lsb = 14, width = 2 }, description = "Limit of bypass on the fly", values = { MA20 = 0, MA40 = 1, MA60 = 2, UNLIMITED = 3 } }
+
+# values programmed in factory
+[TRIMR]
+description = "Trimming by factory"
+address_offset = 0x90
+reset_mask = 0x00000000
+access = "read-only"
+RFD_REG_TRIM = { bits = { lsb = 0, width = 3 }, description = "Regulator of the radio" }
+TRIM_MR = { bits = { lsb = 4, width = 4 }, description = "Main regulator" }
+SMPS_TRIM = { bits = { lsb = 8, width = 3 }, description = "SMPS" }
+
+[ENGTRIM]
+description = "Trimming by software"
+address_offset = 0x94
+TRIMRFDREGEN = { bits = { lsb = 0 }, description = "Use TRIM_RFDREG" }
+TRIM_RFDREG = { bits = { lsb = 1, width = 3 }, description = "Regulator of the radio" }
+TRIMMREN = { bits = { lsb = 5 }, description = "Use TRIM_MR" }
+TRIM_MR = { bits = { lsb = 6, width = 4 }, description = "Main regulator" }
+SMPSTRIMEN = { bits = { lsb = 10 }, description = "Use SMPS_TRIM" }
+SMPS_TRIM = { bits = { lsb = 11, width = 3 }, description = "SMPS" }

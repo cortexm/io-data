@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: BSD-3-Clause AND MIT
+#
+# Derived from GPIO-STM32WB09x_gpio_v1_0_Modes.xml and packages in STM32_open_pin_data of
+# STMicroelectronics (BSD-3-Clause), changed: names are the ones of our peripherals,
+# analog functions don't have any number.
+#
+# Numbers were compared with DS14210.
+#
+# Written by tools/pins.py. Who fixes something here must remove imported, then it
+# isn't written again.
+
+imported = true
+
+PA0 = { I2C1_SCL = 0, USART1_CTS = 1, IR_OUT = 2, TIM2_CH3 = 4, PWR_WKUP12 = true }
+PA1 = { I2C1_SDA = 0, IR_OUT = 1, USART1_TX = 2, TIM2_CH4 = 4, PWR_WKUP13 = true }
+PA2 = { SWDIO = [0, 5, 7], USART1_CK = 1, I2S3_MCK = 3, TIM2_CH1 = 4, TIM16_CH1 = 6, ADC1_VINM2 = true, PWR_WKUP14 = true }
+PA3 = { SWCLK = [0, 5, 7], USART1_RTS = 1, I2S3_CK = 3, SPI3_SCK = 3, TIM2_CH2 = 4, TIM16_CH1N = 6, ADC1_VINP2 = true, PWR_WKUP15 = true }
+PA8 = { USART1_RX = 0, RTC_OUT = 1, RF_RX_SEQUENCE = 2, SPI3_MISO = 3, TIM2_CH3 = 4, TIM16_BKIN = 6, PWR_WKUP8 = true }
+PA9 = { USART1_TX = 0, RTC_OUT = 2, I2S3_WS = 3, SPI3_NSS = 3, TIM2_CH4 = 4, TIM17_CH1 = 6, PWR_WKUP9 = true }
+PA10 = { LPUART1_CTS = 1, RF_TX_SEQUENCE = 2, I2S3_MCK = 3, TIM17_CH1N = 6, PWR_WKUP10 = true, RCC_LCO = true }
+PA11 = { RCC_MCO = 0, RF_RX_SEQUENCE = 2, I2S3_SD = 3, SPI3_MOSI = 3, TIM17_BKIN = 6, PWR_WKUP11 = true }
+
+PB0 = { USART1_RX = 0, LPUART1_RTS = 1, TIM16_CH1 = 2, RF_ANTENNA_ID_0 = 6, ADC1_VINM1 = true, PWR_WKUP0 = true }
+PB1 = { USART1_CK = 0, TIM16_CH1N = 2, TIM2_ETR = 3, RF_ANTENNA_ID_1 = 6, ADC1_VINP1 = true, PWR_WKUP1 = true }
+PB2 = { USART1_RTS = 0, TIM16_BKIN = 2, TIM2_CH3 = 3, RF_ANTENNA_ID_2 = 6, ADC1_VINM0 = true, PWR_WKUP2 = true }
+PB3 = { USART1_CTS = 0, LPUART1_TX = 1, TIM17_CH1 = 2, TIM2_CH4 = 3, I2S3_CK = 4, SPI3_SCK = 4, RF_ANTENNA_ID_3 = 6, ADC1_VINP0 = true, PWR_WKUP3 = true }
+PB4 = { LPUART1_TX = 0, TIM17_CH1N = 2, TIM2_CH1 = 4, RF_ANTENNA_ID_4 = 6, ADC1_VINM3 = true, PWR_WKUP4 = true }
+PB5 = { LPUART1_RX = 0, TIM17_BKIN = 2, TIM2_CH2 = 4, RF_ANTENNA_ID_5 = 6, ADC1_VINP3 = true, PWR_WKUP5 = true }
+PB6 = { I2C1_SCL = 0, TIM17_CH1 = 2, LPUART1_TX = 3, TIM2_CH1 = 4, RF_ANTENNA_ID_6 = 6, PWR_WKUP6 = true }
+PB7 = { I2C1_SDA = 0, USART1_CTS = 2, LPUART1_RX = 3, TIM2_CH2 = 4, RF_ACTIVITY = 6, PWR_WKUP7 = true }
+PB12 = { RCC_LCO = 1, LPUART1_CTS = 2, TIM2_CH3 = 4, PWR_WKUP16 = true, RCC_OSC32_OUT = true }
+PB13 = { TIM2_CH4 = 4, PWR_WKUP17 = true, RCC_OSC32_IN = true }
+PB14 = { I2C1_SMBA = 0, RF_TX_SEQUENCE = 1, TIM2_ETR = 2, RCC_MCO = 3, USART1_RX = 6, PWR_PVD_IN = true, PWR_WKUP18 = true }
+PB15 = { USART1_TX = 6, PWR_WKUP19 = true }

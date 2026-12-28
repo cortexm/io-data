@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file and CMSIS header of STM32WB09 of STMicroelectronics (Apache-2.0), changed:
+# arrays and descriptions are ours, flags of IRQ_SR can be written.
+#
+# RNG of STM32WB09, another generation than in all other series: three blocks of three
+# oscillators, health tests, post processing by AES and FIFO of four words. The manual and SVD call
+# it TRNG, headers RNG.
+#
+# By RM0505 Rev 5, not measured.
+
+description = "Random number generator with post processing by AES"
+ref = "RM0505 14.7"
+
+[[original]]
+svd = ["STM32WB09"]
+prefix = "TRNG_"
+access = { IRQ_SR = "read-only" }
+name = { "DEFKEY?.DEFKEY" = ["RNG_DEFKEY0", "RNG_DEFKEY1", "RNG_DEFKEY2", "RNG_DEFKEY3"], "HEALTH_OSC?_CR.*_CUTOFF" = ["*_CUTOFF_OSC1", "*_CUTOFF_OSC2", "*_CUTOFF_OSC3"] }
+
+[[original]]
+header = ["stm32wb09"]
+name = { "CR.CLKDIV" = "CLKDIV_15_0", "SR.TRNG_DISABLED" = "DISABLED", "DEFKEY?.DEFKEY" = ["RNG_DEFKEY0", "RNG_DEFKEY1", "RNG_DEFKEY2", "RNG_DEFKEY3"], "HEALTH_OSC?_CR.*_CUTOFF" = ["*_CUTOFF_OSC1", "*_CUTOFF_OSC2", "*_CUTOFF_OSC3"] }
+
+[variants]
+# only in imported chips
+wb09 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+reset_value = 0x0000FF00
+DISABLE = { bits = { lsb = 0 }, description = "Turn off, it reads the new value when the change is effective" }
+CLR_REVCLK_FLAG = { bits = { lsb = 6 }, description = "Clear SR.REVEAL_CLK_ERR" }
+RST_HEALTH_FLAGS = { bits = { lsb = 7 }, description = "Clear flags of health tests, cleared by hardware when it is done" }
+CLKDIV = { bits = { lsb = 8, width = 16 }, description = "Divider of the sampling clock - 1" }
+
+[SR]
+description = "Status"
+address_offset = 0x04
+access = "read-only"
+TRNG_DISABLED = { bits = { lsb = 0 }, description = "It is off" }
+ALL_OSCS_DOWN = { bits = { lsb = 1 }, description = "All oscillators are off" }
+REVEAL_CLK_ERR = { bits = { lsb = 2 }, description = "Clock is missing" }
+ENTROPY_ERR = { bits = { lsb = 3 }, description = "Bad sequence of bits, bits 21, 22, 24 and 25 tell the failed test" }
+VAL_READY = { bits = { lsb = 4 }, description = "VAL is ready, it reads as 0 without it" }
+FIFO_FULL = { bits = { lsb = 5 }, description = "Four words are ready" }
+SRC_HEALTH_DONE = { bits = { lsb = 20 }, description = "The first tests of the source ended" }
+REPET_ERROR = { bits = { lsb = 21 }, description = "Repetition test of the source failed" }
+ADAPT_ERROR = { bits = { lsb = 22 }, description = "Adaptive test of the source failed" }
+OSCS_HEALTH_DONE = { bits = { lsb = 23 }, description = "The first tests of oscillators ended" }
+OSCS_REPET_ERROR = { bits = { lsb = 24 }, description = "Repetition test of some oscillator failed" }
+OSCS_ADAPT_ERROR = { bits = { lsb = 25 }, description = "Adaptive test of some oscillator failed" }
+
+# reading takes the value from FIFO
+[VAL]
+description = "Random value"
+address_offset = 0x08
+access = "read-only"
+read_action = "modify"
+RND_VAL = { bits = { lsb = 0, width = 32 } }
+
+[OSCS_CR]
+description = "Control of oscillators, only when RNG is off"
+address_offset = 0x30
+reset_value = 0x80000000
+PWRD = { bits = { lsb = 1, width = 3, count = 3, first = 1 }, description = "Turn off oscillators of the block" }
+SYNC_OSCS = { bits = { lsb = 31 }, description = "Synchronized outputs of oscillators are used" }
+
+[POSTP_CR]
+description = "Control of post processing by AES"
+address_offset = 0x34
+reset_value = 0x00000F00
+AES_RESET = { bits = { lsb = 0 }, description = "New key and state, cleared by hardware when it is done" }
+NB_LOOP_AES = { bits = { lsb = 8, width = 4 }, description = "Words of 128 bits from the source for one random word, 0 is 16" }
+NB_RND_REINIT = { bits = { lsb = 16, width = 16 }, description = "Words of 128 bits after which AES is reset, 0 is never" }
+
+[POSTP_SR]
+description = "Status of post processing by AES"
+address_offset = 0x38
+access = "read-only"
+AES_INIT = { bits = { lsb = 1 }, description = "Key and state are ready" }
+AES_KEY_LD = { bits = { lsb = 2 }, description = "Random key was loaded" }
+AES_BUSY = { bits = { lsb = 3 } }
+AES_HEALTH_DONE = { bits = { lsb = 4 }, description = "Health test ended" }
+AES_K12_ERROR = { bits = { lsb = 5 }, description = "Health test of keys failed" }
+AES_DOUT_ERROR = { bits = { lsb = 6 }, description = "Health test of the output failed" }
+
+[DEFKEY]
+description = "Default key of AES, from its lowest bits"
+address_offset = 0x40
+count = 4
+reset_value = 0xFFFFFFFF
+DEFKEY = { bits = { lsb = 0, width = 32 } }
+
+[HEALTH_CR]
+description = "Health tests of the source, only when RNG is off"
+address_offset = 0x60
+reset_value = 0x02BB0033
+REPET_CUTOFF = { bits = { lsb = 0, width = 8 }, description = "Limit of the repetition test" }
+ADAP_CUTOFF = { bits = { lsb = 16, width = 10 }, description = "Limit of the adaptive test" }
+ITER_ADAP = { bits = { lsb = 28, width = 2 }, description = "Number of adaptive tests during initialization - 1" }
+
+[HEALTH_OSCx_CR]
+description = "Health tests of oscillators at this place of all three blocks, only when RNG is off"
+address_offset = 0x68
+count = 3
+first = 1
+reset_value = 0x03E300FB
+REPET_CUTOFF = { bits = { lsb = 0, width = 8 }, description = "Limit of the repetition test" }
+ADAP_CUTOFF = { bits = { lsb = 16, width = 10 }, description = "Limit of the adaptive test" }
+
+# RM0505 has TO3_ADAPT_ERROR twice, at bits 3 and 5
+[HEALTH_OSCx_SR]
+description = "Result of health tests of oscillators at this place, number is the block"
+address_offset = 0x74
+count = 3
+first = 1
+access = "read-only"
+TOx_REPET_ERROR = { bits = { lsb = 0, width = 1, count = 3, step = 2, first = 1 }, description = "Repetition test failed" }
+TOx_ADAPT_ERROR = { bits = { lsb = 1, width = 1, count = 3, step = 2, first = 1 }, description = "Adaptive test failed" }
+
+[IRQ_CR]
+description = "Enable interrupts"
+address_offset = 0x80
+EN_FF_FULL_IRQ = { bits = { lsb = 0 }, description = "FIFO is full" }
+EN_ERROR_IRQ = { bits = { lsb = 8 }, description = "Error" }
+
+[IRQ_SR]
+description = "Interrupt flags, set only when they are enabled"
+address_offset = 0x84
+write_action = "oneToClear"
+FF_FULL_IRQ = { bits = { lsb = 0 }, description = "FIFO is full, not cleared by reading of VAL" }
+ERROR_IRQ = { bits = { lsb = 8 }, description = "Error" }

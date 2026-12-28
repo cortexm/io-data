@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: BSD-3-Clause AND MIT
+#
+# Derived from GPIO-STM32WB07x_gpio_v1_0_Modes.xml and packages in STM32_open_pin_data of
+# STMicroelectronics (BSD-3-Clause), changed: names are the ones of our peripherals,
+# analog functions don't have any number.
+#
+# Numbers were compared with DS14676.
+#
+# Written by tools/pins.py. Who fixes something here must remove imported, then it
+# isn't written again.
+
+imported = true
+
+PA0 = { I2C1_SCL = 0, USART1_CTS = 1, I2S2_MCK = 2, TIM1_CH3 = 4, PWR_WKUP12 = true }
+PA1 = { I2C1_SDA = 0, SPI2_MISO = 1, USART1_TX = 2, TIM1_CH4 = 4, PWR_WKUP13 = true }
+PA2 = { SWDIO = [0, 5, 7], USART1_CK = 1, TIM1_BKIN = 2, I2S3_MCK = 3, PWR_WKUP14 = true }
+PA3 = { SWCLK = [0, 5, 7], USART1_RTS = 1, TIM1_BKIN2 = 2, I2S3_CK = 3, SPI3_SCK = 3, PWR_WKUP15 = true }
+PA4 = { RCC_LCO = 0, I2S2_WS = 1, SPI2_NSS = 1, LPUART1_TX = 3, TIM1_CH1 = 4, PWR_WKUP16 = true, RTC_OUT = true }
+PA5 = { RCC_MCO = 0, I2S2_CK = 1, SPI2_SCK = 1, LPUART1_RX = 3, TIM1_CH2 = 4, PWR_WKUP17 = true, RCC_LCO = true }
+PA6 = { LPUART1_CTS = 0, I2S2_SD = 1, SPI2_MOSI = 1, I2S2_WS = 3, SPI2_NSS = 3, TIM1_CH1 = 4, PWR_WKUP18 = true, RCC_LCO = true }
+PA7 = { LPUART1_RTS = 0, SPI2_MISO = 1, I2S2_CK = 3, SPI2_SCK = 3, TIM1_CH2 = 4, PWR_WKUP19 = true, RTC_OUT = true }
+PA8 = { USART1_RX = 0, SPI1_MOSI = 1, RF_RX_SEQUENCE = 2, SPI3_MISO = 3, TIM1_CH3 = 4, PWR_WKUP8 = true, RTC_OUT = true }
+PA9 = { USART1_TX = 0, SPI1_SCK = 1, RTC_OUT = 2, I2S3_WS = 3, SPI3_NSS = 3, TIM1_CH4 = 4, PWR_WKUP9 = true, RCC_LCO = true }
+PA10 = { RCC_LCO = 0, SPI1_MISO = 1, RF_TX_SEQUENCE = 2, I2S3_MCK = 3, PWR_WKUP10 = true }
+PA11 = { RCC_MCO = 0, SPI1_NSS = 1, RF_RX_SEQUENCE = 2, I2S3_SD = 3, SPI3_MOSI = 3, PWR_WKUP11 = true, RTC_OUT = true }
+PA12 = { I2C1_SMBA = 0, SWDIO = 1, SPI1_NSS = 2, I2S2_SD = 3, SPI2_MOSI = 3, TIM1_CH1 = 4, ADC1_VINM3 = true, PWR_WKUP24 = true }
+PA13 = { I2C2_SCL = 0, SWCLK = 1, SPI1_SCK = 2, SPI2_MISO = 3, TIM1_ETR = 4, ADC1_VINP3 = true, PWR_WKUP25 = true }
+PA14 = { I2C2_SDA = 0, SPI1_MISO = 2, TIM1_BKIN = 4, ADC1_VINM2 = true, PWR_WKUP26 = true }
+PA15 = { I2C2_SMBA = 0, SPI1_MOSI = 2, TIM1_BKIN2 = 4, ADC1_VINP2 = true, PWR_WKUP27 = true }
+
+PB0 = { USART1_RX = 0, LPUART1_RTS = 1, TIM1_CH2N = 3, ADC1_VINM1 = true, PWR_WKUP0 = true }
+PB1 = { SPI1_NSS = 0, ADC1_PDM_CLK = 1, TIM1_ETR = 3, ADC1_VINP1 = true, PWR_WKUP1 = true }
+PB2 = { USART1_RTS = 0, ADC1_PDM_DATA = 1, TIM1_CH3 = 3, ADC1_PGA_CAP0 = true, ADC1_VINM0 = true, PWR_WKUP2 = true }
+PB3 = { USART1_CTS = 0, LPUART1_TX = 1, TIM1_CH4 = 3, ADC1_PGA_CAP1 = true, ADC1_VINP0 = true, PWR_WKUP3 = true }
+PB4 = { LPUART1_TX = 0, SPI2_MISO = 1, ADC1_PDM_DATA = 3, ADC1_PGA_VIN = true, PWR_WKUP4 = true }
+PB5 = { LPUART1_RX = 0, I2S2_SD = 1, SPI2_MOSI = 1, ADC1_PDM_CLK = 3, ADC1_PGA_VBIAS_MIC = true, PWR_WKUP5 = true }
+PB6 = { I2C2_SCL = 0, I2S2_WS = 1, SPI2_NSS = 1, LPUART1_TX = 3, TIM1_CH1 = 4, PWR_WKUP6 = true }
+PB7 = { I2C2_SDA = 0, I2S2_CK = 1, SPI2_SCK = 1, LPUART1_RX = 3, TIM1_CH2 = 4, PWR_WKUP7 = true }
+PB8 = { USART1_CK = 0, LPUART1_RX = 1, TIM1_CH4 = 3, TIM1_CH1N = 4, PWR_WKUP20 = true }
+PB9 = { USART1_TX = 0, LPUART1_CTS = 1, I2S2_MCK = 2, TIM1_CH1N = 3, TIM1_CH2N = 4, PWR_WKUP21 = true }
+PB10 = { SPI1_NSS = 0, I2S2_CK = 1, SPI2_SCK = 1, I2C1_SDA = 2, TIM1_CH2 = 3, TIM1_CH3N = 4, PWR_WKUP22 = true }
+PB11 = { SPI1_SCK = 0, I2S2_WS = 1, SPI2_NSS = 1, I2C1_SCL = 2, TIM1_CH1 = 3, TIM1_CH4N = 4, PWR_WKUP23 = true }
+PB12 = { SPI1_SCK = 0, RCC_LCO = 1, ADC1_PDM_DATA = 2, TIM1_BKIN = 3, TIM1_CH3 = 4, RCC_OSC32_OUT = true }
+PB13 = { SPI1_MISO = 0, I2C2_SCL = 1, ADC1_PDM_CLK = 2, TIM1_BKIN2 = 3, TIM1_CH4 = 4, RCC_OSC32_IN = true }
+PB14 = { SPI1_MOSI = 0, I2C2_SDA = 1, TIM1_ETR = 2, TIM1_CH3N = 3, USART1_RX = 7, PWR_PVD_IN = true }
+PB15 = { I2C1_SMBA = 0, RF_TX_SEQUENCE = 1, RCC_MCO = 2, TIM1_CH4N = 3, USART1_TX = 7 }

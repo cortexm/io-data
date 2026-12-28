@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB07 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# ADC of STM32WB06 and STM32WB07, the older version of adc_wl3. It has also an audio path:
+# amplifier of an analog microphone (PGA), input of a digital one (PDM) and a decimation filter.
+# Offsets have only 7 bits and there is no SAMPLE_RATE_MSB.
+#
+# By RM0530 Rev 4, not measured.
+
+description = "Analog-to-digital converter with audio path"
+include = ["adc_wl3"]
+ref = "RM0530 12.6"
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+extra = ["CTRL.TEST_MODE"]
+name = { "CTRL.START_CONV" = "START_CON", "CTRL.STOP_OP_MODE" = "STOP_OP_MOD", "COMP_?.GAIN" = ["GAIN1", "GAIN2", "GAIN3", "GAIN4"], "COMP_?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"], "COMP_SEL.OFFSET_GAIN?" = "GAIN_OFFSET*" }
+
+[[original]]
+header = ["stm32wb0[67]"]
+name = { "COMP_?.GAIN" = ["GAIN1", "GAIN2", "GAIN3", "GAIN4"], "COMP_?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"] }
+
+[variants]
+# only in imported chips
+wb0 = ["ldo"]
+
+[VERSION_ID]
+reset_value = 0x00000020
+
+[CONF]
+SAMPLE_RATE_MSB = false
+
+[CONF.SAMPLE_RATE]
+description = "Period of a conversion is 16 + 4 * SAMPLE_RATE clocks"
+
+[CONF.OP_MODE]
+description = "Path of data"
+bits = { lsb = 7, width = 2 }
+values = { AUDIO = { value = 1, description = "Analog microphone" }, ADC = 2, FULL = { value = 3, description = "Both" } }
+
+[CONF.DMA_DF_ENA]
+description = "DMA requests of the decimation filter"
+bits = { lsb = 14 }
+
+[CONF.OVR_DF_CFG]
+description = "Overrun of the decimation filter"
+bits = { lsb = 16 }
+values = { KEEP_OLD = 0, OVERWRITE = 1 }
+
+[CONF.ADC_CONT_1V2]
+description = "Start of sampling"
+values = { NS125 = false, BY_RATE = false, START = { value = 0, description = "Only when a conversion starts" }, END = { value = 1, description = "At the end of the previous conversion" } }
+
+[CONF.VBIAS_PRECH_FORCE]
+description = "Bias of the microphone is always precharged, without its filter"
+bits = { lsb = 20 }
+
+[CTRL.DIG_AUD_MODE]
+description = "Digital microphone is connected to the decimation filter"
+bits = { lsb = 3 }
+
+[OCM_CTRL]
+description = "Occasional conversion in modes AUDIO and FULL"
+address_offset = 0x0C
+OCM_SRC = { bits = { lsb = 0 }, description = "Input", values = { VBAT = 0, TEMP = 1 } }
+OCM_ENA = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start, cleared by hardware" }
+
+[PGA_CONF]
+description = "Amplifier of the microphone"
+address_offset = 0x10
+PGA_GAIN = { bits = { lsb = 0, width = 4 }, description = "Gain", values = { DB0 = 0, DB3 = 1, DB6 = 2, DB9 = 3, DB12 = 4, DB15 = 5, DB18 = 6, DB21 = 7, DB24 = 8, DB27 = 9, DB30 = 10 } }
+PGA_BIAS = { bits = { lsb = 4, width = 3 }, description = "Bias of the microphone in percent of VBAT", values = { PCT50 = 0, PCT55 = 1, PCT60 = 2, PCT65 = 3, PCT70 = 4, PCT75 = 5, PCT80 = 6, PCT90 = 7 } }
+
+[DF_CONF]
+description = "Decimation filter"
+address_offset = 0x18
+reset_value = 0x00003015
+DF_CIC_DEC_FACTOR = { bits = { lsb = 0, width = 7 }, description = "Factor of decimation" }
+DF_CIC_DHF = { bits = { lsb = 7 }, description = "Add a half to the factor, only for 44.1 kHz" }
+DF_ITP1P2 = { bits = { lsb = 8 }, description = "Interpolation by 1.2, only for 200 kHz" }
+DF_I_U2S = { bits = { lsb = 9 }, description = "Format of input", values = { UNSIGNED = 0, SIGNED = 1 } }
+DF_O_S2U = { bits = { lsb = 10 }, description = "Format of output", values = { SIGNED = 0, UNSIGNED = 1 } }
+PDM_RATE = { bits = { lsb = 11, width = 4 }, description = "Clock of the digital microphone is 32 MHz / (PDM_RATE + 10)" }
+DF_MICROL_RN = { bits = { lsb = 15 }, description = "Channel of the digital microphone", values = { RIGHT = 0, LEFT = 1 } }
+DF_HPF_EN = { bits = { lsb = 16 }, description = "High pass filter, 40 Hz" }
+DF_HALF_D_EN = { bits = { lsb = 17 }, description = "Divide input by 2" }
+
+[COMP_.OFFSET]
+bits = { width = 7 }
+
+# 4 and 12 are the microphone
+[WD_CONF]
+
+[DF_DATAOUT]
+description = "Result of the decimation filter"
+address_offset = 0x48
+access = "read-only"
+DF_DATA = { bits = { lsb = 0, width = 16 } }
+
+[IRQ_STATUS]
+EODF_IRQ = { bits = { lsb = 2 }, description = "Result of the decimation filter is ready" }
+OVR_DF_IRQ = { bits = { lsb = 6 }, description = "Overrun of the decimation filter" }
+DF_OVRFL_IRQ = { bits = { lsb = 7 }, description = "Saturation of the decimation filter" }
+
+[IRQ_ENABLE]
+EODF_IRQ_ENA = { bits = { lsb = 2 } }
+OVR_DF_IRQ_ENA = { bits = { lsb = 6 } }
+DF_OVRFL_IRQ_ENA = { bits = { lsb = 7 } }
+
+[TIMER_CONF]
+description = "Delays"
+address_offset = 0x54
+reset_value = 0x00009628
+ADC_LDO_DELAY = { bits = { lsb = 0, width = 8 }, description = "Start of the regulator in units of 4 us" }
+VBIAS_PRECH_DELAY = { bits = { lsb = 8, width = 8 }, description = "Precharge of the bias in units of PRECH_DELAY_SEL" }
+PRECH_DELAY_SEL = { bits = { lsb = 16 }, description = "Unit of VBIAS_PRECH_DELAY", values = { US4 = 0, US4096 = 1 } }

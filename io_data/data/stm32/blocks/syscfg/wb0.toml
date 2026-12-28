@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB0* and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_wl3.
+#
+# SYSCFG of STM32WB05 and STM32WB09: syscfg_wl3 with only two signals of the radio. STM32WB06 and
+# STM32WB07 have syscfg_wb0_wb07.
+#
+# DIE_ID and JTAG_ID differ, they are in chip tables. Bits of BORH are only in SVD. Bits of pins
+# PA4 to PA7, PA12 to PA15 and PB8 to PB11 are in manuals, but these MCUs don't have the pins and
+# headers don't have the bits.
+#
+# By RM0529 Rev 5 and RM0505 Rev 5, not measured.
+
+include = ["syscfg_wl3"]
+ref = "RM0529 8.2, RM0505 8.2"
+INTAI_DTR = false
+INTAI_IBER = false
+INTAI_IEVR = false
+INTAI_IER = false
+INTAI_ISCR = false
+SR1 = false
+GPIO_SWA_CTRL = false
+
+[[original]]
+svd = ["STM32WB0*"]
+extra = ["PWR_IER.BORH_IE", "PWR_ISCR.BORH_ISC"]
+missing = ["IO_*.PA[4-7]_*", "IO_*.PA1[2-5]_*", "IO_*.PB[89]_*", "IO_*.PB1[01]_*"]
+name = { "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR" }
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["IO_*.PA[4-7]_*", "IO_*.PA1[2-5]_*", "IO_*.PB[89]_*", "IO_*.PB1[01]_*"]
+name = { "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR" }
+
+[variants]
+# only in imported chips
+wb05 = []
+
+[DIE_ID]
+reset_value = 0x00000120
+
+[JTAG_ID]
+reset_value = 0x02028041
+
+[I2C_FMP_CTRL]
+I2C1_PB10_FMP = false
+I2C1_PB11_FMP = false
+I2C2_PA6_FMP = false
+I2C2_PA7_FMP = false
+I2C2_PA13_FMP = false
+I2C2_PA14_FMP = false
+
+[PWR_IER]
+BORH_IE = false
+
+[PWR_ISCR]
+BORH_ISC = false
+
+[BLERXTX_DTR]
+description = "Detection of signals of the radio"
+address_offset = 0x2C
+TX_DT = { bits = { lsb = 0 }, description = "Transmit sequence", values = { EDGE = 0, LEVEL = 1 } }
+RX_DT = { bits = { lsb = 1 }, description = "Receive sequence", values = { EDGE = 0, LEVEL = 1 } }
+
+[BLERXTX_IBER]
+description = "Interrupts by both edges of signals of the radio"
+address_offset = 0x30
+TX_IBE = { bits = { lsb = 0 } }
+RX_IBE = { bits = { lsb = 1 } }
+
+[BLERXTX_IEVR]
+description = "Polarity of signals of the radio"
+address_offset = 0x34
+TX_IEV = { bits = { lsb = 0 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+RX_IEV = { bits = { lsb = 1 }, values = { FALLING_LOW = 0, RISING_HIGH = 1 } }
+
+[BLERXTX_IER]
+description = "Enable interrupts by signals of the radio"
+address_offset = 0x38
+TX_IE = { bits = { lsb = 0 } }
+RX_IE = { bits = { lsb = 1 } }
+
+# manuals don't say how its flags are cleared, HAL writes 1 as to the other registers
+[BLERXTX_ISCR]
+description = "Flags of signals of the radio"
+address_offset = 0x3C
+TX_ISC = { bits = { lsb = 0 }, write_action = "oneToClear" }
+RX_ISC = { bits = { lsb = 1 }, write_action = "oneToClear" }
+TX_ISEDGE = { bits = { lsb = 2 }, access = "read-only", description = "Edge which set TX_ISC", values = { FALLING = 0, RISING = 1 } }
+RX_ISEDGE = { bits = { lsb = 3 }, access = "read-only", description = "Edge which set RX_ISC", values = { FALLING = 0, RISING = 1 } }

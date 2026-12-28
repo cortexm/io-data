@@ -1,0 +1,218 @@
+# Memories and values of the vendor of STM32WB0, see memories.toml for the format.
+#
+# FLASH is also at address 0, or SRAM0 by FLASH.CONFIG.REMAP. DMA can't access FLASH, only the
+# radio (BLUE) and DMA have access to RAM besides of the core (2.1 of all manuals). For WB09
+# RM0505 says "two banks of SRAM", as RM0529 of WB05, but it has four of them.
+#
+# The first 24 bytes of SRAM0 are used by the bootloader and by the drivers of low power modes,
+# tables of the radio start at 0x200000C0.
+#
+# SYSTEM ends before OTP. Next to them (0x10001C00 to 0x10001FFF) are values of the vendor.
+# Each address of FLASH can be written at most twice before it is erased, the last word of OTP
+# locks the whole area. The size of FLASH is in FLASH.SIZE, not in memory.
+#
+# RAM of PKA of WB05 and WB09 is in the block of PKA, not here.
+#
+# Calibrations aren't at VDDA, ADC has its own reference. The real temperature in 0.1 degC is the
+# word before the first one (0x10001E5C) in WB05 and WB09, WB06 and WB07 have a second one instead.
+
+[[memories]]
+chips = ["STM32WB05"]
+base = "STM32L476"
+ref = "RM0529 2.1, 2.2.2 (table 3), 9.2, 9.3, DS14591 3.3.2, 3.3.3"
+calibration = "RM0529 12.2.1"
+SRAM2 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = "192K"
+banks = false
+sectors = [{ count = 96, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = "12K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM1]
+base = 0x20003000
+size = "12K"
+dma = ["DMA1", "BLUE"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0529 27.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }
+
+[[memories]]
+chips = ["STM32WB06"]
+base = "STM32L476"
+ref = "RM0530 2.1, 2.2.2 (table 3), 9.2, 9.3, DS14676 3.3.2, 3.3.3"
+calibration = "RM0530 12.2.2"
+SRAM2 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = "256K"
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM1]
+base = 0x20004000
+size = "16K"
+dma = ["DMA1", "BLUE"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0530 25.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }
+TS_CAL2 = { address = 0x10001E68, size = 4, temperature = 85, vdda = false }
+
+[[memories]]
+chips = ["STM32WB07"]
+base = "STM32L476"
+ref = "RM0530 2.1, 2.2.2 (table 3), 9.2, 9.3, DS14676 3.3.2, 3.3.3"
+calibration = "RM0530 12.2.2"
+
+[memories.FLASH]
+base = 0x10040000
+size = "256K"
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM1]
+base = 0x20004000
+size = "16K"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM2]
+base = 0x20008000
+size = "16K"
+description = false
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM3]
+base = 0x2000C000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0530 25.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }
+TS_CAL2 = { address = 0x10001E68, size = 4, temperature = 85, vdda = false }
+
+[[memories]]
+chips = ["STM32WB09"]
+base = "STM32L476"
+ref = "RM0505 2.1, 2.2.2 (table 3), 9.1, 9.2, DS14210 3.3.2"
+calibration = "RM0505 12.2.1"
+
+[memories.FLASH]
+base = 0x10040000
+size = "512K"
+banks = false
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM1]
+base = 0x20004000
+size = "16K"
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM2]
+base = 0x20008000
+size = "16K"
+description = false
+dma = ["DMA1", "BLUE"]
+
+[memories.SRAM3]
+base = 0x2000C000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "BLUE"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0505 27.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }

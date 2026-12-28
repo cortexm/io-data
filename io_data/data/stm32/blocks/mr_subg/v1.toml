@@ -1,0 +1,825 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: six parts of the SVD are one block, constants and descriptions are ours.
+#
+# Sub-GHz radio of STM32WL3. Manuals and headers divide it to six groups of registers: RADIO
+# (0x000, tuning of the analog part), STATIC (0x400) and DYNAMIC (0x500) configuration, STATUS
+# (0x600), MISC (0x700) and RETAINED (0x780), which is kept in Deepstop mode.
+#
+# Tables of the sequencer and lists of commands in RAM (RM0511 29.11 and next ones) aren't
+# registers, they aren't here.
+#
+# DCREM_CTRL1 (0x03C) has all bits reserved in RM0511 and is 5 after reset, headers have there
+# LN2TIME2SET. SYNTH2_ANA_ENG (0x0C8) is only in headers and SVD, RXADC_SW_DELAYTRIM (0x0EC) and
+# RX_AAF_SWTRIM (0x0F8) only in table 129, RX_CHAIN_ENG (0x148) and DEMOD_DIG_ENG (0x14C) only in
+# SVD, RM0511 Rev 7 has removed them. None of them is here.
+#
+# Features: div12 is only in STM32WL3R (band of 315 MHz).
+#
+# By RM0511 Rev 7, not measured.
+
+description = "Sub-GHz radio"
+features = ["div12"]
+ref = "RM0511 29.5, 29.6, 29.7, 29.8, 29.9, 29.10"
+
+[[original]]
+svd = ["STM32WL3*"]
+extra = ["SYNTH2_ANA_ENG", "RX_CHAIN_ENG", "DEMOD_DIG_ENG", "PA_CONFIG.PA_MAXDBM", "PA_CONFIG.SPARE", "RFSEQ_STATUS_DETAIL.*_ADDRESS_ERROR_F"]
+missing = ["AGC?_ATTEN_TRIM"]
+name = { SYNTH_FREQ = "SNYTH_FREQ" }
+
+[[original]]
+header = ["stm32wl3*"]
+missing = ["RF_INFO_OUT.FQCY_BAND_ID"]
+extra = ["SYNTH2_ANA_ENG", "DCREM_CTRL1", "DCREM_CTRL0.START_GAIN", "RADIO_FSM_INFO.SYNTH2_ANA_ENG_*"]
+bits = { "DCREM_CTRL0.TRACK_GAIN" = { lsb = 7, width = 1 } }
+
+# DCREM_CTRL1_LN2TIME2SET is read as a field of DCREM_CTRL0 by tools/header.py
+[original.name]
+"DCREM_CTRL0.START_GAIN" = "CTRL1_LN2TIME2SET"
+"RSSI_FLT.FREEZE_ON_SYNC_OOK_PEAK_DECAY" = "FREEZE_SYNC_ON_SYNC_OOK_PEAK_DECAY"
+"AGC?_ATTEN_TRIM.AGC_ATTEN_TRIM_IN" = ["AGC1_ATTEN_TRIM_IN", "AGC2_ATTEN_TRIM_IN", "AGC3_ATTEN_TRIM_IN", "AGC4_ATTEN_TRIM_IN"]
+"AGC_ATTEN[0-4].*_AGCGAIN" = ["*_AGCGAIN_0", "*_AGCGAIN_1", "*_AGCGAIN_2", "*_AGCGAIN_3", "*_AGCGAIN_4"]
+"AGC_ATTEN[5-9].*_AGCGAIN" = ["*_AGCGAIN_5", "*_AGCGAIN_6", "*_AGCGAIN_7", "*_AGCGAIN_8", "*_AGCGAIN_9"]
+
+[variants]
+# only in imported chips
+wl3 = []
+wl3r = ["div12"]
+
+# Radio registers
+
+[RF_FSM0_TIMEOUT]
+description = "Start of the regulator, in us"
+address_offset = 0x000
+ENA_RFREG_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM1_TIMEOUT]
+description = "Regulator after turning on the PLL, in us"
+address_offset = 0x004
+reset_value = 0x06
+SYNTH_SETUP_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM2_TIMEOUT]
+description = "Calibration and lock of the PLL, in us, at least 27"
+address_offset = 0x008
+reset_value = 0x50
+VCO_CALIB_LOCK_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM3_TIMEOUT]
+description = "Lock of the PLL without calibration, in us"
+address_offset = 0x00C
+reset_value = 0x28
+VCO_LOCK_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM4_TIMEOUT]
+description = "Start of the analog receiver, in us"
+address_offset = 0x010
+reset_value = 0x0F
+EN_RX_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM5_TIMEOUT]
+description = "Start of the power amplifier, in us"
+address_offset = 0x014
+reset_value = 0x19
+EN_PA_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM6_TIMEOUT]
+description = "Ramp down of the power amplifier, in us"
+address_offset = 0x018
+reset_value = 0x19
+PA_DWN_ANA_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM7_TIMEOUT]
+description = "Settling of the receiver after precharge, in us"
+address_offset = 0x01C
+reset_value = 0x05
+EN_LNA_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[AFC0_CONFIG]
+description = "Gains of automatic frequency control, as powers of 2"
+address_offset = 0x020
+reset_value = 0x25
+AFC_SLOW_GAIN_LOG2 = { bits = { lsb = 0, width = 4 } }
+AFC_FAST_GAIN_LOG2 = { bits = { lsb = 4, width = 4 } }
+
+[AFC1_CONFIG]
+description = "Length of the fast period in samples"
+address_offset = 0x024
+reset_value = 0x18
+AFC_FAST_PERIOD = { bits = { lsb = 0, width = 8 } }
+
+[AFC2_CONFIG]
+description = "Automatic frequency control"
+address_offset = 0x028
+reset_value = 0xC8
+AFC_PD_LEAKAGE = { bits = { lsb = 0, width = 5 }, description = "Decay of the peak detector, 0 is none" }
+AFC_MODE = { bits = { lsb = 5 }, description = "Where the correction is applied", values = { SLICER = 0, IF2 = { value = 1, description = "Second conversion of the intermediate frequency" } } }
+AFC_EN = { bits = { lsb = 6 }, description = "Enable" }
+AFC_FREEZE_ON_SYNC = { bits = { lsb = 7 }, description = "Freeze the correction after the synchronization word" }
+
+[AFC3_CONFIG]
+description = "Start of automatic frequency control"
+address_offset = 0x02C
+reset_value = 0xE8
+AFC_INIT_MODE = { bits = { lsb = 0 }, description = "Symbols for the first estimate", values = { FIRST_SYMBOLS = { value = 0, description = "4 symbols after RSSI reaches the threshold" }, LAST_PREAMBLE = { value = 1, description = "4 symbols before the synchronization word" } } }
+AFC_SIGN_PERM_CHECK = { bits = { lsb = 1 }, description = "Check that the sign isn't permanent" }
+AFC_TH_SIGN_PERM = { bits = { lsb = 2, width = 4 }, description = "Threshold of that check" }
+AFC_REINIT_OPTION = { bits = { lsb = 6, width = 2 }, description = "Reason of a new start", values = { NONE = 0, RSSI = 1, FDEV = 2, RSSI_FDEV = 3 } }
+
+[CLKREC_CTRL0]
+description = "Clock recovery before the synchronization word"
+address_offset = 0x030
+reset_value = 0xB8
+CLKREC_I_GAIN_FAST = { bits = { lsb = 0, width = 4 }, description = "Integral gain, only for PLL" }
+CLKREC_P_GAIN_FAST = { bits = { lsb = 4, width = 3 }, description = "Gain of the loop, as a power of 2" }
+PSTFLT_LEN = { bits = { lsb = 7 }, description = "Length of the filter after the demodulator", values = { SYMBOLS8 = 0, SYMBOLS16 = 1 } }
+
+[CLKREC_CTRL1]
+description = "Clock recovery after the synchronization word"
+address_offset = 0x034
+reset_value = 0x5C
+CLKREC_I_GAIN_SLOW = { bits = { lsb = 0, width = 4 }, description = "Integral gain, only for PLL" }
+CLKREC_P_GAIN_SLOW = { bits = { lsb = 4, width = 3 }, description = "Gain of the loop, as a power of 2" }
+CLKREC_ALGO_SEL = { bits = { lsb = 7 }, description = "Algorithm", values = { DLL = { value = 0, description = "First order" }, PLL = { value = 1, description = "Second order" } } }
+
+# RM0511 29.10.16 has START_GAIN with 5 bits and TRACK_GAIN only at bit 7, headers and SVD, too.
+# Its text (removal of DC in the description of the receiver) has both with 4 bits and the default
+# values 8 and 14, and only this agrees with the reset value.
+[DCREM_CTRL0]
+description = "Filter which removes the DC part"
+address_offset = 0x038
+reset_value = 0xE8
+START_GAIN = { bits = { lsb = 0, width = 4 }, description = "Gain at the start", original = [{ svd = ["STM32WL3*"], width = 5 }] }
+TRACK_GAIN = { bits = { lsb = 4, width = 4 }, description = "Gain after the start", original = [{ svd = ["STM32WL3*"], lsb = 7, width = 1 }] }
+
+[IQC_CTRL0]
+description = "Gains of the correction of I and Q, lower value is higher gain"
+address_offset = 0x040
+reset_value = 0xE3
+FAST_GAIN = { bits = { lsb = 0, width = 4 } }
+SLOW_GAIN = { bits = { lsb = 4, width = 4 } }
+
+[IQC_CTRL1]
+description = "Attack of the power detector"
+address_offset = 0x044
+reset_value = 0x08
+QPD_ATTACK = { bits = { lsb = 0, width = 8 } }
+
+[IQC_CTRL2]
+description = "Decay of the power detector"
+address_offset = 0x048
+reset_value = 0x08
+QPD_DECAY = { bits = { lsb = 0, width = 8 } }
+
+[IQC_CTRL3]
+description = "Duration of the fast mode"
+address_offset = 0x04C
+reset_value = 0x07
+FAST_TIME = { bits = { lsb = 0, width = 4 } }
+
+[AGC_ANA_ENG]
+description = "Forced gain of the receiver, for tests"
+address_offset = 0x050
+FORCE_AGC_GAINS = { bits = { lsb = 0 }, description = "Use values of this register" }
+RFD_RX_ATTEN_AGCGAIN = { bits = { lsb = 1, width = 4 }, description = "Attenuation of LNA", values = { DB0 = 0, DB6 = 1, DB12 = 3, DB18 = 7, DB24 = 15 } }
+RFD_RX_PGA_AGCGAIN = { bits = { lsb = 5, width = 3 }, description = "Attenuation of PGA", values = { DB0 = 0, DB6 = 1, DB12 = 2, DB18 = 3, DB24 = 4, DB30 = 5 } }
+
+[AGC0_CTRL]
+description = "Automatic gain control"
+address_offset = 0x054
+reset_value = 0x99
+AGC_HOLD_TIME = { bits = { lsb = 0, width = 6 }, description = "Hold time in clocks of 16 MHz" }
+AGC_START_ONHOLD = { bits = { lsb = 6 }, description = "Start with a hold phase" }
+AGC_EN = { bits = { lsb = 7 }, description = "Enable" }
+
+[AGC1_CTRL]
+description = "Thresholds of the signal"
+address_offset = 0x058
+reset_value = 0x62
+AGC_MIN_THR = { bits = { lsb = 0, width = 4 }, description = "Attenuation is decreased below it" }
+AGC_MAX_THR = { bits = { lsb = 4, width = 4 }, description = "Attenuation is increased above it" }
+
+[AGC2_CTRL]
+description = "Behaviour of automatic gain control"
+address_offset = 0x05C
+reset_value = 0xAF
+AGC_MEAS_TIME = { bits = { lsb = 0, width = 4 }, description = "Measuring takes 2^(value + 2) clocks of 16 MHz" }
+AGC_START_MAX_ATTEN = { bits = { lsb = 4 }, description = "Start with the highest attenuation" }
+AGC_FREEZE_ON_SYNC = { bits = { lsb = 5 }, description = "Freeze after the synchronization word" }
+AGC_FREEZE_ON_STEADY = { bits = { lsb = 6 }, description = "Freeze when the signal is steady" }
+AGC_HIGH_ATTEN_MODE = { bits = { lsb = 7 }, description = "Two steps at once when ADC is saturated" }
+
+[AGC3_CTRL]
+description = "Limits of attenuation"
+address_offset = 0x060
+reset_value = 0x90
+AGC_MIN_ATTEN = { bits = { lsb = 0, width = 4 }, description = "Lowest step" }
+AGC_MAX_ATTEN = { bits = { lsb = 4, width = 4 }, description = "Highest step, at most 9" }
+
+[AGC4_CTRL]
+description = "Threshold of freezing at a steady signal"
+address_offset = 0x064
+reset_value = 0x02
+AGC_FREEZE_THR = { bits = { lsb = 0, width = 4 } }
+
+[AGC_ATTEN]
+description = "Attenuation of one step"
+address_offset = 0x068
+count = 10
+reset_value = [0x00, 0x10, 0x20, 0x30, 0x40, 0x41, 0x43, 0x47, 0x4F, 0x5F]
+
+[AGC_ATTEN.ATTEN_AGCGAIN]
+description = "Attenuation of LNA"
+bits = { lsb = 0, width = 4 }
+values = { DB0 = 0, DB6 = 1, DB12 = 3, DB18 = 7, DB24 = 15 }
+original = [{ svd = ["STM32WL3*"], name = "ATTEN_AGCGAIN_x" }]
+
+[AGC_ATTEN.PGA_AGCGAIN]
+description = "Attenuation of PGA"
+bits = { lsb = 4, width = 3 }
+values = { DB0 = 0, DB6 = 1, DB12 = 2, DB18 = 3, DB24 = 4, DB30 = 5 }
+original = [{ svd = ["STM32WL3*"], name = "PGA_AGCGAIN_x" }]
+
+[AGCx_ATTEN_TRIM]
+description = "Trimming of steps 1 to 4"
+address_offset = 0x090
+count = 4
+first = 1
+reset_value = 0xAF
+AGC_ATTEN_TRIM_IN = { bits = { lsb = 0, width = 8 } }
+
+# Values loaded from FLASH, reset values in the manual are for the empty one.
+[AGC_PGA_HWTRIM_OUT]
+description = "Trimming of PGA by the vendor"
+address_offset = 0x0A0
+reset_value = 0x08
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+AGC_HW_PGA_TRIM = { bits = { lsb = 0, width = 4 } }
+
+[PA_REG]
+description = "Power amplifier"
+address_offset = 0x0A8
+CFG_FILT = { bits = { lsb = 0, width = 2 }, description = "Use of the FIR filter, 3 is filtering, too", values = { FILTERING = 0, RAMPING = 1, SWITCHING = 2 } }
+PA_DEGEN_ON = { bits = { lsb = 3 }, description = "Make the power control linear" }
+
+[PA_HWTRIM_OUT]
+description = "Trimming of the power amplifier by the vendor"
+address_offset = 0x0AC
+reset_value = 0x88
+reset_mask = 0xFFFFFF0F
+access = "read-only"
+PA_HW_DEGEN_TRIM = { bits = { lsb = 4, width = 4 } }
+
+[RSSI_FLT]
+description = "Filter of RSSI"
+address_offset = 0x0BC
+reset_value = 0xE0
+OOK_PEAK_DECAY = { bits = { lsb = 0, width = 3 }, description = "Decay of the peak for OOK, 0 is off, 1 the fastest" }
+FREEZE_ON_SYNC_OOK_PEAK_DECAY = { bits = { lsb = 3 }, description = "Freeze it after the synchronization word" }
+RSSI_FLT = { bits = { lsb = 4, width = 4 }, description = "Gain of the filter" }
+
+[RXADC_HWDELAYTRIM_OUT]
+description = "Delays of ADC by the vendor"
+address_offset = 0x0E8
+reset_value = 0x1B
+reset_mask = 0xFFFFFFC0
+access = "read-only"
+RXADC_HW_DELAYTRIM_I = { bits = { lsb = 0, width = 3 } }
+RXADC_HW_DELAYTRIM_Q = { bits = { lsb = 3, width = 3 } }
+
+[RX_AAF_HWTRIM_OUT]
+description = "Trimming of the anti-aliasing filter by the vendor"
+address_offset = 0x0F4
+reset_value = 0x06
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+AAF_HW_FCTRIM = { bits = { lsb = 0, width = 4 } }
+
+[SINGEN_ANA_ENG]
+description = "Sine generator"
+address_offset = 0x100
+RFD_SINGEN_ENA = { bits = { lsb = 0 }, description = "Enable" }
+RFD_SINGEN_DIV2_PUP = { bits = { lsb = 1 }, description = "Needed in the band of 400 to 500 MHz and of 169 MHz" }
+RFD_SINGEN_LBE = { bits = { lsb = 2 }, description = "Needed in the band of 400 to 500 MHz" }
+
+# FQCY_BAND_ID is 3 in MCUs for 169 MHz
+[RF_INFO_OUT]
+description = "Version of the analog part"
+address_offset = 0x108
+reset_value = 0x40
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+FQCY_BAND_ID = { bits = { lsb = 0, width = 4 }, description = "Bands", values = { STANDARD = 0, MHZ169 = 3 } }
+RFSUBG_ID = { bits = { lsb = 4, width = 4 }, description = "Version", values = { CUT1_0 = 0, CUT1_1 = 1, CUT2_0 = 4 } }
+
+# only in the header and in the HAL driver, STM32WL3R has no manual
+[RFANA_PLL_IN]
+description = "Divider of the synthesizer"
+address_offset = 0x10C
+feature = "div12"
+unverified = true
+DIV12_SEL = { bits = { lsb = 6 }, description = "Divide by 12, for the band of 315 MHz" }
+
+[[RFANA_PLL_IN.original]]
+svd = ["STM32WL3R"]
+missing = true
+
+[RF_FSM8_TIMEOUT]
+description = "Regulator after turning off the PLL, in us"
+address_offset = 0x124
+reset_value = 0x0A
+SYNTH_PDWN_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM9_TIMEOUT]
+description = "Regulator after turning off the receiver, in us"
+address_offset = 0x128
+reset_value = 0x06
+END_RX_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[RF_FSM10_TIMEOUT]
+description = "Regulator after turning off the power amplifier, in us"
+address_offset = 0x12C
+reset_value = 0x06
+END_TX_TIMER = { bits = { lsb = 0, width = 8 } }
+
+[SUBG_DIG_CTRL0]
+description = "Output of direct mode"
+address_offset = 0x144
+FORCE_GPIO_OUTPUT = { bits = { lsb = 0 }, description = "Clocks and data are at pins in all modes" }
+
+# Static configuration
+
+[PCKT_CONFIG]
+description = "Format of a packet"
+address_offset = 0x400
+reset_value = 0x000103F1
+CRC_MODE = { bits = { lsb = 0, width = 3 }, description = "Polynomial of CRC", values = { NONE = 0, CRC8 = { value = 1, description = "0x07" }, CRC16_8005 = 2, CRC16_1021 = { value = 3, description = "For 802.15.4g" }, CRC24 = { value = 4, description = "0x864CFB" }, CRC32 = { value = 5, description = "0x04C11DB7" } } }
+SECONDARY_SYNC_SEL = { bits = { lsb = 3 }, description = "Send, or detect also SEC_SYNC" }
+SYNC_LEN = { bits = { lsb = 4, width = 5 }, description = "Bits of the synchronization word - 1" }
+SYNC_PRESENT = { bits = { lsb = 9 }, description = "Packet has a synchronization word" }
+LEN_WIDTH = { bits = { lsb = 10 }, description = "Size of the length in a packet", values = { BYTE1 = 0, BYTE2 = 1 } }
+FIX_VAR_LEN = { bits = { lsb = 11 }, description = "Length of a basic packet", values = { FIXED = 0, VARIABLE = 1 } }
+PREAMBLE_LENGTH = { bits = { lsb = 12, width = 10 }, description = "Pairs of bits in the preamble" }
+PREAMBLE_SEQ = { bits = { lsb = 22, width = 2 }, description = "Preamble, first bits of modulations with 2 levels (4 levels have other ones)", values = { SEQ01 = 0, SEQ10 = 1, SEQ0011 = 2, SEQ1100 = 3 } }
+POSTAMBLE_LENGTH = { bits = { lsb = 24, width = 6 }, description = "Pairs of bits in the postamble" }
+POSTAMBLE_SEQ = { bits = { lsb = 30, width = 2 }, description = "Postamble, its first bits", values = { SEQ01 = 0, SEQ10 = 1, INVERTED = { value = 2, description = "It starts with the opposite of the last bit" } } }
+
+[SYNC]
+description = "Synchronization word, from the highest bit"
+address_offset = 0x404
+reset_value = 0x23232323
+SYNC = { bits = { lsb = 0, width = 32 } }
+
+[SEC_SYNC]
+description = "Second synchronization word"
+address_offset = 0x408
+SEC_SYNC = { bits = { lsb = 0, width = 32 } }
+
+[CRC_INIT]
+description = "Initial value of CRC"
+address_offset = 0x40C
+CRC_INIT_VAL = { bits = { lsb = 0, width = 32 } }
+
+[PCKT_CTRL]
+description = "Processing of a packet"
+address_offset = 0x410
+PCKT_FORMAT = { bits = { lsb = 0 }, description = "Format", values = { BASIC = 0, IEEE802_15_4 = 1 } }
+BYTE_SWAP = { bits = { lsb = 2 }, description = "Send the payload from the lowest bit, only basic packets" }
+FOUR_FSK_SYM_SWAP = { bits = { lsb = 3 }, description = "Swap bits of symbols in the payload of 4-FSK" }
+RX_MODE = { bits = { lsb = 4, width = 3 }, description = "Mode of reception", values = { NORMAL = 0, DIRECT_BUFFER = 1, DIRECT_GPIO = 2, IQ_SAMPLING = 3, DIRECT_FREQUENCY = 4, SOFT_SYMBOLS = 5 } }
+TX_MODE = { bits = { lsb = 7, width = 2 }, description = "Mode of transmission", values = { NORMAL = 0, DIRECT_BUFFER = 1, DIRECT_GPIO = 2, PN = { value = 3, description = "Pseudorandom sequence, for tests" } } }
+WHIT_BF_FEC = { bits = { lsb = 10 }, description = "Whitening before the error correction, not after it" }
+WHIT_EN = { bits = { lsb = 11 }, description = "Enable whitening" }
+WHIT_INIT = { bits = { lsb = 12, width = 9 }, description = "Initial value of whitening" }
+CODING_SEL = { bits = { lsb = 21, width = 2 }, description = "Coding", values = { NONE = 0, FEC = 1, CODE3OF6 = 2, MANCHESTER = 3 } }
+MANCHESTER_TYPE = { bits = { lsb = 24 }, description = "Code of 1 by Manchester", values = { ONE_IS_10 = 0, ONE_IS_01 = 1 } }
+INT_EN_4G = { bits = { lsb = 25 }, description = "Interleaving of 802.15.4g" }
+FEC_TYPE_4G = { bits = { lsb = 26 }, description = "Error correction of 802.15.4g", values = { NRNSC = 0, RSC = 1 } }
+FCS_TYPE_4G = { bits = { lsb = 27 }, description = "CRC of 802.15.4g", values = { CRC32 = 0, CRC16 = 1 } }
+MOD_INTERP_EN = { bits = { lsb = 28 }, description = "Interpolate the frequency of GFSK" }
+PN_SEL = { bits = { lsb = 29 }, description = "Pseudorandom sequence", values = { PRBS9 = 0, PRBS15 = 1 } }
+FORCE_2FSK_SYNC_MODE = { bits = { lsb = 31 }, description = "Synchronization word of 4-FSK has only two levels" }
+
+[DATABUFFER0_PTR]
+description = "Address of data buffer 0, aligned to 4 bytes"
+address_offset = 0x414
+DATABUFFER0_PTR = { bits = { lsb = 2, width = 30 } }
+
+[DATABUFFER1_PTR]
+description = "Address of data buffer 1, aligned to 4 bytes"
+address_offset = 0x418
+DATABUFFER1_PTR = { bits = { lsb = 2, width = 30 } }
+
+[DATABUFFER_SIZE]
+description = "Size of both data buffers in bytes"
+address_offset = 0x41C
+DATABUFFER_SIZE = { bits = { lsb = 0, width = 16 } }
+
+[PA_LEVEL_3_0]
+description = "Output power of steps 0 to 3"
+address_offset = 0x420
+reset_value = 0x230B0100
+PA_LEVEL = { bits = { lsb = 0, width = 8, count = 4 } }
+
+[PA_LEVEL_7_4]
+description = "Output power of steps 4 to 7"
+address_offset = 0x424
+reset_value = 0x51473B2F
+PA_LEVEL = { bits = { lsb = 0, width = 8, count = 4, first = 4 } }
+
+[PA_CONFIG]
+description = "Power amplifier"
+address_offset = 0x428
+reset_value = 0x0000015C
+PA_RAMP_STEP_WIDTH = { bits = { lsb = 0, width = 2 }, description = "Step of the ramp in 1/8 of a bit - 1" }
+PA_LEVEL_MAX_INDEX = { bits = { lsb = 2, width = 3 }, description = "Last step of the ramp" }
+PA_INTERP_EN = { bits = { lsb = 6 }, description = "Interpolate between steps" }
+ASK_OOK_EN = { bits = { lsb = 7 }, description = "Data for the FIR filter, needed in its mode" }
+PA_DRV_MODE = { bits = { lsb = 8, width = 2 }, description = "Used pins", values = { TX = 1, HP = { value = 2, description = "TX HP1 and TX HP2" }, TX_HP = { value = 3, description = "All three" } } }
+PA_MODE = { bits = { lsb = 10, width = 2 }, description = "Mode", values = { LEGACY = 0, FIR = { value = 1, description = "Only for ASK and OOK" }, LINEAR = 2 } }
+LIN_NLOG = { bits = { lsb = 13 }, description = "Scale of PA_CODEMAX", values = { LOGARITHMIC = 0, LINEAR = 1 } }
+PA_RAMP_ENABLE = { bits = { lsb = 14 }, description = "Enable the ramp" }
+
+[IF_CTRL]
+description = "Intermediate frequency, 244 Hz per step"
+address_offset = 0x42C
+reset_value = 0x04CD04CD
+IF_OFFSET_DIG = { bits = { lsb = 0, width = 13 }, description = "For the digital part" }
+IF_OFFSET_ANA = { bits = { lsb = 16, width = 13 }, description = "For the synthesizer, the same value" }
+IF_MODE = { bits = { lsb = 31 }, description = "Cutoff of the filter", values = { KHZ684 = { value = 0, description = "For 300 kHz" }, KHZ1550 = { value = 1, description = "For 600 kHz" } } }
+
+[AS_QI_CTRL]
+description = "Antenna switching and quality of the signal"
+address_offset = 0x430
+reset_value = 0x58008028
+RSSI_THR = { bits = { lsb = 0, width = 9 }, description = "Threshold of the signal, 0.5 dB per step" }
+PQI_THR = { bits = { lsb = 9, width = 4 }, description = "Threshold of the preamble in steps of 4, 0 is off" }
+CS_MODE = { bits = { lsb = 13, width = 2 }, description = "Carrier sense", values = { STATIC = 0, DYNAMIC_DB6 = 1, DYNAMIC_DB12 = 2, DYNAMIC_DB18 = 3 } }
+SQI_EN = { bits = { lsb = 15 }, description = "Check quality of the synchronization word" }
+SQI_THR = { bits = { lsb = 16, width = 3 }, description = "Accepted wrong bits of the synchronization word" }
+AS_EQU_CTRL = { bits = { lsb = 26, width = 2 }, description = "Equalizer", values = { OFF = 0, SINGLE_PASS = 1, DUAL_PASS = 2 } }
+AS_MEAS_TIME = { bits = { lsb = 28, width = 3 }, description = "Time of measuring RSSI in antenna switching" }
+AS_CS_BLANKING = { bits = { lsb = 31 }, description = "Ignore data below the threshold" }
+
+[IQC_CONFIG]
+description = "Correction of I and Q"
+address_offset = 0x434
+reset_value = 0xC0000000
+IQC_CORRECT_IN = { bits = { lsb = 0, width = 24 }, description = "First, or fixed correction" }
+LOAD_IQC_INIT = { bits = { lsb = 29 }, access = "write-only", description = "Load it, cleared by hardware" }
+REUSE_CORRECTION = { bits = { lsb = 30 }, description = "Start with the last correction" }
+IQC_ENABLE = { bits = { lsb = 31 }, description = "Enable" }
+
+[DSSS_CTRL]
+description = "Direct sequence spread spectrum"
+address_offset = 0x438
+ACQ_WINDOW = { bits = { lsb = 0, width = 4 }, description = "Window of acquisition" }
+SPREADING_EXP = { bits = { lsb = 4, width = 3 }, description = "Exponent of spreading" }
+DSSS_EN = { bits = { lsb = 7 }, description = "Enable" }
+ACQ_HITS = { bits = { lsb = 8, width = 2 }, description = "Hits of acquisition", original = [{ svd = ["STM32WL3R"], name = "AQC_HITS" }] }
+ACQ_THR = { bits = { lsb = 10, width = 6 }, description = "Threshold of acquisition" }
+
+# Dynamic configuration
+
+[PCKTLEN_CONFIG]
+description = "Length of a packet in bytes, or its limit in reception"
+address_offset = 0x500
+reset_value = 0x00000014
+PCKTLEN = { bits = { lsb = 0, width = 16 } }
+
+[MOD0_CONFIG]
+description = "Modulation and data rate"
+address_offset = 0x504
+reset_value = 0x00083A93
+DATARATE_M = { bits = { lsb = 0, width = 16 }, description = "Mantissa of the data rate" }
+DATARATE_E = { bits = { lsb = 16, width = 4 }, description = "Exponent of the data rate" }
+MOD_TYPE = { bits = { lsb = 20, width = 3 }, description = "Modulation", values = { FSK2 = 0, FSK4 = 1, GFSK2 = 2, GFSK4 = 3, ASK_OOK = 5, POLAR = 6, CW = 7 } }
+CONST_MAP = { bits = { lsb = 24, width = 2 }, description = "Mapping of symbols" }
+BT_SEL = { bits = { lsb = 26 }, description = "BT of the Gaussian filter", values = { BT1 = 0, BT0_5 = 1 } }
+PA_CLKON_LOCKONTX = { bits = { lsb = 31 }, description = "Clock of the power amplifier runs also in LOCKONTX state" }
+
+[MOD1_CONFIG]
+description = "Frequency deviation and filter"
+address_offset = 0x508
+reset_value = 0x00400435
+FDEV_M = { bits = { lsb = 0, width = 8 }, description = "Mantissa of the deviation" }
+FDEV_E = { bits = { lsb = 8, width = 4 }, description = "Exponent of the deviation" }
+CHFLT_M = { bits = { lsb = 16, width = 4 }, description = "Mantissa of the bandwidth" }
+CHFLT_E = { bits = { lsb = 20, width = 4 }, description = "Exponent of the bandwidth" }
+
+# RM0511 has only the meaning of 0 for BS: 4, or 20 in MCUs for 169 MHz
+[SYNTH_FREQ]
+description = "Frequency of the synthesizer"
+address_offset = 0x50C
+reset_value = 0x04851615
+SYNTH_FRAC = { bits = { lsb = 0, width = 20 }, description = "Fractional part of the divider" }
+SYNTH_INT = { bits = { lsb = 20, width = 8 }, description = "Integer part of the divider" }
+BS = { bits = { lsb = 30 }, description = "Band, divider after the PLL is 4 or 8" }
+
+[VCO_CAL_CONFIG]
+description = "Calibration of VCO"
+address_offset = 0x510
+reset_value = 0x00400088
+VCO_CALAMP_EXT = { bits = { lsb = 0, width = 14 }, description = "Own calibration of the amplitude, thermometer code" }
+VCO_CALAMP_EXT_SEL = { bits = { lsb = 15 }, description = "Use it" }
+VCO_CALFREQ_EXT = { bits = { lsb = 16, width = 7 }, description = "Own calibration of the frequency" }
+VCO_CALFREQ_EXT_SEL = { bits = { lsb = 23 }, description = "Use it" }
+VCO_CALIB_REQ = { bits = { lsb = 31 }, description = "Calibrate at each start" }
+
+[RX_TIMER]
+description = "Timeout of reception"
+address_offset = 0x514
+RX_TIMEOUT = { bits = { lsb = 0, width = 23 }, description = "Timeout in units of absolute time" }
+RX_CS_TIMEOUT_MASK = { bits = { lsb = 28 }, description = "Carrier sense stops the timeout" }
+RX_PQI_TIMEOUT_MASK = { bits = { lsb = 29 }, description = "Preamble stops the timeout" }
+RX_SQI_TIMEOUT_MASK = { bits = { lsb = 30 }, description = "Synchronization word stops the timeout" }
+RX_OR_NAND_SELECT = { bits = { lsb = 31 }, description = "Which of selected conditions are needed", values = { ALL = 0, ANY = 1 } }
+
+[DATABUFFER_THR]
+description = "Thresholds of data buffers in bytes"
+address_offset = 0x518
+RX_ALMOST_FULL_THR = { bits = { lsb = 0, width = 16 }, description = "Reception" }
+TX_ALMOST_EMPTY_THR = { bits = { lsb = 16, width = 16 }, description = "Transmission" }
+
+[RFSEQ_IRQ_ENABLE]
+description = "Enable interrupts"
+address_offset = 0x51C
+TX_DONE_E = { bits = { lsb = 0 } }
+RX_OK_E = { bits = { lsb = 1 } }
+RX_TIMEOUT_E = { bits = { lsb = 2 } }
+RX_CRC_ERROR_E = { bits = { lsb = 3 } }
+FAST_RX_TERM_E = { bits = { lsb = 4 } }
+RXTIMER_STOP_CDT_E = { bits = { lsb = 7 } }
+SABORT_DONE_E = { bits = { lsb = 8 } }
+COMMAND_REJECTED_E = { bits = { lsb = 9 } }
+CS_E = { bits = { lsb = 12 } }
+PREAMBLE_VALID_E = { bits = { lsb = 13 } }
+SYNC_VALID_E = { bits = { lsb = 14 } }
+DATABUFFER0_USED_E = { bits = { lsb = 16 } }
+DATABUFFER1_USED_E = { bits = { lsb = 17 } }
+RX_ALMOST_FULL_0_E = { bits = { lsb = 18 } }
+RX_ALMOST_FULL_1_E = { bits = { lsb = 19 } }
+TX_ALMOST_EMPTY_0_E = { bits = { lsb = 20 } }
+TX_ALMOST_EMPTY_1_E = { bits = { lsb = 21 } }
+AHB_ACCESS_ERROR_E = { bits = { lsb = 22 } }
+HW_ANA_FAILURE_E = { bits = { lsb = 24 } }
+SEQ_E = { bits = { lsb = 26 } }
+RRM_CMD_START_E = { bits = { lsb = 27 } }
+RRM_CMD_END_E = { bits = { lsb = 28 } }
+SAFEASK_CALIB_DONE_E = { bits = { lsb = 30 } }
+AGC_CALIB_DONE_E = { bits = { lsb = 31 } }
+
+[ADDITIONAL_CTRL]
+description = "Channel and other settings"
+address_offset = 0x520
+reset_value = 0x00038800
+CH_NUM = { bits = { lsb = 0, width = 8 }, description = "Number of the channel" }
+CH_SPACING = { bits = { lsb = 8, width = 8 }, description = "Distance of channels, 732 Hz per step", original = [{ svd = ["STM32WL3*"], access = "read-only" }] }
+PA_FC = { bits = { lsb = 16, width = 2 }, description = "Bandwidth of the power control", values = { KHZ12_5 = 0, KHZ25 = 1, KHZ50 = 2, KHZ100 = 3 } }
+TIME_CAPTURESEL = { bits = { lsb = 20, width = 3 }, description = "Event which captures the time", values = { OFF = 0, TX_END = 1, RX_END = 2, SYNC = 3 } }
+AS_ENABLE = { bits = { lsb = 31 }, description = "Switch antennas" }
+
+[FAST_RX_TIMER]
+description = "Fast end of reception without a signal"
+address_offset = 0x524
+FAST_RX_TIMEOUT = { bits = { lsb = 0, width = 8 }, description = "Delay in units of 2^CHFLT_E * 8 clocks of 16 MHz" }
+FAST_CS_TERM_EN = { bits = { lsb = 8 }, description = "Enable" }
+
+[COMMAND]
+description = "Command"
+address_offset = 0x528
+COMMAND_ID = { bits = { lsb = 0, width = 4 }, description = "Command", values = { NOP = 0, TX = 1, RX = 2, LOCKRX = 3, LOCKTX = 4, SABORT = 5, RELOAD_RX_TIMER = 6, CALIB_SAFEASK = 10, CALIB_AGC = 11 } }
+BACK2ACTIVE = { bits = { lsb = 25 }, description = "Return to ACTIVE2 state" }
+BACK2LOCKON = { bits = { lsb = 26 }, description = "Return to LOCKON state" }
+
+# Status
+
+[RFSEQ_IRQ_STATUS]
+description = "Flags, cleared by writing 1"
+address_offset = 0x600
+write_action = "oneToClear"
+TX_DONE_F = { bits = { lsb = 0 }, description = "End of transmission" }
+RX_OK_F = { bits = { lsb = 1 }, description = "Packet was received" }
+RX_TIMEOUT_F = { bits = { lsb = 2 }, description = "Timeout of reception" }
+RX_CRC_ERROR_F = { bits = { lsb = 3 }, description = "Packet with an error of CRC", original = [{ svd = ["STM32WL3[013]"], name = "RX_CRC_FRROR_F" }, { ref = "RM0511 29.7.1", name = "RX_CRC_FRROR_F" }] }
+FAST_RX_TERM_F = { bits = { lsb = 4 }, description = "Fast end of reception" }
+RXTIMER_STOP_CDT_F = { bits = { lsb = 7 }, description = "Timeout was stopped by its conditions" }
+SABORT_DONE_F = { bits = { lsb = 8 }, description = "Abort is done" }
+COMMAND_REJECTED_F = { bits = { lsb = 9 }, description = "Command was rejected" }
+CS_F = { bits = { lsb = 12 }, description = "Signal is over the threshold" }
+PREAMBLE_VALID_F = { bits = { lsb = 13 }, description = "Preamble was detected" }
+SYNC_VALID_F = { bits = { lsb = 14 }, description = "Synchronization word was detected" }
+DATABUFFER0_USED_F = { bits = { lsb = 16 }, description = "End of buffer 0" }
+DATABUFFER1_USED_F = { bits = { lsb = 17 }, description = "End of buffer 1" }
+RX_ALMOST_FULL_0_F = { bits = { lsb = 18 }, description = "Threshold of reception in buffer 0" }
+RX_ALMOST_FULL_1_F = { bits = { lsb = 19 }, description = "Threshold of reception in buffer 1" }
+TX_ALMOST_EMPTY_0_F = { bits = { lsb = 20 }, description = "Threshold of transmission in buffer 0" }
+TX_ALMOST_EMPTY_1_F = { bits = { lsb = 21 }, description = "Threshold of transmission in buffer 1" }
+AHB_ACCESS_ERROR_F = { bits = { lsb = 22 }, description = "Error of access to memory" }
+HW_ANA_FAILURE_F = { bits = { lsb = 24 }, description = "Error of the PLL or of a calibration" }
+SEQ_F = { bits = { lsb = 26 }, description = "End of an action of the sequencer" }
+RRM_CMD_START_F = { bits = { lsb = 27 }, description = "List of commands was started" }
+RRM_CMD_END_F = { bits = { lsb = 28 }, description = "List of commands is done" }
+SAFEASK_CALIB_DONE_F = { bits = { lsb = 30 }, description = "Calibration of the power amplifier is done" }
+AGC_CALIB_DONE_F = { bits = { lsb = 31 }, description = "RSSI after CALIB_AGC is valid", original = [{ svd = ["STM32WL3R"], name = "AGC_AAF_CALIB_DONE_F" }] }
+
+[RFSEQ_STATUS_DETAIL]
+description = "Reasons of errors, cleared by writing 1"
+address_offset = 0x604
+write_action = "oneToClear"
+DBM_FIFO_ERROR_F = { bits = { lsb = 5 }, description = "Memory was late, or the buffer has no size" }
+PLL_LOCK_FAIL_F = { bits = { lsb = 8 }, description = "PLL isn't locked" }
+PLL_UNLOCK_F = { bits = { lsb = 9 }, description = "PLL has lost the lock" }
+PLL_CALFREQ_ERROR_F = { bits = { lsb = 10 }, description = "Error of frequency calibration" }
+PLL_CALAMP_ERROR_F = { bits = { lsb = 11 }, description = "Error of amplitude calibration" }
+SEQ_ACTIONTIMEOUT_F = { bits = { lsb = 14 }, description = "Timeout of an action of the sequencer" }
+SEQ_COMPLETE_F = { bits = { lsb = 15 }, description = "Sequencer is done" }
+
+[RADIO_FSM_INFO]
+description = "State of the radio"
+address_offset = 0x608
+access = "read-only"
+
+[RADIO_FSM_INFO.RADIO_FSM_STATE]
+bits = { lsb = 0, width = 5 }
+
+[RADIO_FSM_INFO.RADIO_FSM_STATE.values]
+IDLE = 0x00
+ENA_RF_REG = 0x01
+WAIT_ACTIVE2 = 0x02
+ACTIVE2 = 0x03
+ENA_CURR = 0x04
+SYNTH_SETUP = 0x05
+CALIB_VCO = 0x06
+LOCKRXTX = 0x07
+LOCKONTX = 0x08
+EN_PA = 0x09
+TX = 0x0A
+PA_DWN_ANA = 0x0B
+END_TX = 0x0C
+LOCKONRX = 0x0D
+EN_RX = 0x0E
+EN_LNA = 0x0F
+RX = 0x10
+END_RX = 0x11
+SYNTH_PWDN = 0x12
+
+[RX_INDICATOR]
+description = "Received signal"
+address_offset = 0x60C
+access = "read-only"
+RSSI_LEVEL_ON_SYNC = { bits = { lsb = 0, width = 9 }, description = "RSSI after the synchronization word" }
+RSSI_LEVEL_RUN = { bits = { lsb = 12, width = 9 }, description = "RSSI now" }
+AGC_WORD = { bits = { lsb = 24, width = 4 }, description = "Steps of attenuation" }
+ANT_SELECT = { bits = { lsb = 31 }, description = "Used antenna" }
+
+[RX_INFO_REG]
+description = "Length of the received packet in bytes"
+address_offset = 0x610
+access = "read-only"
+RX_PCKTLEN_OUT = { bits = { lsb = 0, width = 16 } }
+
+[RX_CRC_REG]
+description = "CRC of the received packet"
+address_offset = 0x614
+access = "read-only"
+RX_CRC_OUT = { bits = { lsb = 0, width = 32 } }
+
+[QI_INFO]
+description = "Quality of the received packet"
+address_offset = 0x618
+access = "read-only"
+PQI_INFO = { bits = { lsb = 0, width = 8 }, description = "Quality of the preamble" }
+SQI_INFO = { bits = { lsb = 8, width = 6 }, description = "Quality of the synchronization word, up to 32" }
+SQI_SEC = { bits = { lsb = 14 }, description = "Detected word", values = { SYNC = 0, SEC_SYNC = 1 } }
+AFC_CORRECTION = { bits = { lsb = 16, width = 8 }, description = "Correction of the frequency, about 977 Hz per step" }
+
+[DATABUFFER_INFO]
+description = "Use of data buffers"
+address_offset = 0x61C
+access = "read-only"
+CURRENT_DATABUFFER_COUNT = { bits = { lsb = 0, width = 16 }, description = "Bytes used in the last buffer" }
+NB_DATABUFFER_USED = { bits = { lsb = 16, width = 15 }, description = "Number of completely used buffers" }
+CURRENT_DATABUFFER = { bits = { lsb = 31 }, description = "Buffer used now" }
+
+[TIME_CAPTURE]
+description = "Captured absolute time"
+address_offset = 0x620
+access = "read-only"
+TIME_CAPTURE = { bits = { lsb = 0, width = 32 } }
+
+[IQC_CORRECTION_OUT]
+description = "Last correction of I and Q"
+address_offset = 0x624
+access = "read-only"
+IQC_CORRECT_OUT = { bits = { lsb = 0, width = 24 } }
+
+[PA_SAFEASK_OUT]
+description = "Result of CALIB_SAFEASK, highest usable power"
+address_offset = 0x628
+access = "read-only"
+PA_CODEMAX = { bits = { lsb = 0, width = 8 } }
+
+[VCO_CALIB_OUT]
+description = "Used calibration of VCO"
+address_offset = 0x62C
+reset_value = 0x0000FF40
+access = "read-only"
+VCO_CALFREQ_OUT = { bits = { lsb = 0, width = 7 }, description = "Frequency" }
+VCO_CALAMP_OUT = { bits = { lsb = 8, width = 14 }, description = "Amplitude" }
+
+# names of 23 states are in RM0511 29.7.13
+[SEQ_INFO]
+description = "State of the sequencer"
+address_offset = 0x630
+access = "read-only"
+SEQ_FSM_STATE = { bits = { lsb = 0, width = 5 } }
+
+[SEQ_EVENT_STATUS]
+description = "Events seen by the sequencer, bits are as in RFSEQ_IRQ_STATUS"
+address_offset = 0x634
+access = "read-only"
+SEQ_EVENT_STATUS = { bits = { lsb = 0, width = 32 } }
+
+# Others
+
+[RFIP_VERSION]
+description = "Version of the radio"
+address_offset = 0x700
+reset_value = 0x00001200
+access = "read-only"
+REVISION = { bits = { lsb = 4, width = 4 } }
+VERSION = { bits = { lsb = 8, width = 4 } }
+PRODUCT = { bits = { lsb = 12, width = 4 } }
+
+[RRM_UDRA_CTRL]
+description = "Start of a list of commands"
+address_offset = 0x704
+RRM_CMD_REQ = { bits = { lsb = 0 }, access = "write-only", description = "Start it, cleared by hardware" }
+
+[SEQUENCER_CTRL]
+description = "Sequencer"
+address_offset = 0x708
+GEN_SEQ_TRIGGER = { bits = { lsb = 0 }, access = "write-only", description = "Start it, cleared by hardware" }
+DISABLE_SEQ = { bits = { lsb = 1 }, description = "Abort and ignore triggers, cleared by hardware" }
+
+[ABSOLUTE_TIME]
+description = "Absolute time in 1/16 of the slow clock"
+address_offset = 0x70C
+access = "read-only"
+ABSOLUTE_TIME = { bits = { lsb = 0, width = 32 } }
+
+[SCM_COUNTER_VAL]
+description = "Clocks of 16 MHz in 32 periods of the slow clock"
+address_offset = 0x710
+access = "read-only"
+SCM_COUNTER_CURRVAL = { bits = { lsb = 0, width = 15 } }
+
+[SCM_MIN_MAX]
+description = "Limits of measured values"
+address_offset = 0x714
+reset_value = 0x00007FFF
+SCM_COUNTER_MINVAL = { bits = { lsb = 0, width = 15 }, access = "read-only", description = "Lowest one, 0x7FFF is none" }
+SCM_COUNTER_MAXVAL = { bits = { lsb = 16, width = 15 }, access = "read-only", description = "Highest one, 0 is none" }
+CLEAR_MIN_MAX = { bits = { lsb = 31 }, access = "write-only", description = "Clear both, cleared by hardware" }
+
+[WAKEUP_IRQ_STATUS]
+description = "Flags of the wake up timer, cleared by writing 1"
+address_offset = 0x718
+write_action = "oneToClear"
+CPU_WAKEUP_F = { bits = { lsb = 0 }, description = "Time for the core" }
+RFIP_WAKEUP_F = { bits = { lsb = 1 }, description = "Time for the radio" }
+
+# Retained registers
+
+[RFIP_WAKEUPTIME]
+description = "Time when the radio wakes up, written by the sequencer"
+address_offset = 0x780
+access = "read-only"
+RFIP_WAKEUPTIME = { bits = { lsb = 0, width = 32 } }
+
+[CPU_WAKEUPTIME]
+description = "Time when the core wakes up"
+address_offset = 0x784
+CPU_WAKEUPTIME = { bits = { lsb = 1, width = 31 }, original = [{ svd = ["STM32WL3R"], lsb = 0, width = 32 }] }
+
+[WAKEUP_CTRL]
+description = "Wake up timer"
+address_offset = 0x788
+SOC_WAKEUP_OFFSET = { bits = { lsb = 0, width = 8 }, description = "How much earlier the MCU wakes up, in slow clocks" }
+CPU_WAKEUP_EN = { bits = { lsb = 30 }, description = "Wake up of the core" }
+RFIP_WAKEUP_EN = { bits = { lsb = 31 }, access = "read-only", description = "Wake up of the radio, written by the sequencer" }
+
+[RRM_CMDLIST_PTR]
+description = "List of commands"
+address_offset = 0x78C
+CMDLIST_PTR_OFFSET = { bits = { lsb = 0, width = 16 }, description = "Offset from the start of RAM" }
+CMDLIST_PTR_VALID = { bits = { lsb = 31 }, description = "List is valid" }
+
+[SEQ_GLOBALTABLE_PTR]
+description = "Global table of the sequencer, offset from the start of RAM"
+address_offset = 0x790
+SEQ_GLOBALTABLE_PTR = { bits = { lsb = 0, width = 16 } }

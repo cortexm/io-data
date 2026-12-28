@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32l4q5xx and stm32wb09 of STMicroelectronics (Apache-2.0),
+# changed: see pka_v1.
+#
+# PKA of STM32WB09: pka_v1_wb0 with a bigger RAM (4768 bytes), two more operations and detection of
+# faults. The clear register has no bits for flags of faults, they are cleared by CR.EN (RM0505
+# 13.3.5), only the header has them.
+#
+# RM0505 contradicts itself in the size of RAM: 13.6.4 and the header have 1192 words, 13.3 has
+# 38144 bytes, which are bits. ECDSA_VERIFICATION is 0x25 in the LL driver, 0x26 in the manual.
+#
+# By RM0505 Rev 5, not measured.
+
+include = ["pka_v1_wb0"]
+ref = "RM0505 13.6"
+
+[[original]]
+header = ["stm32wb09"]
+missing = ["RAMx.*"]
+extra = ["CLRFR.FAULT*"]
+
+[variants]
+# only in imported chips
+wb09 = []
+
+[CR]
+FAULTFSMIE = { bits = { lsb = 22 }, description = "Interrupt by FAULTFSMF" }
+FAULTERRORCODEIE = { bits = { lsb = 23 }, description = "Interrupt by FAULTERRORCODEF" }
+
+[CR.MODE.values]
+ECC_ADDITION = { value = 0x23, description = "Complete addition of points" }
+ECC_DOUBLE_LADDER = { value = 0x27, description = "Sum of two scalar multiplications" }
+
+[SR]
+FAULTFSMF = { bits = { lsb = 22 }, description = "Fault in the state machine, cleared by turning PKA off" }
+FAULTERRORCODEF = { bits = { lsb = 23 }, description = "Fault in the error code, cleared by turning PKA off" }
+
+[RAMx]
+count = 1192

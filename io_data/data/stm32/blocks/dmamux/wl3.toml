@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: channels as an array, descriptions are ours.
+#
+# DMAMUX of STM32WL3 and STM32WB0. It only selects requests, there is no synchronization, no
+# events and no request generator.
+#
+# By RM0511 Rev 7, RM0529 Rev 5, RM0530 Rev 4 and RM0505, not measured.
+
+description = "DMA request multiplexer"
+channels = "CxCR"
+request = "CxCR.DMAREQ_ID"
+ref = "RM0511 11.5"
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CxCR]
+description = "Configuration of channel"
+address_offset = 0x00
+count = 8
+DMAREQ_ID = { bits = { lsb = 0, width = 5 }, description = "Number of DMA request, 0 is none" }

@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: names, constants and descriptions are ours.
+#
+# Comparator of STM32WL33, the other STM32WL3 don't have it. The register is the one of L4 with
+# a wider INPSEL. Its interrupt is enabled in SYSCFG (INTAI_IER), wake up from Deepstop in PWR.
+#
+# LCSC controls the comparator itself when it is enabled.
+#
+# By RM0511 Rev 7, not measured.
+
+description = "Comparator"
+ref = "RM0511 13.6"
+
+[[original]]
+svd = ["STM32WL3*"]
+name = { COMP1_CSR = "CSR" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[COMP1_CSR]
+description = "COMP1"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+PWRMODE = { bits = { lsb = 2, width = 2 }, description = "Speed and consumption, 1 is medium, too", values = { HIGH = 0, MEDIUM = 2, ULTRA_LOW = 3 } }
+INMSEL = { bits = { lsb = 4, width = 3 }, description = "Inverting input", values = { QUARTER_VREF = 0, HALF_VREF = 1, THREE_QUARTERS_VREF = 2, VREF = 3, DAC1 = { value = 4, description = "Output of DAC" }, INM1 = { value = 5, description = "PA13" }, INM2 = { value = 6, description = "PB0" }, INM3 = { value = 7, description = "PB3" } } }
+INPSEL = { bits = { lsb = 7, width = 2 }, description = "Non-inverting input, 3 is INP3, too", values = { INP1 = { value = 0, description = "PA14" }, INP2 = { value = 1, description = "PB1" }, INP3 = { value = 2, description = "PB2" } } }
+POLARITY = { bits = { lsb = 15 }, description = "Polarity of output", values = { NORMAL = 0, INVERTED = 1 } }
+HYST = { bits = { lsb = 16, width = 2 }, description = "Hysteresis", values = { NONE = 0, LOW = 1, MEDIUM = 2, HIGH = 3 } }
+BLANKING = { bits = { lsb = 18, width = 3 }, description = "Signal which blanks the output", values = { NONE = 0, TIM2_OC4 = 1, TIM16_OC1 = 2 } }
+BRGEN = { bits = { lsb = 22 }, description = "Divider of VREFINT, for its parts and for the whole one" }
+SCALEN = { bits = { lsb = 23 }, description = "VREFINT for inverting input" }
+VALUE = { bits = { lsb = 30 }, access = "read-only", description = "Output, after polarity" }
+LOCK = { bits = { lsb = 31 }, description = "Register is read-only until reset" }

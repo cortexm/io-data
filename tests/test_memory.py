@@ -536,8 +536,9 @@ class TestData(unittest.TestCase):
                     self.assertEqual(
                         sum(size for _, size in flash.sectors), flash.size)
                     self.assertTrue(flash.program)
-                # H7R and H7S don't have it (RM0477 67)
-                if not chip.name.startswith(('STM32H7R', 'STM32H7S')):
+                # H7R and H7S don't have it (RM0477 67), WB0 and WL3 have it in FLASH.SIZE
+                if not chip.name.startswith((
+                        'STM32H7R', 'STM32H7S', 'STM32WB0', 'STM32WL3')):
                     self.assertIn('FLASH_SIZE', chip.factory)
                 # small L0 have only USART2
                 self.assertTrue(
@@ -567,6 +568,9 @@ class TestData(unittest.TestCase):
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
                     for channel in range(8)]),
+                # RM0511 table 30 and RM0505 table 29
+                ('STM32WL33', 'USART1_TX', [('DMA1', channel, 13) for channel in range(1, 9)]),
+                ('STM32WB09', 'USART1_TX', [('DMA1', channel, 13) for channel in range(1, 9)]),
                 # RM0522 table 90
                 ('STM32C5A3', 'USART1_TX', [
                     (dma, channel, 13) for dma in ('LPDMA1', 'LPDMA2')

@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: two parts of the SVD are one block, constants and descriptions are ours.
+#
+# Low power wake up radio of STM32WL33. Registers up to PAYLOAD_1 are kept in Deepstop mode, the
+# ones from 0x40 are only for the running core. Its wake up is in PWR, too.
+#
+# RM0511 (28.7.4) recommends to write 0x6466A to FRAME_CONFIG1 and 0x2123EE to RF_CONFIG.
+#
+# By RM0511 Rev 7, not measured.
+
+description = "Low power autonomous wake up radio"
+ref = "RM0511 28.5, 28.6"
+
+[[original]]
+header = ["stm32wl3*"]
+missing = ["RF_CONFIG.LPF3_CAL"]
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[FRAME_CONFIG0]
+description = "Lengths and thresholds of a frame"
+address_offset = 0x00
+reset_value = 0x02074012
+PREAMBLE_THRESHOLD_COUNT = { bits = { lsb = 0, width = 8 }, description = "Number of transitions which detect the preamble" }
+SYNC_LENGTH = { bits = { lsb = 8 }, description = "Length of the synchronization word", values = { BIT16 = 0, BIT32 = 1 } }
+SYNC_THRESHOLD_COUNT = { bits = { lsb = 10, width = 6 }, description = "Threshold of the synchronization word, 16 or 32 by its length" }
+PAYLOAD_LENGTH = { bits = { lsb = 16, width = 4 }, description = "Number of decoded bytes, 1 to 8" }
+SLOW_CLK_CYCLE_PER_BIT_CNT = { bits = { lsb = 21, width = 5 }, description = "Slow clocks in one coded bit, 12 to 24" }
+
+[FRAME_CONFIG1]
+description = "Timing recovery and detection"
+address_offset = 0x04
+reset_value = 0x00024669
+KI = { bits = { lsb = 0, width = 4 }, description = "Integral gain of timing recovery" }
+KP = { bits = { lsb = 4, width = 4 }, description = "Proportional gain of timing recovery" }
+FRAME_SYNC_COUNTER_TIMEOUT = { bits = { lsb = 8, width = 8 }, description = "Timeout of synchronization in coded bits, 0 is none" }
+PREAMBLE_ENABLE = { bits = { lsb = 17 }, description = "Wait for the preamble before synchronization" }
+TREC_LOOP_ALGO_SEL = { bits = { lsb = 18 }, description = "Loop of timing recovery", values = { SECOND_ORDER = 0, TWO_STEPS = { value = 1, description = "First order until the preamble is detected" } } }
+
+[FRAME_SYNC_CONFIG]
+description = "Synchronization word, coded by Manchester"
+address_offset = 0x08
+reset_value = 0x00009696
+FRAME_SYNC_PATTERN_L = { bits = { lsb = 0, width = 16 }, description = "Lower part" }
+FRAME_SYNC_PATTERN_H = { bits = { lsb = 16, width = 16 }, description = "Higher part, only for 32 bits" }
+
+[RFIP_CONFIG]
+description = "Enable"
+address_offset = 0x0C
+reset_value = 0x00000006
+LPAWUR_ENABLE = { bits = { lsb = 0 }, description = "Turn on the radio" }
+WAKEUP_LEVEL = { bits = { lsb = 1, width = 2 }, description = "Event which wakes up the MCU", values = { BIT_SYNC = 0, FRAME_SYNC = 1, FRAME_COMPLETE = 2, FRAME_VALID = 3 } }
+
+# RM0511 has no description of LPF3_CAL
+[RF_CONFIG]
+description = "Analog part"
+address_offset = 0x10
+reset_value = 0x000133EE
+ED_SWITCH = { bits = { lsb = 0 }, description = "Test mode" }
+CLKDIV = { bits = { lsb = 1, width = 4 }, description = "Divider of the 4 kHz clock - 1, 15 is off" }
+AGC_LOW_LVL = { bits = { lsb = 11, width = 2 }, description = "Low level of the automatic gain" }
+ED_DC_CTRL = { bits = { lsb = 13 }, description = "Subtract the DC current" }
+AGC_HIGH_LVL = { bits = { lsb = 14, width = 4 }, description = "High level of the automatic gain" }
+ED_ICAL = { bits = { lsb = 18, width = 3 }, description = "Range of the supply voltage, its lower limit", values = { MV1700 = 0, MV2000 = 1, MV2250 = 2, MV2500 = 3, MV2750 = 4, MV3000 = 5, MV3250 = 6, MV3500 = 7 } }
+LPF3_CAL = { bits = { lsb = 21 } }
+
+[AGC_CONFIG]
+description = "Automatic gain control"
+address_offset = 0x14
+AGC_MODE = { bits = { lsb = 0, width = 2 }, description = "Mode", values = { MAX = { value = 0, description = "Always the highest gain" }, OFF = 1, ON = 2, HOLD = { value = 3, description = "Gain is frozen during a frame" } } }
+AGC_HOLD_MODE = { bits = { lsb = 2 }, description = "When the gain is frozen", values = { PREAMBLE = 0, SYNC = 1 } }
+AGC_RESET_MODE = { bits = { lsb = 3 }, description = "Reset of the gain", values = { FRAME = { value = 0, description = "After the whole frame" }, NEVER = 1 } }
+
+[PAYLOAD_0]
+description = "First 4 bytes of the payload"
+address_offset = 0x1C
+access = "read-only"
+PAYLOAD_0 = { bits = { lsb = 0, width = 32 } }
+
+[PAYLOAD_1]
+description = "Next 4 bytes of the payload"
+address_offset = 0x20
+access = "read-only"
+PAYLOAD_1 = { bits = { lsb = 0, width = 32 } }
+
+[RFIP_VERSION]
+description = "Version"
+address_offset = 0x40
+reset_value = 0x00001100
+access = "read-only"
+REVISION = { bits = { lsb = 4, width = 4 } }
+VERSION = { bits = { lsb = 8, width = 4 } }
+PRODUCT = { bits = { lsb = 12, width = 4 } }
+
+[IRQ_ENABLE]
+description = "Enable interrupts"
+address_offset = 0x44
+BIT_SYNC_DETECTED_E = { bits = { lsb = 0 } }
+FRAME_SYNC_COMPLETE_E = { bits = { lsb = 1 } }
+FRAME_COMPLETE_E = { bits = { lsb = 2 } }
+FRAME_VALID_E = { bits = { lsb = 3 } }
+
+# RM0511 28.4.1: all fields are cleared by writing 1
+[STATUS]
+description = "Flags, cleared by writing 1"
+address_offset = 0x48
+write_action = "oneToClear"
+BIT_SYNC_DETECTED_F = { bits = { lsb = 0 }, description = "Preamble was detected" }
+FRAME_SYNC_COMPLETE_F = { bits = { lsb = 1 }, description = "Synchronization word was detected" }
+FRAME_COMPLETE_F = { bits = { lsb = 2 }, description = "Frame was received, also with an error" }
+FRAME_VALID_F = { bits = { lsb = 3 }, description = "Frame was received without an error" }
+ERROR_F = { bits = { lsb = 30, width = 2 }, description = "Error", values = { NONE = 0, SYNC = 1, FRAMING = 2, CRC = 3 } }

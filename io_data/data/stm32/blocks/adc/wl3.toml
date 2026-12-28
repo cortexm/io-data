@@ -1,0 +1,191 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: arrays, constants and descriptions are ours.
+#
+# ADC of STM32WL3, STM32WB05 and STM32WB09. It isn't related to ADC of other series: 4 pairs of
+# inputs, a sequence of up to 16 conversions, a down sampler and one watchdog. Gain and offset
+# must be copied from values programmed by the vendor to COMP_x by software.
+#
+# Feature "ldo": regulator of ADC, only in STM32WB05. STM32WB06 and WB07 have an older ADC with
+# an audio path, it is adc_wb0_wb07.
+#
+# VERSION_ID differs (WL3 and WB09 0x21, WB05 0x30, WB07 0x20), it is in chip tables.
+#
+# By RM0511 Rev 7, RM0529 Rev 5 and RM0505, not measured. STM32WL3R isn't in any of them, it is
+# by its header and SVD.
+
+description = "Analog-to-digital converter"
+features = ["ldo"]
+ref = "RM0511 12.6"
+
+[[original]]
+svd = ["STM32WL3*", "STM32WB05", "STM32WB09"]
+extra = ["CONF.SAMPLE_RATE_LSB", "CTRL.TEST_MODE", "TEST_CONF", "DTB_CONF"]
+name = { "IRQ_ENABLE.*_IRQ_ENA" = "*_IRQ", "COMP_?.GAIN" = ["GAINx", "GAIN1", "GAIN2", "GAIN3", "GAIN4"], "COMP_?.OFFSET" = ["OFFSETx", "OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"] }
+
+[[original]]
+header = ["stm32wl3*", "stm32wb0[59]"]
+extra = ["CONF.SAMPLE_RATE_LSB", "TIMER_CONF", "CTRL.TEST_MODE", "CTRL.ADC_LDO_ENA"]
+name = { "COMP_?.GAIN" = ["GAIN1", "GAIN2", "GAIN3", "GAIN4"], "COMP_?.OFFSET" = ["OFFSET1", "OFFSET2", "OFFSET3", "OFFSET4"] }
+
+[variants]
+# only in imported chips
+wl3 = []
+wb05 = ["ldo"]
+
+[VERSION_ID]
+description = "Version"
+address_offset = 0x00
+reset_value = 0x00000021
+access = "read-only"
+VERSION_ID = { bits = { lsb = 0, width = 8 } }
+
+# BIT_INVERT_SN is 1 after reset in all manuals. RM0505 has also ADC_CONT_1V2 as 1.
+[CONF]
+description = "Configuration"
+address_offset = 0x04
+reset_value = 0x00020002
+CONT = { bits = { lsb = 0 }, description = "Repeat the sequence until STOP_OP_MODE" }
+SEQUENCE = { bits = { lsb = 1 }, description = "Convert the whole sequence, not only SEQ0" }
+SEQ_LEN = { bits = { lsb = 2, width = 4 }, description = "Number of conversions in the sequence - 1" }
+SMPS_SYNCHRO_ENA = { bits = { lsb = 6 }, description = "Synchronize start with SMPS, only when SMPS is used" }
+SAMPLE_RATE = { bits = { lsb = 11, width = 2 }, description = "Period of a conversion is 16 + 16 * SAMPLE_RATE_MSB + 4 * SAMPLE_RATE clocks" }
+DMA_DS_ENA = { bits = { lsb = 13 }, description = "DMA requests of the down sampler", original = [{ ref = "RM0511 12.6.2", name = "DMA_DS_EN" }] }
+OVR_DS_CFG = { bits = { lsb = 15 }, description = "Overrun of the down sampler", values = { KEEP_OLD = 0, OVERWRITE = 1 } }
+BIT_INVERT_SN = { bits = { lsb = 17 }, description = "Invert the result of negative inputs" }
+BIT_INVERT_DIFF = { bits = { lsb = 18 }, description = "Invert the result of differential inputs" }
+ADC_CONT_1V2 = { bits = { lsb = 19 }, description = "Time of sampling", values = { NS125 = 0, BY_RATE = { value = 1, description = "It depends on the period of a conversion" } } }
+SAMPLE_RATE_MSB = { bits = { lsb = 21, width = 3 }, description = "Higher part of SAMPLE_RATE" }
+
+[CTRL]
+description = "Control"
+address_offset = 0x08
+ADC_ON_OFF = { bits = { lsb = 0 }, description = "Turn on ADC" }
+START_CONV = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Start, cleared by hardware" }
+STOP_OP_MODE = { bits = { lsb = 2 }, write_action = "oneToSet", description = "Stop, cleared by hardware. The next start only after 10 us" }
+
+[CTRL.ADC_LDO_ENA]
+description = "Regulator of ADC, not to be used in packages with 32 pins"
+bits = { lsb = 5 }
+feature = "ldo"
+ref = "RM0529 12.6.3"
+
+# differential inputs use the range of their negative one
+[SWITCH]
+description = "Ranges of inputs"
+address_offset = 0x14
+
+[SWITCH.SE_VIN_]
+description = "0 to 3 are negative inputs, 4 to 7 positive ones"
+bits = { lsb = 0, width = 2, count = 8 }
+values = { MV1200 = 0, MV2400 = 2, MV3600 = 3 }
+
+[DS_CONF]
+description = "Down sampler"
+address_offset = 0x1C
+DS_RATIO = { bits = { lsb = 0, width = 3 }, description = "Number of samples for one result", values = { N1 = 0, N2 = 1, N4 = 2, N8 = 3, N16 = 4, N32 = 5, N64 = 6, N128 = 7 } }
+DS_WIDTH = { bits = { lsb = 3, width = 3 }, description = "Width of the result", values = { BIT12 = 0, BIT13 = 1, BIT14 = 2, BIT15 = 3, BIT16 = 4 } }
+
+[SEQ_1]
+description = "Inputs of conversions 0 to 7 of the sequence"
+address_offset = 0x20
+
+[SEQ_1.SEQ]
+bits = { lsb = 0, width = 4, count = 8 }
+
+[SEQ_1.SEQ.values]
+VINM0 = { value = 0, description = "Negative input 0" }
+VINM1 = 1
+VINM2 = 2
+VINM3 = 3
+VINP0 = { value = 4, description = "Positive input 0" }
+VINP1 = 5
+VINP2 = 6
+VINP3 = 7
+DIFF0 = { value = 8, description = "Differential input VINP0 - VINM0" }
+DIFF1 = 9
+DIFF2 = 10
+DIFF3 = 11
+VBAT = { value = 12, description = "Supply voltage" }
+TEMP = { value = 13, description = "Temperature sensor" }
+
+[SEQ_2]
+description = "Inputs of conversions 8 to 15 of the sequence"
+address_offset = 0x24
+
+[SEQ_2.SEQ]
+bits = { lsb = 0, width = 4, count = 8, first = 8 }
+
+[SEQ_2.SEQ.values]
+VINM0 = { value = 0, description = "Negative input 0" }
+VINM1 = 1
+VINM2 = 2
+VINM3 = 3
+VINP0 = { value = 4, description = "Positive input 0" }
+VINP1 = 5
+VINP2 = 6
+VINP3 = 7
+DIFF0 = { value = 8, description = "Differential input VINP0 - VINM0" }
+DIFF1 = 9
+DIFF2 = 10
+DIFF3 = 11
+VBAT = { value = 12, description = "Supply voltage" }
+TEMP = { value = 13, description = "Temperature sensor" }
+
+# fields have also the number of the register in the manual: GAIN1, OFFSET1
+[COMP_]
+description = "Correction of results"
+address_offset = 0x28
+count = 4
+first = 1
+reset_value = 0x00000555
+GAIN = { bits = { lsb = 0, width = 12 } }
+OFFSET = { bits = { lsb = 12, width = 8 }, description = "Signed" }
+
+[COMP_SEL]
+description = "Selection of the correction"
+address_offset = 0x38
+
+[COMP_SEL.OFFSET_GAIN]
+description = "0 to 2 for the range 1.2 V (negative, positive, differential), 3 to 5 for 2.4 V, 6 to 8 for 3.6 V. TEMP has 1, VBAT 6"
+bits = { lsb = 0, width = 2, count = 9 }
+values = { COMP_1 = 0, COMP_2 = 1, COMP_3 = 2, COMP_4 = 3 }
+
+[WD_TH]
+description = "Limits of the watchdog"
+address_offset = 0x3C
+reset_value = 0x0FFF0000
+WD_LT = { bits = { lsb = 0, width = 12 }, description = "Lower limit" }
+WD_HT = { bits = { lsb = 16, width = 12 }, description = "Higher limit" }
+
+# 0 to 3: VINM0 to 3, 8 to 11: VINP0 to 3, 5 and 12: VBAT, 13: TEMP, others are ground and VDDA
+[WD_CONF]
+description = "Inputs guarded by the watchdog"
+address_offset = 0x40
+AWD_CHX = { bits = { lsb = 0, width = 16 }, description = "Mask of inputs" }
+
+[DS_DATAOUT]
+description = "Result of the down sampler"
+address_offset = 0x44
+access = "read-only"
+DS_DATA = { bits = { lsb = 0, width = 16 } }
+
+[IRQ_STATUS]
+description = "Interrupt flags, cleared by writing 1"
+address_offset = 0x4C
+write_action = "oneToClear"
+EOC_IRQ = { bits = { lsb = 0 }, description = "End of a conversion" }
+EODS_IRQ = { bits = { lsb = 1 }, description = "Result of the down sampler is ready" }
+EOS_IRQ = { bits = { lsb = 3 }, description = "End of the sequence" }
+AWD_IRQ = { bits = { lsb = 4 }, description = "Input is out of limits of the watchdog" }
+OVR_DS_IRQ = { bits = { lsb = 5 }, description = "Overrun of the down sampler" }
+
+[IRQ_ENABLE]
+description = "Enable interrupts"
+address_offset = 0x50
+EOC_IRQ_ENA = { bits = { lsb = 0 } }
+EODS_IRQ_ENA = { bits = { lsb = 1 } }
+EOS_IRQ_ENA = { bits = { lsb = 3 } }
+AWD_IRQ_ENA = { bits = { lsb = 4 } }
+OVR_DS_IRQ_ENA = { bits = { lsb = 5 } }

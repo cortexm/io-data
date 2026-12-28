@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see lpuart_v3.
+#
+# LPUART of STM32WB06 and STM32WB07: lpuart_v3 which can't wake up the MCU. STM32WB05, STM32WB09
+# and STM32WL3 can, they have lpuart_v3.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["lpuart_v3"]
+ref = "RM0530 21.5"
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[CR1]
+UESM = false
+
+[CR3]
+WUS = false
+WUFIE = false
+
+[ISR]
+WUF = false
+
+[ICR]
+WUCF = false

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32WL33 and STM32WB09 of STMicroelectronics
+# (Apache-2.0), changed: see tim_v2.
+#
+# TIM2 of STM32WL3 and STM32WB0 (WB05, WB09): tim_v2 with 16 bits and with the repetition
+# counter, although it has no break. OCREF_CLR isn't connected. Features of tim_v2 and:
+#   adc: ETR can be the watchdog of ADC (OR1), not in WL30 and WB0
+#   comp: MCU has a comparator, only WL33
+#   tde: DMA request by trigger, not in WB0
+# Feature trgo (and MSM with it) isn't in WB05. WB09 has it by the manual, not by its header.
+#
+# The manual has OR1 and AF1 for all STM32WL3, but nothing what they select is in WL30.
+#
+# By RM0511 Rev 7, RM0529 Rev 5 and RM0505, not measured. STM32WL3R isn't in the manual, it is
+# by its header and SVD.
+
+include = ["tim_v2"]
+ref = "RM0511 20.4, RM0529 16.4, RM0505 16.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "adc", "comp", "tde"]
+OR2 = false
+OR3 = false
+
+[[original]]
+header = ["stm32wb05", "stm32wb09"]
+missing = ["CR2.MMS", "SMCR.MSM", "SMCR.TS_4_3", "TISEL"]
+
+[variants]
+# only in imported chips
+wb05 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "dma", "dma_ch2", "tisel"]
+wb09 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "tisel"]
+wl30 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "tisel", "tde"]
+wl31 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "tisel", "adc", "tde"]
+wl33 = ["ch1", "ch2", "ch34", "updown", "slave", "ts5", "occs", "etr", "trgo", "dma", "dma_ch2", "tisel", "adc", "comp", "tde"]
+
+[SMCR]
+MSM = { feature = ["slave", "trgo"] }
+
+[SMCR.OCCS]
+values = { OCREF_CLR = { value = 0, description = "Not connected, no effect" } }
+
+[DIER]
+TDE = { feature = "tde" }
+
+[RCR]
+feature = []
+
+[OR1]
+feature = "adc"
+original = [{ ref = "RM0511 20.4.20", name = "OR" }]
+TI1_RMP = false
+ETR_RMP = { bits = { lsb = 0 }, description = "Watchdog of ADC is ORed with ETR" }
+TI4_RMP = { bits = { lsb = 2 }, feature = "comp", description = "Source of TI4", values = { GPIO = 0, COMP1_OUT = 1 } }
+
+[AF1]
+feature = "comp"
+ETRSEL = { bits = { width = 3 }, description = "Source of external trigger", values = { LEGACY = { value = 0, description = "ETR and OR1" }, COMP1_OUT = 1 } }

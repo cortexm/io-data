@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32WL33 and STM32WB09 of STMicroelectronics
+# (Apache-2.0), changed: see rtc_v2.
+#
+# RTC of STM32WL3 and STM32WB0: rtc_v2 without alarm B, without the reference clock and with
+# 2 backup registers. Features:
+#   tamper: timestamp, one tamper and options of outputs, only STM32WL3
+#
+# By RM0511 Rev 7, RM0529 Rev 5, RM0530 Rev 4 and RM0505, not measured. STM32WL3R isn't in the
+# manual, it is by its header and SVD.
+
+include = ["rtc_v2"]
+features = ["tamper"]
+ref = "RM0511 22.6, RM0529 19.6, RM0530 17.6, RM0505 19.6"
+original = []
+ALRMBR = false
+ALRMBSSR = false
+
+[variants]
+# only in imported chips
+wb0 = []
+wl3 = ["tamper"]
+
+[CR]
+TSEDGE = { feature = "tamper" }
+REFCKON = false
+ALRBE = false
+TSE = { feature = "tamper" }
+ALRBIE = false
+TSIE = { feature = "tamper" }
+ITSE = { feature = "tamper" }
+
+[CR.OSEL.values]
+ALARM_B = false
+
+[ISR]
+ALRBWF = false
+ALRBF = false
+TSF = { feature = "tamper" }
+TSOVF = { feature = "tamper" }
+TAMPxF = { bits = { count = 1 }, feature = "tamper" }
+ITSF = { feature = "tamper" }
+
+[TSTR]
+feature = "tamper"
+
+[TSDR]
+feature = "tamper"
+
+[TSSSR]
+feature = "tamper"
+
+[TAMPCR]
+feature = "tamper"
+TAMPxE = { bits = { lsb = [0] } }
+TAMPxTRG = { bits = { lsb = [1] } }
+TAMPxIE = { bits = { count = 1 } }
+TAMPxNOERASE = { bits = { count = 1 } }
+TAMPxMF = { bits = { count = 1 } }
+
+[OR]
+feature = "tamper"
+RTC_ALARM_TYPE = { description = "Type of alarm output on PA8" }
+RTC_OUT_RMP = { description = "Outputs are on PA9, they work in Deepstop only on PA8" }
+
+[BKPxR]
+count = 2

@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32L476 and STM32WL33 of STMicroelectronics (Apache-2.0),
+# changed: see lcd_v1.
+#
+# LCD of STM32WL33: lcd_v1 with only 16 segments. The manual mentions MUX_SEG in a note, but the
+# register doesn't have it.
+#
+# By RM0511 Rev 7, not measured.
+
+include = ["lcd_v1"]
+features = []
+ref = "RM0511 16.6"
+
+RAM1 = false
+RAM3 = false
+RAM5 = false
+RAM7 = false
+RAM9 = false
+RAM11 = false
+RAM13 = false
+RAM15 = false
+
+[[original]]
+svd = ["STM32WL3*"]
+prefix = "LCD_"
+
+[original.name]
+RAM0 = "RAM_COM0"
+RAM2 = "RAM_COM1"
+RAM4 = "RAM_COM2"
+RAM6 = "RAM_COM3"
+RAM8 = "RAM_COM4"
+RAM10 = "RAM_COM5"
+RAM12 = "RAM_COM6"
+RAM14 = "RAM_COM7"
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR]
+MUX_SEG = false
+BUFEN = { feature = [] }
+
+[RAM0]
+description = "Segments 0 to 15 of COM0"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM2]
+description = "Segments 0 to 15 of COM1"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM4]
+description = "Segments 0 to 15 of COM2"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM6]
+description = "Segments 0 to 15 of COM3"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM8]
+description = "Segments 0 to 15 of COM4"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM10]
+description = "Segments 0 to 15 of COM5"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM12]
+description = "Segments 0 to 15 of COM6"
+SEGMENT_DATA = { bits = { width = 16 } }
+
+[RAM14]
+description = "Segments 0 to 15 of COM7"
+SEGMENT_DATA = { bits = { width = 16 } }

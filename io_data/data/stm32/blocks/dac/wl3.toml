@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: names, constants and descriptions are ours.
+#
+# DAC of STM32WL33, the other STM32WL3 don't have it. It has one channel with only 6 bits, its
+# names have no number of the channel. It also has the buffer VCMBUFF (a half of VDD) for LCSC,
+# which controls all of it when it is enabled.
+#
+# By RM0511 Rev 7, not measured.
+
+description = "Digital-to-analog converter, 6 bits"
+ref = "RM0511 14.5"
+
+[[original]]
+svd = ["STM32WL3*"]
+name = { SWTRGR = "SWTRIGR" }
+
+[[original]]
+header = ["stm32wl3*"]
+name = { SWTRGR = "SWTRIGR" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR]
+description = "Control"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Enable" }
+BON = { bits = { lsb = 1 }, description = "Output buffer" }
+TEN = { bits = { lsb = 2 }, description = "Convert only by the trigger" }
+TSEL = { bits = { lsb = 3, width = 3 }, description = "Trigger", values = { TIM16_TRGO = 0, PA8 = { value = 1, description = "Interrupt event of PA8 in SYSCFG" }, SOFTWARE = 7 } }
+WAVE = { bits = { lsb = 6, width = 2 }, description = "Generator of waves, 3 is TRIANGLE, too. Needs TEN", values = { NONE = 0, NOISE = 1, TRIANGLE = 2 } }
+MAMP = { bits = { lsb = 8, width = 4 }, description = "Used bits of noise - 1, or amplitude of triangle", values = { AMP1 = 0, AMP3 = 1, AMP7 = 2, AMP15 = 3, AMP31 = 4, AMP63 = 5 } }
+DMAEN = { bits = { lsb = 12 }, description = "DMA requests" }
+DMAUDRIE = { bits = { lsb = 13 }, description = "Interrupt by DMAUDR" }
+CMPEN = { bits = { lsb = 14 }, description = "Connect output to COMP" }
+VCMEN = { bits = { lsb = 15 }, description = "Connect output to VCMBUFF" }
+VCMON = { bits = { lsb = 16 }, description = "Turn on VCMBUFF" }
+
+[SWTRGR]
+description = "Software trigger"
+address_offset = 0x04
+SWTRIG = { bits = { lsb = 0 }, access = "write-only", description = "Start, cleared by hardware" }
+
+[DHR]
+description = "Data"
+address_offset = 0x10
+DACDHR = { bits = { lsb = 0, width = 6 } }
+
+[DOR]
+description = "Data which are converted"
+address_offset = 0x2C
+access = "read-only"
+DACDOR = { bits = { lsb = 0, width = 6 } }
+
+[SR]
+description = "Status"
+address_offset = 0x34
+DMAUDR = { bits = { lsb = 13 }, write_action = "oneToClear", description = "DMA was too slow, cleared by writing 1" }

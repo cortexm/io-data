@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 275 chips of C0, C5, F0, F1, F2,
-F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB,
-WBA and WL are imported automatically by `tools/importer.py`, not reviewed, all of them have all
+limits of clocks, by manuals and datasheets (not measured). Other 283 chips of C0, C5, F0, F1, F2,
+F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB, WB0,
+WBA, WL and WL3 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, C5, F1, G4, H5, H7, L5, U0, U3, U5, WB, WBA and WL have all limits). All 285 chips have pins and
-their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 46 of 90 tables are compared with
+the core (C0, C5, F1, G4, H5, H7, L5, U0, U3, U5, WB, WB0, WBA, WL and WL3 have all limits). All 293 chips
+have pins and their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 51 of 95 tables are compared with
 datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -1112,7 +1112,8 @@ WB10 (0x494). New blocks have suffix `_wb` and `_wb15`. What is doubtful:
 - Modules WB5M and WB1M aren't compared with tables of pins, DS13252 and DS14096 have no numbers.
 
 WL (WLE4, WLE5 by RM0461, WL54, WL55 and WL5M by RM0453) is complete, all are the same silicon (DEV_ID
-0x497). WL5x have two chips each. New blocks have suffix `_wl`. WL3 is another series. What is doubtful:
+0x497). WL5x have two chips each. New blocks have suffix `_wl`. WL3 is another series, it
+is below. What is doubtful:
 
 - `SYSTICK.CALIB` isn't in RM0461, revision of the core (r0p1) is by headers.
 - `RCC.CSR.RFRST` is 1 after reset in the text, SVD and HAL (ours), 0 in the register map.
@@ -1198,6 +1199,35 @@ and U3. Errata wasn't used. What is doubtful:
   (ours). `LPGPIO1_P0` to `P15` (AF11) are only in datasheets and HAL, not in CubeMX.
 - Revision X of U575 and U585 differs (`CALFACT` of ADC, `TAMP.ATCKSEL`, no LSECSS in EXTI).
 - Ports without any pin in CubeMX aren't in chips (GPIOJ of U595, GPIOF of U5F7, ...), headers have them.
+
+WL3 (WL30, WL31, WL33 and WL3R) and WB0 (WB05, WB06, WB07 and WB09) are complete. They are one family (Cortex-M0+),
+not the one of other WL and WB: no EXTI (interrupts of pins are in SYSCFG), FLASH at 0x10040000, own RCC and PWR,
+SWD at `PA2` and `PA3`, and **no DEV_ID** (`Chip.dev_id` is None), only a part number in `SYSCFG.JTAG_ID`. Size of
+FLASH is in its register `SIZE`. The radio has registers in manuals, so it is a peripheral (`MR_SUBG`, `LPAWUR`, or
+`BLUE`, `RADIO_CTRL`, `RRM` and `WAKEUP`). WL3 is by RM0511, WB05 by RM0529, WB06 and WB07 by RM0530, WB09 by RM0505.
+Blocks shared by both have suffix `_wl3`. Errata wasn't used, and differences from SVD and headers weren't read line
+by line. What is doubtful:
+
+- WL3R has no manual. It is by its header, SVD, DS15018 and the LL driver, the rest is a guess by WL33. It is said in
+  its table.
+- WL30, WL31 and WL33 have one header with everything of WL33, what smaller ones don't have is by RM0511 and datasheets.
+  I2S of WL30 isn't in the note of RM0511 4 and in DS14855 (ours), table 94 doesn't distinguish it.
+- WL31 has 16 KB of RAM in RM0511 and CubeMX (ours), 32 KB in the title of DS14836.
+- `FLASH.CONFIG` after reset is 0x18 in WB05 to WB07 (RM0529, RM0530), 0x10 in WB09 and WL3 (register map and SVD), other
+  places of the same manuals have other values. To be measured first.
+- `PWR.CR5` of WL3 is 0x6024 after reset in the manual (ours), 0x6014 in SVD. Reset values of PWR and of `PUPDR` of port
+  B of WB05 are doubtful, too.
+- `MR_SUBG.DCREM_CTRL0` has other widths in its drawing, in headers and SVD than in the text (ours).
+- `PWR.CR2.ENTS` and `MR_SUBG.RFANA_PLL_IN.DIV12_SEL` are only in headers and drivers, `unverified`.
+- Interrupts `UPCONV` and `RADIO_TIMER_ERROR` of WB0 are only in headers. That they are at RCC and BLUE is our decision.
+- RAM of PKA has 894 words in WB05 and 1192 in WB09 by manuals (ours), datasheets have 4 KB. To be measured.
+- `RADIO_CTRL.RADIO_CONTROL_ID` of WB05 has three different values in the manual and SVD.
+- ECDSA verification of WB09 is the operation 0x26 in RM0505 (ours), 0x25 in the LL driver.
+- `PWR_WKUPx` at pins of WL3 are names of CubeMX, by RM0511 all pins can wake it up.
+- Pins of the radio of WB0 are `RF_*` in our data, `RADIO_*` in manuals.
+- `RTC_OUT` at `PA8` of WB05 and WB09 is AF1 in manuals and HAL (ours), an additional function in datasheets.
+- The limit of 64 MHz is with HSI, with the direct HSE it is 48 or 50 MHz. Our format can't say it.
+- `SYSTICK.CALIB` is `unverified`, revision of the core (r0p1) is only by headers.
 
 C5 (13 MCUs) is complete, by RM0522 and its datasheets. There are five silicons: C531, C532 and C542 (DEV_ID
 0x44F), C551, C552 and C562 (0x44E), C591, C593 and C5A3 (0x45A), C5J1 and C5K1 (0x45C), C5P1 and C5Q1 (0x45E).
@@ -1371,8 +1401,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 166 chips were compared with tables of alternate functions in 93 datasheets, the header
-of each table says with which ones. The other 44 of 90 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
+Pins of 174 chips were compared with tables of alternate functions in 100 datasheets, the header
+of each table says with which ones. The other 44 of 95 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

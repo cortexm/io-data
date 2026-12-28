@@ -1,0 +1,183 @@
+# Memories and values of the vendor of STM32WL3, see memories.toml for the format.
+#
+# FLASH is also at address 0, or SRAM0 by FLASH.CONFIG.REMAP. DMA can't access FLASH, only the
+# radio and DMA have access to RAM besides of the core (RM0511 2.1).
+#
+# The first 48 bytes of SRAM0 are used by the bootloader and by the drivers of low power modes
+# (RM0511 table 4). RAM of the smallest MCUs (8 KB) is by datasheets, RM0511 has always 16 KB.
+#
+# SYSTEM ends before OTP. Next to them (0x10001C00 to 0x10001FFF) are values of the vendor.
+# Each word of FLASH can be written at most twice before it is erased, the last word of OTP
+# locks the whole area (RM0511 9.1). The size of FLASH is in FLASH.SIZE, not in memory.
+#
+# TS_CAL1 isn't at VDDA, ADC has its own reference. The real temperature in 0.1 degC is the word
+# before it (0x10001E5C). WL30 has no ADC, so also no calibration. Gains and offsets of ADC are
+# from 0x10001E00 to 0x10001E20, only by the LL driver.
+
+[[memories]]
+chips = ["STM32WL30"]
+base = "STM32L476"
+ref = "RM0511 2.1, 2.2.2 (table 3), 9.1, 9.3, DS14855 3.3.2"
+SRAM2 = false
+SRAM1 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = { 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = { 8 = "8K", B = "16K" }
+access = "rwx"
+dma = ["DMA1", "MR_SUBG"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0511 31.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = false
+
+[[memories]]
+chips = ["STM32WL31"]
+base = "STM32L476"
+ref = "RM0511 2.1, 2.2.2 (table 3), 9.1, 9.3, DS14836 table 61"
+calibration = "RM0511 12.2.1"
+SRAM2 = false
+SRAM1 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = { 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = { 8 = "8K", B = "16K" }
+access = "rwx"
+dma = ["DMA1", "MR_SUBG"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0511 31.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }
+
+[[memories]]
+chips = ["STM32WL33"]
+base = "STM32L476"
+ref = "RM0511 2.1, 2.2.2 (table 3), 9.1, 9.3, DS14221 table 74"
+calibration = "RM0511 12.2.1"
+SRAM2 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = { 8 = "64K", B = "128K", C = "256K" }
+banks = false
+sectors = [{ count = 128, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = "16K"
+access = "rwx"
+dma = ["DMA1", "MR_SUBG"]
+
+[memories.SRAM1]
+base = 0x20004000
+size = { 8 = 0, B = "16K", C = "16K" }
+dma = ["DMA1", "MR_SUBG"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "RM0511 31.1" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }
+
+# It isn't in the manual, addresses are by its header and the LL driver
+[[memories]]
+chips = ["STM32WL3R"]
+base = "STM32L476"
+ref = "DS15018 3.3, table 64, stm32wl3rx.h"
+calibration = "stm32wl3x_ll_adc.h"
+SRAM2 = false
+SRAM1 = false
+
+[memories.FLASH]
+base = 0x10040000
+size = { 8 = "64K", B = "128K" }
+banks = false
+sectors = [{ count = 64, size = "2K" }]
+program = [4, 16]
+dma = []
+
+[memories.SRAM0]
+base = 0x20000000
+size = { 8 = "8K", B = "16K" }
+access = "rwx"
+dma = ["DMA1", "MR_SUBG"]
+
+[memories.SYSTEM]
+base = 0x10000000
+size = "6K"
+banks = false
+dma = []
+
+[memories.OTP]
+description = "Each word can be written only once"
+base = 0x10001800
+program = [4]
+dma = []
+
+[memories.factory]
+UID = { address = 0x10001EF0, size = 8, ref = "stm32wl3rx.h" }
+FLASH_SIZE = false
+VREFINT_CAL = false
+TS_CAL2 = false
+TS_CAL1 = { address = 0x10001E60, size = 4, vdda = false }

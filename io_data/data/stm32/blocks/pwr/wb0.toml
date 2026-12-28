@@ -1,0 +1,198 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB05 and STM32WB09 and from CMSIS headers of STM32WB0 of
+# STMicroelectronics (Apache-2.0), changed: see pwr_wl3.
+#
+# PWR of STM32WB05 and STM32WB09. Parts with the regulators, SMPS and pull resistors are the ones
+# of pwr_wl3, wake up is another one: its lines are numbered through both ports. Features:
+#   pvd_in: voltage detector can compare an external voltage, only STM32WB05
+#   sdwn: wake up from Shutdown by PB0, only STM32WB09
+#   trim: trimming of regulators by software, by the manual only in STM32WB09. Header of STM32WB05
+#     has it, too
+#
+# Lines of wake up: 0 to 7 are PB0 to PB7, 8 to 11 PA8 to PA11, 12 to 15 PA0 to PA3 and 16 to 19
+# PB12 to PB15.
+#
+# Not here, because the manuals don't have them: CR1.ENBORH, SELBORH and ENBORL, CR2.ENTS and
+# CR5.SMPSFRDY of SVD, SR2.REGMS (reserved in both manuals).
+#
+# RM0529 has 0xF0FF as the reset value of PDCRB, but its text says that all pull-downs are off.
+#
+# By RM0529 Rev 5 and RM0505 Rev 5, not measured.
+
+include = ["pwr_wl3"]
+features = ["pvd_in", "sdwn", "trim"]
+ref = "RM0529 5.7, RM0505 5.7"
+IEWU = false
+IWUP = false
+IWUF = false
+EWUA = false
+WUPA = false
+WUFA = false
+EWUB = false
+WUPB = false
+WUFB = false
+BOF_TUNE = false
+DBGSMPS = false
+
+[[original]]
+svd = ["STM32WB05", "STM32WB09"]
+extra = ["CR1.ENBORH", "CR1.SELBORH", "CR1.ENBORL", "CR2.ENTS", "CR5.SMPSFRDY", "SR2.REGMS"]
+missing = ["PUCR?.PU[AB][1-9]*", "PDCR?.PD[AB][1-9]*"]
+width = { "PUCR?.PU?0" = 16, "PDCR?.PD?0" = 16 }
+name = { "PUCR?.PU?0" = "PU", "PDCR?.PD?0" = "PD" }
+access = { "SR1.IWUF2" = "read-only" }
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["DBGR.DIS_PRECH"]
+extra = ["CR1.ENBORL", "CR5.SMPSFRDY", "TRIMR", "ENGTRIM", "TRIMR.RAM_SIZE"]
+bits = { "TRIMR.SMPS_TRIM" = { width = 4 } }
+name = { "ENGTRIM.TRIM_RFDREG" = "RFD_REG_TRIM", "PUCR?.PU*" = "P*", "PDCR?.PD*" = "P*" }
+
+[variants]
+# only in imported chips
+wb05 = ["pvd_in"]
+wb09 = ["sdwn", "trim"]
+
+[CR1]
+ENBORH = false
+ENBORL = false
+
+[CR2]
+LPREG_FORCE_VH = false
+LPREG_VH_STATUS = false
+ENTS = false
+RFREGEN = false
+RFREGCEXT = false
+RFREGBYP = false
+RFREGRDY = false
+RFREGON_STATUS = false
+RAMRET2 = { bits = { lsb = 6 }, memory = "SRAM2", description = "SRAM2 is kept in Deepstop" }
+RAMRET3 = { bits = { lsb = 7 }, memory = "SRAM3", description = "SRAM3 is kept in Deepstop" }
+
+[CR2.PVDLS.values]
+MV2050 = false
+MV2200 = false
+MV2520 = false
+MV2640 = false
+MV2910 = false
+MV2040 = 0
+MV2220 = 1
+MV2530 = 3
+MV2660 = 4
+MV2940 = 6
+EXTERNAL = { value = 7, feature = "pvd_in", description = "Voltage at a pin, compared with VBGP" }
+
+[CR3]
+description = "Enable wake up from Deepstop"
+address_offset = 0x08
+EWU = { bits = { lsb = 0, width = 1, count = 12 }, description = "By a pin: 0 to 7 are PB0 to PB7, 8 to 11 are PA8 to PA11" }
+EWBLE = { bits = { lsb = 12 }, description = "Radio" }
+EWBLEHCPU = { bits = { lsb = 13 }, description = "Timer of the radio for the core" }
+EIWL2 = { bits = { lsb = 14 }, description = "LPUART" }
+EIWL = { bits = { lsb = 15 }, description = "RTC" }
+
+[CR4]
+description = "Edge of wake up by pins"
+address_offset = 0x0C
+WUP = { bits = { lsb = 0, width = 1, count = 12 }, description = "Pins as in CR3", values = { RISING = 0, FALLING = 1 } }
+
+[SR1]
+description = "Flags of wake up, cleared by writing 1"
+address_offset = 0x10
+write_action = "oneToClear"
+WUF = { bits = { lsb = 0, width = 1, count = 12 }, description = "Pins as in CR3" }
+WBLEF = { bits = { lsb = 12 }, description = "Radio" }
+WBLEHCPUF = { bits = { lsb = 13 }, description = "Timer of the radio for the core" }
+IWUF2 = { bits = { lsb = 14 }, description = "LPUART, its own flag has to be cleared first" }
+IWUF = { bits = { lsb = 15 }, access = "read-only", description = "RTC, cleared by its own flag" }
+
+[SR2]
+REGMS = false
+
+[CR5]
+reset_value = 0x00006014
+SMPS_BOF_STATIC = false
+NOSMPS_BOF = false
+SMPS_BOF_DYN = false
+SMPSBOMSEL = { description = "External parts, by table 11 of the manuals" }
+
+[CR5.SMPSLVL]
+description = "Output of SMPS in mV, 15 is 1900, too. Not to be changed by more than one step when it runs"
+
+[CR5.SMPSLVL.values]
+MV1200 = 0
+MV1250 = 1
+MV1300 = 2
+MV1350 = 3
+MV1400 = 4
+MV1450 = 5
+MV1500 = 6
+MV1550 = 7
+MV1600 = 8
+MV1650 = 9
+MV1700 = 10
+MV1750 = 11
+MV1800 = 12
+MV1850 = 13
+MV1900 = 14
+MV2000 = false
+MV2100 = false
+MV2200 = false
+MV2300 = false
+MV2400 = false
+
+# pins 4 to 7 and 12 to 15 of port A and 8 to 11 of port B don't exist
+[PUCRA]
+reset_value = 0x00000F07
+PUA = { bits = { lsb = 0, width = 1, count = 12, skip = [4, 5, 6, 7] } }
+
+[PDCRA]
+PDA = { bits = { lsb = 0, width = 1, count = 12, skip = [4, 5, 6, 7] } }
+
+[PUCRB]
+reset_value = 0x0000F0FF
+PUB = { bits = { lsb = 0, width = 1, count = 16, skip = [8, 9, 10, 11] } }
+
+[PDCRB]
+PDB = { bits = { lsb = 0, width = 1, count = 16, skip = [8, 9, 10, 11] } }
+
+[CR6]
+description = "Enable wake up from Deepstop by other pins"
+address_offset = 0x30
+EWU = { bits = { lsb = 0, width = 1, count = 8, first = 12 }, description = "12 to 15 are PA0 to PA3, 16 to 19 are PB12 to PB15" }
+
+[CR7]
+description = "Edge of wake up by other pins"
+address_offset = 0x34
+WUP = { bits = { lsb = 0, width = 1, count = 8, first = 12 }, description = "Pins as in CR6", values = { RISING = 0, FALLING = 1 } }
+
+[SR3]
+description = "Flags of wake up by other pins, cleared by writing 1"
+address_offset = 0x38
+write_action = "oneToClear"
+WUF = { bits = { lsb = 0, width = 1, count = 8, first = 12 }, description = "Pins as in CR6" }
+
+[SDWN_WUEN]
+address_offset = 0x3C
+feature = "sdwn"
+
+[SDWN_WUPOL]
+address_offset = 0x40
+feature = "sdwn"
+
+[SDWN_WUF]
+address_offset = 0x44
+feature = "sdwn"
+
+[DBGR]
+DIS_PRECH = { bits = { lsb = 13, width = 3 }, description = "Precharge of SMPS in Deepstop, only for debugging. Other values keep it on", values = { DEEPSTOP_EXIT = { value = 5, description = "Only when Deepstop ends, with CR5.SMPSLPOPEN" }, OFF = { value = 7, description = "Also without monitoring of SMPS" } } }
+
+[TRIMR]
+feature = "trim"
+RFD_REG_TRIM = { bits = { width = 4 } }
+
+[ENGTRIM]
+feature = "trim"
+TRIM_RFDREG = { bits = { width = 4 }, original = [{ ref = "RM0505 5.7.21", name = "RFD_REG_TRIM" }] }

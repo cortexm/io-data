@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and from CMSIS headers of STM32WB0 of STMicroelectronics (Apache-2.0),
+# changed: descriptions are ours.
+#
+# Wake up block of the radio of STM32WB0: absolute time, which runs also in Deepstop, and wake up
+# of the controller of Bluetooth LE and of the core at a set time. The absolute time counts 16
+# units in one period of the slow clock (512 kHz with 32 kHz).
+#
+# WAKEUP_BLOCK_VERSION at 0x00 is only in headers. Header of STM32WB05 has eight offsets of modes
+# instead of WAKEUP_OFFSET, its manual only the one of others.
+#
+# By RM0529 Rev 5, RM0530 Rev 4 and RM0505 Rev 5, not measured.
+
+description = "Absolute time and wake up of the radio"
+ref = "RM0529 25.9.5, RM0530 23.8.4, RM0505 25.14"
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["WAKEUP_OFFSET.WAKEUP_OFFSET"]
+extra = ["WAKEUP_BLOCK_VERSION", "WAKEUP_BLOCK_VERSION.*", "WAKEUP_OFFSET*", "WAKEUP_OFFSET*.*", "*.RESERVED*", "*_SLEEP_REQUEST_MODE.SLEEP_REQ_MODE", "*.BLOCK_VERSION_*"]
+name = { "WAKEUP_*_IRQ_*.WAKEUP_IT" = "BLOCK_VERSION_SUB_VERSION", "AVERAGE_PERIOD_LENGTH.LENGTH_FRACT" = "LENGTH_FRAC" }
+
+[variants]
+# only in imported chips
+wb0 = []
+
+[WAKEUP_OFFSET]
+description = "Time for stabilization of power and clocks"
+address_offset = 0x08
+WAKEUP_OFFSET = { bits = { lsb = 0, width = 8 }, description = "Periods of the slow clock" }
+
+[ABSOLUTE_TIME]
+description = "Absolute time"
+address_offset = 0x10
+access = "read-only"
+ABSOLUTE_TIME = { bits = { lsb = 0, width = 32 }, description = "Bits 3:0 are interpolated" }
+
+[MINIMUM_PERIOD_LENGTH]
+description = "The shortest measured period of the slow clock"
+address_offset = 0x14
+access = "read-only"
+LENGTH = { bits = { lsb = 4, width = 10 }, description = "Cycles of 16 MHz" }
+
+[AVERAGE_PERIOD_LENGTH]
+description = "Average period of the slow clock"
+address_offset = 0x18
+access = "read-only"
+LENGTH_FRACT = { bits = { lsb = 0, width = 4 }, description = "Sixteenths of a cycle of 16 MHz" }
+LENGTH_INT = { bits = { lsb = 4, width = 10 }, description = "Cycles of 16 MHz" }
+AVERAGE_COUNT = { bits = { lsb = 24, width = 8 }, description = "Number of measured periods, 255 is also more" }
+
+[MAXIMUM_PERIOD_LENGTH]
+description = "The longest measured period of the slow clock"
+address_offset = 0x1C
+access = "read-only"
+LENGTH = { bits = { lsb = 4, width = 10 }, description = "Cycles of 16 MHz" }
+
+[STATISTICS_RESTART]
+description = "Clear measured periods, bits are cleared by hardware"
+address_offset = 0x20
+CLR_MIN_MAX = { bits = { lsb = 0 }, write_action = "oneToSet", description = "Clear the shortest and the longest one" }
+CLR_AVR = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Clear the average one and its number" }
+
+[BLUE_WAKEUP_TIME]
+description = "Wake up time of the controller of Bluetooth LE"
+address_offset = 0x24
+WAKEUP_TIME = { bits = { lsb = 0, width = 32 }, description = "Absolute time" }
+
+[BLUE_SLEEP_REQUEST_MODE]
+description = "Sleep of the controller of Bluetooth LE"
+address_offset = 0x28
+reset_value = 0x00000007
+SLEEP_EN = { bits = { lsb = 29 }, description = "Allow the low power mode when it isn't busy" }
+BLE_WAKEUP_EN = { bits = { lsb = 30 }, description = "Wake up at BLUE_WAKEUP_TIME, then cleared by hardware" }
+FORCE_SLEEPING = { bits = { lsb = 31 }, description = "It is always taken as sleeping" }
+
+[CM0_WAKEUP_TIME]
+description = "Wake up time of the core"
+address_offset = 0x2C
+WAKEUP_TIME = { bits = { lsb = 4, width = 28 }, description = "Absolute time without its bits 3:0" }
+
+[CM0_SLEEP_REQUEST_MODE]
+description = "Sleep of the core"
+address_offset = 0x30
+reset_value = 0x80000007
+CPU_WAKEUP_EN = { bits = { lsb = 30 }, description = "Wake up at CM0_WAKEUP_TIME" }
+FORCE_SLEEPING = { bits = { lsb = 31 }, description = "It is always taken as sleeping" }
+
+[WAKEUP_BLE_IRQ_ENABLE]
+description = "Enable the interrupt of the controller of Bluetooth LE"
+address_offset = 0x40
+WAKEUP_IT = { bits = { lsb = 0 }, description = "Wake up" }
+
+[WAKEUP_BLE_IRQ_STATUS]
+description = "Interrupt flag of the controller of Bluetooth LE"
+address_offset = 0x44
+write_action = "oneToClear"
+WAKEUP_IT = { bits = { lsb = 0 }, description = "Wake up" }
+
+[WAKEUP_CM0_IRQ_ENABLE]
+description = "Enable the interrupt of the core"
+address_offset = 0x48
+WAKEUP_IT = { bits = { lsb = 0 }, description = "Wake up" }
+
+[WAKEUP_CM0_IRQ_STATUS]
+description = "Interrupt flag of the core"
+address_offset = 0x4C
+write_action = "oneToClear"
+WAKEUP_IT = { bits = { lsb = 0 }, description = "Wake up" }

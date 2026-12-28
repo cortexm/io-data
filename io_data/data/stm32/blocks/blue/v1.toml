@@ -1,0 +1,281 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and from CMSIS headers of STM32WB0 of STMicroelectronics (Apache-2.0),
+# changed: arrays and descriptions are ours, differences of silicons are by manuals.
+#
+# Controller of Bluetooth LE in STM32WB0 (IP_BLE in manuals): sequencer, its timers and AES. What
+# it does is in tables in RAM (GlobalStatMach at 0x200000C0, StatMach and TxRxPack), which are
+# data and no registers, so they aren't here. SVD has the first one as a peripheral. Features:
+#   cte: constant tone extension (IQ samples and switching of antennas), STM32WB05 and STM32WB09
+#   preempt: the semaphore of the radio can be taken by another port, STM32WB06 and STM32WB07
+#   debug: DEBUGCMDREG and DEBUGSTATUSREG, STM32WB06 and STM32WB07
+#
+# CONTROLLERVERNUMREG at 0x00 is only in the header of STM32WB07, manuals have it reserved. Bits 1
+# and 2 of CMDREG are only in the header of STM32WB05.
+#
+# By RM0529 Rev 5, RM0530 Rev 4 and RM0505 Rev 5, not measured.
+
+description = "Controller of Bluetooth LE"
+features = ["cte", "preempt", "debug"]
+ref = "RM0529 25.8.9, RM0530 23.6.5, RM0505 25.12"
+
+[[original]]
+svd = ["STM32WB0*"]
+missing = ["STATUSREG.SEMAWASPREEMPT"]
+extra = ["INTERRUPT1REG.TXERROR_4", "INTERRUPT1ENABLEREG.TXERROR_4"]
+
+[original.name]
+"STATUSREG.NOT_SUPPORTED_FEATURE" = "NOTSUPPORTED_FUNCTION"
+"MANAESKEY?REG.MANAESKEY" = ["MANAESKEY_31_0", "MANAESKEY_63_32", "MANAESKEY_95_64", "MANAESKEY_127_96"]
+"STATUS2REG.IQSAMPLES_READY" = "IQSAMPLESREADY"
+"STATUS2REG.IQSAMPLES_NUMBER" = "IQSAMPLESNUMBER"
+"STATUS2REG.IQSAMPLES_MISSING_ERROR" = "IQSAMPLESMISSINGERROR"
+"STATUS2REG.ANTENNA_SWITCHING_PATTERN_ACCESS_ERROR" = "ANTENNASWITCHINGPATTERNACCESSERROR"
+
+[[original]]
+header = ["stm32wb0*"]
+extra = ["CONTROLLERVERNUMREG", "CONTROLLERVERNUMREG.*", "CMDREG.LOCKAHB*", "INTERRUPT1REG.ALL", "INTERRUPT1REG.SEMAWASPREEMPT", "INTERRUPT1ENABLEREG.SEMAWASPREEMPT", "STATUSREG.SEMAWASPREEMPT", "INTERRUPT1REG.INITDELAYERROR", "INTERRUPT1ENABLEREG.INITDELAYERROR", "STATUSREG.INITDELAYERROR", "INTERRUPT1REG.TXERROR_4", "INTERRUPT1ENABLEREG.TXERROR_4", "DEBUG*", "DEBUG*.*"]
+
+[original.name]
+"MANAESKEY?REG.MANAESKEY" = ["MANAESKEY_31_0", "MANAESKEY_63_32", "MANAESKEY_95_64", "MANAESKEY_127_96"]
+"MANAESCLEARTEXT?REG.AES" = ["AES", "AES_CLEAR_31_0", "AES_CLEAR_63_32", "AES_CLEAR_95_64", "AES_CLEAR_127_96"]
+"MANAESCIPHERTEXT?REG.AES" = ["AES", "AES_CIPHER_31_0", "AES_CIPHER_63_32", "AES_CIPHER_95_64", "AES_CIPHER_127_96"]
+
+[variants]
+# only in imported chips
+wb05 = ["cte"]
+wb07 = ["preempt", "debug"]
+
+[INTERRUPT1REG]
+description = "Interrupt flags of the sequencer, enabled by tables in RAM"
+address_offset = 0x04
+write_action = "oneToClear"
+ADDPOINTERROR = { bits = { lsb = 4 }, description = "Wrong address in a pointer" }
+RXOVERFLOWERROR = { bits = { lsb = 5 }, description = "Received data weren't written to RAM in time" }
+SEQDONE = { bits = { lsb = 7 }, description = "End of the sequence" }
+TXERROR_0 = { bits = { lsb = 8 }, description = "AES didn't have data for transmitting in time" }
+TXERROR_1 = { bits = { lsb = 9 }, description = "Transmission was skipped during its run" }
+TXERROR_2 = { bits = { lsb = 10 }, description = "Channel is greater than 39" }
+TXERROR_3 = { bits = { lsb = 11 }, description = "Radio wasn't ready for transmitting in time" }
+TXERROR_4 = { bits = { lsb = 12 }, feature = "cte", description = "Error of the constant tone extension" }
+ENCERROR = { bits = { lsb = 13 }, description = "Error of encryption in receiving" }
+ALLTABLEREADYERROR = { bits = { lsb = 14 }, description = "Tables in RAM weren't ready in time" }
+TXDATAREADYERROR = { bits = { lsb = 15 }, description = "Data for transmitting weren't ready in time" }
+NOACTIVELERROR = { bits = { lsb = 16 }, description = "Sequence was started when it isn't active in the table" }
+RCVLENGTHERROR = { bits = { lsb = 18 }, description = "Wrong length of the received packet" }
+SEMATIMEOUTERROR = { bits = { lsb = 19 }, description = "Semaphore wasn't granted in time" }
+TXRXSKIP = { bits = { lsb = 21 }, description = "Transfer was skipped" }
+ACTIVE2ERROR = { bits = { lsb = 22 }, description = "Radio wasn't in the state ACTIVE2 in time" }
+CONFIGERROR = { bits = { lsb = 23 }, description = "Wrong configuration of the pointer to data" }
+TXOK = { bits = { lsb = 24 }, description = "Previous packet was acknowledged" }
+DONE = { bits = { lsb = 25 }, description = "Transfer ended" }
+RCVTIMEOUT = { bits = { lsb = 26 }, description = "Nothing was received in time" }
+RCVNOMD = { bits = { lsb = 27 }, description = "Received packet doesn't have the bit MD" }
+RCVCMD = { bits = { lsb = 28 }, description = "Command was received" }
+TIMECAPTURETRIG = { bits = { lsb = 29 }, description = "Time was captured in TIMERCAPTUREREG" }
+RCVCRCERR = { bits = { lsb = 30 }, description = "Received data are wrong" }
+RCVOK = { bits = { lsb = 31 }, description = "Received data are right" }
+
+[INTERRUPT2REG]
+description = "Interrupt flags of AES"
+address_offset = 0x08
+write_action = "oneToClear"
+AESMANENCINT = { bits = { lsb = 0 }, description = "End of manual encryption" }
+AESLEPRIVINT = { bits = { lsb = 1 }, description = "End of the search of a privacy key" }
+
+[TIMEOUTDESTREG]
+description = "Selection of the timer"
+address_offset = 0x0C
+
+[TIMEOUTDESTREG.DESTINATION]
+description = "Running timer, 1 is disabled, too"
+bits = { lsb = 0, width = 2 }
+values = { DISABLED = 0, TIMER1 = 2, TIMER2 = { value = 3, description = "Counts from the end of a transfer" } }
+
+[TIMEOUTREG]
+description = "Time of the selected timer"
+address_offset = 0x10
+TIMEOUT = { bits = { lsb = 0, width = 32 }, description = "Units of the absolute time for timer 1, microseconds for timer 2" }
+
+[TIMERCAPTUREREG]
+description = "Captured absolute time, cleared by a new sequence"
+address_offset = 0x14
+access = "read-only"
+TIMERCAPTURE = { bits = { lsb = 0, width = 32 } }
+
+[CMDREG]
+description = "Commands, bits are cleared by hardware"
+address_offset = 0x18
+access = "write-only"
+TXRXSKIP = { bits = { lsb = 0 }, description = "Skip the transfer" }
+CLEARSEMAREQ = { bits = { lsb = 3 }, description = "Release the semaphore of the radio" }
+
+[STATUSREG]
+description = "Status of the last sequence, cleared by a new one"
+address_offset = 0x1C
+access = "read-only"
+AESONFLYBUSY = { bits = { lsb = 0 }, description = "AES of transferred data is busy" }
+NOT_SUPPORTED_FEATURE = { bits = { lsb = 3 }, description = "Requested transfer isn't supported by this device" }
+ADDPOINTERROR = { bits = { lsb = 4 }, description = "Wrong address in a pointer" }
+RXOVERFLOWERROR = { bits = { lsb = 5 }, description = "Received data weren't written to RAM in time" }
+SEQDONE = { bits = { lsb = 7 }, description = "End of the sequence" }
+TXERROR_0 = { bits = { lsb = 8 }, description = "AES didn't have data for transmitting in time" }
+TXERROR_1 = { bits = { lsb = 9 }, description = "Transmission was skipped during its run" }
+TXERROR_2 = { bits = { lsb = 10 }, description = "Channel is greater than 39" }
+TXERROR_3 = { bits = { lsb = 11 }, description = "Radio wasn't ready for transmitting in time" }
+TXERROR_4 = { bits = { lsb = 12 }, description = "Error of the constant tone extension" }
+ENCERROR = { bits = { lsb = 13 }, description = "Error of encryption in receiving" }
+ALLTABLEREADYERROR = { bits = { lsb = 14 }, description = "Tables in RAM weren't ready in time" }
+TXDATAREADYERROR = { bits = { lsb = 15 }, description = "Data for transmitting weren't ready in time" }
+NOACTIVELERROR = { bits = { lsb = 16 }, description = "Sequence was started when it isn't active in the table" }
+RCVLENGTHERROR = { bits = { lsb = 18 }, description = "Wrong length of the received packet" }
+SEMATIMEOUTERROR = { bits = { lsb = 19 }, description = "Semaphore wasn't granted in time" }
+SEMAWASPREEMPT = { bits = { lsb = 20 }, feature = "preempt", description = "Semaphore was taken by another port" }
+TXRXSKIP = { bits = { lsb = 21 }, description = "Transfer was skipped" }
+ACTIVE2ERROR = { bits = { lsb = 22 }, description = "Radio wasn't in the state ACTIVE2 in time" }
+CONFIGERROR = { bits = { lsb = 23 }, description = "Wrong configuration of the pointer to data" }
+TXOK = { bits = { lsb = 24 }, description = "Previous packet was acknowledged" }
+DONE = { bits = { lsb = 25 }, description = "Transfer ended" }
+RCVTIMEOUT = { bits = { lsb = 26 }, description = "Nothing was received in time" }
+RCVNOMD = { bits = { lsb = 27 }, description = "Received packet doesn't have the bit MD" }
+RCVCMD = { bits = { lsb = 28 }, description = "Command was received" }
+TIMECAPTURETRIG = { bits = { lsb = 29 }, description = "Time was captured in TIMERCAPTUREREG" }
+RCVCRCERR = { bits = { lsb = 30 }, description = "Received data are wrong" }
+RCVOK = { bits = { lsb = 31 }, description = "Received data are right" }
+
+[STATUSREG.PREVTRANSMIT]
+description = "Direction of the previous transfer"
+bits = { lsb = 6 }
+values = { RECEIVE = 0, TRANSMIT = 1 }
+
+[INTERRUPT1ENABLEREG]
+description = "Interrupts which were enabled by tables in RAM in the last sequence"
+address_offset = 0x20
+access = "read-only"
+ADDPOINTERROR = { bits = { lsb = 4 } }
+RXOVERFLOWERROR = { bits = { lsb = 5 } }
+SEQDONE = { bits = { lsb = 7 } }
+TXERROR_0 = { bits = { lsb = 8 } }
+TXERROR_1 = { bits = { lsb = 9 } }
+TXERROR_2 = { bits = { lsb = 10 } }
+TXERROR_3 = { bits = { lsb = 11 } }
+TXERROR_4 = { bits = { lsb = 12 }, feature = "cte" }
+ENCERROR = { bits = { lsb = 13 } }
+ALLTABLEREADYERROR = { bits = { lsb = 14 } }
+TXDATAREADYERROR = { bits = { lsb = 15 } }
+NOACTIVELERROR = { bits = { lsb = 16 } }
+RCVLENGTHERROR = { bits = { lsb = 18 } }
+SEMATIMEOUTERROR = { bits = { lsb = 19 } }
+TXRXSKIP = { bits = { lsb = 21 } }
+ACTIVE2ERROR = { bits = { lsb = 22 } }
+CONFIGERROR = { bits = { lsb = 23 } }
+TXOK = { bits = { lsb = 24 } }
+DONE = { bits = { lsb = 25 } }
+RCVTIMEOUT = { bits = { lsb = 26 } }
+RCVNOMD = { bits = { lsb = 27 } }
+RCVCMD = { bits = { lsb = 28 } }
+TIMECAPTURETRIG = { bits = { lsb = 29 } }
+RCVCRCERR = { bits = { lsb = 30 } }
+RCVOK = { bits = { lsb = 31 } }
+
+[INTERRUPT1LATENCYREG]
+description = "Time from the interrupt of the sequencer"
+address_offset = 0x24
+access = "read-only"
+INTERRUPT1LATENCY = { bits = { lsb = 0, width = 8 }, description = "Microseconds, 255 is also more" }
+
+[MANAESKEYxREG]
+description = "Key of manual encryption, from its lowest bits"
+address_offset = 0x28
+count = 4
+MANAESKEY = { bits = { lsb = 0, width = 32 } }
+
+[MANAESCLEARTEXTxREG]
+description = "Data for manual encryption, from the lowest bits"
+address_offset = 0x38
+count = 4
+AES = { bits = { lsb = 0, width = 32 } }
+
+[MANAESCIPHERTEXTxREG]
+description = "Encrypted data, from the lowest bits"
+address_offset = 0x48
+count = 4
+access = "read-only"
+AES = { bits = { lsb = 0, width = 32 } }
+
+[MANAESCMDREG]
+description = "Control of manual encryption"
+address_offset = 0x58
+START = { bits = { lsb = 0 }, access = "write-only", description = "Start, cleared by hardware" }
+INTENA = { bits = { lsb = 1 }, description = "Enable the interrupt" }
+
+[MANAESSTATREG]
+description = "Status of manual encryption"
+address_offset = 0x5C
+access = "read-only"
+BUSY = { bits = { lsb = 0 } }
+
+[AESLEPRIVPOINTERREG]
+description = "List of privacy keys"
+address_offset = 0x60
+POINTER = { bits = { lsb = 0, width = 24 }, description = "Address in RAM" }
+
+[AESLEPRIVHASHREG]
+description = "Hash of the resolved address"
+address_offset = 0x64
+HASH = { bits = { lsb = 0, width = 24 } }
+
+[AESLEPRIVPRANDREG]
+description = "Random part of the resolved address"
+address_offset = 0x68
+PRAND = { bits = { lsb = 0, width = 24 } }
+
+[AESLEPRIVCMDREG]
+description = "Control of the search of a privacy key"
+address_offset = 0x6C
+START = { bits = { lsb = 0 }, access = "write-only", description = "Start, cleared by hardware" }
+INTENA = { bits = { lsb = 1 }, description = "Enable the interrupt" }
+NBKEYS = { bits = { lsb = 2, width = 8 }, description = "Number of keys in the list" }
+
+[AESLEPRIVSTATREG]
+description = "Status of the search of a privacy key"
+address_offset = 0x70
+access = "read-only"
+BUSY = { bits = { lsb = 0 } }
+KEYFND = { bits = { lsb = 1 }, description = "Key was found" }
+KEYFNDINDEX = { bits = { lsb = 2, width = 8 }, description = "Its number in the list" }
+
+[DEBUGCMDREG]
+description = "Control of debugging"
+address_offset = 0x74
+feature = "debug"
+CLEARDEBUGINT = { bits = { lsb = 0 }, description = "Clear the interrupt of debugging by writing 1" }
+SEQDEBUGMODE = { bits = { lsb = 1 }, description = "Enable debugging of the sequencer" }
+AESDEBUGMODE = { bits = { lsb = 16, width = 4 }, description = "Writing 15 clears flags of AES, then it must be set to 0" }
+
+[DEBUGCMDREG.SEQDEBUGBUSSEL]
+description = "What is in DEBUGSTATUSREG"
+bits = { lsb = 2, width = 4 }
+values = { ERRORS = 0, MAIN_STATE = 1, SLV_STATE = 2, SLV_STATE_ERROR = 3 }
+
+[DEBUGSTATUSREG]
+description = "Status for debugging"
+address_offset = 0x78
+access = "read-only"
+feature = "debug"
+DEBUGSTATUSREG = { bits = { lsb = 0, width = 7 }, description = "Selected by SEQDEBUGBUSSEL" }
+AESDBG_0 = { bits = { lsb = 16 }, description = "Key wasn't ready in receiving" }
+AESDBG_1 = { bits = { lsb = 17 }, description = "Key wasn't ready in transmitting" }
+AESDBG_2 = { bits = { lsb = 18 }, description = "Wrong MIC" }
+AESDBG_3 = { bits = { lsb = 19 }, description = "Not used yet" }
+
+[STATUS2REG]
+description = "Status of IQ samples and antennas"
+address_offset = 0x7C
+access = "read-only"
+feature = "cte"
+IQSAMPLES_READY = { bits = { lsb = 0 }, description = "Samples are in RAM" }
+IQSAMPLES_NUMBER = { bits = { lsb = 1, width = 7 }, description = "Number of samples" }
+IQSAMPLES_MISSING_ERROR = { bits = { lsb = 29 }, description = "Samples weren't written to RAM in time" }
+ANTENNA_SWITCHING_PATTERN_ACCESS_ERROR = { bits = { lsb = 30 }, description = "Pattern of antennas wasn't read in time" }
+ANTENNA_SWITCHING_PATTERN_ADDRESS_ERROR = { bits = { lsb = 31 }, description = "Wrong address of the pattern of antennas" }

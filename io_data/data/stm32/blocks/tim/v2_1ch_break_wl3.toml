@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32WL33 of STMicroelectronics (Apache-2.0), changed:
+# see tim_v2.
+#
+# TIM16 of STM32WL3: tim_v2_1ch_break with the slave mode and the trigger output, with a
+# bidirectional break input, without its filter (BKF) and without a break by DFSDM. Features
+# of tim_v2 and:
+#   comp: MCU has a comparator, only WL33
+#
+# Trigger ITR0 is TIM2, the others are not connected (RM0511 table 64). CR2.TI1S has only the
+# value 0, so it isn't here.
+#
+# By RM0511 Rev 7, not measured. STM32WL3R isn't in the manual, it is by its header and SVD.
+
+include = ["tim_v2_1ch_break"]
+ref = "RM0511 21.4"
+features = ["ch1", "ch2", "ch34", "ch56", "updown", "slave", "etr", "trgo", "dma", "dma_ch2", "break", "bkf", "break2", "af", "tisel", "ts5", "occs", "or", "sbif", "occe", "or_f3", "comp"]
+OR = false
+OR2 = false
+OR3 = false
+
+[variants]
+# only in imported chips
+wl30 = ["ch1", "dma", "break", "af", "tisel", "slave", "ts5", "trgo", "or"]
+wl33 = ["ch1", "dma", "break", "af", "tisel", "slave", "ts5", "trgo", "or", "comp"]
+
+[DIER]
+COMDE = false
+
+[BDTR]
+BKDSRM = { bits = { lsb = 26 }, description = "Release the output of break in bidirectional mode, cleared by hardware when no break is active" }
+BKBID = { bits = { lsb = 28 }, description = "Pin of break is also an open drain output" }
+
+[OR1]
+original = [{ ref = "RM0511 21.4.17", name = "OR" }]
+
+[OR1.TI1_RMP]
+description = "Source of TI1"
+bits = { lsb = 1, width = 2 }
+values = { GPIO = 0, LCO = 1, COMP1_OUT = { value = 2, feature = "comp" }, MCO = 3 }
+
+[AF1]
+BKDFBKE = false
+BKCMP2E = false
+BKCMP2P = false
+BKCMP1E = { feature = "comp" }
+BKCMP1P = { feature = "comp" }

@@ -125,10 +125,12 @@ class TestData(unittest.TestCase):
                 ('STM32H743', 0x450), ('STM32L152xE', 0x437)):
             with self.subTest(name):
                 self.assertEqual(self.chips[name].dev_id, dev_id)
-        # DBGMCU of WL is only for its Cortex-M4
+        # DBGMCU of WL is only for its Cortex-M4. WB0 and WL3 have only the part number in
+        # SYSCFG.JTAG_ID
         self.assertEqual(
             [name for name, chip in self.chips.items()
-             if not chip.dev_id and not name.endswith('_CM0P')], [])
+             if not chip.dev_id and not name.endswith('_CM0P')
+             and not name.startswith(('STM32WB0', 'STM32WL3'))], [])
 
     def test_second_core(self):
         """Each core has its own bits of clocks and its own watchdog"""

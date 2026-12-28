@@ -1,0 +1,43 @@
+# DMA requests of STM32WL3, see dma_requests.toml for the format.
+#
+# Numbers are valid for all channels. RM0511 has one table for WL30, WL31 and WL33, the importer
+# leaves out peripherals which the MCU doesn't have. WL3R isn't in the manual, its LL driver has
+# the same numbers. DMAMUX has neither generators of requests nor synchronization, its registers
+# have only the number (RM0511 11.5).
+
+[[requests]]
+chips = ["STM32WL30", "STM32WL31", "STM32WL33", "STM32WL3R"]
+base = "STM32H743"
+ref = "RM0511 11.3.2 (table 30)"
+
+[requests.DMAMUX1]
+DMAMUX1_GEN0 = false
+DMAMUX1_GEN1 = false
+DMAMUX1_GEN2 = false
+DMAMUX1_GEN3 = false
+DMAMUX1_GEN4 = false
+DMAMUX1_GEN5 = false
+DMAMUX1_GEN6 = false
+DMAMUX1_GEN7 = false
+SPI3_RX = 2
+SPI3_TX = 3
+SPI1_RX = 4
+SPI1_TX = 5
+AES_OUT = 6
+AES_IN = 7
+I2C1_RX = 8
+I2C1_TX = 9
+I2C2_RX = 10
+I2C2_TX = 11
+USART1_RX = 12
+USART1_TX = 13
+LPUART1_RX = 14
+LPUART1_TX = 15
+ADC1 = 16
+# channels and update of TIM2 (18 to 22) are as in H743
+TIM2_TRIG = 17
+TIM16_CH1 = 23
+TIM16_UP = 24
+TIM16_TRIG = 25
+DAC1_CH1 = 26
+DAC1_CH2 = false

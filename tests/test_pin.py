@@ -300,9 +300,13 @@ class TestData(unittest.TestCase):
                 self.assertLessEqual(
                     {f'GPIO{pin[1]}' for pin in chip.pins},
                     chip.peripherals.keys())
-                self.assertEqual(
-                    [pin for pin, items in chip.pins.items()
-                     if 'SWDIO' in items], ['PA13'])
+                debug = [pin for pin, items in chip.pins.items() if 'SWDIO' in items]
+                if name.startswith(('STM32WB0', 'STM32WL3')):
+                    # after reset it is at PA2 (RM0511 7.4.1), other pins can have it, too
+                    self.assertIn('PA2', debug)
+                    self.assertLessEqual(set(debug), {'PA2', 'PA12', 'PB1'})
+                else:
+                    self.assertEqual(debug, ['PA13'])
 
     def test_tables(self):
         """Each function of a table is used, so none has an unknown name"""

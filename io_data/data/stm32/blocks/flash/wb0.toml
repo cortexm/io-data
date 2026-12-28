@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32WB05 and STM32WB07 and from CMSIS headers of STM32WB0 of
+# STMicroelectronics (Apache-2.0), changed: see flash_wl3.
+#
+# FLASH of STM32WB05, STM32WB06 and STM32WB07: flash_wl3 with an erase of the whole memory and
+# with a key of the customer. STM32WB09 has more pages (flash_wb0_wb09). Features:
+#   ram_size: SIZE tells also the size of RAM, not in STM32WB05
+#
+# The reset value of CONFIG has the reserved bit 3 set by both manuals, SVD doesn't have it.
+#
+# By RM0529 Rev 5 and RM0530 Rev 4, not measured.
+
+include = ["flash_wl3"]
+features = ["ram_size"]
+ref = "RM0529 9.4, RM0530 9.4"
+
+[[original]]
+svd = ["STM32WB05", "STM32WB09"]
+extra = ["IRQSTAT.FNREADY_MIS", "IRQMASK.FNREADYM", "IRQRAW.FNREADY_RIS", "SIZE.PACKAGE_SIZE", "SIZE.RAM_SIZE"]
+name = { "CONFIG.WAIT_STATES" = "WAIT_STATE", "IRQSTAT.CMDERR_MIS" = "CMDBUSYERR_MIS", "IRQMASK.CMDERRM" = "CMDBUSYERRM", "IRQRAW.CMDERR_RIS" = "CMDBUSYERR_RIS", "SIZE.SWD_DISABLE" = "JTAG_DISABLE" }
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+missing = ["PAGEPROT?.SEG*"]
+extra = ["PAGEPROT?.SEG?"]
+
+[[original]]
+header = ["stm32wb0*"]
+missing = ["PAGEPROT?.SEG*"]
+extra = ["PAGEPROT?.SEG?"]
+
+[variants]
+# only in imported chips
+wb05 = []
+wb07 = ["ram_size"]
+
+[COMMAND.COMMAND.values]
+MASSERASE = { value = 0x22, description = "Erase the whole main memory" }
+KEYWRITE = { value = 0xFF, description = "Write the key of the customer" }
+
+[CONFIG]
+reset_value = 0x00000018
+original = [{ svd = ["STM32WB0*"], reset_value = 0x10 }]
+SLEEP_SM = false
+
+[SIZE]
+PKG_SIZE = false
+
+[SIZE.RAM_SIZE]
+description = "Size of RAM, 0 is 32 KB, too"
+bits = { lsb = 17, width = 2 }
+feature = "ram_size"
+values = { KB16 = false, KB32 = 1, KB48 = 2, KB64 = 3 }

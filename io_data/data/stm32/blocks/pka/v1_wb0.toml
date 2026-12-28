@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32l4q5xx and stm32wb05 of STMicroelectronics (Apache-2.0),
+# changed: see pka_v1.
+#
+# PKA of STM32WB05: pka_v1 with a protection against side channel attacks. Its header has the size
+# of RAM of STM32U5 (1334 words), the manual 894 words as in pka_v1.
+#
+# By RM0529 Rev 5, not measured.
+
+include = ["pka_v1"]
+ref = "RM0529 13.6"
+
+[[original]]
+header = ["stm32wb05"]
+missing = ["RAMx.*"]
+extra = ["RAM*"]
+
+[variants]
+# only in imported chips
+wb05 = []
+
+[CR]
+SECLVL = { bits = { lsb = 2 }, description = "Protection against side channel attacks" }

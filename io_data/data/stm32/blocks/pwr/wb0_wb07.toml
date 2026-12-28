@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB07 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: see pwr_wb0.
+#
+# PWR of STM32WB06 and STM32WB07: pwr_wb0 with all pins, with drive of 8 pins in Deepstop and
+# without wake up by LPUART. The low-power management unit has its own oscillator (LSI_LPMU), which
+# can be also the slow clock.
+#
+# Lines of wake up: 0 to 7 are PB0 to PB7, 8 to 11 PA8 to PA11, 12 to 19 PA0 to PA7, 20 to 23 PB8
+# to PB11 and 24 to 27 PA12 to PA15.
+#
+# Not here, because the manual doesn't have them: DBGSMPS, TRIMR, ENGTRIM and CR2.SCALEMR (bit 8,
+# it is 1 after reset). Reset values of CR1, CR2, CR5 and pull resistors are by the manual, SVD has
+# the ones of STM32WB05.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["pwr_wb0"]
+features = []
+ref = "RM0530 5.7"
+SDWN_WUEN = false
+SDWN_WUPOL = false
+SDWN_WUF = false
+TRIMR = false
+ENGTRIM = false
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+reset_value = { CR1 = 0x114, CR2 = 0, CR5 = 0x6014, PUCRA = 0xF07, PUCRB = 0xF0FF }
+missing = ["PUCR?.PU[AB][1-9]*", "PDCR?.PD[AB][1-9]*"]
+width = { "PUCR?.PU?0" = 16, "PDCR?.PD?0" = 16 }
+name = { "IOXCFG" = "IOxCFG", "PUCR?.PU?0" = "PU*", "PDCR?.PD?0" = "PD*" }
+
+[[original]]
+header = ["stm32wb0[67]"]
+extra = ["CR2.SCALEMR", "CR5.SMPSFRDY", "DBGSMPS", "DBG[12]", "TRIMR", "ENGTRIM"]
+name = { "IOXCFG" = "IOxCFG", "PUCR?.PU*" = "P*", "PDCR?.PD*" = "P*" }
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[CR1]
+reset_value = 0x00000010
+IBIAS_RUN_AUTO = false
+IBIAS_RUN_STATE = false
+
+[CR2]
+reset_value = 0x00000100
+DBGRET = false
+GPIORET = false
+ENTS = { bits = { lsb = 9 }, unverified = false, peripheral = "ADC1", description = "Temperature sensor" }
+LSILPMUFEN = { bits = { lsb = 10 }, description = "LSI_LPMU always runs" }
+
+[CR2.PVDLS.values]
+MV2040 = false
+MV2220 = false
+MV2530 = false
+MV2660 = false
+MV2940 = false
+MV2050 = 0
+MV2200 = 1
+MV2520 = 3
+MV2640 = 4
+MV2910 = 6
+EXTERNAL = { feature = [] }
+
+[CR3]
+EIWL2 = false
+
+[SR1]
+IWUF2 = false
+
+[SR2]
+IOBOOTVAL2 = false
+REGMS = { bits = { lsb = 9 }, description = "Main regulator is ready" }
+
+[CR5]
+reset_value = 0x00000014
+SMPS_PRECH_CUR_SEL = false
+SMPSBOMSEL = { description = "External parts, by table 10 of RM0530" }
+
+[PUCRA]
+reset_value = 0x0000FFF7
+PUA = { bits = { count = 16, skip = [] } }
+
+[PDCRA]
+PDA = { bits = { count = 16, skip = [] } }
+
+[PUCRB]
+reset_value = 0x0000FFFF
+PUB = { bits = { skip = [] } }
+
+[PDCRB]
+PDB = { bits = { skip = [] } }
+
+[CR6]
+EWU = { bits = { count = 16 }, description = "12 to 19 are PA0 to PA7, 20 to 23 are PB8 to PB11, 24 to 27 are PA12 to PA15" }
+
+[CR7]
+WUP = { bits = { count = 16 } }
+
+[SR3]
+WUF = { bits = { count = 16 } }
+
+[IOXCFG]
+description = "Outputs of pins kept in Deepstop"
+address_offset = 0x40
+
+[IOXCFG.IOCFG]
+description = "0 to 3 are PA8 to PA11, 4 to 7 are PA4 to PA7"
+bits = { lsb = 0, width = 2, count = 8 }
+
+[IOXCFG.IOCFG.values]
+BYPASS = { value = 0, description = "Pin is by GPIO, input in Deepstop" }
+SIGNAL = { value = 1, description = "RTC_OUT at pins 0, 3, 4 and 7, LCO at pins 1, 2, 5 and 6" }
+LOW = 2
+HIGH = 3
+
+[DBGR]
+DIS_PRECH = false

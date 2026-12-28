@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WL33 and from CMSIS headers of STM32WL3 of STMicroelectronics
+# (Apache-2.0), changed: descriptions are ours, bits are linked to peripherals.
+#
+# DBGMCU of STM32WL3, it is DBG in the manual. It has no IDCODE, the MCU is identified by
+# SYSCFG.JTAG_ID. All registers are reset only by power on.
+#
+# By RM0511 Rev 7, not measured. STM32WL3R isn't in the manual, it is by its header and SVD.
+
+description = "Debug support"
+ref = "RM0511 30.3"
+
+[[original]]
+svd = ["STM32WL3*"]
+name = { "APB?_FZ" = "DBG_APB*_FZ" }
+
+[[original]]
+header = ["stm32wl3*"]
+name = { "APB?_FZ" = "DBG_APB*_FZ" }
+
+[variants]
+# only in imported chips
+wl3 = []
+
+[CR]
+description = "Configuration"
+address_offset = 0x00
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks run in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks run in Deepstop mode" }
+
+[APB0_FZ]
+description = "Peripherals stopped when the core is halted"
+address_offset = 0x04
+role = "freeze"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_TIM16_STOP = { bits = { lsb = 1 }, peripheral = "TIM16" }
+DBG_RTC_STOP = { bits = { lsb = 12 }, peripheral = "RTC" }
+DBG_IWDG_STOP = { bits = { lsb = 14 }, peripheral = "IWDG" }
+
+[APB1_FZ]
+description = "Peripherals stopped when the core is halted"
+address_offset = 0x08
+role = "freeze"
+DBG_I2C1_STOP = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Only SMBus timeout" }
+DBG_I2C2_STOP = { bits = { lsb = 23 }, peripheral = "I2C2", description = "Only SMBus timeout" }

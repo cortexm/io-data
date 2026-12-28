@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files and from CMSIS headers of STM32WB0 of STMicroelectronics (Apache-2.0),
+# changed: descriptions are ours.
+#
+# Radio controller of STM32WB0: measuring of the slow clock and interrupts of the state machine of
+# the radio. RADIO_CONTROL_ID is 0x1000 in STM32WB07, 0x3000 in STM32WB09. RM0529 has 0x1000 in the
+# list of registers and 0x2100 by its fields.
+#
+# By RM0529 Rev 5, RM0530 Rev 4 and RM0505 Rev 5, not measured.
+
+description = "Radio controller"
+ref = "RM0529 25.7.3, RM0530 23.5.3, RM0505 25.8"
+
+[[original]]
+svd = ["STM32WB0*"]
+access = { CLK32PERIOD_REG = "read-only" }
+reset_value = { RADIO_CONTROL_ID = 0x3000 }
+
+[[original]]
+header = ["stm32wb06", "stm32wb07"]
+missing = ["RADIO_CONTROL_ID.*"]
+extra = ["RADIO_CONTROL_ID.IDENTIFICATION"]
+
+[variants]
+# only in imported chips
+wb0 = []
+
+[RADIO_CONTROL_ID]
+description = "Version"
+address_offset = 0x00
+reset_value = 0x00001000
+access = "read-only"
+REVISION = { bits = { lsb = 4, width = 4 }, description = "Metal fix" }
+VERSION = { bits = { lsb = 8, width = 4 }, description = "Cut" }
+PRODUCT = { bits = { lsb = 12, width = 4 }, description = "Generation" }
+
+[CLK32COUNT_REG]
+description = "Window of measuring of the slow clock"
+address_offset = 0x04
+reset_value = 0x00000017
+SLOW_COUNT = { bits = { lsb = 0, width = 9 }, description = "Periods of the slow clock - 1, at least 15" }
+
+[CLK32PERIOD_REG]
+description = "Measured period, writing 0 starts new measuring"
+address_offset = 0x08
+SLOW_PERIOD = { bits = { lsb = 0, width = 19 }, description = "Length of the window in halves of a period of 16 MHz" }
+
+[CLK32FREQUENCY_REG]
+description = "Measured frequency"
+address_offset = 0x0C
+access = "read-only"
+SLOW_FREQUENCY = { bits = { lsb = 0, width = 27 }, description = "2^39 / SLOW_PERIOD, valid 1.75 us after the interrupt" }
+
+[RADIO_CONTROL_IRQ_STATUS]
+description = "Interrupt flags"
+address_offset = 0x10
+write_action = "oneToClear"
+SLOW_CLK_IRQ = { bits = { lsb = 0 }, description = "End of measuring of the slow clock" }
+RADIO_FSM_IRQ = { bits = { lsb = 8, width = 6 }, description = "Events of the radio, bits are as in RADIO_FSM_IRQ_MASK" }
+
+[RADIO_CONTROL_IRQ_ENABLE]
+description = "Enable interrupts"
+address_offset = 0x14
+SLOW_CLK_IRQ_MASK = { bits = { lsb = 0 }, description = "End of measuring of the slow clock" }
+
+# bits of the mask aren't constants, more of them can be set
+[RADIO_CONTROL_IRQ_ENABLE.RADIO_FSM_IRQ_MASK]
+description = "Bits: 0 timeout of lock, 1 of calibration of the charge pump, 2 of the synthesizer, 3 lost lock, 4 failed lock, 5 failed calibration"
+bits = { lsb = 8, width = 6 }

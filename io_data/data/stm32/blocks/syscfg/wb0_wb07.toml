@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32WB07 and from CMSIS headers of STM32WB0 of STMicroelectronics
+# (Apache-2.0), changed: see syscfg_wl3.
+#
+# SYSCFG of STM32WB06 and STM32WB07: syscfg_wb0 with a switch of the analog function of PB14, with
+# I2C2 at PB6 and PB7 and without the edge which set a flag of the radio.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["syscfg_wb0"]
+ref = "RM0530 8.2"
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+extra = ["PWR_IER.BORH_IE", "PWR_ISCR.BORH_ISC"]
+missing = ["GPIO_SWA_CTRL", "IO_*.PA1[2-5]_*"]
+name = { "I2C_FMP_CTRL.I2C2_PB*" = "I2C1_PB*", "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR" }
+
+[[original]]
+header = ["stm32wb0[67]"]
+missing = ["GPIO_SWA_CTRL"]
+name = { "PWR_IER" = "PWRC_IER", "PWR_ISCR" = "PWRC_ISCR" }
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[JTAG_ID]
+reset_value = 0x0201E041
+
+[I2C_FMP_CTRL]
+I2C1_PB6_FMP = false
+I2C1_PB7_FMP = false
+I2C2_PB6_FMP = { bits = { lsb = 2 }, peripheral = "I2C2" }
+I2C2_PB7_FMP = { bits = { lsb = 3 }, peripheral = "I2C2" }
+
+[GPIO_SWA_CTRL]
+description = "Analog function of PB14"
+address_offset = 0x28
+ATB1_NPVD = { bits = { lsb = 0 }, values = { PVD = 0, ATB1 = { value = 1, description = "Analog test bus" } } }
+
+[BLERXTX_ISCR]
+TX_ISEDGE = false
+RX_ISEDGE = false

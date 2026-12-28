@@ -1,0 +1,259 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header of STM32WB07 of STMicroelectronics (Apache-2.0), changed: arrays and
+# descriptions are ours.
+#
+# RRM of STM32WB06 and STM32WB07, older than rrm_v1: with preemption of the semaphore, more
+# registers of the radio for tests, and without switching of antennas. SVD of STM32WB07 describes
+# the one of STM32WB09.
+#
+# The list of registers and fields of RM0530 have different reset values of CR0_LR (0xDC and 0x66),
+# CBIAS0_ANA_ENG (0x78 and 0x77), AFC1_DIG_ENG and AA3_DIG_USR. Ours are the ones of the list,
+# only CR0_LR is by its fields, as in rrm_v1. AFC3_DIG_ENG has 8 bits, 0x7F after reset.
+#
+# By RM0530 Rev 4, not measured.
+
+include = ["rrm_v1"]
+ref = "RM0530 23.3.3"
+
+# not in this version
+SYNTHCAL0_DIG_ENG = false
+ANTSW0_DIG_USR = false
+ANTSW1_DIG_USR = false
+ANTSW2_DIG_USR = false
+ANTSW3_DIG_USR = false
+
+[[original]]
+svd = ["STM32WB06", "STM32WB07"]
+missing = ["RRM_*", "AFC0_*", "AFC2_*", "AFC3_*", "DTB0_*", "MOD?_*", "CBIAS_ANA_TEST", "CBIAS1_HW_TRIM_OUT", "AGC0_ANA_TST", "AGC1_ANA_TST", "AGC[2-9]_DIG_ENG", "AGC20_DIG_ENG", "*.*PREEMPT", "*.CMD_NUMBER_ERROR", "RADIO_FSM_USR.TXMODE", "VIT_CONF_DIG_ENG.PD_DETECT_MODE", "LDO_ANA_ENG.RFD_LDO*", "CBIAS1_ANA_ENG.RFD*", "CBIAS1_ANA_ENG.CBIAS_*"]
+extra = ["SYNTHCAL0_DIG_ENG", "SYNTHCAL0_DIG_ENG.*", "ANTSW*", "ANTSW*.*", "DEMOD_IQ2_DIG_TST", "DEMOD_IQ2_DIG_TST.*", "VIT_CONF_DIG_ENG.SPARE", "LDO_ANA_ENG.RFD_RF_REG_BYPASS"]
+width = { "SYNTHCAL3_DIG_OUT.SYNTHCAL_DEBUG_BUS" = 8 }
+reset_value = { LDO_ANA_ENG = 0, CBIAS0_ANA_ENG = 0x88, CBIAS1_ANA_ENG = 0, CBIAS0_HW_TRIM_OUT = 0x88 }
+
+[original.name]
+"UDRA_IRQ_STATUS.CMD_START" = "CMD_STARD"
+"AGC1?_DIG_ENG.ATT_*" = ["ATT_*_0", "ATT_*_1", "ATT_*_2", "ATT_*_3", "ATT_*_4", "ATT_*_5", "ATT_*_6", "ATT_*_7", "ATT_*_8", "ATT_*_9"]
+
+[[original]]
+header = ["stm32wb06", "stm32wb07"]
+missing = ["AGC1?_DIG_ENG.ATT_*", "VIT_CONF_DIG_ENG.*", "RADIO_FSM_USR.TXMODE", "DTB5_DIG_ENG.PORT_SELECTED_0"]
+extra = ["*.SPARE*", "*.RESERVE*", "IRQ_STATUS_DIG_OUT", "AGC1?_DIG_ENG.ATT_?", "VIT_CONF_DIG_ENG.VIT_CONF"]
+
+[variants]
+# only in imported chips
+wb07 = []
+
+[RRM_ID]
+description = "Version"
+address_offset = 0x00
+reset_value = 0x01
+access = "read-only"
+IDENTIFICATION = { bits = { lsb = 0, width = 4 } }
+
+[RRM_CTRL]
+description = "Control of access to registers of the radio"
+address_offset = 0x04
+reset_value = 0x03
+
+[RRM_CTRL.PRIORITY]
+description = "Priority of the direct access and of commands, the manual has only one value"
+bits = { lsb = 0, width = 2 }
+values = { ROUND_ROBIN = 3 }
+
+[UDRA_IRQ_ENABLE]
+CMD_NUMBER_ERROR = { bits = { lsb = 3 }, description = "Wrong number of the command" }
+
+[UDRA_IRQ_STATUS]
+CMD_NUMBER_ERROR = { bits = { lsb = 3 }, description = "Wrong number of the command" }
+
+[BLE_IRQ_ENABLE]
+PORT_PREEMPT = { bits = { lsb = 2 }, description = "Another port took the semaphore" }
+
+[BLE_IRQ_STATUS]
+PORT_PREEMPT = { bits = { lsb = 2 }, description = "Another port took the semaphore" }
+
+[VP_CPU_SEMA_BUS]
+TAKE_PREEMPT = { bits = { lsb = 4 }, description = "Take the semaphore from another port" }
+
+[VP_CPU_IRQ_ENABLE]
+PORT_PREEMPT = { bits = { lsb = 2 }, description = "Another port took the semaphore" }
+
+[VP_CPU_IRQ_STATUS]
+PORT_PREEMPT = { bits = { lsb = 2 }, description = "Another port took the semaphore" }
+
+[RADIO_FSM_USR]
+TXMODE = { bits = { lsb = 0 }, description = "Transmitting, not used by hardware" }
+
+[AFC0_DIG_ENG]
+description = "Frequency control loop, gain"
+address_offset = 0x144
+reset_value = 0x66
+AFC_GAIN_AFTER = { bits = { lsb = 0, width = 4 }, description = "Gain is 2^-n after the access address is detected" }
+AFC_GAIN_BEFORE = { bits = { lsb = 4, width = 4 }, description = "Gain is 2^-n before the access address is detected" }
+
+[AFC2_DIG_ENG]
+description = "Frequency control loop, limit"
+address_offset = 0x14C
+reset_value = 0xFF
+AFC_FREQ_LIMIT = { bits = { lsb = 0, width = 7 }, description = "The biggest correction" }
+AFC_ENABLE = { bits = { lsb = 7 }, description = "Enable the loop" }
+
+[AFC3_DIG_ENG]
+description = "Frequency control loop, peaks"
+address_offset = 0x150
+reset_value = 0x7F
+AFC_MINMAX_LIMIT = { bits = { lsb = 0, width = 8 }, description = "A bigger difference of peaks is noise" }
+
+[VIT_CONF_DIG_ENG.PD_DETECT_MODE]
+description = "Detection of a preamble"
+bits = { lsb = 1 }
+values = { PEAK = 0, RSSI = 1 }
+
+[DTB0_DIG_ENG]
+description = "Digital test bus"
+address_offset = 0x1DC
+DTB_EN = { bits = { lsb = 0 }, description = "Enable" }
+DTB_CFG = { bits = { lsb = 1, width = 4 }, description = "Selected signals" }
+
+# ST has MODULTATION in all sources
+[MOD0_DIG_TST]
+description = "Test of the modulator"
+address_offset = 0x234
+MOD_DIG_TEST_SEL = { bits = { lsb = 0 }, description = "Use values from MODx_DIG_TST" }
+PMU_NO_MODULTATION = { bits = { lsb = 3 }, description = "No modulation" }
+KFORCE_3_0 = { bits = { lsb = 4, width = 4 }, description = "Fraction, bits 3:0" }
+
+[MOD1_DIG_TST]
+description = "Test of the modulator"
+address_offset = 0x238
+KFORCE_11_4 = { bits = { lsb = 0, width = 8 }, description = "Fraction, bits 11:4" }
+
+[MOD2_DIG_TST]
+description = "Test of the modulator"
+address_offset = 0x23C
+reset_value = 0x80
+KFORCE_19_12 = { bits = { lsb = 0, width = 8 }, description = "Fraction, bits 19:12" }
+
+[MOD3_DIG_TST]
+description = "Test of the modulator"
+address_offset = 0x240
+reset_value = 0x98
+AFORCE = { bits = { lsb = 0, width = 3 }, description = "Integer part A" }
+MFORCE = { bits = { lsb = 3, width = 5 }, description = "Integer part M" }
+
+[LDO_ANA_ENG]
+reset_value = 0x80
+RFD_RF_REG_BYPASS = false
+RFD_LDO_TRANSFO_BYPASS = { bits = { lsb = 1 }, description = "Regulator of the transformer" }
+RFD_LDO_RXADC_BYPASS = { bits = { lsb = 2 }, description = "Regulator of ADC of the receiver" }
+RFD_LDO_RX_TX_BYPASS = { bits = { lsb = 3 }, description = "Regulator of the receiver and transmitter" }
+
+[CBIAS0_ANA_ENG]
+reset_value = 0x78
+
+[CBIAS1_ANA_ENG]
+reset_value = 0x07
+RFD_CBIAS_VBG_TRIM = { bits = { lsb = 0, width = 4 }, description = "Trimming of the reference" }
+RFD_CBIAS_ENA_ATB_CURR = { bits = { lsb = 4 }, description = "Enable the current for the analog test bus" }
+CBIAS_VBG_TRIM_TST_SEL = { bits = { lsb = 6 }, description = "Use RFD_CBIAS_VBG_TRIM" }
+
+[CBIAS1_ANA_ENG.CBIAS_CURR2_PREBOOST]
+description = "State from which the current 2 is on"
+bits = { lsb = 5 }
+values = { ENA_LDO = 0, VBG_BOOST = 1 }
+
+[CBIAS_ANA_TEST]
+description = "Test of bias currents"
+address_offset = 0x27C
+CBIAS_ANA_TST_SEL = { bits = { lsb = 0 }, description = "Signals are driven by this register" }
+RFD_CBIAS_ENA_CORE = { bits = { lsb = 2 }, description = "Enable the core" }
+RFD_CBIAS_SEL_CURR_1 = { bits = { lsb = 3 }, description = "Enable the current 1" }
+RFD_CBIAS_SEL_CURR_2 = { bits = { lsb = 4 }, description = "Enable the current 2" }
+RFD_CBIAS_ENA_NF_OFF = { bits = { lsb = 5 }, description = "Turn off the noise filter" }
+RFD_CBIAS_ENA_VBG_BOOST = { bits = { lsb = 6 }, description = "Enable boost of the reference" }
+RFD_CBIAS_ENA_VBG = { bits = { lsb = 7 }, description = "Enable the reference" }
+
+[SYNTHCAL3_DIG_OUT.SYNTHCAL_DEBUG_BUS]
+bits = { width = 4 }
+
+[FSM_STATUS_DIG_OUT.STATUS.values]
+RX_802_RESET = 27
+
+[AGC0_ANA_TST]
+description = "Test of AGC, antenna and amplifier"
+address_offset = 0x2B4
+AGC0_ANA_TST_SEL = { bits = { lsb = 0 }, description = "Use values from here" }
+AGC_ANT = { bits = { lsb = 1, width = 3 }, description = "Attenuation of the antenna" }
+AGC_LNA = { bits = { lsb = 4 }, description = "Attenuation of the amplifier" }
+
+[AGC1_ANA_TST]
+description = "Test of AGC, intermediate frequency"
+address_offset = 0x2B8
+AGC1_ANA_TST_SEL = { bits = { lsb = 0 }, description = "Use the value from here" }
+AGC_IFATT = { bits = { lsb = 1, width = 5 }, description = "Attenuation of the intermediate frequency" }
+
+[AGC2_DIG_ENG]
+description = "AGC, low threshold for bigger steps"
+address_offset = 0x2C8
+reset_value = 0x06
+AGC_THR_LOW_12 = { bits = { lsb = 0, width = 6 }, description = "Low threshold for steps of 12 dB" }
+
+[AGC3_DIG_ENG]
+description = "AGC, threshold of the lock"
+address_offset = 0x2CC
+reset_value = 0x1A
+AUTOLOCK_THR = { bits = { lsb = 0, width = 6 }, description = "Threshold of AGC_AUTOLOCK" }
+
+[AGC4_DIG_ENG]
+description = "AGC, hold times"
+address_offset = 0x2D0
+reset_value = 0x73
+AGC_HOLD_TIME_FAST = { bits = { lsb = 0, width = 4 }, description = "Of fast changes" }
+AGC_HOLD_TIME_SLOW = { bits = { lsb = 4, width = 4 }, description = "Of slow changes" }
+
+[AGC5_DIG_ENG]
+description = "AGC, times of measuring"
+address_offset = 0x2D4
+reset_value = 0x0F
+T_MEAS = { bits = { lsb = 0, width = 4 }, description = "Measuring" }
+T_INT = { bits = { lsb = 4, width = 4 }, description = "The first wait" }
+
+[AGC6_DIG_ENG]
+description = "AGC, selection of hold times"
+address_offset = 0x2D8
+HOLD_TIME_SEL_10_4 = { bits = { lsb = 0, width = 7 }, description = "Bits 10:4" }
+
+[AGC7_DIG_ENG]
+description = "AGC, selection of low thresholds"
+address_offset = 0x2DC
+TH_LOW_SEL_10_4 = { bits = { lsb = 0, width = 7 }, description = "Bits 10:4" }
+
+[AGC8_DIG_ENG]
+description = "AGC, selection of hold times and low thresholds"
+address_offset = 0x2E0
+HOLD_TIME_SEL_3_0 = { bits = { lsb = 0, width = 4 }, description = "Bits 3:0" }
+TH_LOW_SEL_3_0 = { bits = { lsb = 4, width = 4 }, description = "Bits 3:0" }
+
+[AGC9_DIG_ENG]
+description = "AGC, range of steps"
+address_offset = 0x2E4
+reset_value = 0x90
+START_SEQ = { bits = { lsb = 0, width = 4 }, description = "The first step" }
+MAX_SEQ = { bits = { lsb = 4, width = 4 }, description = "The last step" }
+
+[AGC20_DIG_ENG]
+description = "Compensation of gain"
+address_offset = 0x310
+reset_value = 0x80
+I_GAIN_COMP = { bits = { lsb = 0, width = 8 }, description = "Of the channel I" }
+
+[CBIAS0_HW_TRIM_OUT]
+reset_value = 0x78
+
+[CBIAS1_HW_TRIM_OUT]
+description = "Factory trimming of the reference"
+address_offset = 0x32C
+reset_value = 0x08
+reset_mask = 0xFFFFFFF0
+access = "read-only"
+HW_CBIAS_VBG_TRIM = { bits = { lsb = 0, width = 4 } }

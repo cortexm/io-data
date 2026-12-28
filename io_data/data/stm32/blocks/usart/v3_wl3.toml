@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32H743 of STMicroelectronics (Apache-2.0), changed: see usart_v3.
+#
+# USART of STM32WL3 and STM32WB0: usart_v3 which can't wake up the MCU, only LPUART can.
+#
+# By RM0511 Rev 7 (table 81), RM0529 Rev 5, RM0530 Rev 4 and RM0505, not measured.
+
+include = ["usart_v3"]
+ref = "RM0511 25.7"
+
+[[original]]
+svd = ["STM32WL3*", "STM32WB0*"]
+name = { "ISR.NE" = "NF", "CR1.RXNEIE" = "RXNEIE_RXFNEIE", "CR1.TXEIE" = "TXEIE_TXFNFIE", "ISR.RXNE" = "RXNE_RXFNE", "ISR.TXE" = "TXE_TXFNF" }
+
+[variants]
+# only in imported chips
+wl3 = ["uart", "sync", "smartcard"]
+
+[CR1]
+UESM = false
+
+[CR3]
+WUS = false
+WUFIE = false
+
+[ISR]
+WUF = false
+
+[ICR]
+WUCF = false
