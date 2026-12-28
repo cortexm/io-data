@@ -9,7 +9,8 @@ only data, it has some of these tables:
     VALUES          {(chip, peripheral): {'REGISTER.FIELD': constants}}, constants which
                     depend on the chip
     CORES           {series or line: (chip, changes)}, chip with the same core and what
-                    differs from it
+                    differs from it. `missing` is a list of units of the core table which
+                    the vendor left out.
     CLOCKS          {chip: table}, limits of clocks as in a chip table
     IRQ_OWNERS      {(series, interrupt): peripherals}, what its name doesn't say. When it is
                     the one of the header, names in SVD are not used.

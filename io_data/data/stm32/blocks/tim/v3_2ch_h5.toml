@@ -17,6 +17,8 @@ AF2 = false
 [variants]
 # only in imported chips
 h5 = ["ch1", "ch2", "slave", "trgo"]
+# only in imported chips, TIM9 and TIM12 of STM32N6 (RM0486 56.7.2)
+n6 = ["ch1", "ch2", "slave", "trgo", "adsync"]
 
 [SMCR]
 SMSPE = false

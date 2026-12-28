@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS headers stm32f423xx and stm32u5a9xx of STMicroelectronics (Apache-2.0),
+# changed: see aes_f4 and aes_f4_u5.
+#
+# SAES of STM32N655 and STM32N657: saes_v1 with all modes, but its shared key is for CRYP as in
+# saes_v1_h7rs, without the application key. None of them can be included, there would be too many
+# levels, so changes of aes_f4_u5 are here again.
+#
+# SR.CCF is only in the header, not in the manual and SVD, ISR.CCF is the same flag.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["aes_f4_u5"]
+description = "Secure AES coprocessor"
+features = []
+ref = "RM0486 48.8"
+
+[[original]]
+svd = ["STM32N65?"]
+prefix = "SAES_"
+
+[[original]]
+header = ["stm32n65*"]
+extra = ["SR.CCF"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR]
+KEYPROT = { bits = { lsb = 19 }, description = "Access from another security context than the one which loaded the key is an error" }
+KMOD = { description = "What the key is used for", values = { WRAPPED = { value = 1, description = "Only for other keys, decrypted key is loaded to KEYR" }, SHARED = { description = "The same, and CRYP can take it over" } } }
+KSHAREID = { bits = { lsb = 26, width = 2 }, description = "Who can take over the shared key", values = { CRYP = 0 } }
+
+[CR.CHMOD.values]
+CTR = 2
+
+[CR.KEYSEL]
+bits = { lsb = 28, width = 3 }
+description = "Source of the key"
+
+[CR.KEYSEL.values]
+SOFTWARE = { value = 0, description = "KEYR" }
+DHUK = { value = 1, description = "Derived from the unique key of hardware" }
+BHK = { value = 2, description = "Boot key in backup registers" }
+DHUK_XOR_BHK = 4
+
+[SR]
+CCF = false
+BUSY = { description = "Encryption, initialization, reading of a random number, or loading of a key" }
+
+[IER]
+RNGEIE = { bits = { lsb = 3 }, description = "Error of RNG" }
+
+[ISR]
+KEIF = { description = "Error of the key: it can't be loaded, wrong order of writes, or access from another security context" }
+RNGEIF = { bits = { lsb = 3 }, description = "Random number can't be read" }
+
+[ICR]
+RNGEIF = { bits = { lsb = 3 }, description = "Error of RNG, a new number is read then" }

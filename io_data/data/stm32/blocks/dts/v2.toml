@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# DTS of STM32N6: two digital temperature sensors behind a serial interface (SDIF), another
+# peripheral than dts_v1. Registers of a sensor are written through TSCSDIF_CR to both of them, or
+# only to one by TSCSDIF_CFGR. These registers are in RM0486 tables 259 to 263.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Digital temperature sensors"
+ref = "RM0486 33.5"
+
+# the manual and header have TSn
+[[original]]
+svd = ["STM32N6*"]
+prefix = "DTS_"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[PVTREG_LOCKR]
+description = "Lock of other registers"
+address_offset = 0x010
+LOCK = { bits = { lsb = 0, width = 32 }, description = "0x1ACCE551 unlocks registers, any other value locks them until then" }
+
+[PVTLOCK_SR]
+description = "State of locks"
+address_offset = 0x014
+access = "read-only"
+SW_LOCK_STATUS = { bits = { lsb = 0 }, description = "Locked by PVTREG_LOCKR" }
+HW_LOCK_STATUS = { bits = { lsb = 1 }, description = "Locked by hardware" }
+
+[PVTTMR_CR]
+description = "Timer for power up of sensors"
+address_offset = 0x020
+TMR_DELAY = { bits = { lsb = 0, width = 16 }, description = "Delay" }
+TMR_RUN = { bits = { lsb = 16 }, description = "Timer is running" }
+
+[PVTTMR_SR]
+description = "State of the timer"
+address_offset = 0x024
+access = "read-only"
+TMR_BUSY = { bits = { lsb = 0 } }
+TMR_DONE = { bits = { lsb = 1 }, description = "Delay has expired" }
+
+[PVT_IER]
+description = "Interrupt enable of the whole peripheral"
+address_offset = 0x040
+TMR_IRQ_ENABLE = { bits = { lsb = 0 }, description = "Timer" }
+TS_IRQ_ENABLE = { bits = { lsb = 1 }, description = "Sensors" }
+
+[PVTIRQTRMASKR]
+description = "Interrupt mask of the timer"
+address_offset = 0x050
+TMR_IRQ_MASK = { bits = { lsb = 0 }, description = "Interrupt is masked" }
+
+[TS_MR]
+description = "Interrupt mask of sensors"
+address_offset = 0x054
+TSx_IRQ_MASK = { bits = { lsb = 0, count = 2 }, description = "Interrupt of the sensor is masked" }
+
+[PVTTR_SR]
+description = "Interrupt of the timer, after masking"
+address_offset = 0x060
+access = "read-only"
+TMR_IRQ_STATUS = { bits = { lsb = 0 } }
+
+[TS_ISR]
+description = "Interrupts of sensors, after masking"
+address_offset = 0x064
+access = "read-only"
+TSx_IRQ_STATUS = { bits = { lsb = 0, count = 2 } }
+
+[PVTTMRRAW_ISR]
+description = "Interrupt of the timer, before masking"
+address_offset = 0x070
+access = "read-only"
+TMR_IRQ_RAW_STATUS = { bits = { lsb = 0 } }
+
+[TSRAW_ISR]
+description = "Interrupts of sensors, before masking"
+address_offset = 0x074
+access = "read-only"
+TSx_IRQ_RAW_STATUS = { bits = { lsb = 0, count = 2 } }
+
+[TSCCLKSYNTHR]
+description = "Clock of sensors, it must have 4 to 8 MHz"
+address_offset = 0x080
+reset_value = 0x00010000
+CLK_SYNTH_LO = { bits = { lsb = 0, width = 8 }, description = "Low part of the period - 1" }
+CLK_SYNTH_HI = { bits = { lsb = 8, width = 8 }, description = "High part of the period - 1" }
+CLK_SYNTH_HOLD = { bits = { lsb = 16, width = 4 }, description = "Hold time of data" }
+CLK_SYNTH_EN = { bits = { lsb = 24 }, description = "Clock is running", original = [{ ref = "RM0486 33.5.3", name = "CLK_SYTH_EN" }] }
+
+[TSCSDIFDISABLER]
+description = "Serial interfaces of sensors"
+address_offset = 0x084
+TSx_SDIF_DISABLE = { bits = { lsb = 0, count = 2 }, description = "Interface of the sensor is off" }
+
+[TSCSDIF_SR]
+description = "State of the serial interface"
+address_offset = 0x088
+access = "read-only"
+SDIF_BUSY = { bits = { lsb = 0 }, description = "Transfer is running, or there is no clock" }
+SDIF_LOCK = { bits = { lsb = 1 }, description = "Registers of sensors can't be written" }
+
+[TSCSDIF_CR]
+description = "Access to a register of sensors"
+address_offset = 0x08C
+SDIF_WDATA = { bits = { lsb = 0, width = 24 }, description = "Data for write" }
+SDIF_ADDR = { bits = { lsb = 24, width = 3 }, description = "Register of the sensor" }
+SDIF_WRN = { bits = { lsb = 27 }, description = "Direction", values = { READ = 0, WRITE = 1 } }
+SDIF_PROG = { bits = { lsb = 31 }, access = "write-only", description = "Start of the transfer" }
+
+[TSCSDIFHALTR]
+description = "Stop of the serial interface"
+address_offset = 0x090
+access = "write-only"
+SDIF_STOP = { bits = { lsb = 0 }, description = "Stop the running transfer" }
+
+[TSCSDIF_CFGR]
+description = "Sensors which are not written"
+address_offset = 0x094
+SDIF_INHIBIT = { bits = { lsb = 0, width = 2 }, description = "Bit 0 for sensor 0, bit 1 for sensor 1" }
+
+[TSCSMPL_CR]
+description = "Counter of samples"
+address_offset = 0x0A0
+SMPL_CTR_DISABLE = { bits = { lsb = 0 }, description = "Counter is off" }
+SMPL_CTR_HOLD = { bits = { lsb = 1 }, description = "Counter keeps its value" }
+SMPL_DISCARD = { bits = { lsb = 2 }, description = "Samples are discarded" }
+
+[TSCSDIFSMPLCLRR]
+description = "Clear the counter of samples"
+address_offset = 0x0A4
+access = "write-only"
+SMPL_CNTER_CLEAR = { bits = { lsb = 0 } }
+
+[TSCSMPLCNTR]
+description = "Number of samples"
+address_offset = 0x0A8
+access = "read-only"
+SMPL_COUNT = { bits = { lsb = 0, width = 16 } }
+
+[TSx_IER]
+description = "Interrupt enable of a sensor"
+address_offset = 0x0C0
+count = 2
+step = 0x40
+IRQ_EN_FAULT = { bits = { lsb = 0 }, description = "Fault" }
+IRQ_EN_DONE = { bits = { lsb = 1 }, description = "New sample" }
+IRQ_EN_ALARMA = { bits = { lsb = 3 }, description = "Alarm A" }
+IRQ_EN_ALARMB = { bits = { lsb = 4 }, description = "Alarm B" }
+
+[TSx_ISR]
+description = "Flags of a sensor"
+address_offset = 0x0C4
+count = 2
+step = 0x40
+access = "read-only"
+IRQ_STATUS_FAULT = { bits = { lsb = 0 }, description = "Fault" }
+IRQ_STATUS_DONE = { bits = { lsb = 1 }, description = "New sample" }
+IRQ_STATUS_ALARMA = { bits = { lsb = 3 }, description = "Alarm A" }
+IRQ_STATUS_ALARMB = { bits = { lsb = 4 }, description = "Alarm B" }
+
+[TSx_ICR]
+description = "Clear flags of a sensor"
+address_offset = 0x0C8
+count = 2
+step = 0x40
+access = "write-only"
+write_action = "oneToClear"
+IRQ_CLEAR_FAULT = { bits = { lsb = 0 } }
+IRQ_CLEAR_DONE = { bits = { lsb = 1 } }
+IRQ_CLEAR_ALARMA = { bits = { lsb = 3 } }
+IRQ_CLEAR_ALARMB = { bits = { lsb = 4 } }
+
+[TSxIRQTESTR]
+description = "Test of interrupts of a sensor"
+address_offset = 0x0CC
+count = 2
+step = 0x40
+IRQ_TEST_FAULT = { bits = { lsb = 0 } }
+IRQ_TEST_DONE = { bits = { lsb = 1 } }
+IRQ_TEST_ALARMA = { bits = { lsb = 3 } }
+IRQ_TEST_ALARMB = { bits = { lsb = 4 } }
+
+[TSxSDIFRDATAR]
+description = "Data read from a register of a sensor"
+address_offset = 0x0D0
+count = 2
+step = 0x40
+access = "read-only"
+SDIF_RDATA = { bits = { lsb = 0, width = 24 } }
+
+[TSxSDIFDONER]
+description = "State of a sample of a sensor"
+address_offset = 0x0D4
+count = 2
+step = 0x40
+access = "read-only"
+SDIF_SMPL_DONE = { bits = { lsb = 0 }, description = "New sample is ready" }
+
+# reading clears SDIF_SMPL_DONE
+[TSxSDIFDATAR]
+description = "Sample of a sensor"
+address_offset = 0x0D8
+count = 2
+step = 0x40
+access = "read-only"
+read_action = "modify"
+SAMPLE_DATA = { bits = { lsb = 0, width = 16 } }
+SAMPLE_TYPE = { bits = { lsb = 16 }, values = { TEMPERATURE = 0, OTHER = { value = 1, description = "Analog access, signature or calibration" } } }
+SAMPLE_FAULT = { bits = { lsb = 17 }, description = "Wrong sample" }
+
+[TSxALARMA_CFGR]
+description = "Alarm A of a sensor"
+address_offset = 0x0E0
+count = 2
+step = 0x40
+HYSTA_THRESH = { bits = { lsb = 0, width = 16 }, description = "Threshold which ends the alarm" }
+ALARMA_THRESH = { bits = { lsb = 16, width = 16 }, description = "Threshold of the alarm" }
+
+[TSxALARMB_CFGR]
+description = "Alarm B of a sensor"
+address_offset = 0x0E4
+count = 2
+step = 0x40
+HYSTB_THRESH = { bits = { lsb = 0, width = 16 }, description = "Threshold which ends the alarm" }
+ALARMB_THRESH = { bits = { lsb = 16, width = 16 }, description = "Threshold of the alarm" }
+
+[TSxHLSAMPLER]
+description = "Extreme samples of a sensor"
+address_offset = 0x0E8
+count = 2
+step = 0x40
+access = "read-only"
+reset_value = 0x0000FFFF
+SMPL_LO = { bits = { lsb = 0, width = 16 }, description = "The lowest one" }
+SMPL_HI = { bits = { lsb = 16, width = 16 }, description = "The highest one" }
+
+[TSxHILORESETR]
+description = "Reset extreme samples of a sensor"
+address_offset = 0x0EC
+count = 2
+step = 0x40
+access = "write-only"
+SMPL_LO_SET = { bits = { lsb = 0 }, description = "Set SMPL_LO to 0xFFFF" }
+SMPL_HI_CLR = { bits = { lsb = 1 }, description = "Clear SMPL_HI" }

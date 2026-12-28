@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files of STM32U5 and STM32N657 and from CMSIS headers of STM32U5 and STM32N6 of
+# STMicroelectronics (Apache-2.0), changed: see tamp_v1 and tamp_v1_u5.
+#
+# TAMP of STM32N6: tamp_v1_u5 with seven inputs, with internal tampers 1 to 9 and 11.
+#
+# Device secrets are backup registers, AHBSRAM2, keys of SAES, CRYP and HASH, RAM of PKA, and with
+# ERCFG0 also backup SRAM (RM0486 table 594).
+#
+# The manual has RPCFGR.RPCFG0 and names POM instead of NOERASE, ours are the ones of tamp_v1_u5.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["tamp_v1_u5"]
+ref = "RM0486 62.6"
+
+[[original]]
+ref = "RM0486 62.6.2, 62.6.3, 62.6.18"
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG0" = "RPCFG0" }
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "TAMP_"
+extra = ["OR.BSEN"]
+name ={ "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "TAMP_RPCFGR", "ERCFGR.ERCFG0" = "RPCFG0" }
+
+[[original]]
+header = ["stm32n6*"]
+name = { "CR2.TAMP?NOERASE" = "TAMP*POM", "CR3.ITAMP*NOERASE" = "ITAMP*POM", "ERCFGR" = "RPCFGR", "ERCFGR.ERCFG0" = "RPCFG0" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR1]
+TAMPxE = { bits = { count = 7 } }
+ITAMP1E = { description = "Voltage of the backup domain, needs PWR.BDCR1.MONEN" }
+ITAMP2E = { description = "Temperature, needs PWR.BDCR1.MONEN" }
+ITAMP4E = { bits = { lsb = 19 }, description = "Failure of HSE" }
+ITAMP6E = { description = "Access by JTAG or SWD" }
+ITAMP7E = { description = "Voltage of the core, needs OR.VCOREMEN" }
+ITAMP9E = { description = "Fault of SAES, CRYP, PKA or RNG" }
+ITAMP12E = false
+ITAMP13E = false
+
+[CR2]
+TAMPxNOERASE = { bits = { count = 7 } }
+TAMPxTRG = { bits = { count = 7 } }
+
+[CR3]
+ITAMPxNOERASE = { bits = { count = 11, skip = [10] } }
+
+[ATCR1]
+TAMPxAM = { bits = { count = 7 } }
+ATCKSEL = { description = "Clock CK_ATPRE is RTCCLK divided by 2^ATCKSEL, only 0 to 7 and 11" }
+
+[ATCR2]
+ATOSEL = { bits = { count = 7 } }
+
+[IER]
+TAMPxIE = { bits = { count = 7 } }
+ITAMPxIE = { bits = { count = 11, skip = [10] } }
+
+[SR]
+TAMPxF = { bits = { count = 7 } }
+ITAMPxF = { bits = { count = 11, skip = [10] } }
+
+[MISR]
+TAMPxMF = { bits = { count = 7 } }
+ITAMPxMF = { bits = { count = 11, skip = [10] } }
+
+[SMISR]
+TAMPxMF = { bits = { count = 7 } }
+ITAMPxMF = { bits = { count = 11, skip = [10] } }
+
+[SCR]
+CTAMPxF = { bits = { count = 7 } }
+CITAMPxF = { bits = { count = 11, skip = [10] } }
+
+[OR]
+description = "Options"
+address_offset = 0x50
+VCOREMEN = { bits = { lsb = 0 }, description = "Monitoring of the voltage of the core" }

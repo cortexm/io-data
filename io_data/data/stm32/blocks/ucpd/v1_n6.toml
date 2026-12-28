@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32G0C1 and STM32N657 and from CMSIS headers of STM32G0 and STM32N6 of
+# STMicroelectronics (Apache-2.0), changed: see ucpd_v1.
+#
+# UCPD of STM32N6: ucpd_v1 without DBATTEN and without detection of FRS, only its transmitter is
+# there. SVD has the bits of the receiver, RM0486 has them reserved.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["ucpd_v1"]
+ref = "RM0486 75.8"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "UCPD_"
+extra = ["CR.FRSRXEN", "IMR.FRSEVTIE", "SR.FRSEVT", "ICR.FRSEVTCF"]
+
+[original.name]
+"CFGR1.PSC_UCPDCLK" = "PSC_USBPDCLK"
+
+[[original]]
+header = ["stm32n6*"]
+extra = ["CR.FRSRXEN", "IMR.FRSEVTIE", "SR.FRSEVT", "ICR.FRSEVTCF"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR]
+DBATTEN = false
+FRSRXEN = false
+
+[IMR]
+FRSEVTIE = false
+
+[SR]
+FRSEVT = false
+
+[ICR]
+FRSEVTCF = false

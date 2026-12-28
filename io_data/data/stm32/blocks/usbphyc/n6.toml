@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from CMSIS header stm32n657xx of STMicroelectronics (Apache-2.0), changed: constants and
+# descriptions are ours, trims are only by the manual. SVD doesn't have this peripheral.
+#
+# Control of the high speed PHY of USB1_OTG_HS and USB2_OTG_HS of STM32N6, another one than
+# usbphyc_f7. Trims must be set when the PHY is in reset (RCC.AHB5RSTR), and they must not be changed
+# later.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Control of USB high speed PHY"
+# otgphy2: it can be selected for the debug port, only in USBPHYC2
+features = ["otgphy2"]
+ref = "RM0486 74.5"
+
+[[original]]
+header = ["stm32n6*"]
+missing = ["TRIM?CR.*"]
+
+[original.name]
+"*" = "USBPHYC_*"
+
+[variants]
+# only in imported chips
+n6 = ["otgphy2"]
+
+[CR]
+description = "Control"
+address_offset = 0x0
+reset_value = 0x00010015
+RETENABLEN1 = { bits = { lsb = 0 }, description = "Retention mode", values = { ON = 0, OFF = 1 } }
+AUTORSMENB1 = { bits = { lsb = 1 }, description = "Remote wake-up is answered automatically, set before the retention mode" }
+CMN = { bits = { lsb = 2 }, description = "Clocks and PLL in Suspend and Sleep", values = { RUN = 0, STOP = 1 } }
+FSEL = { bits = { lsb = 4, width = 3 }, description = "Frequency of the reference clock", values = { KHZ19200 = 0, MHZ20 = 1, MHZ24 = 2 } }
+OTGDISABLE0 = { bits = { lsb = 16 }, description = "Comparator of valid VBUS is off" }
+DRVVBUS0 = { bits = { lsb = 17 }, description = "Comparator of valid VBUS runs in Suspend and Sleep" }
+
+[CR.SELOTGDBG]
+bits = { lsb = 31 }
+feature = "otgphy2"
+description = "PHY which signals are in HDP"
+values = { OTGPHY1 = 0, OTGPHY2 = 1 }
+
+[TRIM1CR]
+description = "Trims 1"
+address_offset = 0x4
+reset_value = 0x299ED6F0
+PLLITUNE = { bits = { lsb = 0, width = 2 }, description = "Integral path of PLL, 0.5 to 2.0" }
+PLLPTUNE = { bits = { lsb = 2, width = 4 }, description = "Proportional path of PLL" }
+COMPDISTUNE = { bits = { lsb = 6, width = 3 }, description = "Threshold of disconnection" }
+SQRXTUNE = { bits = { lsb = 9, width = 3 }, description = "Squelch threshold, 3 is nominal" }
+VDATREFTUNE = { bits = { lsb = 12, width = 2 }, description = "Threshold of data detection for chargers, 1 is nominal" }
+OTGTUNE = { bits = { lsb = 14, width = 3 }, description = "Threshold of valid VBUS, 3 is nominal, step is 3 %" }
+TXHSXVTUNE = { bits = { lsb = 17, width = 2 }, description = "Crossover of high speed signals, 3 is nominal" }
+TXFSLSTUNE = { bits = { lsb = 19, width = 4 }, description = "Impedance for full and low speed, 3 is nominal" }
+TXVREFTUNE = { bits = { lsb = 23, width = 4 }, description = "Level of high speed signals, 3 is nominal, step is 2 %" }
+TXRISETUNE = { bits = { lsb = 27, width = 2 }, description = "Edges of high speed signals, 1 is nominal" }
+TXRESTUNE = { bits = { lsb = 29, width = 2 }, description = "Impedance of the source, 1 is nominal" }
+
+[TRIM2CR]
+description = "Trims 2"
+address_offset = 0x8
+TXPREEMPAMPTUNE = { bits = { lsb = 0, width = 2 }, description = "Pre-emphasis current of high speed, in 600 uA, 0 is off" }
+TXPREEMPPULSETUNE = { bits = { lsb = 2 }, description = "Length of pre-emphasis", values = { LONG = 0, SHORT = 1 } }

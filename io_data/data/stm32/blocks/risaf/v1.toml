@@ -1,0 +1,199 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: regions as arrays, access and reset values fixed, constants and
+# descriptions are ours.
+#
+# RISAF of STM32N6: regions of a memory with their security, instead of MPCBB and MPCWM of GTZC.
+# Each memory or entrance to them has its own one (RM0486 table 24):
+#   RISAF1 ITCM and DTCM, RISAF2 AXISRAM1, RISAF3 AXISRAM2, RISAF7 FLEXRAM, RISAF8 CACHEAXI RAM,
+#   RISAF9 VENCRAM, RISAF11 to RISAF13 XSPI1 to XSPI3, RISAF14 FMC, RISAF21 AHBSRAM1, RISAF22
+#   AHBSRAM2: 7 regions, this block
+#   RISAF4 and RISAF5 both masters of NPU, RISAF6 CPU: 11 regions, risaf_v1_11reg. They protect
+#   AXISRAM3 to AXISRAM6 together, so they must have the same settings.
+#   RISAF23 BKPSRAM: 3 regions, risaf_v1_3reg
+#   RISAF15 registers of CACHEAXI: 2 regions, risaf_v1_2reg
+# Regions have a step of 4 KB, only the ones of AHBSRAM 512 B and of CACHEAXI 4 B.
+#
+# Addresses are offsets from the beginning of the memory. The last byte belongs to the region.
+# Masters on AHB (RISAF15 and RISAF21 to RISAF23) have always compartment 0.
+#
+# Each region can have two subregions A and B with other rights. The header has one type with 15
+# regions for all.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Address space firewall of a memory"
+ref = "RM0486 7.5"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "RISAF_"
+extra = ["REG8_*", "REG9_*", "REG1?_*"]
+missing = ["REG*NESTR.DCCID"]
+
+# one type for registers of regions and of subregions, all with 15 regions
+[[original]]
+header = ["stm32n6*"]
+extra = ["REG*.Z*"]
+
+[original.name]
+"REG*_?CFGR.*" = "ZCFGR_*"
+"REG*_?STARTR.*" = "ZSTARTR_*"
+"REG*_?ENDR.*" = "ZENDR_*"
+"REG*_?NESTR.*" = "ZNESTR_*"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR]
+description = "Lock"
+address_offset = 0x000
+GLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "All registers except of IACR and of delegated ones are locked until reset" }
+
+[IASR]
+description = "Flags of illegal accesses"
+address_offset = 0x008
+access = "read-only"
+CAEF = { bits = { lsb = 0 }, description = "Illegal access to registers of RISAF" }
+IAEF = { bits = { lsb = 1 }, description = "Illegal access to the memory" }
+
+[IACR]
+description = "Clear flags of IASR"
+address_offset = 0x00C
+access = "write-only"
+write_action = "oneToClear"
+CAEF = { bits = { lsb = 0 } }
+IAEF = { bits = { lsb = 1 } }
+
+[IAESR]
+description = "The first illegal access"
+address_offset = 0x020
+access = "read-only"
+IACID = { bits = { lsb = 0, width = 3 }, description = "Compartment" }
+IAPRIV = { bits = { lsb = 4 }, description = "Privileged" }
+IASEC = { bits = { lsb = 5 }, description = "Secure" }
+IANRW = { bits = { lsb = 7 }, values = { READ = 0, WRITE = 1 } }
+
+[IADDR]
+description = "Address of the first illegal access"
+address_offset = 0x024
+access = "read-only"
+IADD = { bits = { lsb = 0, width = 32 } }
+
+[REGx_CFGR]
+description = "Configuration of region x"
+address_offset = 0x040
+count = 7
+first = 1
+step = 0x40
+BREN = { bits = { lsb = 0 }, description = "Region is used" }
+SEC = { bits = { lsb = 8 }, description = "Region is only for secure access, 0 is only for non-secure" }
+PRIVC = { bits = { lsb = 16, count = 8 }, description = "Compartment has access only as privileged" }
+
+[REGx_STARTR]
+description = "The first address of region x"
+address_offset = 0x044
+count = 7
+first = 1
+step = 0x40
+BADDSTART = { bits = { lsb = 0, width = 32 } }
+
+[REGx_ENDR]
+description = "The last address of region x"
+address_offset = 0x048
+count = 7
+first = 1
+step = 0x40
+reset_value = 0x00000FFF
+BADDEND = { bits = { lsb = 0, width = 32 } }
+
+[REGx_CIDCFGR]
+description = "Compartments of region x"
+address_offset = 0x04C
+count = 7
+first = 1
+step = 0x40
+RDENC = { bits = { lsb = 0, count = 8 }, description = "Compartment can read" }
+WRENC = { bits = { lsb = 16, count = 8 }, description = "Compartment can write" }
+
+[REGx_ACFGR]
+description = "Configuration of subregion A of region x"
+address_offset = 0x050
+count = 7
+first = 1
+step = 0x40
+SREN = { bits = { lsb = 0 }, description = "Subregion is used" }
+RLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Subregion is locked until reset" }
+SRCID = { bits = { lsb = 4, width = 3 }, description = "Compartment which has access" }
+SEC = { bits = { lsb = 8 }, description = "Only for secure access, 0 is only for non-secure" }
+PRIV = { bits = { lsb = 9 }, description = "Only for privileged access" }
+RDEN = { bits = { lsb = 12 }, description = "Can be read" }
+WREN = { bits = { lsb = 13 }, description = "Can be written" }
+
+[REGx_ASTARTR]
+description = "The first address of subregion A of region x"
+address_offset = 0x054
+count = 7
+first = 1
+step = 0x40
+SADDSTART = { bits = { lsb = 0, width = 32 } }
+
+[REGx_AENDR]
+description = "The last address of subregion A of region x"
+address_offset = 0x058
+count = 7
+first = 1
+step = 0x40
+reset_value = 0x00000FFF
+SADDEND = { bits = { lsb = 0, width = 32 } }
+
+[REGx_ANESTR]
+description = "Delegation of subregion A of region x"
+address_offset = 0x05C
+count = 7
+first = 1
+step = 0x40
+DCEN = { bits = { lsb = 2 }, description = "Subregion is configured by the compartment DCCID" }
+DCCID = { bits = { lsb = 4, width = 3 } }
+
+[REGx_BCFGR]
+description = "Configuration of subregion B of region x"
+address_offset = 0x060
+count = 7
+first = 1
+step = 0x40
+SREN = { bits = { lsb = 0 }, description = "Subregion is used" }
+RLOCK = { bits = { lsb = 1 }, write_action = "oneToSet", description = "Subregion is locked until reset" }
+SRCID = { bits = { lsb = 4, width = 3 }, description = "Compartment which has access" }
+SEC = { bits = { lsb = 8 }, description = "Only for secure access, 0 is only for non-secure" }
+PRIV = { bits = { lsb = 9 }, description = "Only for privileged access" }
+RDEN = { bits = { lsb = 12 }, description = "Can be read" }
+WREN = { bits = { lsb = 13 }, description = "Can be written" }
+
+[REGx_BSTARTR]
+description = "The first address of subregion B of region x"
+address_offset = 0x064
+count = 7
+first = 1
+step = 0x40
+SADDSTART = { bits = { lsb = 0, width = 32 } }
+
+[REGx_BENDR]
+description = "The last address of subregion B of region x"
+address_offset = 0x068
+count = 7
+first = 1
+step = 0x40
+reset_value = 0x00000FFF
+SADDEND = { bits = { lsb = 0, width = 32 } }
+
+[REGx_BNESTR]
+description = "Delegation of subregion B of region x"
+address_offset = 0x06C
+count = 7
+first = 1
+step = 0x40
+DCEN = { bits = { lsb = 2 }, description = "Subregion is configured by the compartment DCCID" }
+DCCID = { bits = { lsb = 4, width = 3 } }

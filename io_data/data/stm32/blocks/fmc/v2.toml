@@ -1,0 +1,381 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access fixed, constants and descriptions are ours.
+#
+# FMC of STM32N6, a new generation: common bits are in CFGR, NAND has a sequencer of commands and
+# BCH codes, and both devices of SDRAM share one timing. Registers of SRAM and NOR are nearly as in
+# fmc_h7_h5. Times are in cycles of fmc_ker_ck.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Controller of external memories"
+ref = "RM0486 27.8.6, 27.9.9, 27.10.5"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "FMC_"
+extra = ["CFGR.BMAP[01]"]
+missing = ["CFGR.BMAP"]
+
+[[original]]
+header = ["stm32n6*"]
+name = { "BCR?" = "BTCR", "BTR?" = "BTCR" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[BCRx]
+description = "Control of SRAM and NOR region"
+address_offset = 0x00
+count = 4
+first = 1
+step = 0x08
+reset_value = [0x000030DB, 0x000030D2, 0x000030D2, 0x000030D2]
+MBKEN = { bits = { lsb = 0 }, description = "Region is enabled" }
+MUXEN = { bits = { lsb = 1 }, description = "Address is multiplexed with data" }
+MTYP = { bits = { lsb = 2, width = 2 }, description = "Type of memory", values = { SRAM = 0, PSRAM = 1, NOR = 2 } }
+MWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+FACCEN = { bits = { lsb = 6 }, description = "Access to NOR flash" }
+BURSTEN = { bits = { lsb = 8 }, description = "Synchronous reads" }
+WAITPOL = { bits = { lsb = 9 }, description = "Active level of NWAIT", values = { LOW = 0, HIGH = 1 } }
+WAITCFG = { bits = { lsb = 11 }, description = "When NWAIT is active", values = { BEFORE = 0, DURING = 1 } }
+WREN = { bits = { lsb = 12 }, description = "Writes are enabled" }
+WAITEN = { bits = { lsb = 13 }, description = "NWAIT in synchronous mode" }
+EXTMOD = { bits = { lsb = 14 }, description = "Writes have their own timing in BWTR" }
+ASYNCWAIT = { bits = { lsb = 15 }, description = "NWAIT in asynchronous mode" }
+CPSIZE = { bits = { lsb = 16, width = 3 }, description = "Page of memory, bursts are split at its end", values = { NONE = 0, BYTES128 = 1, BYTES256 = 2, BYTES512 = 3, BYTES1024 = 4 } }
+CBURSTRW = { bits = { lsb = 19 }, description = "Synchronous writes" }
+CSCOUNT = { bits = { lsb = 20, width = 2 }, description = "Limit of the time when PSRAM is selected, then the access is split", values = { OFF = 0, CYCLES1 = 1, CYCLES64 = 2, CYCLES256 = 3 } }
+NBLSET = { bits = { lsb = 22, width = 2 }, description = "Setup of byte lanes in clock cycles" }
+
+[BTRx]
+description = "Timing of SRAM and NOR region, for writes only without EXTMOD"
+address_offset = 0x04
+count = 4
+first = 1
+step = 0x08
+reset_value = 0x0FFFFFFF
+ADDSET = { bits = { lsb = 0, width = 4 }, description = "Address setup in clock cycles" }
+ADDHLD = { bits = { lsb = 4, width = 4 }, description = "Address hold in clock cycles, not 0" }
+DATAST = { bits = { lsb = 8, width = 8 }, description = "Data phase in clock cycles, not 0" }
+BUSTURN = { bits = { lsb = 16, width = 4 }, description = "Bus turnaround in clock cycles - 1" }
+CLKDIV = { bits = { lsb = 20, width = 4 }, description = "Divider of memory clock - 1" }
+DATLAT = { bits = { lsb = 24, width = 4 }, description = "Latency of synchronous access in memory clock cycles - 2" }
+ACCMOD = { bits = { lsb = 28, width = 2 }, description = "Access mode, only with EXTMOD", values = { A = 0, B = 1, C = 2, D = 3 } }
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles, one more for writes" }
+
+[CFGR]
+description = "Common configuration"
+address_offset = 0x20
+CLKDIV = { bits = { lsb = 16, width = 4 }, description = "Divider of memory clock with CCLKEN - 1" }
+CCLKEN = { bits = { lsb = 20 }, description = "Memory clock runs all the time" }
+BMAP = { bits = { lsb = 24, width = 2 }, description = "Mapping of regions", values = { DEFAULT = 0, SWAPPED = { value = 1, description = "SRAM and NOR swapped with SDRAM device 1" }, SDRAM2_REMAPPED = { value = 2, description = "The same as DEFAULT by RM0486 table 149" }, NONE = { value = 3, description = "All accesses end with bus error" } } }
+FMCEN = { bits = { lsb = 31 }, description = "Enable the whole FMC" }
+
+[PCR]
+description = "Control of NAND"
+address_offset = 0x80
+reset_value = 0x0007FE08
+PWAITEN = { bits = { lsb = 1 }, description = "Wait signal" }
+PBKEN = { bits = { lsb = 2 }, description = "Region is enabled" }
+PWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1 } }
+ECCEN = { bits = { lsb = 6 }, description = "Computation of ECC, 0 resets it" }
+ECCALG = { bits = { lsb = 8 }, description = "Code of ECC", values = { HAMMING = 0, BCH = 1 } }
+TCLR = { bits = { lsb = 9, width = 4 }, description = "CLE to RE delay in clock cycles - 1" }
+TAR = { bits = { lsb = 13, width = 4 }, description = "ALE to RE delay in clock cycles - 1" }
+ECCSS = { bits = { lsb = 17, width = 3 }, description = "Size of sector for ECC", values = { BYTES256 = 0, BYTES512 = 1, BYTES1024 = 2, BYTES2048 = 3, BYTES4096 = 4 } }
+BCHECC = { bits = { lsb = 24 }, description = "Errors corrected by BCH", values = { BITS4 = 0, BITS8 = 1 } }
+WEN = { bits = { lsb = 25 }, description = "Direction of access", values = { READ = 0, WRITE = 1 } }
+
+[SR]
+description = "Status"
+address_offset = 0x84
+access = "read-only"
+reset_value = 0x00000053
+ISOST = { bits = { lsb = 0, width = 2 }, description = "Isolation from AXI", values = { NOT_ISOLATED = 0, ENABLING = 1, DISABLING = 2, ISOLATED = 3 } }
+PEF = { bits = { lsb = 4 }, description = "Pipe is empty" }
+NWRF = { bits = { lsb = 6 }, description = "All writes to NAND are finished" }
+
+[PMEM]
+description = "Timing of NAND, common memory space"
+address_offset = 0x88
+reset_value = 0x0A0A0A0A
+MEMSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+MEMWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+MEMHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles - 1" }
+MEMHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write, in clock cycles - 1" }
+
+[PATT]
+description = "Timing of NAND, attribute memory space"
+address_offset = 0x8C
+reset_value = 0x0A0A0A0A
+ATTSET = { bits = { lsb = 0, width = 8 }, description = "Address setup in clock cycles - 1" }
+ATTWAIT = { bits = { lsb = 8, width = 8 }, description = "Length of command in clock cycles - 1" }
+ATTHOLD = { bits = { lsb = 16, width = 8 }, description = "Hold after command in clock cycles - 1" }
+ATTHIZ = { bits = { lsb = 24, width = 8 }, description = "Data bus is in high impedance at the start of write, in clock cycles - 1" }
+
+[HPR]
+description = "Parity of Hamming code of the last sector"
+address_offset = 0x90
+access = "read-only"
+HPR = { bits = { lsb = 0, width = 32 }, description = "Number of valid bits depends on ECCSS" }
+
+[HECCR]
+description = "Computed Hamming code"
+address_offset = 0x94
+access = "read-only"
+HECC = { bits = { lsb = 0, width = 32 }, description = "Number of valid bits depends on ECCSS" }
+
+[BWTRx]
+description = "Timing of writes of SRAM and NOR region, with EXTMOD"
+address_offset = 0x104
+count = 4
+first = 1
+step = 0x08
+reset_value = 0x000FFFFF
+ADDSET = { bits = { lsb = 0, width = 4 }, description = "Address setup in clock cycles" }
+ADDHLD = { bits = { lsb = 4, width = 4 }, description = "Address hold in clock cycles, not 0" }
+DATAST = { bits = { lsb = 8, width = 8 }, description = "Data phase in clock cycles, not 0" }
+BUSTURN = { bits = { lsb = 16, width = 4 }, description = "Bus turnaround in clock cycles - 1" }
+ACCMOD = { bits = { lsb = 28, width = 2 }, description = "Access mode", values = { A = 0, B = 1, C = 2, D = 3 } }
+DATAHLD = { bits = { lsb = 30, width = 2 }, description = "Data hold in clock cycles - 1" }
+
+# SDCLK and RPIPE are only in SDCR1 and are for both devices
+[SDCRx]
+description = "Control of SDRAM device"
+address_offset = 0x140
+count = 2
+first = 1
+reset_value = 0x000002D0
+NC = { bits = { lsb = 0, width = 2 }, description = "Bits of column address", values = { BITS8 = 0, BITS9 = 1, BITS10 = 2, BITS11 = 3 } }
+NR = { bits = { lsb = 2, width = 2 }, description = "Bits of row address", values = { BITS11 = 0, BITS12 = 1, BITS13 = 2 } }
+MWID = { bits = { lsb = 4, width = 2 }, description = "Width of data bus", values = { BITS8 = 0, BITS16 = 1, BITS32 = 2 } }
+NB = { bits = { lsb = 6 }, description = "Internal banks", values = { BANKS2 = 0, BANKS4 = 1 } }
+CAS = { bits = { lsb = 7, width = 2 }, description = "CAS latency in memory clock cycles, not 0" }
+WP = { bits = { lsb = 9 }, description = "Write protection" }
+SDCLK = { bits = { lsb = 10, width = 2 }, description = "Memory clock from fmc_ker_ck, only in SDCR1", values = { OFF = 0, DIV1 = 1, DIV2 = 2, DIV3 = 3 } }
+RPIPE = { bits = { lsb = 13, width = 2 }, description = "Delay of read data in clock cycles, 0 to 2, only in SDCR1" }
+SDEN = { bits = { lsb = 16 }, description = "Device is enabled" }
+SDINIT = { bits = { lsb = 17 }, description = "Initialization is finished, without it accesses end with bus error" }
+
+[SDTR]
+description = "Timing of both SDRAM devices, in memory clock cycles - 1"
+address_offset = 0x148
+reset_value = 0x0FFFFFFF
+TMRD = { bits = { lsb = 0, width = 4 }, description = "Load mode register to active" }
+TXSR = { bits = { lsb = 4, width = 4 }, description = "Exit of self-refresh" }
+TRAS = { bits = { lsb = 8, width = 4 }, description = "Minimum of self-refresh" }
+TRC = { bits = { lsb = 12, width = 4 }, description = "Row cycle" }
+TWR = { bits = { lsb = 16, width = 4 }, description = "Recovery of write" }
+TRP = { bits = { lsb = 20, width = 4 }, description = "Row precharge" }
+TRCD = { bits = { lsb = 24, width = 4 }, description = "Row to column" }
+
+[SDCMR]
+description = "Command for SDRAM, sent by writing"
+address_offset = 0x150
+MODE = { bits = { lsb = 0, width = 3 }, access = "write-only", description = "Command", values = { NORMAL = 0, PRECHARGE_ALL = 2, REFRESH = 3, LOAD_MODE = 4, SELF_REFRESH = 5, POWER_DOWN = 6 } }
+DS2 = { bits = { lsb = 3 }, access = "write-only", description = "Send it to device 2" }
+DS1 = { bits = { lsb = 4 }, access = "write-only", description = "Send it to device 1" }
+NRFS = { bits = { lsb = 5, width = 4 }, description = "Number of refreshes for REFRESH - 1" }
+MRD = { bits = { lsb = 9, width = 14 }, description = "Value for LOAD_MODE" }
+
+[SDRTR]
+description = "Refresh of SDRAM"
+address_offset = 0x154
+CRE = { bits = { lsb = 0 }, access = "write-only", write_action = "oneToClear", description = "Clear SDSR.RE" }
+RFSCNT = { bits = { lsb = 1, width = 13 }, description = "Period in memory clock cycles - 1, at least 41, 0 is off" }
+REIE = { bits = { lsb = 14 }, description = "Interrupt by SDSR.RE" }
+
+[SDSR]
+description = "Status of SDRAM"
+address_offset = 0x158
+access = "read-only"
+RE = { bits = { lsb = 0 }, description = "Refresh error" }
+MODES1 = { bits = { lsb = 1, width = 2 }, description = "Mode of device 1", values = { NORMAL = 0, SELF_REFRESH = 1, POWER_DOWN = 2 } }
+MODES2 = { bits = { lsb = 3, width = 2 }, description = "Mode of device 2", values = { NORMAL = 0, SELF_REFRESH = 1, POWER_DOWN = 2 } }
+CMDOK = { bits = { lsb = 15 }, description = "Command from SDCMR is finished" }
+
+[IER]
+description = "Interrupts of the wait signal of NAND"
+address_offset = 0x180
+IREE = { bits = { lsb = 0 }, description = "Rising edge" }
+IHLE = { bits = { lsb = 1 }, description = "High level" }
+IFEE = { bits = { lsb = 2 }, description = "Falling edge" }
+
+[ISR]
+description = "Flags of the wait signal of NAND"
+address_offset = 0x184
+access = "read-only"
+IREF = { bits = { lsb = 0 }, description = "Rising edge" }
+IHLF = { bits = { lsb = 1 }, description = "High level" }
+IFEF = { bits = { lsb = 2 }, description = "Falling edge" }
+
+[ICR]
+description = "Clear flags of the wait signal of NAND"
+address_offset = 0x188
+access = "write-only"
+write_action = "oneToClear"
+CIREF = { bits = { lsb = 0 } }
+CIHLF = { bits = { lsb = 1 } }
+CIFEF = { bits = { lsb = 2 } }
+
+[CSQCR]
+description = "Control of command sequencer"
+address_offset = 0x200
+access = "write-only"
+CSQSTART = { bits = { lsb = 0 }, description = "Start of the sequence" }
+
+[CSQCFGR1]
+description = "Commands of sequencer"
+address_offset = 0x204
+CMD2EN = { bits = { lsb = 1 }, description = "CMD2 is sent" }
+DMADEN = { bits = { lsb = 2 }, description = "DMA requests for data" }
+ACYNBR = { bits = { lsb = 4, width = 3 }, description = "Number of address cycles, 0 to 5" }
+CMD1 = { bits = { lsb = 8, width = 8 }, description = "Command 1" }
+CMD2 = { bits = { lsb = 16, width = 8 }, description = "Command 2" }
+CMD1T = { bits = { lsb = 24 }, description = "Timing of CMD1", values = { PMEM = 0, PATT = 1 } }
+CMD2T = { bits = { lsb = 25 }, description = "Timing of CMD2", values = { PMEM = 0, PATT = 1 } }
+
+[CSQCFGR2]
+description = "Random commands of sequencer, for the spare area"
+address_offset = 0x208
+SQSDTEN = { bits = { lsb = 0 }, description = "ECC and transfers of the spare area" }
+RCMD2EN = { bits = { lsb = 1 }, description = "RCMD2 is sent" }
+DMASEN = { bits = { lsb = 2 }, description = "DMA requests for the status of ECC" }
+RCMD1 = { bits = { lsb = 8, width = 8 }, description = "Random command 1" }
+RCMD2 = { bits = { lsb = 16, width = 8 }, description = "Random command 2" }
+RCMD1T = { bits = { lsb = 24 }, description = "Timing of RCMD1", values = { PMEM = 0, PATT = 1 } }
+RCMD2T = { bits = { lsb = 25 }, description = "Timing of RCMD2", values = { PMEM = 0, PATT = 1 } }
+
+[CSQCFGR3]
+description = "Sectors and timings of sequencer"
+address_offset = 0x20C
+SNBR = { bits = { lsb = 8, width = 6 }, description = "Number of sectors - 1" }
+ACxT = { bits = { lsb = 16, count = 5, first = 1 }, description = "Timing of the address cycle", values = { PMEM = 0, PATT = 1 } }
+SDT = { bits = { lsb = 21 }, description = "Timing of the spare area", values = { PMEM = 0, PATT = 1 } }
+RACxT = { bits = { lsb = 22, count = 2, first = 1 }, description = "Timing of the random address cycle", values = { PMEM = 0, PATT = 1 } }
+
+[CSQAR1]
+description = "Address for sequencer, cycles 1 to 4"
+address_offset = 0x210
+ADDC = { bits = { lsb = 0, width = 8, count = 4, first = 1 }, description = "Address cycle" }
+
+[CSQAR2]
+description = "Address for sequencer, cycle 5 and spare area"
+address_offset = 0x214
+ADDC5 = { bits = { lsb = 0, width = 8 }, description = "Address cycle 5" }
+SAO = { bits = { lsb = 16, width = 16 }, description = "Offset of the spare area" }
+
+[CSQIER]
+description = "Interrupts of sequencer"
+address_offset = 0x220
+TCIE = { bits = { lsb = 0 }, description = "Transfer complete" }
+SCIE = { bits = { lsb = 1 }, description = "Sector complete" }
+SEIE = { bits = { lsb = 2 }, description = "Error in a sector" }
+SUEIE = { bits = { lsb = 3 }, description = "Error which can't be corrected" }
+CMDTCIE = { bits = { lsb = 4 }, description = "Command complete" }
+
+# the manual has rw, flags are cleared by CSQICR
+[CSQISR]
+description = "Flags of sequencer"
+address_offset = 0x224
+TCF = { bits = { lsb = 0 }, description = "Transfer complete" }
+SCF = { bits = { lsb = 1 }, description = "Sector complete" }
+SEF = { bits = { lsb = 2 }, description = "Error in a sector" }
+SUEF = { bits = { lsb = 3 }, description = "Error which can't be corrected" }
+CMDTCF = { bits = { lsb = 4 }, description = "Command complete" }
+
+[CSQICR]
+description = "Clear flags of sequencer"
+address_offset = 0x228
+access = "write-only"
+write_action = "oneToClear"
+CTCF = { bits = { lsb = 0 } }
+CSCF = { bits = { lsb = 1 } }
+CSEF = { bits = { lsb = 2 } }
+CSUEF = { bits = { lsb = 3 } }
+CCMDTCF = { bits = { lsb = 4 } }
+
+[CSQEMSR]
+description = "Sectors with an error"
+address_offset = 0x230
+access = "read-only"
+SEM = { bits = { lsb = 0, width = 16 }, description = "Bit for each sector" }
+
+[BCHIER]
+description = "Interrupts of BCH"
+address_offset = 0x250
+DUEIE = { bits = { lsb = 0 }, description = "Errors which can't be corrected" }
+DERIE = { bits = { lsb = 1 }, description = "Search of errors is finished" }
+DEFIE = { bits = { lsb = 2 }, description = "Error found" }
+DSRIE = { bits = { lsb = 3 }, description = "Syndrome is ready" }
+EPBRIE = { bits = { lsb = 4 }, description = "Parity bits are ready" }
+
+[BCHISR]
+description = "Flags of BCH"
+address_offset = 0x254
+access = "read-only"
+DUEF = { bits = { lsb = 0 }, description = "Errors which can't be corrected" }
+DERF = { bits = { lsb = 1 }, description = "Search of errors is finished" }
+DEFF = { bits = { lsb = 2 }, description = "Error found" }
+DSRF = { bits = { lsb = 3 }, description = "Syndrome is ready" }
+EPBRF = { bits = { lsb = 4 }, description = "Parity bits are ready" }
+
+[BCHICR]
+description = "Clear flags of BCH"
+address_offset = 0x258
+access = "write-only"
+write_action = "oneToClear"
+CDUEF = { bits = { lsb = 0 } }
+CDERF = { bits = { lsb = 1 } }
+CDEFF = { bits = { lsb = 2 } }
+CDSRF = { bits = { lsb = 3 } }
+CEPBRF = { bits = { lsb = 4 } }
+
+[BCHPBRx]
+description = "Parity bits of BCH, 0 to 95"
+address_offset = 0x260
+count = 3
+first = 1
+access = "read-only"
+BCHPB = { bits = { lsb = 0, width = 32 } }
+
+[BCHPBR4]
+description = "Parity bits of BCH, 96 to 103"
+address_offset = 0x26C
+access = "read-only"
+BCHPB = { bits = { lsb = 0, width = 8 } }
+
+[BCHDSR0]
+description = "Result of BCH decoder"
+address_offset = 0x27C
+access = "read-only"
+DUE = { bits = { lsb = 0 }, description = "Errors can't be corrected" }
+DEF = { bits = { lsb = 1 }, description = "Error found" }
+DEN = { bits = { lsb = 4, width = 4 }, description = "Number of errors" }
+
+[BCHDSR1]
+description = "Positions of errors 1 and 2"
+address_offset = 0x280
+access = "read-only"
+EBP = { bits = { lsb = 0, width = 13, count = 2, step = 16, first = 1 }, description = "Position of the wrong bit" }
+
+[BCHDSR2]
+description = "Positions of errors 3 and 4"
+address_offset = 0x284
+access = "read-only"
+EBP = { bits = { lsb = 0, width = 13, count = 2, step = 16, first = 3 }, description = "Position of the wrong bit" }
+
+[BCHDSR3]
+description = "Positions of errors 5 and 6"
+address_offset = 0x288
+access = "read-only"
+EBP = { bits = { lsb = 0, width = 13, count = 2, step = 16, first = 5 }, description = "Position of the wrong bit" }
+
+[BCHDSR4]
+description = "Positions of errors 7 and 8"
+address_offset = 0x28C
+access = "read-only"
+EBP = { bits = { lsb = 0, width = 13, count = 2, step = 16, first = 7 }, description = "Position of the wrong bit" }

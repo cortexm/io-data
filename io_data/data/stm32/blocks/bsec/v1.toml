@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# BSEC of STM32N6: fuses (OTP), lifecycle of the MCU and access of the debugger. It has option
+# bytes of other series, too. What is in fuse words is in chapter 5 of RM0486.
+#
+# There are 376 fuse words, all of them have their FVR, words which are shadowed (SFSR) are
+# loaded there at reset, others after a read by OTPCR. Bits of SPLOCK, SWLOCK, SRLOCK, OTPVLDR
+# and SFSR are for fuse words: bit y of register x is for the word 32 * x + y, the manual and SVD
+# number them through all registers.
+#
+# All registers are only for secure privileged access.
+#
+# Fuses can't be erased, writing OTPCR with PROG = 1 changes the MCU forever.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Boot and security control, OTP fuses"
+ref = "RM0486 4.5"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "BSEC_"
+
+[[original]]
+header = ["stm32n6*"]
+name = { "EPOCHSELCR" = "EPOCHSELR", "EPOCHSELR.EPOCH_SEL" = "EPSEL", "NEXTHDPLCR" = "NEXTLR" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+# after reset it is the value of a fuse
+[FVRx]
+description = "Fuse word x"
+address_offset = 0x000
+count = 376
+reset_mask = 0
+FV = { bits = { lsb = 0, width = 32 } }
+
+[SPLOCKx]
+description = "Lock of programming until reset"
+address_offset = 0x800
+count = 12
+write_action = "oneToSet"
+SPLOCK = { bits = { lsb = 0, count = 32 }, description = "Fuse word can't be programmed" }
+
+[SWLOCKx]
+description = "Lock of writing to FVR until reset"
+address_offset = 0x840
+count = 12
+write_action = "oneToSet"
+SWLOCK = { bits = { lsb = 0, count = 32 }, description = "FVR can't be written" }
+
+[SRLOCKx]
+description = "Lock of reload until reset"
+address_offset = 0x880
+count = 12
+write_action = "oneToSet"
+SRLOCK = { bits = { lsb = 0, count = 32 }, description = "Fuse word can't be loaded by OTPCR" }
+
+[OTPVLDRx]
+description = "Valid values in FVR"
+address_offset = 0x8C0
+count = 12
+access = "read-only"
+VLDF = { bits = { lsb = 0, count = 32 }, description = "The last load of the fuse word was without an error" }
+
+[SFSRx]
+description = "Shadowed fuse words"
+address_offset = 0x940
+count = 12
+access = "read-only"
+reset_value = [0x0001EBFF, 0, 0, 0xFF00000F, 0, 0, 0, 0, 0x0000000F, 0, 0, 0xFF000000]
+SFW = { bits = { lsb = 0, count = 32 }, description = "FVR is loaded at reset, others only by OTPCR" }
+
+# each write starts an operation
+[OTPCR]
+description = "Read or programming of a fuse word"
+address_offset = 0xC04
+ADDR = { bits = { lsb = 0, width = 9 }, description = "Fuse word, words 0 to 63 are read and programmed by two" }
+PROG = { bits = { lsb = 13 }, description = "Programming, it can't be undone", values = { READ = 0, PROGRAM = 1 } }
+PPLOCK = { bits = { lsb = 14 }, description = "Together with PROG locks the word forever" }
+LASTCID = { bits = { lsb = 19, width = 3 }, access = "read-only", description = "Always 1" }
+
+[WDR]
+description = "Data for programming"
+address_offset = 0xC08
+access = "write-only"
+WRDATA = { bits = { lsb = 0, width = 32 } }
+
+[SCRATCHRx]
+description = "Data for software, kept by a warm reset"
+address_offset = 0xE00
+count = 4
+SDATA = { bits = { lsb = 0, width = 32 } }
+
+[LOCKR]
+description = "Locks until reset"
+address_offset = 0xE10
+write_action = "oneToSet"
+GWLOCK = { bits = { lsb = 0 }, description = "Registers of BSEC can't be written" }
+HKLOCK = { bits = { lsb = 2 }, description = "SAES can't use the hardware key DHUK" }
+
+[JTAGINR]
+description = "Data from JTAG"
+address_offset = 0xE14
+access = "read-only"
+JDATAIN = { bits = { lsb = 0, width = 32 } }
+
+[JTAGOUTR]
+description = "Data for JTAG"
+address_offset = 0xE18
+access = "write-only"
+JDATAOUT = { bits = { lsb = 0, width = 32 } }
+
+# 0xA1C0DE0D after reset when the MCU is closed, 0xFFFFFFFF when it is open
+[UNMAPR]
+description = "Access to the whole boot ROM, used only by boot ROM"
+address_offset = 0xE24
+reset_mask = 0
+write_action = "oneToSet"
+UNMAP = { bits = { lsb = 0, width = 32 }, description = "0xA1C0DE0D: whole boot ROM is visible" }
+
+# all of it depends on fuses
+[SR]
+description = "State of the MCU"
+address_offset = 0xE40
+access = "read-only"
+reset_mask = 0
+HVALID = { bits = { lsb = 1 }, description = "SAES can use the hardware key DHUK" }
+DBGREQ = { bits = { lsb = 16 }, description = "Debugger asks for access" }
+NVSTATE = { bits = { lsb = 26, width = 6 }, description = "Lifecycle", values = { INVALID = 0x07, CLOSED = 0x0D, OPEN = 0x16, INVALID_TAMPER = 0x23 } }
+
+[OTPSR]
+description = "Status of fuses"
+address_offset = 0xE44
+access = "read-only"
+reset_mask = 0
+BUSY = { bits = { lsb = 0 } }
+INIT_DONE = { bits = { lsb = 1 }, description = "All shadowed words are loaded" }
+HIDEUP = { bits = { lsb = 2 }, description = "Words 256 to 383 aren't accessible" }
+OTPNVIR = { bits = { lsb = 4 }, description = "Fuses aren't virgin" }
+OTPERR = { bits = { lsb = 5 }, description = "Error during reset" }
+OTPSEC = { bits = { lsb = 6 }, description = "Corrected error during reset" }
+PROGFAIL = { bits = { lsb = 16 }, description = "Programming failed" }
+DISTURBF = { bits = { lsb = 17 }, description = "Unexpected error" }
+DEDF = { bits = { lsb = 18 }, description = "Double error" }
+SECF = { bits = { lsb = 19 }, description = "Corrected error" }
+PPLF = { bits = { lsb = 20 }, description = "The last word is locked forever" }
+PPLMF = { bits = { lsb = 21 }, description = "Locks of both words of a pair differ" }
+AMEF = { bits = { lsb = 22 }, description = "Addresses don't agree" }
+
+# written only by boot ROM
+[EPOCHRx]
+description = "Monotonic counter for SAES"
+address_offset = 0xE80
+count = 2
+EPOCH = { bits = { lsb = 0, width = 32 } }
+
+[EPOCHSELCR]
+description = "Selection of EPOCHR"
+address_offset = 0xE88
+EPOCH_SEL = { bits = { lsb = 0 }, description = "SAES uses EPOCHR0 or EPOCHR1", values = { EPOCHR0 = 0, EPOCHR1 = 1 } }
+
+# levels have the same codes as in HDPLSR
+[DBGCR]
+description = "Access of the debugger, written once after reset and only when the MCU is closed"
+address_offset = 0xE8C
+UNLOCK = { bits = { lsb = 8, width = 8 }, description = "Non-secure debug, other values are locked", values = { UNLOCKED = 0xB4 } }
+AUTH_HDPL = { bits = { lsb = 16, width = 8 }, description = "The lowest level with debug", values = { LEVEL0 = 0xB4, LEVEL1 = 0x51, LEVEL2 = 0x8A, LEVEL3 = 0x6F } }
+AUTH_SEC = { bits = { lsb = 24, width = 8 }, description = "Secure debug, needs also UNLOCK", values = { UNLOCKED = 0xB4 } }
+
+[AP_UNLOCK]
+description = "Access port of the core, written once after reset and only when the MCU is closed"
+address_offset = 0xE90
+UNLOCK = { bits = { lsb = 0, width = 8 }, description = "Other values are locked", values = { UNLOCKED = 0xB4 } }
+
+[HDPLSR]
+description = "Current level of isolation in time"
+address_offset = 0xE94
+access = "read-only"
+reset_value = 0x000000B4
+HDPL = { bits = { lsb = 0, width = 8 }, values = { LEVEL0 = 0xB4, LEVEL1 = 0x51, LEVEL2 = 0x8A, LEVEL3 = 0x6F } }
+
+[HDPLCR]
+description = "Higher level of isolation"
+address_offset = 0xE98
+access = "write-only"
+INCR_HDPL = { bits = { lsb = 0, width = 32 }, description = "0x60B166E7 increases HDPLSR.HDPL" }
+
+[NEXTHDPLCR]
+description = "Level of isolation for keys of SAES"
+address_offset = 0xE9C
+INCR = { bits = { lsb = 0, width = 2 }, description = "Added to the current level" }
+
+[WOSCRx]
+description = "Data for software, written once after a cold or warm reset"
+address_offset = 0xF40
+count = 8
+WOSDATA = { bits = { lsb = 0, width = 32 } }
+
+[HRCR]
+description = "Number of hot resets"
+address_offset = 0xFE8
+access = "read-only"
+reset_mask = 0
+HRC = { bits = { lsb = 0, width = 32 } }
+
+[WRCR]
+description = "Number of warm resets"
+address_offset = 0xFEC
+access = "read-only"
+reset_mask = 0
+WRC = { bits = { lsb = 0, width = 32 } }

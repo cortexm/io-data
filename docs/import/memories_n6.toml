@@ -1,0 +1,186 @@
+# Memories and values of the vendor of STM32N645, N647, N655 and N657, see memories.toml for the
+# format.
+#
+# There is no FLASH, so sizes don't depend on the name of the device. Programs are in external
+# memories (XSPI1 0x90000000, XSPI2 0x70000000, XSPI3 0x80000000, FMC 0x60000000 and 0xC0000000),
+# which aren't here, the boot ROM copies the first one to AXISRAM2.
+#
+# FLEXRAM, ITCM and DTCM share 400 KB by SYSCFG.CM55TCMCR, sizes are the ones after reset. ITCM can
+# have 128 or 256 KB and DTCM 256 KB, what they take is missing at the beginning of FLEXRAM.
+#
+# Masters are by RM0486 2.1.2 and 2.2.3. Only HPDMA1 and the NPU can access TCM. The NPU has no
+# registers, so it isn't a peripheral and it can't be in `dma`, it can access all AXI memories, too.
+# Whether masters of AXI other than the core can access AHBSRAM1, AHBSRAM2 and BKPSRAM isn't clear
+# from the manual, only both DMA are there.
+#
+# AXISRAM3 to AXISRAM6 have no clock and are shut down after reset (RCC.MEMENR,
+# RAMCFG.AXISRAMxCR.SRAMSD). CACHEAXIRAM (AXISRAM7) is the cache of the NPU when CACHEAXI is enabled,
+# VENCRAM (AXISRAM8) belongs to VENC until SYSCFG.VENCRAMCR gives it to the bus.
+#
+# Values of the vendor are shadows of fuses in BSEC. VREFINT_CAL isn't loaded after reset, the fuse
+# must be reloaded first (BSEC_OTPCR). DS14791 table 31 has its address as 0x440001B8, but it is
+# BSEC_FVR110. There is no calibration of the temperature sensor.
+
+[[memories]]
+chips = ["STM32N645", "STM32N647", "STM32N655", "STM32N657"]
+base = "STM32L476"
+ref = "RM0486 2.1.2, 2.2.3, 2.3.2 (tables 1 and 2), 10.3.1 (table 33), 10.3.2 (tables 35 and 36)"
+calibration = "DS14791 table 31"
+FLASH = false
+SRAM1 = false
+SRAM2 = false
+SYSTEM = false
+OTP = false
+
+[memories.ITCM]
+description = "Tightly coupled memory for code, with ECC, can be bigger by SYSCFG.CM55TCMCR"
+base = 0x00000000
+secure = 0x10000000
+size = "64K"
+access = "rwx"
+dma = ["HPDMA1"]
+
+[memories.DTCM]
+description = "Tightly coupled memory for data, with ECC, can be bigger by SYSCFG.CM55TCMCR"
+base = 0x20000000
+secure = 0x30000000
+size = "128K"
+access = "rwx"
+dma = ["HPDMA1"]
+
+[memories.FLEXRAM]
+description = "Its beginning can be a part of ITCM and DTCM by SYSCFG.CM55TCMCR"
+base = 0x24000000
+secure = 0x34000000
+size = "400K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM1]
+base = 0x24064000
+secure = 0x34064000
+size = "624K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM2]
+base = 0x24100000
+secure = 0x34100000
+size = "1M"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM3]
+description = "Shut down after reset"
+base = 0x24200000
+secure = 0x34200000
+size = "448K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM4]
+description = "Shut down after reset"
+base = 0x24270000
+secure = 0x34270000
+size = "448K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM5]
+description = "Shut down after reset"
+base = 0x242E0000
+secure = 0x342E0000
+size = "448K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AXISRAM6]
+description = "Shut down after reset"
+base = 0x24350000
+secure = 0x34350000
+size = "448K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.CACHEAXIRAM]
+description = "AXISRAM7, RAM of the cache of the NPU, only while the cache is off or missing"
+base = 0x243C0000
+secure = 0x343C0000
+size = "256K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "VENC", "DCMIPP", "LTDC", "ETH",
+    "USB1_OTG_HS", "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.VENCRAM]
+description = "AXISRAM8, RAM of the video encoder, only while it isn't used"
+base = 0x24400000
+secure = 0x34400000
+size = "128K"
+access = "rwx"
+dma = [
+    "GPDMA1", "HPDMA1", "DMA2D", "GPU2D", "GFXMMU", "DCMIPP", "LTDC", "ETH", "USB1_OTG_HS",
+    "USB2_OTG_HS", "SDMMC1", "SDMMC2"]
+
+[memories.AHBSRAM1]
+base = 0x28000000
+secure = 0x38000000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "HPDMA1"]
+
+[memories.AHBSRAM2]
+description = "Erased by a tamper event"
+base = 0x28004000
+secure = 0x38004000
+size = "16K"
+access = "rwx"
+dma = ["GPDMA1", "HPDMA1"]
+
+[memories.BKPSRAM]
+description = "Backup SRAM with optional ECC, writing needs PWR.DBPCR.DBP, erased by a tamper event"
+base = 0x2C000000
+secure = 0x3C000000
+size = "8K"
+access = "rwx"
+dma = ["GPDMA1", "HPDMA1"]
+backup = true
+
+[memories.BOOTROM]
+description = "Boot ROM, only the core can read it"
+base = 0x08000000
+secure = 0x18000000
+size = "128K"
+access = "rx"
+dma = []
+
+[memories.FDCANRAM]
+description = "Message RAM of all three FDCAN"
+base = 0x4000C000
+secure = 0x5000C000
+size = "10K"
+access = "rw"
+dma = ["GPDMA1", "HPDMA1"]
+peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"]
+
+[memories.factory]
+UID = { address = 0x46009014, ref = "RM0486 79.1" }
+FLASH_SIZE = false
+PACKAGE = { address = 0x460091E8, size = 4, ref = "RM0486 79" }
+VREFINT_CAL = { address = 0x460091B8, size = 4, vdda = 1800 }
+TS_CAL1 = false
+TS_CAL2 = false

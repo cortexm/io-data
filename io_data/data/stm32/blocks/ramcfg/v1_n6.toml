@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: registers of memories as arrays, access and reset values fixed,
+# constants and descriptions are ours.
+#
+# RAMCFG of STM32N6. Bits are the ones of ramcfg_v1, but memories have a step of 0x80 and names
+# instead of numbers, so it is another block. Only backup SRAM has ECC which is reported here,
+# TCM and caches have it in the core.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Configuration of internal RAM"
+ref = "RM0486 10.6"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "RAMCFG_"
+missing = ["AXISRAM1CR.SRAMSD"]
+extra = ["FLEXRAMCR.SRAMHWERDIS", "FLEXRAMCR.?TCMCFG"]
+name = { "BKPSRAMISR.SEDC" = "SEC", "BKPSRAMICR.CSEDC" = "CSED" }
+reset_value = { "AXISRAM?CR" = 0 }
+
+[[original]]
+header = ["stm32n6*"]
+extra = ["*CR.SRAMHWERDIS", "*CR.?TCMCFG"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+# AXISRAM3 to AXISRAM6 are off after reset
+[AXISRAMxCR]
+description = "Control of AXISRAM"
+address_offset = 0x000
+count = 6
+first = 1
+step = 0x80
+reset_value = [0, 0, 0x00100000, 0x00100000, 0x00100000, 0x00100000]
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+SRAMSD = { bits = { lsb = 20 }, description = "Memory is off and loses its content, not in AXISRAM1" }
+
+[AXISRAMxISR]
+description = "Status of AXISRAM"
+address_offset = 0x008
+count = 6
+first = 1
+step = 0x80
+access = "read-only"
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[AXISRAMxERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x028
+count = 6
+first = 1
+step = 0x80
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }
+
+[AHBSRAMxCR]
+description = "Control of AHBSRAM"
+address_offset = 0x300
+count = 2
+first = 1
+step = 0x80
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+
+[AHBSRAMxISR]
+description = "Status of AHBSRAM"
+address_offset = 0x308
+count = 2
+first = 1
+step = 0x80
+access = "read-only"
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[AHBSRAMxERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x328
+count = 2
+first = 1
+step = 0x80
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }
+
+[VENCRAMCR]
+description = "Control of VENCRAM"
+address_offset = 0x400
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+
+[VENCRAMISR]
+description = "Status of VENCRAM"
+address_offset = 0x408
+access = "read-only"
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[VENCRAMERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x428
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }
+
+[BKPSRAMCR]
+description = "Control of backup SRAM"
+address_offset = 0x480
+ECCE = { bits = { lsb = 0 }, description = "ECC. Turned off only after ECCKEYR" }
+ALE = { bits = { lsb = 4 }, description = "Address of error is stored in ESEAR and EDEAR" }
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+
+[BKPSRAMIER]
+description = "Interrupt enable of backup SRAM"
+address_offset = 0x484
+SEIE = { bits = { lsb = 0 }, description = "Interrupt by SEDC" }
+DEIE = { bits = { lsb = 1 }, description = "Interrupt by DED" }
+
+[BKPSRAMISR]
+description = "Status of backup SRAM"
+address_offset = 0x488
+access = "read-only"
+SEDC = { bits = { lsb = 0 }, description = "One error was corrected by ECC" }
+DED = { bits = { lsb = 1 }, description = "Two errors were found by ECC" }
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+# the manual has w at both addresses, by its text the hardware writes them
+[BKPSRAMESEAR]
+description = "Address of one error in backup SRAM"
+address_offset = 0x48C
+access = "read-only"
+ESEA = { bits = { lsb = 0, width = 11 }, description = "Address of the word" }
+
+[BKPSRAMEDEAR]
+description = "Address of two errors in backup SRAM"
+address_offset = 0x490
+access = "read-only"
+EDEA = { bits = { lsb = 0, width = 11 }, description = "Address of the word" }
+
+[BKPSRAMICR]
+description = "Clear flags of BKPSRAMISR"
+address_offset = 0x494
+access = "write-only"
+write_action = "oneToClear"
+CSEDC = { bits = { lsb = 0 } }
+CDED = { bits = { lsb = 1 } }
+
+[BKPSRAMECCKEYR]
+description = "Unlock clearing of CR.ECCE by 0xAE and 0x75"
+address_offset = 0x4A4
+access = "write-only"
+ECCKEY = { bits = { lsb = 0, width = 8 } }
+
+[BKPSRAMERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x4A8
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }
+
+[FLEXRAMCR]
+description = "Control of FLEXRAM"
+address_offset = 0x500
+SRAMER = { bits = { lsb = 8 }, write_action = "oneToSet", description = "Erase, only after ERKEYR, cleared at its end" }
+
+[FLEXRAMISR]
+description = "Status of FLEXRAM"
+address_offset = 0x508
+access = "read-only"
+SRAMBUSY = { bits = { lsb = 8 }, description = "Memory is being erased" }
+
+[FLEXRAMERKEYR]
+description = "Unlock CR.SRAMER by 0xCA and 0x53"
+address_offset = 0x528
+access = "write-only"
+ERASEKEY = { bits = { lsb = 0, width = 8 } }

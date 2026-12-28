@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS headers of STM32N6 of STMicroelectronics
+# (Apache-2.0), changed: see gpio_v2 and gpio_v2_l5.
+#
+# Port of all STM32N6: gpio_v2_l5 with privileged pins, their lock, and with delays and retiming of
+# fast pins. All ports have LCKR, AFRL and AFRH. Reset values of ports are in the chip.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["gpio_v2_l5"]
+ref = "RM0486 15.4"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "GPIO?_"
+extra = ["IPIDR", "SIDR"]
+
+[original.name]
+"DELAYR?.DLY*" = "DELAY*"
+
+# 4 bits of a pin in ADVCFGRL and ADVCFGRH are one field there
+[[original]]
+header = ["stm32n6*"]
+missing = ["ADVCFGR?.*"]
+extra = ["ADVCFGR?.*"]
+
+[original.name]
+"DELAYR?.DLY*" = "DELAYR*"
+
+[variants]
+# only in imported chips
+n6 = ["brr", "lckr", "afr"]
+
+[PRIVCFGR]
+description = "Pins only for privileged access"
+address_offset = 0x34
+# a port with less pins has its own value
+reset_value = 0x0000FFFF
+PRIV = { bits = { lsb = 0, count = 16 }, description = "Pin x is privileged" }
+
+# written only by secure privileged access of the trusted CID
+[RCFGLOCKR]
+description = "Lock of SECCFGR and PRIVCFGR"
+address_offset = 0x38
+RLOCK = { bits = { lsb = 0, count = 16 }, write_action = "oneToSet", description = "SEC and PRIV of pin x are locked until reset" }
+
+[DELAYRL]
+description = "Delay, pins 0 to 7"
+address_offset = 0x40
+DLY = { bits = { lsb = 0, width = 4, count = 8 }, description = "Delay of input or output, about 0.25 ns for 1, the highest one is 3.25 ns" }
+
+[DELAYRH]
+description = "Delay, pins 8 to 15"
+address_offset = 0x44
+DLY = { bits = { lsb = 0, width = 4, count = 8, first = 8 }, description = "Delay of input or output, about 0.25 ns for 1, the highest one is 3.25 ns" }
+
+[ADVCFGRL]
+description = "Delay and retiming, pins 0 to 7"
+address_offset = 0x48
+DLYPATH = { bits = { lsb = 0, count = 8, step = 4 }, description = "Path with the delay", values = { OUTPUT = 0, INPUT = 1 } }
+DE = { bits = { lsb = 1, count = 8, step = 4 }, description = "Data change at both edges" }
+INVCLK = { bits = { lsb = 2, count = 8, step = 4 }, description = "Edge of the clock for retiming", values = { RISING = 0, FALLING = 1 } }
+RET = { bits = { lsb = 3, count = 8, step = 4 }, description = "Data are retimed by the clock" }
+
+[ADVCFGRH]
+description = "Delay and retiming, pins 8 to 15"
+address_offset = 0x4C
+DLYPATH = { bits = { lsb = 0, count = 8, step = 4, first = 8 }, description = "Path with the delay", values = { OUTPUT = 0, INPUT = 1 } }
+DE = { bits = { lsb = 1, count = 8, step = 4, first = 8 }, description = "Data change at both edges" }
+INVCLK = { bits = { lsb = 2, count = 8, step = 4, first = 8 }, description = "Edge of the clock for retiming", values = { RISING = 0, FALLING = 1 } }
+RET = { bits = { lsb = 3, count = 8, step = 4, first = 8 }, description = "Data are retimed by the clock" }

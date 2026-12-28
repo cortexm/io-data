@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 of STMicroelectronics (Apache-2.0), changed: registers as
+# arrays, descriptions are ours.
+#
+# Encoder of H.264 and JPEG in STM32N6. The manual has only names of its registers (SWREGn is at
+# 4n) with one field and a few words of what each of them is for, so nothing more is here. It is
+# used by the library of ST. 355 registers of the manual are:
+#
+#   0         identification
+#   1         interrupts
+#   2, 3      bus and device configuration
+#   5 to 13   addresses of buffers, 39, 51 and 52, too (their higher halves are 429 to 449)
+#   14 to 38  control of encoding and its results
+#   40 to 50  stabilization
+#   53 to 55  conversion from RGB
+#   56 to 62  areas and slices
+#   63, 296   configuration of the hardware
+#   64 to 95  quantization tables of JPEG, or penalties and segments of H.264
+#   96 to 159 penalties of motion vectors
+#   231 to 238, 256 to 420  scaling, segments and rate control
+#   421 to 426              AXI
+#   497, 498  low latency
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Video encoder"
+features = []
+ref = "RM0486 45.7"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "VENC_"
+reset_value = { SWREG0 = 0x6E654000, SWREG63 = 0x1E622780 }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[SWREG0]
+description = "Identification"
+address_offset = 0x000
+reset_value = 0x6E655000
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }
+
+[SWREGx]
+description = "Register x of the encoder"
+address_offset = 0x004
+count = 498
+first = 1
+skip = [
+    2, 4, 63, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113,
+    114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132,
+    133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151,
+    152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170,
+    171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189,
+    190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208,
+    209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+    228, 229, 230, 234, 235, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252,
+    253, 254, 255, 292, 293, 296, 445, 446, 447, 448, 450, 451, 452, 453, 454, 455, 456, 457, 458,
+    459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477,
+    478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496,
+]
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }
+
+[SWREG2]
+description = "Configuration of the bus"
+address_offset = 0x008
+reset_value = 0x00000010
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }
+
+[SWREG63]
+description = "Configuration of the hardware, the first part"
+address_offset = 0x0FC
+reset_value = 0x1A622780
+access = "read-only"
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }
+
+[SWREG]
+description = "Penalties of motion vectors, 4p and 1p in 96 to 127, qpel in 128 to 159"
+address_offset = 0x180
+count = 64
+first = 96
+access = "write-only"
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }
+
+[SWREG296]
+description = "Configuration of the hardware, the second part"
+address_offset = 0x4A0
+reset_value = 0x06800000
+access = "read-only"
+SWREG_FIELD = { bits = { lsb = 0, width = 32 } }

@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and reset values fixed, descriptions are ours.
+#
+# IAC of STM32N6: flags and interrupt of illegal accesses, it has instead of TZIC of GTZC. It can
+# be used only by secure privileged access.
+#
+# Bit y of register x is for the peripheral 32 * x + y, as in the header. The manual and SVD number
+# bits through all registers. Numbers 0 to 106 are the ones of rifsc_v1, the others are
+# (RM0486 table 28): 128 core, 129 EXTI, 130 GPDMA1, 131 HPDMA1, 133 RTC, 134 TAMP, 135 BSEC,
+# 136 RCC, 137 PWR, 138 NPU, 139 to 147 RISAF1 to RISAF9, 149 to 153 RISAF11 to RISAF15,
+# 155 RISAF21, 156 RISAF22, 157 RISAF23, 158 RIFSC, 159 IAC.
+#
+# Bits of register 5 have no source in the table. The header has only registers 0 to 4 and no IISR.
+#
+# Table 24 has numbers 155 to 157 lower by 1, HAL and reset values of IISR agree with table 28. HAL
+# has IAC at 138.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Illegal access controller"
+ref = "RM0486 8.6"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "IAC_"
+
+[[original]]
+header = ["stm32n6*"]
+missing = ["IER5", "ISR5", "ICR5", "IISR?"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[IERx]
+description = "Interrupt enable"
+address_offset = 0x000
+count = 6
+IAIE = { bits = { lsb = 0, count = 32 }, description = "Interrupt by an illegal access to the peripheral" }
+
+[ISRx]
+description = "Illegal accesses"
+address_offset = 0x080
+count = 6
+access = "read-only"
+IAF = { bits = { lsb = 0, count = 32 }, description = "Illegal access to the peripheral" }
+
+[ICRx]
+description = "Clear flags of ISR"
+address_offset = 0x100
+count = 6
+access = "write-only"
+write_action = "oneToClear"
+IAF = { bits = { lsb = 0, count = 32 } }
+
+[IISRx]
+description = "Inputs which exist"
+address_offset = 0x36C
+count = 6
+access = "read-only"
+reset_value = [0xFFFFFF7F, 0x77FFFFFF, 0x77DFF03B, 0x000005FF, 0x7BEFFFEF, 0]
+ILACIN = { bits = { lsb = 0, count = 32 } }

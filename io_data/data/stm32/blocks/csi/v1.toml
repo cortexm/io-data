@@ -1,0 +1,275 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 of STMicroelectronics (Apache-2.0), changed: virtual channels,
+# counters and lanes as arrays, constants and descriptions are ours.
+#
+# CSI-2 receiver of STM32N6 with one or two lanes and its PHY (registers from 0x1000). Received
+# data go to DCMIPP. Data types and virtual channels are numbers of the CSI-2 standard.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "CSI-2 camera receiver"
+features = []
+ref = "RM0486 40.9, 40.10"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "CSI_"
+name = { "PCR.NPWRDOWN" = "PWRDOWN" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR]
+description = "Control"
+address_offset = 0x000
+CSIEN = { bits = { lsb = 0 }, description = "Enable" }
+VCxSTART = { bits = { lsb = 2, step = 4, count = 4 }, access = "write-only", description = "Start of the virtual channel" }
+VCxSTOP = { bits = { lsb = 3, step = 4, count = 4 }, access = "write-only", description = "Stop of the virtual channel" }
+
+[PCR]
+description = "Control of PHY"
+address_offset = 0x004
+NPWRDOWN = { bits = { lsb = 0 }, description = "PHY is on" }
+CLEN = { bits = { lsb = 1 }, description = "Clock lane" }
+DLxEN = { bits = { lsb = 2, count = 2 }, description = "Data lane" }
+
+# formats of all data types are the same as CDTFT
+[VCxCFGR1]
+description = "Virtual channel x, which data types are received"
+address_offset = 0x010
+count = 4
+step = 0x10
+ALLDT = { bits = { lsb = 0 }, description = "All data types, with format CDTFT" }
+DTxEN = { bits = { lsb = 1, count = 7 }, description = "Data type DTx, when ALLDT is 0" }
+CDTFT = { bits = { lsb = 8, width = 5 }, description = "Format for ALLDT", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+DT0 = { bits = { lsb = 16, width = 6 }, description = "Data type 0" }
+DT0FT = { bits = { lsb = 24, width = 5 }, description = "Format of data type 0", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+
+[VCxCFGR2]
+description = "Virtual channel x, data types 1 and 2"
+address_offset = 0x014
+count = 4
+step = 0x10
+DT1 = { bits = { lsb = 0, width = 6 }, description = "Data type 1" }
+DT1FT = { bits = { lsb = 8, width = 5 }, description = "Format of data type 1", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+DT2 = { bits = { lsb = 16, width = 6 }, description = "Data type 2" }
+DT2FT = { bits = { lsb = 24, width = 5 }, description = "Format of data type 2", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+
+[VCxCFGR3]
+description = "Virtual channel x, data types 3 and 4"
+address_offset = 0x018
+count = 4
+step = 0x10
+DT3 = { bits = { lsb = 0, width = 6 }, description = "Data type 3" }
+DT3FT = { bits = { lsb = 8, width = 5 }, description = "Format of data type 3", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+DT4 = { bits = { lsb = 16, width = 6 }, description = "Data type 4" }
+DT4FT = { bits = { lsb = 24, width = 5 }, description = "Format of data type 4", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+
+[VCxCFGR4]
+description = "Virtual channel x, data types 5 and 6"
+address_offset = 0x01C
+count = 4
+step = 0x10
+DT5 = { bits = { lsb = 0, width = 6 }, description = "Data type 5" }
+DT5FT = { bits = { lsb = 8, width = 5 }, description = "Format of data type 5", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+DT6 = { bits = { lsb = 16, width = 6 }, description = "Data type 6" }
+DT6FT = { bits = { lsb = 24, width = 5 }, description = "Format of data type 6", values = { BIT6 = 0, BIT7 = 1, BIT8 = 2, BIT10 = 3, BIT12 = 4, BIT14 = 5, BIT16 = 6 } }
+
+[LBxCFGR]
+description = "Line and byte counter x, when its event is generated"
+address_offset = 0x050
+count = 4
+BYTECNT = { bits = { lsb = 0, width = 16 }, description = "Number of bytes in the line" }
+LINECNT = { bits = { lsb = 16, width = 16 }, description = "Number of the line" }
+
+[TIMxCFGR]
+description = "Timer x"
+address_offset = 0x060
+count = 4
+COUNT = { bits = { lsb = 0, width = 25 }, description = "Number of clock cycles before its event" }
+
+[LMCFGR]
+description = "Lanes, not changed when CSI is on"
+address_offset = 0x070
+reset_value = 0x43210200
+LANENB = { bits = { lsb = 8, width = 3 }, description = "Number of lanes", values = { LANES1 = 1, LANES2 = 2 } }
+DLxMAP = { bits = { lsb = 16, width = 3, step = 4, count = 2 }, description = "Logical lane of the physical one", values = { LANE0 = 1, LANE1 = 2 } }
+
+[PRGITR]
+description = "Counters and timers which generate interrupts"
+address_offset = 0x074
+LBxVC = { bits = { lsb = 0, width = 2, step = 4, count = 4 }, description = "Virtual channel of the line and byte counter" }
+LBxEN = { bits = { lsb = 3, step = 4, count = 4 }, description = "Line and byte counter is running" }
+TIMxVC = { bits = { lsb = 16, width = 2, step = 4, count = 4 }, description = "Virtual channel of the timer" }
+TIMxEOF = { bits = { lsb = 18, step = 4, count = 4 }, description = "Start of the timer", values = { SOF = 0, EOF = 1 } }
+TIMxEN = { bits = { lsb = 19, step = 4, count = 4 }, description = "Timer is running" }
+
+[WDR]
+description = "Watchdog"
+address_offset = 0x078
+CNT = { bits = { lsb = 0, width = 32 }, description = "The longest time without data in clock cycles" }
+
+[IER0]
+description = "Interrupts by flags of SR0"
+address_offset = 0x080
+LBxIE = { bits = { lsb = 0, count = 4 } }
+TIMxIE = { bits = { lsb = 4, count = 4 } }
+SOFxIE = { bits = { lsb = 8, count = 4 } }
+EOFxIE = { bits = { lsb = 12, count = 4 } }
+SPKTIE = { bits = { lsb = 16 } }
+CCFIFOFIE = { bits = { lsb = 21 } }
+CRCERRIE = { bits = { lsb = 24 } }
+ECCERRIE = { bits = { lsb = 25 } }
+CECCERRIE = { bits = { lsb = 26 } }
+IDERRIE = { bits = { lsb = 27 } }
+SPKTERRIE = { bits = { lsb = 28 } }
+WDERRIE = { bits = { lsb = 29 } }
+SYNCERRIE = { bits = { lsb = 30 } }
+
+[IER1]
+description = "Interrupts by flags of SR1"
+address_offset = 0x084
+ESOTDLxIE = { bits = { lsb = 0, step = 8, count = 2 } }
+ESOTSYNCDLxIE = { bits = { lsb = 1, step = 8, count = 2 } }
+EESCDLxIE = { bits = { lsb = 2, step = 8, count = 2 } }
+ESYNCESCDLxIE = { bits = { lsb = 3, step = 8, count = 2 } }
+ECTRLDLxIE = { bits = { lsb = 4, step = 8, count = 2 } }
+
+[SR0]
+description = "Flags of the receiver"
+address_offset = 0x090
+access = "read-only"
+LBxF = { bits = { lsb = 0, count = 4 }, description = "Line and byte counter" }
+TIMxF = { bits = { lsb = 4, count = 4 }, description = "Timer" }
+SOFxF = { bits = { lsb = 8, count = 4 }, description = "Start of frame in the virtual channel" }
+EOFxF = { bits = { lsb = 12, count = 4 }, description = "End of frame in the virtual channel" }
+SPKTF = { bits = { lsb = 16 }, description = "Short packet, it is in SPDFR" }
+VCxSTATEF = { bits = { lsb = 17, count = 4 }, description = "Virtual channel is active" }
+CCFIFOFF = { bits = { lsb = 21 }, description = "FIFO between clocks is full" }
+CRCERRF = { bits = { lsb = 24 }, description = "Error of CRC" }
+ECCERRF = { bits = { lsb = 25 }, description = "Error of ECC" }
+CECCERRF = { bits = { lsb = 26 }, description = "Corrected error of ECC" }
+IDERRF = { bits = { lsb = 27 }, description = "Unknown data type" }
+SPKTERRF = { bits = { lsb = 28 }, description = "Error of a short packet" }
+WDERRF = { bits = { lsb = 29 }, description = "Watchdog" }
+SYNCERRF = { bits = { lsb = 30 }, description = "Wrong order of synchronization" }
+
+[SR1]
+description = "Flags of PHY"
+address_offset = 0x094
+access = "read-only"
+ESOTDLxF = { bits = { lsb = 0, step = 8, count = 2 }, description = "Error of the start of transmission" }
+ESOTSYNCDLxF = { bits = { lsb = 1, step = 8, count = 2 }, description = "Error of synchronization at the start of transmission" }
+EESCDLxF = { bits = { lsb = 2, step = 8, count = 2 }, description = "Unknown command of escape mode" }
+ESYNCESCDLxF = { bits = { lsb = 3, step = 8, count = 2 }, description = "Error of synchronization in low power transmission" }
+ECTRLDLxF = { bits = { lsb = 4, step = 8, count = 2 }, description = "Wrong sequence of states of the lane" }
+ACTDLxF = { bits = { lsb = 16, step = 6, count = 2 }, description = "High speed reception" }
+SYNCDLxF = { bits = { lsb = 17, step = 6, count = 2 }, description = "Synchronization was received" }
+SKCALDLxF = { bits = { lsb = 18, step = 6, count = 2 }, description = "Calibration of skew" }
+STOPDLxF = { bits = { lsb = 19, step = 6, count = 2 }, description = "Stop state" }
+ULPNDLxF = { bits = { lsb = 20, step = 6, count = 2 }, description = "0 is the ultra low power state" }
+STOPCLF = { bits = { lsb = 28 }, description = "Stop state of the clock lane" }
+ULPNACTF = { bits = { lsb = 29 }, description = "0 is the ultra low power state of PHY" }
+ULPNCLF = { bits = { lsb = 30 }, description = "0 is the ultra low power state of the clock lane" }
+ACTCLF = { bits = { lsb = 31 }, description = "Clock is received" }
+
+[FCR0]
+description = "Clear flags of SR0, by writing 1"
+address_offset = 0x100
+access = "write-only"
+CLBxF = { bits = { lsb = 0, count = 4 } }
+CTIMxF = { bits = { lsb = 4, count = 4 } }
+CSOFxF = { bits = { lsb = 8, count = 4 } }
+CEOFxF = { bits = { lsb = 12, count = 4 } }
+CSPKTF = { bits = { lsb = 16 } }
+CCCFIFOFF = { bits = { lsb = 21 } }
+CCRCERRF = { bits = { lsb = 24 } }
+CECCERRF = { bits = { lsb = 25 }, description = "SR0.ECCERRF" }
+CCECCERRF = { bits = { lsb = 26 }, description = "SR0.CECCERRF" }
+CIDERRF = { bits = { lsb = 27 } }
+CSPKTERRF = { bits = { lsb = 28 } }
+CWDERRF = { bits = { lsb = 29 } }
+CSYNCERRF = { bits = { lsb = 30 } }
+
+[FCR1]
+description = "Clear flags of SR1, by writing 1"
+address_offset = 0x104
+access = "write-only"
+CESOTDLxF = { bits = { lsb = 0, step = 8, count = 2 } }
+CESOTSYNCDLxF = { bits = { lsb = 1, step = 8, count = 2 } }
+CEESCDLxF = { bits = { lsb = 2, step = 8, count = 2 } }
+CESYNCESCDLxF = { bits = { lsb = 3, step = 8, count = 2 } }
+CECTRLDLxF = { bits = { lsb = 4, step = 8, count = 2 } }
+
+[SPDFR]
+description = "The last short packet"
+address_offset = 0x110
+access = "read-only"
+DATAFIELD = { bits = { lsb = 0, width = 16 }, description = "Data" }
+DATATYPE = { bits = { lsb = 16, width = 6 }, description = "Data type" }
+VCHANNEL = { bits = { lsb = 22, width = 2 }, description = "Virtual channel" }
+
+[ERR1]
+description = "Where errors were"
+address_offset = 0x114
+access = "read-only"
+CRCDTERR = { bits = { lsb = 0, width = 6 }, description = "Data type with the error of CRC" }
+CRCVCERR = { bits = { lsb = 6, width = 2 }, description = "Virtual channel with the error of CRC" }
+CECCDTERR = { bits = { lsb = 8, width = 6 }, description = "Data type with the corrected error of ECC" }
+CECCVCERR = { bits = { lsb = 14, width = 2 }, description = "Virtual channel with the corrected error of ECC" }
+IDDTERR = { bits = { lsb = 16, width = 6 }, description = "Unknown data type" }
+IDVCERR = { bits = { lsb = 22, width = 2 }, description = "Virtual channel with the unknown data type" }
+
+[ERR2]
+description = "Where errors were"
+address_offset = 0x118
+access = "read-only"
+SPKTDTERR = { bits = { lsb = 0, width = 6 }, description = "Data type of the wrong short packet" }
+SPKTVCERR = { bits = { lsb = 6, width = 2 }, description = "Virtual channel of the wrong short packet" }
+WDVCERR = { bits = { lsb = 16, width = 2 }, description = "Virtual channel of the watchdog" }
+SYNCVCERR = { bits = { lsb = 18, width = 2 }, description = "Virtual channel with the wrong synchronization" }
+
+[PRCR]
+description = "Reset of PHY"
+address_offset = 0x1000
+PEN = { bits = { lsb = 1 }, description = "PHY isn't in reset" }
+
+[PMCR]
+description = "Mode of PHY"
+address_offset = 0x1004
+reset_value = 0x00011003
+FRXMDLx = { bits = { lsb = 0, count = 2 }, description = "Data lane is forced to reception" }
+FTXSMDL0 = { bits = { lsb = 2 }, description = "Data lane 0 is forced to the stop state of transmission" }
+DTDL = { bits = { lsb = 4 }, description = "Data lane 0 ignores requests to turn its direction" }
+RTDL0 = { bits = { lsb = 8 }, description = "Request to turn the direction of data lane 0" }
+TUESDL0 = { bits = { lsb = 12 }, description = "Ultra low power state in transmission of data lane 0" }
+TUEXDL0 = { bits = { lsb = 16 }, description = "End of the ultra low power state of data lane 0" }
+
+[PFCR]
+description = "Frequencies of PHY"
+address_offset = 0x1008
+reset_value = 0x00000017
+CCFR = { bits = { lsb = 0, width = 6 }, description = "(clock of configuration in MHz - 17) * 4" }
+HSFR = { bits = { lsb = 8, width = 7 }, description = "Range of high speed, by the manual, changed only when PHY is off" }
+DLD = { bits = { lsb = 16 }, description = "Sensor is transmitting in data lane 0" }
+
+[PTCR0]
+description = "Test interface of PHY"
+address_offset = 0x1010
+reset_value = 0x00000001
+TCKEN = { bits = { lsb = 0 }, description = "Clock" }
+TRSEN = { bits = { lsb = 1 }, description = "Reset" }
+
+[PTCR1]
+description = "Input of the test interface of PHY"
+address_offset = 0x1014
+TDI = { bits = { lsb = 0, width = 8 }, description = "Data or address" }
+TWM = { bits = { lsb = 16 }, description = "What is written", values = { DATA = 0, ADDRESS = 1 } }
+
+[PTSR]
+description = "Output of the test interface of PHY"
+address_offset = 0x1018
+access = "read-only"
+TDO = { bits = { lsb = 0, width = 8 }, description = "Data" }

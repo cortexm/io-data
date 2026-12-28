@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32N657 and from CMSIS headers of STM32U5 and STM32N6 of
+# STMicroelectronics (Apache-2.0), changed: see adc_h7 and adc_h7_u5.
+#
+# ADC1 and ADC2 of STM32N6: 12 bits, 20 channels. It is adc_h7_u5 without the voltage regulator and the
+# queue of injected channels, with differential channels as in adc_h7 and with configuration of
+# offsets in own registers. The calibration is made by software: ADCAL only sets the mode, and the
+# average of conversions is written to CALFACT (RM0486 32.4.8). So ADCAL is cleared by writing 0,
+# although the manual has `rs` there and its write_action is taken over from adc_h7.
+#
+# The manual calls thresholds AWDxLTR and AWDxHTR, ours are the names of older series. Bits of OR are
+# only OP0 to OP2 there, ours are the names of SVD.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["adc_h7_u5"]
+# vddcore: channel of the core voltage, ADC2
+features = ["vddcore"]
+ref = "RM0486 32.6"
+CALFACT2 = false
+
+[[original]]
+ref = "RM0486 32.6"
+
+[original.name]
+"CFGR2.OSVR" = "OVSR"
+"SQR1.L" = "LEN"
+"JSQR.JL" = "JLEN"
+"OFCFGRx.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD?LTR"
+"HTR?" = "AWD?HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+"AWD?CR.AWD?CH" = "AWDCH"
+"OR.SELREF" = "OP0"
+"OR.SELBG" = "OP1"
+"OR.VDDCOREEN" = "OP2"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "ADC_"
+
+[original.name]
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "ADC_AWD*LTR"
+"HTR?" = "ADC_AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+
+[[original]]
+header = ["stm32n6*"]
+bits = { "CALFACT.CALFACT_?" = { width = 10 } }
+
+[original.name]
+"CFGR2.OSVR" = "OVSR"
+"OFCFGR?.*" = "OFCFGR1_*"
+"OFCFGR?.OFFSETPOS" = "POSOFF"
+"LTR?" = "AWD*LTR"
+"HTR?" = "AWD*HTR"
+"LTR?.LTR?" = "LTR"
+"HTR?.HTR?" = "HTR"
+"HTR1.AWDFILT1" = "AWDFILT"
+"OR.SELREF" = "OP0"
+"OR.SELBG" = "OP1"
+"OR.VDDCOREEN" = "OP2"
+
+[variants]
+# only in imported chips
+n6 = ["vddcore"]
+
+[ISR]
+LDORDY = false
+
+[CR]
+reset_value = 0x20000000
+ADCALLIN = false
+CALINDEX = false
+ADVREGEN = false
+ADCALDIF = { bits = { lsb = 30 }, description = "Which inputs are calibrated", values = { SINGLE_ENDED = 0, DIFFERENTIAL = 1 } }
+ADCAL = { description = "Calibration mode, cleared by software" }
+
+[CFGR1.RES.values]
+BITS14 = false
+BITS12 = 0
+BITS10 = 1
+BITS8 = 2
+BITS6 = 3
+
+[SMPR1.SMP.values]
+CYCLES_5 = false
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_1_5 = 0
+CYCLES_2_5 = 1
+CYCLES_6_5 = 2
+CYCLES_11_5 = 3
+CYCLES_23_5 = 4
+CYCLES_46_5 = 5
+CYCLES_246_5 = 6
+CYCLES_1499_5 = 7
+
+[SMPR2.SMP.values]
+CYCLES_5 = false
+CYCLES_6 = false
+CYCLES_12 = false
+CYCLES_20 = false
+CYCLES_36 = false
+CYCLES_68 = false
+CYCLES_391 = false
+CYCLES_814 = false
+CYCLES_1_5 = 0
+CYCLES_2_5 = 1
+CYCLES_6_5 = 2
+CYCLES_11_5 = 3
+CYCLES_23_5 = 4
+CYCLES_46_5 = 5
+CYCLES_246_5 = 6
+CYCLES_1499_5 = 7
+
+[OFCFGRx]
+description = "Configuration of offset"
+address_offset = 0x50
+count = 4
+first = 1
+OFFSETPOS = { bits = { lsb = 24 }, description = "Sign of offset", values = { NEGATIVE = 0, POSITIVE = 1 } }
+USAT = { bits = { lsb = 25 }, description = "Unsigned saturation" }
+SSAT = { bits = { lsb = 26 }, description = "Signed saturation" }
+OFFSET_CH = { bits = { lsb = 27, width = 5 }, description = "Channel" }
+
+[OFRx]
+OFFSET = { bits = { width = 22 }, description = "Value subtracted from data, or added with OFCFGRx.OFFSETPOS" }
+OFFSETPOS = false
+USAT = false
+SSAT = false
+OFFSET_CH = false
+
+[GCOMP]
+reset_value = 0x00001000
+
+[LTR1]
+LTR1 = { bits = { width = 23 } }
+
+[HTR1]
+reset_value = 0x003FFFFF
+HTR1 = { bits = { width = 23 } }
+
+[LTR2]
+LTR2 = { bits = { width = 23 } }
+
+[HTR2]
+reset_value = 0x003FFFFF
+HTR2 = { bits = { width = 23 } }
+
+[LTR3]
+LTR3 = { bits = { width = 23 } }
+
+[HTR3]
+reset_value = 0x003FFFFF
+HTR3 = { bits = { width = 23 } }
+
+[CALFACT]
+description = "Offset calibration, written by software"
+I_APB_ADDR = false
+I_APB_DATA = false
+VALIDITY = false
+LATCH_COEF = false
+CAPTURE_COEF = false
+CALFACT_S = { bits = { lsb = 0, width = 9 }, description = "Factor of single-ended channels" }
+CALFACT_D = { bits = { lsb = 16, width = 9 }, description = "Factor of differential channels" }
+CALADDOS = { bits = { lsb = 31 }, description = "Additional offset, when the average was 0" }
+
+[OR]
+description = "Options, SELREF and SELBG can be changed only when ADC is disabled"
+address_offset = 0xD0
+SELREF = { bits = { lsb = 0 }, description = "Buffer of the internal reference" }
+SELBG = { bits = { lsb = 1 }, description = "Internal bandgap" }
+VDDCOREEN = { bits = { lsb = 2 }, feature = "vddcore", description = "Channel of the core voltage" }

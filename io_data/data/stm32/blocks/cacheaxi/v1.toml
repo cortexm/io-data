@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: constants and descriptions are ours.
+#
+# Cache of the NPU (Neural-ART) in STM32N647 and STM32N657, its memory can be used as RAM when the
+# cache is off. Status and flags are the same as in dcache_v1, but the control is divided to two
+# registers, there are four more monitors, and a line has 64 bytes.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Cache of the NPU"
+features = []
+ref = "RM0486 12.7"
+
+[[original]]
+svd = ["STM32N6*7"]
+prefix = "CACHEAXI_"
+
+[[original]]
+header = ["stm32n6?7xx"]
+mask = ["CMDRSADDRR.*", "CMDREADDRR.*"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR1]
+description = "Control of the cache and of its monitors"
+address_offset = 0x000
+EN = { bits = { lsb = 0 }, description = "Enable, without it the memory of the cache is RAM" }
+CACHEINV = { bits = { lsb = 1 }, access = "write-only", description = "Invalidate the whole cache" }
+RHITMEN = { bits = { lsb = 16 }, description = "Count read hits" }
+RMISSMEN = { bits = { lsb = 17 }, description = "Count read misses" }
+RHITMRST = { bits = { lsb = 18 }, access = "write-only", description = "Reset of RHMONR" }
+RMISSMRST = { bits = { lsb = 19 }, access = "write-only", description = "Reset of RMMONR" }
+WHITMEN = { bits = { lsb = 20 }, description = "Count write hits" }
+WMISSMEN = { bits = { lsb = 21 }, description = "Count write misses" }
+WHITMRST = { bits = { lsb = 22 }, access = "write-only", description = "Reset of WHMONR" }
+WMISSMRST = { bits = { lsb = 23 }, access = "write-only", description = "Reset of WMMONR" }
+RAMMEN = { bits = { lsb = 24 }, description = "Count misses with allocation by a read" }
+WAMMEN = { bits = { lsb = 25 }, description = "Count misses with allocation by a write" }
+RAMMRST = { bits = { lsb = 26 }, access = "write-only", description = "Reset of RAMMONR" }
+WAMMRST = { bits = { lsb = 27 }, access = "write-only", description = "Reset of WAMMONR" }
+WTMEN = { bits = { lsb = 28 }, description = "Count writes which go through" }
+EVIMEN = { bits = { lsb = 29 }, description = "Count evictions" }
+WTMRST = { bits = { lsb = 30 }, access = "write-only", description = "Reset of WTMONR" }
+EVIMRST = { bits = { lsb = 31 }, access = "write-only", description = "Reset of EVIMONR" }
+
+[SR]
+description = "Status"
+address_offset = 0x004
+reset_value = 0x00000001
+access = "read-only"
+BUSYF = { bits = { lsb = 0 }, description = "Whole cache is being invalidated, also after reset" }
+BSYENDF = { bits = { lsb = 1 }, description = "Whole cache was invalidated" }
+ERRF = { bits = { lsb = 2 }, description = "Error of writing a line back to memory" }
+BUSYCMDF = { bits = { lsb = 3 }, description = "Command CR2.CACHECMD is running" }
+CMDENDF = { bits = { lsb = 4 }, description = "Command CR2.CACHECMD is finished" }
+
+[IER]
+description = "Interrupt enable"
+address_offset = 0x008
+BSYENDIE = { bits = { lsb = 1 }, description = "Interrupt by BSYENDF" }
+ERRIE = { bits = { lsb = 2 }, description = "Interrupt by ERRF" }
+CMDENDIE = { bits = { lsb = 4 }, description = "Interrupt by CMDENDF" }
+
+[FCR]
+description = "Clear flags of SR, by writing 1"
+address_offset = 0x00C
+access = "write-only"
+CBSYENDF = { bits = { lsb = 1 } }
+CERRF = { bits = { lsb = 2 } }
+CCMDENDF = { bits = { lsb = 4 } }
+
+[RHMONR]
+description = "Number of read hits"
+address_offset = 0x010
+access = "read-only"
+RHITMON = { bits = { lsb = 0, width = 32 } }
+
+[RMMONR]
+description = "Number of read misses"
+address_offset = 0x014
+access = "read-only"
+RMISSMON = { bits = { lsb = 0, width = 32 } }
+
+[RAMMONR]
+description = "Number of misses with allocation by a read"
+address_offset = 0x018
+access = "read-only"
+RAMMON = { bits = { lsb = 0, width = 32 } }
+
+[EVIMONR]
+description = "Number of evictions"
+address_offset = 0x01C
+access = "read-only"
+EVIMON = { bits = { lsb = 0, width = 32 } }
+
+[WHMONR]
+description = "Number of write hits"
+address_offset = 0x020
+access = "read-only"
+WHITMON = { bits = { lsb = 0, width = 32 } }
+
+[WMMONR]
+description = "Number of write misses"
+address_offset = 0x024
+access = "read-only"
+WMISSMON = { bits = { lsb = 0, width = 32 } }
+
+[WAMMONR]
+description = "Number of misses with allocation by a write"
+address_offset = 0x028
+access = "read-only"
+WAMMON = { bits = { lsb = 0, width = 32 } }
+
+[WTMONR]
+description = "Number of writes which went through"
+address_offset = 0x02C
+access = "read-only"
+WTMON = { bits = { lsb = 0, width = 32 } }
+
+[CR2]
+description = "Command for a range of addresses"
+address_offset = 0x100
+STARTCMD = { bits = { lsb = 0 }, access = "write-only", description = "Start CACHECMD" }
+CACHECMD = { bits = { lsb = 1, width = 2 }, description = "Command", values = { NONE = 0, CLEAN = 1, CLEAN_INVALIDATE = 3 } }
+
+[CMDRSADDRR]
+description = "Start of range for CR2.CACHECMD"
+address_offset = 0x104
+CMDSTARTADDR = { bits = { lsb = 6, width = 26 }, description = "Bits 31 to 6 of the address" }
+
+[CMDREADDRR]
+description = "End of range for CR2.CACHECMD"
+address_offset = 0x108
+CMDENDADDR = { bits = { lsb = 6, width = 26 }, description = "Bits 31 to 6 of the address" }

@@ -1,0 +1,277 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: names, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# SYSCFG of STM32N6: configuration of the core, of the interconnect and of compensation cells.
+# It has nothing of other series. Lines of EXTI are selected in EXTI.
+#
+# NPUNICQOSCR, NPU_ICNCR and NPU_NOC_CG_DISABLE are for NPU, headers of MCUs without NPU have
+# them, too.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "System configuration controller"
+ref = "RM0486 16.1"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "SYSCFG_"
+
+[[original]]
+header = ["stm32n6*"]
+missing = ["SMPSHDPCR"]
+name = { "CBR.PVDEN" = "PVDL_LOCK", "SECPRIV_AIDCR.DMACID_SECPRIV" = "DMACID_NONSEC", "NPUNICQOSCR.*_ARQOS" = "*_ARQOSR", "NPUNICQOSCR.*_AWQOS" = "*_ARQOSW", "ICNCGCR.NPU_NOC_CG_DISABLE" = "NPU_NIC_CG_DISABLE" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[BOOTCR]
+description = "Pins BOOT"
+address_offset = 0x000
+BOOTx_PD = { bits = { lsb = 0, count = 2 }, description = "Pull-down of the pin is turned off" }
+
+[CM55CR]
+description = "Interrupts of FPU and locks of the core"
+address_offset = 0x004
+FPU_IT_EN = { bits = { lsb = 0, width = 6 }, description = "Interrupts of FPU: invalid operation, divide by zero, overflow, underflow, inexact, input denormal" }
+LOCKSVTAIRCR = { bits = { lsb = 16 }, description = "Lock of the secure vector table and of secure bits in AIRCR" }
+LOCKNSVTOR = { bits = { lsb = 17 }, description = "Lock of the non-secure vector table" }
+LOCKSMPU = { bits = { lsb = 18 }, description = "Lock of secure MPU" }
+LOCKNSMPU = { bits = { lsb = 19 }, description = "Lock of non-secure MPU" }
+LOCKSAU = { bits = { lsb = 20 }, description = "Lock of SAU" }
+LOCKDCAIC = { bits = { lsb = 21 }, description = "No access to DCAICLR and DCAICRR of the instruction cache" }
+
+# both sizes can be written only once after power on, both by one write
+[CM55TCMCR]
+description = "Size of TCM, used after reset of the core"
+address_offset = 0x008
+reset_value = 0x00000087
+CFGITCMSZ = { bits = { lsb = 0, width = 4 }, description = "Size of ITCM, written only once together with CFGDTCMSZ", values = { KB64 = 7, KB128 = 8, KB256 = 9 } }
+CFGDTCMSZ = { bits = { lsb = 4, width = 4 }, description = "Size of DTCM, written only once together with CFGITCMSZ", values = { KB128 = 8, KB256 = 9 } }
+LOCKTCM = { bits = { lsb = 16 }, description = "Lock of registers of TCM" }
+LOCKITGU = { bits = { lsb = 17 }, description = "Lock of the security gate of ITCM" }
+LOCKDTGU = { bits = { lsb = 18 }, description = "Lock of the security gate of DTCM" }
+ITCMWSDISABLE = { bits = { lsb = 23 }, description = "No wait state of the extended part of ITCM" }
+DTCMWSDISABLE = { bits = { lsb = 24 }, description = "No wait state of the extended part of DTCM" }
+
+[CM55RWMCR]
+description = "Margins of TCM and caches"
+address_offset = 0x00C
+reset_value = 0x00001020
+RME_TCM = { bits = { lsb = 0 }, description = "RM_TCM is used" }
+RM_TCM = { bits = { lsb = 1, width = 4 }, description = "Read and write margin of TCM" }
+BC1_TCM = { bits = { lsb = 5 }, description = "Bias of TCM for nominal voltage" }
+BC2_TCM = { bits = { lsb = 6 }, description = "Bias of TCM for voltage higher by 10 %" }
+RME_CACHE = { bits = { lsb = 7 }, description = "RM_CACHE is used" }
+RM_CACHE = { bits = { lsb = 8, width = 4 }, description = "Read and write margin of caches" }
+BC1_CACHE = { bits = { lsb = 12 }, description = "Bias of caches for nominal voltage" }
+BC2_CACHE = { bits = { lsb = 13 }, description = "Bias of caches for voltage higher by 10 %" }
+
+[INITSVTORCR]
+description = "Address of the secure vector table after reset"
+address_offset = 0x010
+reset_value = 0x18000000
+SVTOR_ADDR = { bits = { lsb = 7, width = 25 } }
+
+[INITNSVTORCR]
+description = "Address of the non-secure vector table after reset"
+address_offset = 0x014
+reset_value = 0x08000000
+NSVTOR_ADDR = { bits = { lsb = 7, width = 25 } }
+
+[CM55RSTCR]
+description = "Reset of the core"
+address_offset = 0x018
+reset_value = 0x00000001
+CORE_RESET_TYPE = { bits = { lsb = 0 }, description = "Reset of the core by SYSRESETREQ", values = { WARM = 0, POWER_ON = 1 } }
+LOCKUP_RST_EN = { bits = { lsb = 1 }, description = "Lockup of the core makes a reset" }
+LOCKUP_NMI_EN = { bits = { lsb = 2 }, description = "Lockup of the core makes NMI" }
+
+[CM55PAHBWPR]
+description = "Write buffer of AHB peripherals of the core"
+address_offset = 0x01C
+PAHB_ERROR_ACK = { bits = { lsb = 0 }, description = "Clear the error" }
+
+[VENCRAMCR]
+description = "Use of VENCRAM"
+address_offset = 0x020
+VENCRAM_EN = { bits = { lsb = 0 }, description = "VENCRAM is for the system and not for VENC" }
+
+[POTTAMPRSTCR]
+description = "Effect of a potential tamper"
+address_offset = 0x024
+POTTAMPERSETMASK = { bits = { lsb = 0 }, description = "Potential tamper doesn't reset PKA, SAES, CRYP and HASH" }
+
+[NPUNICQOSCR]
+description = "Priorities in the interconnect of NPU"
+address_offset = 0x028
+NPU1_ARQOS = { bits = { lsb = 0, width = 4 }, description = "Reading by the first port of NPU" }
+NPU1_AWQOS = { bits = { lsb = 4, width = 4 }, description = "Writing by the first port of NPU" }
+NPU2_ARQOS = { bits = { lsb = 8, width = 4 }, description = "Reading by the second port of NPU" }
+NPU2_AWQOS = { bits = { lsb = 12, width = 4 }, description = "Writing by the second port of NPU" }
+CPUSS_ARQOS = { bits = { lsb = 16, width = 4 }, description = "Reading by CPU" }
+CPUSS_AWQOS = { bits = { lsb = 20, width = 4 }, description = "Writing by CPU" }
+
+[ICNEWRCR]
+description = "Early response to writing by bridges from AHB to AXI"
+address_offset = 0x034
+SDMMCx_EARLY_WR_RSP_ENABLE = { bits = { lsb = 0, count = 2, first = 1 } }
+USBx_EARLY_WR_RSP_ENABLE = { bits = { lsb = 2, count = 2, first = 1 } }
+
+[ICNCGCR]
+description = "Clock gating of interconnects is turned off"
+address_offset = 0x038
+NPU_NOC_CG_DISABLE = { bits = { lsb = 0 } }
+CPU_NIC_CG_DISABLE = { bits = { lsb = 1 } }
+CPU_NOC_CG_DISABLE = { bits = { lsb = 2 } }
+
+[VDDIO4CCCR]
+description = "Compensation cell of pins supplied by VDDIO4"
+address_offset = 0x044
+reset_value = 0x00000078
+RANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS for CS = 1" }
+RAPSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS for CS = 1" }
+EN = { bits = { lsb = 8 }, description = "Compensation cell" }
+CS = { bits = { lsb = 9 }, description = "Source of the code", values = { CELL = 0, REGISTER = 1 } }
+
+[VDDIO4CCSR]
+description = "Codes of the compensation cell of VDDIO4"
+address_offset = 0x048
+access = "read-only"
+ANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS" }
+APSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS" }
+READY = { bits = { lsb = 8 } }
+
+[VDDIO5CCCR]
+description = "Compensation cell of pins supplied by VDDIO5"
+address_offset = 0x04C
+reset_value = 0x00000078
+RANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS for CS = 1" }
+RAPSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS for CS = 1" }
+EN = { bits = { lsb = 8 }, description = "Compensation cell" }
+CS = { bits = { lsb = 9 }, description = "Source of the code", values = { CELL = 0, REGISTER = 1 } }
+
+[VDDIO5CCSR]
+description = "Codes of the compensation cell of VDDIO5"
+address_offset = 0x050
+access = "read-only"
+ANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS" }
+APSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS" }
+READY = { bits = { lsb = 8 } }
+
+[VDDIO2CCCR]
+description = "Compensation cell of pins supplied by VDDIO2"
+address_offset = 0x054
+reset_value = 0x00000078
+RANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS for CS = 1" }
+RAPSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS for CS = 1" }
+EN = { bits = { lsb = 8 }, description = "Compensation cell" }
+CS = { bits = { lsb = 9 }, description = "Source of the code", values = { CELL = 0, REGISTER = 1 } }
+
+[VDDIO2CCSR]
+description = "Codes of the compensation cell of VDDIO2"
+address_offset = 0x058
+access = "read-only"
+ANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS" }
+APSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS" }
+READY = { bits = { lsb = 8 } }
+
+[VDDIO3CCCR]
+description = "Compensation cell of pins supplied by VDDIO3"
+address_offset = 0x05C
+reset_value = 0x00000078
+RANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS for CS = 1" }
+RAPSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS for CS = 1" }
+EN = { bits = { lsb = 8 }, description = "Compensation cell" }
+CS = { bits = { lsb = 9 }, description = "Source of the code", values = { CELL = 0, REGISTER = 1 } }
+
+[VDDIO3CCSR]
+description = "Codes of the compensation cell of VDDIO3"
+address_offset = 0x060
+access = "read-only"
+ANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS" }
+APSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS" }
+READY = { bits = { lsb = 8 } }
+
+[VDDCCCR]
+description = "Compensation cell of pins supplied by VDD"
+address_offset = 0x064
+reset_value = 0x00000078
+RANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS for CS = 1" }
+RAPSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS for CS = 1" }
+EN = { bits = { lsb = 8 }, description = "Compensation cell" }
+CS = { bits = { lsb = 9 }, description = "Source of the code", values = { CELL = 0, REGISTER = 1 } }
+
+[VDDCCSR]
+description = "Codes of the compensation cell of VDD"
+address_offset = 0x068
+access = "read-only"
+ANSRC = { bits = { lsb = 0, width = 4 }, description = "Code of NMOS" }
+APSRC = { bits = { lsb = 4, width = 4 }, description = "Code of PMOS" }
+READY = { bits = { lsb = 8 } }
+
+# the manual has rs only in the text, bits are cleared only by a system reset
+[CBR]
+description = "What is connected to break inputs of TIM1, TIM8, TIM15, TIM16 and TIM17"
+address_offset = 0x06C
+write_action = "oneToSet"
+CM55L = { bits = { lsb = 0 }, description = "Lockup of the core" }
+PVDEN = { bits = { lsb = 2 }, description = "PVD, locks also PWR.CR2.PVDEN" }
+BKPRAML = { bits = { lsb = 8 }, description = "Double error of ECC in backup SRAM" }
+CM55CACHEL = { bits = { lsb = 9 }, description = "Double error of ECC in caches" }
+CM55TCML = { bits = { lsb = 10 }, description = "Double error of ECC in TCM" }
+
+[SEC_AIDCR]
+description = "Compartment of DMA for secure access"
+address_offset = 0x070
+reset_value = 0x00000001
+DMACID_SEC = { bits = { lsb = 0, width = 3 } }
+
+[FMC_RETIMECR]
+description = "Timing of FMC"
+address_offset = 0x074
+CFG_RETIME_RX = { bits = { lsb = 0 }, description = "Retiming of inputs" }
+CFG_RETIME_TX = { bits = { lsb = 1 }, description = "Retiming of outputs" }
+SDFBCLK_180 = { bits = { lsb = 2 }, description = "Feedback clock is delayed by a half of cycle" }
+
+[NPU_ICNCR]
+description = "Interleaving of RAM of NPU"
+address_offset = 0x078
+INTERLEAVING_ACTIVE = { bits = { lsb = 0 }, description = "AXISRAM3 to AXISRAM6 are interleaved" }
+
+[BOOTSR]
+description = "State of pins BOOT"
+address_offset = 0x100
+access = "read-only"
+# depends on pins
+reset_mask = 0xFFFFFFFC
+BOOTx = { bits = { lsb = 0, count = 2 } }
+
+[AHBWP_ERROR_SR]
+description = "Address of the first error in the write buffer"
+address_offset = 0x104
+access = "read-only"
+PAHB_ERROR_ADDR = { bits = { lsb = 0, width = 32 } }
+
+[SMPSHDPCR]
+description = "Debug outputs of the step-down converter"
+address_offset = 0x400
+SMPSHDPSEL = { bits = { lsb = 0, width = 4 }, values = { NONE = 0, MODE = 12, MOS = 13, RAMP = 14, MODE_2 = 15 } }
+
+[SECPRIV_AIDCR]
+description = "Compartment of DMA for secure privileged access"
+address_offset = 0x800
+reset_value = 0x00000001
+DMACID_SECPRIV = { bits = { lsb = 0, width = 3 } }
+
+[DEVICEID]
+description = "Identification of the MCU"
+address_offset = 0xFF0
+access = "read-only"
+reset_value = 0x00006486
+reset_mask = 0x0000FFFF
+DEV_ID = { bits = { lsb = 0, width = 12 } }
+REV_ID = { bits = { lsb = 16, width = 16 }, values = { REV_A = 0x1000, REV_B = 0x2000 } }

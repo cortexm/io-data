@@ -528,16 +528,21 @@ class TestData(unittest.TestCase):
                     self.assertEqual(addresses[len(addresses) // 2], bank)
 
     def test_complete(self):
-        """Each chip has FLASH with sectors, and requests of its DMA"""
+        """Each chip has FLASH with sectors (not N6), and requests of its DMA"""
         for chip in self.chips:
             with self.subTest(chip.name):
+                # N6 has no FLASH, only a boot ROM (RM0486 2.3.2)
+                has_flash = not chip.name.startswith('STM32N6')
                 for code in chip.memory_tables:
-                    flash = chip.memories(code)['FLASH']
-                    self.assertEqual(
-                        sum(size for _, size in flash.sectors), flash.size)
-                    self.assertTrue(flash.program)
+                    memories = chip.memories(code)
+                    self.assertEqual('FLASH' in memories, has_flash)
+                    if has_flash:
+                        flash = memories['FLASH']
+                        self.assertEqual(
+                            sum(size for _, size in flash.sectors), flash.size)
+                        self.assertTrue(flash.program)
                 # H7R and H7S don't have it (RM0477 67), WB0 and WL3 have it in FLASH.SIZE
-                if not chip.name.startswith((
+                if has_flash and not chip.name.startswith((
                         'STM32H7R', 'STM32H7S', 'STM32WB0', 'STM32WL3')):
                     self.assertIn('FLASH_SIZE', chip.factory)
                 # small L0 have only USART2
@@ -568,6 +573,10 @@ class TestData(unittest.TestCase):
                 ('STM32H563', 'USART1_TX', [
                     (dma, channel, 22) for dma in ('GPDMA1', 'GPDMA2')
                     for channel in range(8)]),
+                # RM0486 tables 86 and 98
+                ('STM32N657', 'USART1_TX', [
+                    (dma, channel, 108) for dma in ('GPDMA1', 'HPDMA1')
+                    for channel in range(16)]),
                 # RM0511 table 30 and RM0505 table 29
                 ('STM32WL33', 'USART1_TX', [('DMA1', channel, 13) for channel in range(1, 9)]),
                 ('STM32WB09', 'USART1_TX', [('DMA1', channel, 13) for channel in range(1, 9)]),

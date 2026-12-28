@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: see gpdma_v1.
+#
+# HPDMA1 of STM32N6. It is gpdma_v1 with 64 bits of data, a master port of AXI (port 0, port 1 is
+# AHB) and with compartments of channels. It isn't hpdma_v1, which has no TrustZone. Channels 0 to
+# 11 have FIFO of 16 bytes, channels 12 to 15 have 64 bytes and 2D addressing (table 84). PFREQ works
+# only in channels 0, 1 and 15 (table 88).
+#
+# Bursts at AXI can have at most 16 data. Requests of LPTIM by update must have BREQ = BLOCK (RM0486
+# 18.3.5).
+#
+# By RM0486 Rev 5, not measured.
+
+description = "DMA with linked lists, AXI port and compartments"
+include = ["gpdma_v1"]
+ref = "RM0486 18.8"
+
+# SVD has fields of 2D addressing only in channels 12 to 15
+[[original]]
+svd = ["STM32N6*"]
+prefix = "HPDMA_"
+missing = ["C*BR1.BRC", "C*BR1.*DEC", "C*LLR.UT3", "C*LLR.UB2"]
+
+# GPDMA and HPDMA have one type
+[[original]]
+header = ["stm32n6*"]
+missing = ["C*CIDCFGR.SEM_*", "C*SEMCR"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CxCIDCFGR]
+description = "Compartments which can use the channel"
+address_offset = 0x54
+count = 16
+step = 0x80
+CFEN = { bits = { lsb = 0 }, description = "Only the allowed compartment has access" }
+SEM_EN = { bits = { lsb = 1 }, description = "Compartment is the one which takes the semaphore, otherwise SCID" }
+SCID = { bits = { lsb = 4, width = 3 }, description = "Allowed compartment, 0 to 6" }
+SEM_WLIST_CID = { bits = { lsb = 16, count = 7 }, description = "Compartment can take the semaphore" }
+
+[CxSEMCR]
+description = "Semaphore of the channel"
+address_offset = 0x58
+count = 16
+step = 0x80
+SEM_MUTEX = { bits = { lsb = 0 }, description = "Write 1 takes the semaphore, 0 releases it, it reads 1 when it is taken" }
+SEM_CCID = { bits = { lsb = 4, width = 3 }, access = "read-only", description = "Compartment which has the semaphore" }
+
+[CxSR]
+FIFOL = { bits = { width = 9 } }
+
+[CxTR1]
+DWX = { bits = { lsb = 28 }, description = "Swap words in each double-word of destination" }
+
+[CxTR1.SDW_LOG2.values]
+DOUBLE_WORD = { value = 3, description = "Only port 0" }
+
+[CxTR1.DDW_LOG2.values]
+DOUBLE_WORD = { value = 3, description = "Only port 0" }
+
+[CxTR2]
+REQSEL = { bits = { width = 8 } }
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channels 0, 1 and 15, for reception of I3C and output of JPEG" }

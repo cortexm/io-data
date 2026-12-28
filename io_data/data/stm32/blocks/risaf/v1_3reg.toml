@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: see risaf_v1.
+#
+# RISAF23 of STM32N6 (backup SRAM): `risaf_v1` with 3 regions.
+#
+# By RM0486 Rev 5 (table 24), not measured.
+
+include = ["risaf_v1"]
+ref = "RM0486 7.3, 7.5"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[REGx_CFGR]
+count = 3
+
+[REGx_STARTR]
+count = 3
+
+[REGx_ENDR]
+count = 3
+
+[REGx_CIDCFGR]
+count = 3
+
+[REGx_ACFGR]
+count = 3
+
+[REGx_ASTARTR]
+count = 3
+
+[REGx_AENDR]
+count = 3
+
+[REGx_ANESTR]
+count = 3
+
+[REGx_BCFGR]
+count = 3
+
+[REGx_BSTARTR]
+count = 3
+
+[REGx_BENDR]
+count = 3
+
+[REGx_BNESTR]
+count = 3

@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: names, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# PWR of STM32N6, its registers are other ones than in other series.
+#
+# CRCFG1 to CRCFG3 are for debugging of the step-down converter, neither the header nor HAL has
+# them. Each write to them needs the key 0xCAFECAFE first. Most of their bits have no
+# explanation in the manual.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Power control"
+ref = "RM0486 13.9"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "PWR_"
+missing = ["CRCFG?"]
+name = { "BDCR1.V08CAPL" = "VBATL", "BDCR1.V08CAPH" = "VBATH" }
+
+[[original]]
+header = ["stm32n6*"]
+extra = ["CR1.VDD18SMPSVMEN", "CR1.VDD18SMPSRDY"]
+missing = ["CRCFG?"]
+name = { "BDCR1.V08CAPL" = "VBATL", "BDCR1.V08CAPH" = "VBATH" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+# SDEN can be written only once after power on, bits 3, 1 and 0 after reset aren't in the manual
+[CR1]
+description = "Supply of the core"
+address_offset = 0x00
+reset_value = 0x00000024
+reset_mask = 0xFFFFFFF4
+SDEN = { bits = { lsb = 2 }, description = "Step-down converter, 0 is for an external supply. Written only once after power on" }
+MODE_PDN = { bits = { lsb = 4 }, description = "Pull-down of the output when the converter is off" }
+LPDS08V = { bits = { lsb = 5 }, description = "Low power mode of the converter in Stop mode with SVOS high" }
+POPL = { bits = { lsb = 16, width = 5 }, description = "Shortest low pulse of PWR_ON in Standby mode, in 32 cycles of LSI (1 ms)" }
+
+[CR2]
+description = "Voltage detector of the pin PVD_IN"
+address_offset = 0x04
+PVDEN = { bits = { lsb = 0 }, description = "Voltage detector" }
+PVDO = { bits = { lsb = 8 }, access = "read-only", description = "PVD_IN is lower than VREFINT" }
+
+[CR3]
+description = "Monitor of VDDCORE"
+address_offset = 0x08
+VCOREMONEN = { bits = { lsb = 0 } }
+VCORELLS = { bits = { lsb = 4 }, description = "Low threshold for the voltage scale", values = { VOS_LOW = 0, VOS_HIGH = 1 } }
+VCOREL = { bits = { lsb = 8 }, access = "read-only", description = "VDDCORE isn't above the low threshold" }
+VCOREH = { bits = { lsb = 9 }, access = "read-only", description = "VDDCORE isn't below the high threshold" }
+
+[CR4]
+description = "Supply of TCM in Standby mode"
+address_offset = 0x0C
+TCMRBSEN = { bits = { lsb = 0 }, description = "ITCM and DTCM keep their content in Standby mode" }
+TCMFLXRBSEN = { bits = { lsb = 4 }, description = "Part of FLEXRAM used as ITCM keeps its content in Standby mode" }
+
+[VOSCR]
+description = "Voltage scale"
+address_offset = 0x20
+reset_value = 0x00020002
+VOS = { bits = { lsb = 0 }, description = "Voltage scale", values = { LOW = 0, HIGH = 1 } }
+VOSRDY = { bits = { lsb = 1 }, access = "read-only", description = "The level selected by VOS is reached" }
+ACTVOS = { bits = { lsb = 16 }, access = "read-only", description = "Voltage scale which is used", values = { LOW = 0, HIGH = 1 } }
+ACTVOSRDY = { bits = { lsb = 17 }, access = "read-only", description = "Voltage agrees with ACTVOS" }
+
+[BDCR1]
+description = "Monitor of VBAT and temperature"
+address_offset = 0x24
+MONEN = { bits = { lsb = 0 }, description = "Monitor of VBAT and temperature" }
+V08CAPL = { bits = { lsb = 16 }, access = "read-only", description = "V08CAP isn't above the low threshold" }
+V08CAPH = { bits = { lsb = 17 }, access = "read-only", description = "V08CAP isn't below the high threshold" }
+TEMPL = { bits = { lsb = 18 }, access = "read-only", description = "Temperature isn't above the low threshold" }
+TEMPH = { bits = { lsb = 19 }, access = "read-only", description = "Temperature isn't below the high threshold" }
+
+[BDCR2]
+description = "Supply of backup SRAM"
+address_offset = 0x28
+BKPRBSEN = { bits = { lsb = 0 }, description = "Backup SRAM keeps its content in Standby mode and by VBAT" }
+
+[DBPCR]
+description = "Protection of the backup domain"
+address_offset = 0x2C
+DBP = { bits = { lsb = 0 }, description = "Write to the backup domain is enabled" }
+
+[CPUCR]
+description = "Low power modes of CPU"
+address_offset = 0x30
+reset_value = 0x00010000
+PDDS = { bits = { lsb = 0 }, description = "Mode of deep sleep", values = { STOP = 0, STANDBY = 1 } }
+CSSF = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Clear STOPF and SBF" }
+STOPF = { bits = { lsb = 8 }, access = "read-only", description = "MCU was in Stop mode" }
+SBF = { bits = { lsb = 9 }, access = "read-only", description = "MCU was in Standby mode" }
+SVOS = { bits = { lsb = 16 }, description = "Voltage scale in Stop mode", values = { LOW = 0, HIGH = 1 } }
+
+# SV bits: 0 isolates the supply. VRSEL needs also the option of OTP for the low voltage range
+
+[SVMCR1]
+description = "Supply VDDIO4"
+address_offset = 0x34
+VDDIO4VMEN = { bits = { lsb = 0 }, description = "Voltage monitor" }
+VDDIO4SV = { bits = { lsb = 8 }, description = "Supply is present, 0 isolates it" }
+VDDIO4RDY = { bits = { lsb = 16 }, access = "read-only", description = "Supply is above the threshold of the monitor" }
+VDDIO4VRSEL = { bits = { lsb = 24 }, description = "Voltage range of pins, 1.8 V also needs the option in OTP", values = { MV3300 = 0, MV1800 = 1 } }
+VDDIO4VRSTBY = { bits = { lsb = 25 }, description = "Voltage range is kept in Standby mode" }
+
+[SVMCR2]
+description = "Supply VDDIO5"
+address_offset = 0x38
+VDDIO5VMEN = { bits = { lsb = 0 }, description = "Voltage monitor" }
+VDDIO5SV = { bits = { lsb = 8 }, description = "Supply is present, 0 isolates it" }
+VDDIO5RDY = { bits = { lsb = 16 }, access = "read-only", description = "Supply is above the threshold of the monitor" }
+VDDIO5VRSEL = { bits = { lsb = 24 }, description = "Voltage range of pins, 1.8 V also needs the option in OTP", values = { MV3300 = 0, MV1800 = 1 } }
+VDDIO5VRSTBY = { bits = { lsb = 25 }, description = "Voltage range is kept in Standby mode" }
+
+[SVMCR3]
+description = "Other supplies"
+address_offset = 0x3C
+VDDIO2VMEN = { bits = { lsb = 0 }, description = "Voltage monitor of VDDIO2" }
+VDDIO3VMEN = { bits = { lsb = 1 }, description = "Voltage monitor of VDDIO3" }
+USB33VMEN = { bits = { lsb = 2 }, description = "Voltage monitor of VDD33USB" }
+AVMEN = { bits = { lsb = 4 }, description = "Voltage monitor of VDDA18ADC" }
+VDDIO2SV = { bits = { lsb = 8 }, description = "VDDIO2 is present, 0 isolates it" }
+VDDIO3SV = { bits = { lsb = 9 }, description = "VDDIO3 is present, 0 isolates it" }
+USB33SV = { bits = { lsb = 10 }, description = "VDD33USB is present, 0 isolates it" }
+ASV = { bits = { lsb = 12 }, description = "VDDA18ADC is present, 0 isolates it" }
+VDDIO2RDY = { bits = { lsb = 16 }, access = "read-only", description = "VDDIO2 is above the threshold of its monitor" }
+VDDIO3RDY = { bits = { lsb = 17 }, access = "read-only", description = "VDDIO3 is above the threshold of its monitor" }
+USB33RDY = { bits = { lsb = 18 }, access = "read-only", description = "VDD33USB is above the threshold of its monitor" }
+ARDY = { bits = { lsb = 20 }, access = "read-only", description = "VDDA18ADC is above the threshold of its monitor" }
+VDDIOVRSEL = { bits = { lsb = 24 }, description = "Voltage range of pins supplied by VDD, 1.8 V also needs the option in OTP", values = { MV3300 = 0, MV1800 = 1 } }
+VDDIO2VRSEL = { bits = { lsb = 25 }, description = "Voltage range of pins supplied by VDDIO2", values = { MV3300 = 0, MV1800 = 1 } }
+VDDIO3VRSEL = { bits = { lsb = 26 }, description = "Voltage range of pins supplied by VDDIO3", values = { MV3300 = 0, MV1800 = 1 } }
+
+[WKUPCR]
+description = "Clear flags of WKUPSR"
+address_offset = 0x50
+access = "write-only"
+write_action = "oneToClear"
+WKUPCx = { bits = { lsb = 0, count = 4, first = 1 } }
+
+[WKUPSR]
+description = "Flags of wake up pins"
+address_offset = 0x54
+access = "read-only"
+WKUPFx = { bits = { lsb = 0, count = 4, first = 1 } }
+
+[WKUPEPR]
+description = "Configuration of wake up pins"
+address_offset = 0x58
+WKUPENx = { bits = { lsb = 0, count = 4, first = 1 }, description = "Pin wakes up from Stop and Standby modes" }
+WKUPPx = { bits = { lsb = 8, count = 4, first = 1 }, values = { RISING = 0, FALLING = 1 } }
+WKUPPUPDx = { bits = { lsb = 16, width = 2, count = 4, first = 1 }, values = { NONE = 0, PULL_UP = 1, PULL_DOWN = 2 } }
+
+# bits 0 to 7: CR1, CR2, CR3, CR4, VOSCR, BDCR1 + BDCR2 + DBPCR, CPUCR, SVMCR1 to SVMCR3
+[SECCFGR]
+description = "What is only for secure access"
+address_offset = 0x70
+SECx = { bits = { lsb = 0, count = 8 }, description = "Registers: CR1, CR2, CR3, CR4, VOSCR, BDCR and DBPCR, CPUCR, SVMCR" }
+WKUPSECx = { bits = { lsb = 16, count = 4, first = 1 }, description = "Wake up pin" }
+
+[PRIVCFGR]
+description = "What is only for privileged access"
+address_offset = 0x74
+PRIVx = { bits = { lsb = 0, count = 8 }, description = "The same registers as in SECCFGR" }
+WKUPPRIVx = { bits = { lsb = 16, count = 4, first = 1 }, description = "Wake up pin" }
+
+[CRCFG1]
+description = "Debug of the step-down converter"
+address_offset = 0x80
+reset_value = 0xD0000000
+UNLOCKED = { bits = { lsb = 0 }, description = "1 after the key 0xCAFECAFE, 0 after each other write" }
+MERGE_CLK_FSM = { bits = { lsb = 1 } }
+SDDISILM = { bits = { lsb = 2 }, description = "Limitation of current" }
+SDFPWMEN = { bits = { lsb = 3 }, description = "Only PWM mode" }
+SLOPE_SFST = { bits = { lsb = 4, width = 2 }, description = "Slope of the start" }
+SEL_LC = { bits = { lsb = 6, width = 2 }, description = "External inductor and capacitor" }
+SEL_DLY_NOVL = { bits = { lsb = 8, width = 3 } }
+SYNC_ADC = { bits = { lsb = 16 }, description = "Clock is synchronized to ADC" }
+MODE_DVS = { bits = { lsb = 17 }, description = "Mode during a change of the voltage scale" }
+RLPSN = { bits = { lsb = 20 }, description = "RAM stays in normal mode in Stop mode" }
+SD_STATUS_SPARE = { bits = { lsb = 24, width = 4 }, access = "read-only" }
+VDDA18PMURDY = { bits = { lsb = 28 }, access = "read-only", description = "VDDA18PMU is above the threshold of its monitor" }
+SD_LPM = { bits = { lsb = 29 }, access = "read-only", description = "Low power mode" }
+SD_VS_READY = { bits = { lsb = 30 }, access = "read-only", description = "Voltage scale is ready" }
+SD_OKSTART = { bits = { lsb = 31 }, access = "read-only", description = "Start is finished" }
+
+[CRCFG2]
+description = "Debug of the step-down converter"
+address_offset = 0x84
+UNLOCKED = { bits = { lsb = 0 }, description = "1 after the key 0xCAFECAFE, 0 after each other write" }
+DBG_IN_EN = { bits = { lsb = 1 } }
+DBG_OUT_EN = { bits = { lsb = 2 } }
+SEL_DLY_FSM = { bits = { lsb = 4, width = 12 } }
+DBG_FSM = { bits = { lsb = 16, width = 12 } }
+
+[CRCFG3]
+description = "Debug of the step-down converter"
+address_offset = 0x88
+UNLOCKED = { bits = { lsb = 0 }, description = "1 after the key 0xCAFECAFE, 0 after each other write" }
+DBG_CFG_BIT = { bits = { lsb = 1, width = 12 } }

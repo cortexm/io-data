@@ -88,6 +88,10 @@ _COMPARED = {
     'l162xe': 'DS10002, DocID027267 and DocID027268', 'l47x': 'DS10198',
     'l4p': 'DS12902 and DS12903', 'l4rx': 'DS12023 and DS12024',
     'l55x': 'DS12736 and DS12737',
+    # SAI2 at PQ2, PQ5, PQ6 and PQ7 is AF9 there, AF10 in CubeMX and in the HAL driver as at all
+    # other pins. Inputs of SPDIFRX are from 0. RNG_S1 at PF7 and RNG_S2 at PB1 (AF13) are only
+    # there, in brackets
+    'n6': 'DS14791',
     # USB_DM and USB_DP of U535 and U545 have AF10 only in the tables of alternate functions,
     # in the ones of pins they are additional functions
     'u53x': 'DS14216 and DS14217', 'u5x': 'DS13086 and DS13737',
@@ -176,7 +180,16 @@ _NAMES = {
     **{f'ETH_{name}': (f'ETH_MII_{name}', f'ETH_RMII_{name}') for name in (
         'RXD0', 'RXD1', 'TX_EN', 'TXD0', 'TXD1')},
     'ETH_REF_CLK': ('ETH_RMII_REF_CLK',),
-    'ETH_CRS_DV': ('ETH_RMII_CRS_DV',)}
+    'ETH_CRS_DV': ('ETH_RMII_CRS_DV',),
+    # N6, it has only one, too
+    **{f'ETH1_{name}': (f'ETH_{name}',) for name in (
+        'CLK', 'MDC', 'MDIO', 'PHY_INTN', 'PPS_OUT', 'TX_ER', 'RGMII_CLK125',
+        'RGMII_GTX_CLK', 'RMII_CRS_DV', 'RMII_REF_CLK', 'MII_COL', 'MII_CRS', 'MII_RX_DV',
+        'MII_RX_ER', 'MII_TX_CLK', 'RGMII_RX_CTL', 'RGMII_TX_CTL', 'MII_TX_EN', 'RMII_TX_EN',
+        *(f'{interface}_RX_CLK' for interface in ('MII', 'RGMII')),
+        *(f'{interface}_{direction}XD{number}' for interface in ('MII', 'RGMII')
+          for direction in 'RT' for number in range(4)),
+        *(f'RMII_{direction}XD{number}' for direction in 'RT' for number in range(2)))}}
 # H7, both comparators are one input (DS12110 table 10, DS13313 table 8, DS13195 table 8)
 _COMPARATORS = {
     f'TIM{timer}_{name}_COMP{number}': f'TIM{timer}_{name}_COMP12'
@@ -210,7 +223,10 @@ _PIN_NAMES_BY_MANUAL = {
     **{('wb07', f'PA{number}', f'PWR_WKUP{number + 12}'): f'PWR_WKUP{number}'
        for number in range(8, 12)},
     # RM0529 table 7 and DS14210 table 8, I2C1_SDA in CubeMX is an error
-    ('wb05', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA', ('wb09', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA'}
+    ('wb05', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA', ('wb09', 'PB14', 'I2C1_SDA'): 'I2C1_SMBA',
+    # DS14791 tables 18, 20 and 21, these pins don't have any alternate function, only the one of
+    # the oscillator, which is there twice then
+    ('n6', 'PH0', 'EVENTOUT'): 'RCC_OSC_IN', ('n6', 'PH1', 'EVENTOUT'): 'RCC_OSC_OUT'}
 
 # functions without any number, although CubeMX has 0 or 14 (L1) for some of them
 _ANALOG = re.compile(
@@ -256,8 +272,9 @@ _LPGPIO_PINS = {
     (pin, f'LPGPIO1_P{number}'): 11 for number, pin in enumerate((
         'PA1', 'PA3', 'PA6', 'PB1', 'PB10', 'PC2', 'PD13', 'PD2', 'PC10', 'PB0', 'PC12',
         'PB3', 'PB4', 'PE0', 'PE2', 'PE3'))}
-# functions of peripherals which our data don't have: I3C1 of H7R and H7S has the address of I2C1
-_LEFT_OUT = {'h7rs': re.compile(r'I3C1_\w+')}
+# functions of peripherals which our data don't have: I3C1 of H7R and H7S has the address of I2C1.
+# BOOT1 of N6 is only read by the boot ROM, as BOOT0 of others.
+_LEFT_OUT = {'h7rs': re.compile(r'I3C1_\w+'), 'n6': re.compile(r'BOOT1')}
 # numbers which CubeMX doesn't have, a tuple when the pin has the function at more of them
 _FUNCTIONS_BY_MANUAL = {
     'f100x8': _CEC_F100, 'f100xc': _CEC_F100,
@@ -333,7 +350,9 @@ _FUNCTIONS_BY_MANUAL = {
         ('PA11', 'OTG_FS_DM'): None, ('PA12', 'OTG_FS_DP'): None, **_LPGPIO_PINS},
     'u59x': _LPGPIO_PINS, 'u5fg': _LPGPIO_PINS,
     # DS14830 and DS14861 table 23, CubeMX has it only at PC9
-    'u37x': {('PA13', 'USB_NOE'): 10}}
+    'u37x': {('PA13', 'USB_NOE'): 10},
+    # DS14791 table 21, CubeMX doesn't have this signal of NAND at all
+    'n6': {('PA7', 'FMC_RNB'): 12, ('PC2', 'FMC_RNB'): 14, ('PE4', 'FMC_RNB'): 12}}
 # WB0 and WL3, CubeMX has only one number of SWD. RTC_OUT at PA8 is AF1 in RM0529 and RM0505
 # table 7 and in the HAL driver, datasheets have it as an additional function. RCC_LCO at PA10
 # is turned on in RCC, it isn't an alternate function

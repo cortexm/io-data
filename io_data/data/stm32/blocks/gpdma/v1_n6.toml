@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: see gpdma_v1.
+#
+# GPDMA1 of STM32N6: gpdma_v1 with 8 bits of REQSEL, 7 bits of TRIGSEL and with PFREQ, which works
+# only in channels 0, 1 and 15 (table 100). Channels 0 to 11 have FIFO of 8 bytes, channels 12 to 15
+# have 32 bytes and 2D addressing (table 96). Both ports are AHB.
+#
+# Requests of LPTIM by update must have BREQ = BLOCK (RM0486 19.3.5).
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["gpdma_v1"]
+ref = "RM0486 19.8"
+
+# SVD has fields of 2D addressing only in channels 12 to 15
+[[original]]
+svd = ["STM32N6*"]
+prefix = "GPDMA_"
+missing = ["C*BR1.BRC", "C*BR1.*DEC", "C*LLR.UT3", "C*LLR.UB2"]
+
+# GPDMA and HPDMA have one type
+[[original]]
+header = ["stm32n6*"]
+extra = ["C*CIDCFGR"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CxTR2]
+REQSEL = { bits = { width = 8 } }
+PFREQ = { bits = { lsb = 12 }, description = "Peripheral can end the transfer before the end of block, only channels 0, 1 and 15, for reception of I3C and output of JPEG" }

@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: arrays, access and reset values fixed, constants and descriptions are
+# ours.
+#
+# RIFSC of STM32N6, it has instead of GTZC which peripherals are secure and privileged, and
+# attributes of masters.
+#
+# Bit y of register x is for the peripheral 32 * x + y, as in the header. The manual and SVD number
+# bits through all registers. Peripherals (RM0486 tables 20 and 21, and HAL):
+#   0 to 5 SPI1 to SPI6, 6 SAI1, 8 SAI2, 9 to 12 I2C1 to I2C4, 13 I3C1, 14 I3C2,
+#   15 to 17 USART1 to USART3, 18 UART4, 19 UART5, 20 USART6, 21 to 23 UART7 to UART9,
+#   24 USART10, 25 LPUART1, 26 FDCAN1 to FDCAN3, 27 to 44 TIM1 to TIM18, 45 GFXTIM,
+#   46 to 50 LPTIM1 to LPTIM5, 51 ADF1, 52 MDF1, 53 SDMMC1, 54 SDMMC2, 55 MDIOS, 56 USB1_OTG_HS,
+#   57 USB2_OTG_HS, 58 UCPD1, 60 ETH, 61 SPDIFRX, 62 SYSCFG, 64 ADC1 and ADC2, 65 VREFBUF,
+#   67 CRC, 68 IWDG, 69 WWDG, 76 RNG, 77 PKA, 78 SAES, 79 HASH, 80 CRYP, 81 to 84 MCE1 to MCE4,
+#   86 to 88 XSPI1 to XSPI3, 89 XSPIM, 90 FMC, 92 CSI, 93 DCMIPP, 94 DCMI and PSSI, 96 JPEG,
+#   97 VENC, 98 ICACHE, 99 GPU2D, 100 GFXMMU, 101 DMA2D, 102 LTDC, 103 its layer 1, 104 its
+#   layer 2, 106 NPU
+# and only for their bits in RCC:
+#   130 GPDMA1, 131 HPDMA1, 133 RTC, 140 AXISRAM1, 141 AXISRAM2, 145 FLEXRAM, 146 CACHEAXI RAM,
+#   147 VENCRAM, 153 configuration of CACHEAXI, 155 AHBSRAM1, 156 AHBSRAM2, 157 BKPSRAM,
+#   159 GPIOA, 160 to 166 GPIOB to GPIOH, 168 to 171 GPION to GPIOQ, 173 DTS, 174 MCO1, 175 MCO2,
+#   177 to 180 AXISRAM3 to AXISRAM6, 182 to 184 PHY of XSPI, 187 HDP, 190 RAMCFG
+#
+# Masters of RIMC_ATTRx: 0 trace, 1 NPU, 2 SDMMC1, 3 SDMMC2, 4 USB1, 5 USB2, 6 ETH, 7 GPU2D,
+# 8 DMA2D, 9 DCMIPP, 10 layer 1 of LTDC, 11 layer 2 of LTDC, 12 VENC (table 22). GPDMA1 and HPDMA1
+# have these attributes in their channels.
+#
+# Reset values of PPSRx have bits of peripherals which exist.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Security of peripherals and masters"
+ref = "RM0486 6.4"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "RIFSC_"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[RISC_CR]
+description = "Lock of security of peripherals"
+address_offset = 0x000
+GLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "All registers RISC are locked until reset" }
+
+[RISC_SECCFGRx]
+description = "Peripherals only for secure access"
+address_offset = 0x010
+count = 6
+SEC = { bits = { lsb = 0, count = 32 }, description = "Peripheral is secure" }
+
+[RISC_PRIVCFGRx]
+description = "Peripherals only for privileged access"
+address_offset = 0x030
+count = 6
+PRIV = { bits = { lsb = 0, count = 32 }, description = "Peripheral is privileged" }
+
+[RISC_RCFGLOCKRx]
+description = "Locks of peripherals"
+address_offset = 0x050
+count = 6
+write_action = "oneToSet"
+RLOCK = { bits = { lsb = 0, count = 32 }, description = "SEC and PRIV of the peripheral are locked until reset" }
+
+[RIMC_CR]
+description = "Lock of attributes of masters"
+address_offset = 0xC00
+reset_value = 0x00000710
+GLOCK = { bits = { lsb = 0 }, write_action = "oneToSet", description = "All registers RIMC are locked until reset" }
+DAPCID = { bits = { lsb = 8, width = 3 }, description = "Compartment of the debugger" }
+
+[RIMC_ATTRx]
+description = "Attributes of a master"
+address_offset = 0xC10
+count = 13
+MCID = { bits = { lsb = 4, width = 3 }, description = "Compartment" }
+MSEC = { bits = { lsb = 8 }, description = "Secure" }
+MPRIV = { bits = { lsb = 9 }, description = "Privileged" }
+
+[PPSRx]
+description = "Peripherals which exist"
+address_offset = 0xFB0
+count = 6
+access = "read-only"
+reset_value = [0xFFFFFF7F, 0x77FFFFFF, 0xF7DFF03B, 0x000005FF, 0xBBEFFFEF, 0x7DDEEF7F]
+PPEN = { bits = { lsb = 0, count = 32 }, description = "SEC, PRIV and RLOCK of the peripheral exist" }

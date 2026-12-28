@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: access fixed, descriptions are ours.
+#
+# Delay block of SDMMC in STM32N6: a DLL for the receive clock, another one than dlyb_v1.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Delay block of SDMMC"
+ref = "RM0486 31.5"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "DLYBSD_"
+access = { STATUS = "read-write" }
+
+[[original]]
+header = ["stm32n6*"]
+name = { "CFG" = "CFGR", "STATUS" = "SR" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CFG]
+description = "Configuration of DLL"
+address_offset = 0x0
+reset_value = 0x00400000
+SDMMC_DLL_EN = { bits = { lsb = 0 }, description = "DLL enable, for the lock mode" }
+SDMMC_RX_TAP_SEL = { bits = { lsb = 1, width = 6 }, description = "Delay of receive in 1/32 of the clock period" }
+SDMMC_DLL_BYP_EN = { bits = { lsb = 16 }, description = "Mode of DLL", values = { LOCK = 0, PURE_DELAY = 1 } }
+SDMMC_DLL_BYP_CMD = { bits = { lsb = 17, width = 5 }, description = "Number of delay cells in the mode PURE_DELAY" }
+SDMMC_DLL_ANTIGLITCH_EN = { bits = { lsb = 22 }, description = "Logic against glitches" }
+
+[STATUS]
+description = "Status of DLL"
+address_offset = 0x4
+access = "read-only"
+reset_value = 0x00000002
+SDMMC_DLL_LOCK = { bits = { lsb = 0 }, description = "DLL is locked to the input clock" }
+SDMMC_RX_TAP_SEL_ACK = { bits = { lsb = 1 }, description = "Delay by SDMMC_RX_TAP_SEL is set" }

@@ -11,12 +11,12 @@ STM32F072 are done and measured. STM32F030 and STM32F031 are done only by manual
 headers, they will be measured when a board is available. All cores of MCUs in the archive
 `svd-stm32` are done: M0, M3, M4 and M7 are measured, M0+, M33 and M55 are only by manuals
 and headers of ARM. All these chips have also memories, DMA requests, names of triggers and
-limits of clocks, by manuals and datasheets (not measured). Other 283 chips of C0, C5, F0, F1, F2,
-F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, U0, U3, U5, WB, WB0,
+limits of clocks, by manuals and datasheets (not measured). Other 287 chips of C0, C5, F0, F1, F2,
+F3, F4, F7, G0, G4, H5, H7 (not H7P), L0, L1, L4, L4+, L5, N6, U0, U3, U5, WB, WB0,
 WBA, WL and WL3 are imported automatically by `tools/importer.py`, not reviewed, all of them have all
 peripherals, DMA requests, memories and vendor values, and most of them of clocks only the limit of
-the core (C0, C5, F1, G4, H5, H7, L5, U0, U3, U5, WB, WB0, WBA, WL and WL3 have all limits). All 293 chips
-have pins and their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 51 of 95 tables are compared with
+the core (C0, C5, F1, G4, H5, H7, L5, N6, U0, U3, U5, WB, WB0, WBA, WL and WL3 have all limits). All 297 chips
+have pins and their alternate functions, by `STM32_open_pin_data` (C5 by its pack), 52 of 96 tables are compared with
 datasheets.
 Headers for io are missing, see [Next step](#next-step).
 
@@ -1229,6 +1229,37 @@ by line. What is doubtful:
 - The limit of 64 MHz is with HSI, with the direct HSE it is 48 or 50 MHz. Our format can't say it.
 - `SYSTICK.CALIB` is `unverified`, revision of the core (r0p1) is only by headers.
 
+N6 (N645, N647, N655 and N657) is complete, by RM0486 and DS14791. All are the same silicon (DEV_ID 0x486). It is the
+only series with Cortex-M55, and it has **no FLASH**, only a boot ROM, so its devices are `STM32N657x0`. New blocks have
+suffix `_n6`. Errata wasn't used, differences from SVD weren't read line by line, and 11 peripherals which have another
+name there weren't compared with it. What is doubtful:
+
+- NPU has no registers in any source, so it is no peripheral. Its interrupts are at CACHEAXI, that is our decision. VENC
+  and GPU2D have registers without a meaning.
+- `EXTI.EXTICR4`: ports N to Q of lines 12 and 13 have other numbers in the manual, ours are by HAL and as at other lines.
+  When it is wrong, an interrupt comes from another pin. To be measured first.
+- `GPIOA.MODER` after reset is 0xABFFEFFF in the manual (ours), 0xABFFFFFF in SVD.
+- Sizes of FIFO of OTG after reset are as measured on H743, RM0486 has a half of them.
+- RISAF has 2, 3, 7 or 11 regions by table 24 (ours), 15 in headers. Numbers of RISAF21 to RISAF23 in IAC are 155 to 157
+  in table 28 (ours), 154 to 156 in table 24.
+- `DBGMCU.APB4FZR` bit 8 is I2C4 in the text and headers (ours), I3C4 in the register map.
+- `ADC.CALFACT` has 9 bits in the manual (ours), 10 in headers, `RNG.CR.RNG_CONFIG1` 8 bits (ours) and 6.
+- PKA of N645 and N647, and `SAES.SR.CCF`, are only in headers, our data don't have them.
+- `TIM2.AF1.ETRSEL` 4 and 5 are SAI2 in the manual (ours), SAI1 in the LL driver.
+- Triggers 0 and 1 of DMA are from pipe 0 of DCMIPP by the LL driver (ours), the manual has pipe 1 twice.
+- `VREFINT_CAL` is at 0x440001B8 in DS14791, but it is a fuse of BSEC, so ours is 0x460091B8. BSEC must load it first.
+- RAM of CACHEAXI (AXISRAM7) is in all of them by the manual, bits of its clock are missing in headers of N645 and N655. The
+  same with `SYSCFG.NPUNICQOSCR` and `NPU_ICNCR`. Our data have all of it.
+- Sizes of ITCM, DTCM and FLEXRAM are the ones after reset, `SYSCFG.CM55TCMCR` moves a part of FLEXRAM to them.
+- `SYSCLK` is only the clock of the core. Limits of AXI (400 MHz) and `PCLK5` (200 MHz) can't be in our format.
+- RCC has separate registers for setting and clearing of bits. Only the main ones have `role`, our format can't say that
+  the others belong to them.
+- `SCB.CPUID` (r1p1) is only by headers, `unverified`. TPIU of the core is missing by the ROM table.
+- SAI2 at `PQ2`, `PQ5`, `PQ6` and `PQ7` is AF9 in DS14791, AF10 in CubeMX and HAL (ours).
+- `ETH.MACHWF0R`, `MACHWF2R`, `MACVR` and `MAC1USTCR` after reset are by the manual, SVD has other values. The type of ETH
+  can't be read by `tools/header.py`.
+- `RIFSC.PPSRx` after reset say which peripherals exist, ours are the same in all four chips.
+
 C5 (13 MCUs) is complete, by RM0522 and its datasheets. There are five silicons: C531, C532 and C542 (DEV_ID
 0x44F), C551, C552 and C562 (0x44E), C591, C593 and C5A3 (0x45A), C5J1 and C5K1 (0x45C), C5P1 and C5Q1 (0x45E).
 None has TrustZone. Its pins and DEV_ID are from the pack (`tools/pack.py`). New blocks have suffix `_c5`,
@@ -1401,8 +1432,8 @@ EEPROM, unique ID), nothing of it was measured. What is doubtful or not visible 
 - SRAM2 of small L4 is only at 0x10000000. It is probably also after SRAM1, but RM0394
   doesn't say it.
 
-Pins of 174 chips were compared with tables of alternate functions in 100 datasheets, the header
-of each table says with which ones. The other 44 of 95 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
+Pins of 178 chips were compared with tables of alternate functions in 101 datasheets, the header
+of each table says with which ones. The other 44 of 96 tables weren't (C0, C5J1 to C5Q1, F042, F1, F303x8,
 F373, small F4, F42x, F446, G0, G4, L0, L100xC, U0, U335 to U366, and L4 except of L47x and L4+). Peripheral
 and number of each function were compared with macros `GPIO_AFx_*` of HAL drivers in all series
 except of H7. What is left:

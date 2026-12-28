@@ -1,0 +1,1020 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H7R, STM32H7S and STM32N657 and from CMSIS headers stm32h7s7xx and
+# stm32n657xx of STMicroelectronics (Apache-2.0), changed: see dcmipp_v1.
+#
+# DCMIPP of STM32N6: dcmipp_v1 with input from CSI-2 and with three pipes:
+#
+#   pipe 0  data as they were received (dump), only this one is in dcmipp_v1
+#   pipe 1  main one with the image processor (ISP): bad pixels, black level, exposure,
+#           statistics, demosaicing, color conversion, contrast, then crop, decimation, downsize,
+#           regions of interest, gamma, conversion to YUV, up to three buffers
+#   pipe 2  ancillary one with crop, decimation, downsize, regions of interest and gamma
+#
+# Registers PxC* are copies of Px* which are used by the current frame. Blocks have their
+# registers in both pipes 1 and 2 as arrays, when both have them.
+#
+# P0CPPCR has LMAWM and LMAWE in the manual, but P0PPCR doesn't, nor SVD, so they aren't here.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["dcmipp_v1"]
+ref = "RM0486 39.14"
+IPC1R1 = false
+IPC1R2 = false
+IPC1R3 = false
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "DCMIPP_"
+extra = ["IPC?R2.SVCMAPPING"]
+missing = ["P2CPPM0PR"]
+
+# LMAWE and M1A have wrong masks there, regions of interest have only the first one, with HSIZE and
+# VSIZE exchanged
+[[original]]
+header = ["stm32n6*"]
+extra = ["HWCFGR?", "VERR", "IPIDR", "SIDR"]
+missing = ["P?RI[2-8]CR?", "P?CRI[2-8]CR?", "P2CCMRICR"]
+name = { "P?RI1CR2.HSIZE" = "VSIZE", "P?RI1CR2.VSIZE" = "HSIZE", "P2CFSCR.DTIDA" = "DTID" }
+bits = { "P2*PPCR.LMAWE" = { width = 3 }, "P1STM1AR.M1A" = { width = 15 } }
+mask = ["P0CPPCR.DBM"]
+
+[variants]
+# only in imported chips
+n6 = []
+
+# clients are: 1 pipe 0, 2 to 4 pipe 1 (Y or RGB, U, V), 5 pipe 2
+[IPCxR1]
+description = "Client x of the AXI master, transactions"
+address_offset = 0x020
+count = 5
+first = 1
+step = 0x10
+reset_value = 0x00000004
+TRAFFIC = { bits = { lsb = 0, width = 3 }, description = "Length of a burst", values = { BYTES8 = 0, BYTES16 = 1, BYTES32 = 2, BYTES64 = 3, BYTES128 = 4 } }
+OTR = { bits = { lsb = 8, width = 4 }, description = "The highest number of transactions at once - 1, 0 is only by the size of FIFO" }
+
+[IPCxR2]
+description = "Client x of the AXI master, arbitration"
+address_offset = 0x024
+count = 5
+first = 1
+step = 0x10
+reset_value = 0x00010000
+WLRU = { bits = { lsb = 16, width = 4 }, description = "Weight - 1" }
+
+[IPCxR3]
+description = "Client x of the AXI master, its part of FIFO in words of 64 bits"
+address_offset = 0x028
+count = 5
+first = 1
+step = 0x10
+reset_value = [0x007F0000, 0x013F0080, 0x018F0140, 0x01BF0190, 0x027F01C0]
+DPREGSTART = { bits = { lsb = 0, width = 10 }, description = "The first word" }
+DPREGEND = { bits = { lsb = 16, width = 10 }, description = "The last word" }
+
+[CMCR]
+access = "read-write"
+INSEL = { bits = { lsb = 0 }, description = "Input", values = { PARALLEL = 0, CSI = 1 } }
+PSFC = { bits = { lsb = 1, width = 2 }, description = "Pipe of the counter of frames", values = { PIPE0 = 0, PIPE1 = 1, PIPE2 = 2 } }
+CFC = { access = "write-only" }
+SWAPRB = { bits = { lsb = 7 }, description = "Swap red (V) and blue (U), not for pipe 0" }
+
+[CMIER]
+P1LINEIE = { bits = { lsb = 16 } }
+P1FRAMEIE = { bits = { lsb = 17 } }
+P1VSYNCIE = { bits = { lsb = 18 } }
+P1OVRIE = { bits = { lsb = 23 } }
+P2LINEIE = { bits = { lsb = 24 } }
+P2FRAMEIE = { bits = { lsb = 25 } }
+P2VSYNCIE = { bits = { lsb = 26 } }
+P2OVRIE = { bits = { lsb = 31 } }
+
+[CMSR1]
+P0LSTLINE = { bits = { lsb = 8 }, description = "As P0SR.LSTLINE" }
+P0LSTFRM = { bits = { lsb = 9 }, description = "As P0SR.LSTFRM" }
+P1LSTLINE = { bits = { lsb = 16 }, description = "As P1SR.LSTLINE" }
+P1LSTFRM = { bits = { lsb = 17 }, description = "As P1SR.LSTFRM" }
+P1CPTACT = { bits = { lsb = 23 }, description = "Pipe 1 is receiving a frame" }
+P2LSTLINE = { bits = { lsb = 24 }, description = "As P2SR.LSTLINE" }
+P2LSTFRM = { bits = { lsb = 25 }, description = "As P2SR.LSTFRM" }
+P2CPTACT = { bits = { lsb = 31 }, description = "Pipe 2 is receiving a frame" }
+
+[CMSR2]
+P1LINEF = { bits = { lsb = 16 }, description = "As P1SR.LINEF" }
+P1FRAMEF = { bits = { lsb = 17 }, description = "As P1SR.FRAMEF" }
+P1VSYNCF = { bits = { lsb = 18 }, description = "As P1SR.VSYNCF" }
+P1OVRF = { bits = { lsb = 23 }, description = "As P1SR.OVRF" }
+P2LINEF = { bits = { lsb = 24 }, description = "As P2SR.LINEF" }
+P2FRAMEF = { bits = { lsb = 25 }, description = "As P2SR.FRAMEF" }
+P2VSYNCF = { bits = { lsb = 26 }, description = "As P2SR.VSYNCF" }
+P2OVRF = { bits = { lsb = 31 }, description = "As P2SR.OVRF" }
+
+[CMFCR]
+CP1LINEF = { bits = { lsb = 16 } }
+CP1FRAMEF = { bits = { lsb = 17 } }
+CP1VSYNCF = { bits = { lsb = 18 } }
+CP1OVRF = { bits = { lsb = 23 } }
+CP2LINEF = { bits = { lsb = 24 } }
+CP2FRAMEF = { bits = { lsb = 25 } }
+CP2VSYNCF = { bits = { lsb = 26 } }
+CP2OVRF = { bits = { lsb = 31 } }
+
+# pipe 0
+
+[P0FSCR]
+description = "Pipe 0, enable and its data from CSI-2"
+DTIDA = { bits = { lsb = 0, width = 6 }, description = "Data type A" }
+DTIDB = { bits = { lsb = 8, width = 6 }, description = "Data type B" }
+DTMODE = { bits = { lsb = 16, width = 2 }, description = "Which data types of the virtual channel are used", values = { DTIDA = 0, DTIDA_DTIDB = 1, OTHERS = { value = 2, description = "All without both of them" }, ALL = 3 } }
+VC = { bits = { lsb = 19, width = 2 }, description = "Virtual channel" }
+
+[P0PPCR]
+SWAPYUV = { bits = { lsb = 0 }, description = "Swap bytes in each half of a word, UYVY and YUYV" }
+HEADEREN = { bits = { lsb = 6 }, description = "Write also headers of CSI-2" }
+
+[P0STM0AR]
+description = "Pipe 0, address of the last captured frame"
+address_offset = 0x5D0
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[P0SR]
+LSTLINE = { bits = { lsb = 16 }, description = "Bit 0 of the last number of a line" }
+LSTFRM = { bits = { lsb = 17 }, description = "Bit 0 of the last number of a frame" }
+
+[P0CFSCR]
+description = "Pipe 0, P0FSCR of the current frame"
+address_offset = 0x604
+access = "read-only"
+DTIDA = { bits = { lsb = 0, width = 6 } }
+DTIDB = { bits = { lsb = 8, width = 6 } }
+DTMODE = { bits = { lsb = 16, width = 2 }, values = { DTIDA = 0, DTIDA_DTIDB = 1, OTHERS = 2, ALL = 3 } }
+VC = { bits = { lsb = 19, width = 2 } }
+PIPEN = { bits = { lsb = 31 } }
+
+[P0CPPCR]
+SWAPYUV = { bits = { lsb = 0 } }
+HEADEREN = { bits = { lsb = 6 } }
+
+# pipe 1, image processor
+
+[P1FSCR]
+description = "Pipe 1, enable and its data from CSI-2"
+address_offset = 0x804
+DTIDA = { bits = { lsb = 0, width = 6 }, description = "Data type A" }
+DTIDB = { bits = { lsb = 8, width = 6 }, description = "Data type B" }
+DTMODE = { bits = { lsb = 16, width = 2 }, description = "Which data types of the virtual channel are used", values = { DTIDA = 0, DTIDA_DTIDB = 1 } }
+PIPEDIFF = { bits = { lsb = 18 }, description = "Input of pipe 2", values = { SHARED = { value = 0, description = "Pixels processed by pipe 1" }, OWN = { value = 1, description = "By P2FSCR, only with CSI-2" } } }
+VC = { bits = { lsb = 19, width = 2 }, description = "Virtual channel" }
+FDTF = { bits = { lsb = 24, width = 6 }, description = "Data type by which pixels are processed, with FDTFEN" }
+FDTFEN = { bits = { lsb = 30 }, description = "Use FDTF instead of the received data type" }
+PIPEN = { bits = { lsb = 31 }, description = "Enable, the capture starts by P1FCTCR.CPTREQ" }
+
+[P1SRCR]
+description = "Pipe 1, removal of lines with statistics of the sensor"
+address_offset = 0x820
+LASTLINE = { bits = { lsb = 0, width = 12 }, description = "Number of lines which are kept, 0 are all of them" }
+FIRSTLINEDEL = { bits = { lsb = 12, width = 3 }, description = "Number of first lines which are removed" }
+CROPEN = { bits = { lsb = 15 }, description = "Enable" }
+
+[P1BPRCR]
+description = "Pipe 1, removal of bad pixels"
+address_offset = 0x824
+ENABLE = { bits = { lsb = 0 }, description = "Enable, only for raw Bayer" }
+STRENGTH = { bits = { lsb = 1, width = 3 }, description = "Strength, 7 finds the most of bad pixels" }
+
+[P1BPRSR]
+description = "Pipe 1, status of removal of bad pixels"
+address_offset = 0x828
+access = "read-only"
+BADCNT = { bits = { lsb = 0, width = 12 }, description = "Number of bad pixels" }
+
+[P1DECR]
+description = "Pipe 1, decimation before the processing"
+address_offset = 0x830
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+HDEC = { bits = { lsb = 1, width = 2 }, description = "Horizontal", values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+VDEC = { bits = { lsb = 3, width = 2 }, description = "Vertical", values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+
+[P1BLCCR]
+description = "Pipe 1, black level which is subtracted"
+address_offset = 0x840
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+BLCB = { bits = { lsb = 8, width = 8 }, description = "Blue" }
+BLCG = { bits = { lsb = 16, width = 8 }, description = "Green" }
+BLCR = { bits = { lsb = 24, width = 8 }, description = "Red" }
+
+# the result is the input * MULT / 128 * 2 to the power of SHF
+[P1EXCR1]
+description = "Pipe 1, exposure of red"
+address_offset = 0x844
+ENABLE = { bits = { lsb = 0 }, description = "Enable of all colors" }
+MULTR = { bits = { lsb = 20, width = 8 }, description = "Multiplier of red, 128 is 1" }
+SHFR = { bits = { lsb = 28, width = 3 }, description = "Left shift of red" }
+
+[P1EXCR2]
+description = "Pipe 1, exposure of blue and green"
+address_offset = 0x848
+MULTB = { bits = { lsb = 4, width = 8 }, description = "Multiplier of blue, 128 is 1" }
+SHFB = { bits = { lsb = 12, width = 3 }, description = "Left shift of blue" }
+MULTG = { bits = { lsb = 20, width = 8 }, description = "Multiplier of green, 128 is 1" }
+SHFG = { bits = { lsb = 28, width = 3 }, description = "Left shift of green" }
+
+# BINS with MODE = BINS counts components below 4, 32, above 127, 239 in ST1CR, below 8, 64, above
+# 191, 247 in ST2CR, and below 16, 128, above 224, 251 in ST3CR
+[P1STxCR]
+description = "Pipe 1, statistics x"
+address_offset = 0x850
+count = 3
+first = 1
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+BINS = { bits = { lsb = 2, width = 2 }, description = "Which values are used, this is for MODE = AVERAGE", values = { ALL = 0, FROM16_TO240 = 1, FROM32_TO224 = 2, FROM64_TO192 = 3 } }
+SRC = { bits = { lsb = 4, width = 3 }, description = "Component, after decimation or after demosaicing", values = { DECIMATED_RED = 0, DECIMATED_GREEN = 1, DECIMATED_BLUE = 2, DECIMATED_LUMINANCE = 3, DEMOSAICED_RED = 4, DEMOSAICED_GREEN = 5, DEMOSAICED_BLUE = 6, DEMOSAICED_LUMINANCE = 7 } }
+MODE = { bits = { lsb = 7 }, description = "Mode", values = { AVERAGE = { value = 0, description = "Sum of components" }, BINS = { value = 1, description = "256 for each component by BINS" } } }
+
+[P1STSTR]
+description = "Pipe 1, start of the window for statistics"
+address_offset = 0x85C
+HSTART = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSTART = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+[P1STSZR]
+description = "Pipe 1, size of the window for statistics"
+address_offset = 0x860
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+CROPEN = { bits = { lsb = 31 }, description = "Window is used" }
+
+[P1STxSR]
+description = "Pipe 1, result of statistics x"
+address_offset = 0x864
+count = 3
+first = 1
+access = "read-only"
+ACCU = { bits = { lsb = 0, width = 24 }, description = "Sum divided by 256" }
+
+[P1DMCR]
+description = "Pipe 1, demosaicing of raw Bayer, 0 of strengths is only linear interpolation"
+address_offset = 0x870
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+TYPE = { bits = { lsb = 1, width = 2 }, description = "Order of colors", values = { RGGB = 0, GRBG = 1, GBRG = 2, BGGR = 3 } }
+PEAK = { bits = { lsb = 16, width = 3 }, description = "Strength of detection of peaks" }
+LINEV = { bits = { lsb = 20, width = 3 }, description = "Strength of detection of vertical lines" }
+LINEH = { bits = { lsb = 24, width = 3 }, description = "Strength of detection of horizontal lines" }
+EDGE = { bits = { lsb = 28, width = 3 }, description = "Strength of detection of edges" }
+
+[P1CCCR]
+description = "Pipe 1, color conversion before contrast"
+address_offset = 0x880
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+TYPE = { bits = { lsb = 1 }, description = "Range for CLAMP", values = { YUV = { value = 0, description = "16 to 235 for Y, 16 to 240 for U and V" }, RGB = { value = 1, description = "16 to 235" } } }
+CLAMP = { bits = { lsb = 2 }, description = "Limit the range of the output" }
+
+# rows of the matrix of conversion are outputs, columns are inputs and the constant (A)
+[P1CCRR1]
+description = "Pipe 1, matrix of color conversion, row of red"
+address_offset = 0x884
+RR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+RG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1CCRR2]
+description = "Pipe 1, matrix of color conversion, row of red"
+address_offset = 0x888
+RB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+RA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+[P1CCGR1]
+description = "Pipe 1, matrix of color conversion, row of green"
+address_offset = 0x88C
+GR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+GG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1CCGR2]
+description = "Pipe 1, matrix of color conversion, row of green"
+address_offset = 0x890
+GB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+GA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+[P1CCBR1]
+description = "Pipe 1, matrix of color conversion, row of blue"
+address_offset = 0x894
+BR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+BG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1CCBR2]
+description = "Pipe 1, matrix of color conversion, row of blue"
+address_offset = 0x898
+BB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+BA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+# LUMx is the multiplier of luminance 32 * x, 16 is 1
+[P1CTCR1]
+description = "Pipe 1, contrast"
+address_offset = 0x8A0
+reset_value = 0x00002000
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+LUM0 = { bits = { lsb = 9, width = 6 }, description = "For luminance 0" }
+
+[P1CTCR2]
+description = "Pipe 1, contrast"
+address_offset = 0x8A4
+reset_value = 0x20202020
+LUM4 = { bits = { lsb = 1, width = 6 }, description = "For luminance 128" }
+LUM3 = { bits = { lsb = 9, width = 6 }, description = "For luminance 96" }
+LUM2 = { bits = { lsb = 17, width = 6 }, description = "For luminance 64" }
+LUM1 = { bits = { lsb = 25, width = 6 }, description = "For luminance 32" }
+
+[P1CTCR3]
+description = "Pipe 1, contrast"
+address_offset = 0x8A8
+reset_value = 0x20202020
+LUM8 = { bits = { lsb = 1, width = 6 }, description = "For luminance 256" }
+LUM7 = { bits = { lsb = 9, width = 6 }, description = "For luminance 224" }
+LUM6 = { bits = { lsb = 17, width = 6 }, description = "For luminance 192" }
+LUM5 = { bits = { lsb = 25, width = 6 }, description = "For luminance 160" }
+
+# pipes 1 and 2, after the image processor
+
+[PxFCTCR]
+description = "Pipe x, capture"
+address_offset = 0x900
+count = 2
+first = 1
+step = 0x400
+FRATE = { bits = { lsb = 0, width = 2 }, description = "Which frames are captured, only with CPTMODE = CONTINUOUS", values = { ALL = 0, EVERY_2ND = 1, EVERY_4TH = 2, EVERY_8TH = 3 } }
+CPTMODE = { bits = { lsb = 2 }, description = "Mode", values = { CONTINUOUS = { value = 0, description = "Until CPTREQ is cleared" }, SNAPSHOT = { value = 1, description = "Only one frame" } } }
+CPTREQ = { bits = { lsb = 3 }, description = "Capture from the next frame, cleared by its start in SNAPSHOT" }
+
+[PxCRSTR]
+description = "Pipe x, start of the window"
+address_offset = 0x904
+count = 2
+first = 1
+step = 0x400
+HSTART = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSTART = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+[PxCRSZR]
+description = "Pipe x, size of the window"
+address_offset = 0x908
+count = 2
+first = 1
+step = 0x400
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Pixels, 0 is the whole line" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines, 0 are all of them" }
+ENABLE = { bits = { lsb = 31 }, description = "Window is used" }
+
+[PxDCCR]
+description = "Pipe x, decimation before downsize"
+address_offset = 0x90C
+count = 2
+first = 1
+step = 0x400
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+HDEC = { bits = { lsb = 1, width = 2 }, description = "Horizontal", values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+VDEC = { bits = { lsb = 3, width = 2 }, description = "Vertical", values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+
+[PxDSCR]
+description = "Pipe x, downsize"
+address_offset = 0x910
+count = 2
+first = 1
+step = 0x400
+HDIV = { bits = { lsb = 0, width = 10 }, description = "Horizontal division, from 128 (8 times) to 1023 (once)" }
+VDIV = { bits = { lsb = 16, width = 10 }, description = "Vertical division, from 128 (8 times) to 1023 (once)" }
+ENABLE = { bits = { lsb = 31 }, description = "Enable" }
+
+[PxDSRTIOR]
+description = "Pipe x, ratio of downsize"
+address_offset = 0x914
+count = 2
+first = 1
+step = 0x400
+HRATIO = { bits = { lsb = 0, width = 16 }, description = "Horizontal, 8192 is 1" }
+VRATIO = { bits = { lsb = 16, width = 16 }, description = "Vertical, 8192 is 1" }
+
+[PxDSSZR]
+description = "Pipe x, size after downsize"
+address_offset = 0x918
+count = 2
+first = 1
+step = 0x400
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+[PxCMRICR]
+description = "Pipe x, frames of regions of interest"
+address_offset = 0x920
+count = 2
+first = 1
+step = 0x400
+ROILSZ = { bits = { lsb = 0, width = 2 }, description = "Width of the line", values = { PIXELS1 = 0, PIXELS2 = 1, PIXELS4 = 2, PIXELS8 = 3 } }
+ROIxEN = { bits = { lsb = 16, count = 8, first = 1 }, description = "Region is drawn" }
+
+[P1RIxCR1]
+description = "Pipe 1, start and color of region of interest x"
+address_offset = 0x924
+count = 8
+first = 1
+step = 8
+HSTART = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+CLB = { bits = { lsb = 12, width = 2 }, description = "Blue of the line" }
+CLG = { bits = { lsb = 14, width = 2 }, description = "Green of the line" }
+VSTART = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+CLR = { bits = { lsb = 28, width = 2 }, description = "Red of the line" }
+
+[P1RIxCR2]
+description = "Pipe 1, size of region of interest x"
+address_offset = 0x928
+count = 8
+first = 1
+step = 8
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+[PxGMCR]
+description = "Pipe x, gamma"
+address_offset = 0x970
+count = 2
+first = 1
+step = 0x400
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+
+[P1YUVCR]
+description = "Pipe 1, color conversion of the output"
+address_offset = 0x980
+ENABLE = { bits = { lsb = 0 }, description = "Enable" }
+TYPE = { bits = { lsb = 1 }, description = "Range for CLAMP", values = { YUV = { value = 0, description = "16 to 235 for Y, 16 to 240 for U and V" }, RGB = { value = 1, description = "16 to 235" } } }
+CLAMP = { bits = { lsb = 2 }, description = "Limit the range of the output" }
+
+[P1YUVRR1]
+description = "Pipe 1, matrix of conversion of the output, row 1"
+address_offset = 0x984
+RR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+RG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1YUVRR2]
+description = "Pipe 1, matrix of conversion of the output, row 1"
+address_offset = 0x988
+RB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+RA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+[P1YUVGR1]
+description = "Pipe 1, matrix of conversion of the output, row 2"
+address_offset = 0x98C
+GR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+GG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1YUVGR2]
+description = "Pipe 1, matrix of conversion of the output, row 2"
+address_offset = 0x990
+GB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+GA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+[P1YUVBR1]
+description = "Pipe 1, matrix of conversion of the output, row 3"
+address_offset = 0x994
+BR = { bits = { lsb = 0, width = 11 }, description = "Column 1, signed" }
+BG = { bits = { lsb = 16, width = 11 }, description = "Column 2, signed" }
+
+[P1YUVBR2]
+description = "Pipe 1, matrix of conversion of the output, row 3"
+address_offset = 0x998
+BB = { bits = { lsb = 0, width = 11 }, description = "Column 3, signed" }
+BA = { bits = { lsb = 16, width = 10 }, description = "Added constant, signed" }
+
+[PxPPCR]
+description = "Pipe x, packing of pixels"
+address_offset = 0x9C0
+count = 2
+first = 1
+step = 0x400
+SWAPRB = { bits = { lsb = 4 }, description = "Swap red and blue, or U and V" }
+LINEMULT = { bits = { lsb = 13, width = 3 }, description = "Lines for LINEF", values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+DBM = { bits = { lsb = 16 }, description = "Frames are written to both addresses of each buffer by turns" }
+LMAWM = { bits = { lsb = 17, width = 3 }, description = "Lines for LMAWE", values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+LMAWE = { bits = { lsb = 20 }, description = "Address returns to the start after LMAWM lines" }
+
+# formats 7 to 10 are only in pipe 1
+[PxPPCR.FORMAT]
+bits = { lsb = 0, width = 4 }
+description = "Format in memory"
+
+[PxPPCR.FORMAT.values]
+RGB888 = { value = 0, description = "Or YUV444" }
+RGB565 = 1
+ARGB8888 = 2
+RGBA8888 = 3
+Y8 = { value = 4, description = "Monochrome" }
+AYUV = { value = 5, description = "YUV444 with 32 bits" }
+YUYV = { value = 6, description = "YUV422 in one buffer" }
+YUV422_2BUF = { value = 7, description = "YUV422 in two buffers, only pipe 1" }
+YUV420_2BUF = { value = 8, description = "NV21, NV12 with SWAPRB, only pipe 1" }
+YUV420_3BUF = { value = 9, description = "YV12, only pipe 1" }
+UYVY = { value = 10, description = "YUV422 in one buffer, only pipe 1" }
+
+[PxPPM0AR1]
+description = "Pipe x, address of buffer 0"
+address_offset = 0x9C4
+count = 2
+first = 1
+step = 0x400
+M0A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[PxPPM0AR2]
+description = "Pipe x, the second address of buffer 0 with DBM"
+address_offset = 0x9C8
+count = 2
+first = 1
+step = 0x400
+M0A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[PxPPM0PR]
+description = "Pipe x, lines of buffer 0"
+address_offset = 0x9CC
+count = 2
+first = 1
+step = 0x400
+PITCH = { bits = { lsb = 0, width = 15 }, description = "Distance of lines in bytes, bits 3 to 0 are always 0" }
+
+[PxSTM0AR]
+description = "Pipe x, address of buffer 0 of the last captured frame"
+address_offset = 0x9D0
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[P1PPM1AR1]
+description = "Pipe 1, address of buffer 1"
+address_offset = 0x9D4
+M1A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P1PPM1AR2]
+description = "Pipe 1, the second address of buffer 1 with DBM"
+address_offset = 0x9D8
+M1A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P1PPM1PR]
+description = "Pipe 1, lines of buffers 1 and 2"
+address_offset = 0x9DC
+PITCH = { bits = { lsb = 0, width = 15 }, description = "Distance of lines in bytes, bits 3 to 0 are always 0" }
+
+[P1STM1AR]
+description = "Pipe 1, address of buffer 1 of the last captured frame"
+address_offset = 0x9E0
+access = "read-only"
+M1A = { bits = { lsb = 0, width = 32 } }
+
+[P1PPM2AR1]
+description = "Pipe 1, address of buffer 2"
+address_offset = 0x9E4
+M2A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P1PPM2AR2]
+description = "Pipe 1, the second address of buffer 2 with DBM"
+address_offset = 0x9E8
+M2A = { bits = { lsb = 0, width = 32 }, description = "Bits 3 to 0 are always 0" }
+
+[P1STM2AR]
+description = "Pipe 1, address of buffer 2 of the last captured frame"
+address_offset = 0x9F0
+access = "read-only"
+M2A = { bits = { lsb = 0, width = 32 } }
+
+[PxIER]
+description = "Pipe x, interrupts by flags of PxSR"
+address_offset = 0x9F4
+count = 2
+first = 1
+step = 0x400
+LINEIE = { bits = { lsb = 0 } }
+FRAMEIE = { bits = { lsb = 1 } }
+VSYNCIE = { bits = { lsb = 2 } }
+OVRIE = { bits = { lsb = 7 } }
+
+[PxSR]
+description = "Pipe x, status"
+address_offset = 0x9F8
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+LINEF = { bits = { lsb = 0 }, description = "Lines by PxPPCR.LINEMULT were received" }
+FRAMEF = { bits = { lsb = 1 }, description = "Frame was received" }
+VSYNCF = { bits = { lsb = 2 }, description = "VSYNC" }
+OVRF = { bits = { lsb = 7 }, description = "Overrun" }
+LSTLINE = { bits = { lsb = 16 }, description = "Bit 0 of the last number of a line" }
+LSTFRM = { bits = { lsb = 17 }, description = "Bit 0 of the last number of a frame" }
+CPTACT = { bits = { lsb = 23 }, description = "Capture is running" }
+
+[PxFCR]
+description = "Pipe x, clear flags of PxSR, by writing 1"
+address_offset = 0x9FC
+count = 2
+first = 1
+step = 0x400
+access = "write-only"
+CLINEF = { bits = { lsb = 0 } }
+CFRAMEF = { bits = { lsb = 1 } }
+CVSYNCF = { bits = { lsb = 2 } }
+COVRF = { bits = { lsb = 7 } }
+
+# pipe 2
+
+[P2FSCR]
+description = "Pipe 2, enable and its data from CSI-2"
+address_offset = 0xC04
+DTIDA = { bits = { lsb = 0, width = 6 }, description = "Data type" }
+VC = { bits = { lsb = 19, width = 2 }, description = "Virtual channel" }
+FDTF = { bits = { lsb = 24, width = 6 }, description = "Data type by which pixels are processed, with FDTFEN" }
+FDTFEN = { bits = { lsb = 30 }, description = "Use FDTF instead of the received data type" }
+PIPEN = { bits = { lsb = 31 }, description = "Enable, the capture starts by P2FCTCR.CPTREQ" }
+
+[P2RIxCR1]
+description = "Pipe 2, start and color of region of interest x"
+address_offset = 0xD24
+count = 8
+first = 1
+step = 8
+HSTART = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+CLB = { bits = { lsb = 12, width = 2 }, description = "Blue of the line" }
+CLG = { bits = { lsb = 14, width = 2 }, description = "Green of the line" }
+VSTART = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+CLR = { bits = { lsb = 28, width = 2 }, description = "Red of the line" }
+
+[P2RIxCR2]
+description = "Pipe 2, size of region of interest x"
+address_offset = 0xD28
+count = 8
+first = 1
+step = 8
+HSIZE = { bits = { lsb = 0, width = 12 }, description = "Pixels" }
+VSIZE = { bits = { lsb = 16, width = 12 }, description = "Lines" }
+
+# registers of the current frame
+
+[P1CFSCR]
+description = "Pipe 1, P1FSCR of the current frame"
+address_offset = 0xA04
+access = "read-only"
+DTIDA = { bits = { lsb = 0, width = 6 } }
+DTIDB = { bits = { lsb = 8, width = 6 } }
+DTMODE = { bits = { lsb = 16, width = 2 }, values = { DTIDA = 0, DTIDA_DTIDB = 1 } }
+PIPEDIFF = { bits = { lsb = 18 }, values = { SHARED = 0, OWN = 1 } }
+VC = { bits = { lsb = 19, width = 2 } }
+FDTF = { bits = { lsb = 24, width = 6 } }
+FDTFEN = { bits = { lsb = 30 } }
+PIPEN = { bits = { lsb = 31 } }
+
+[P1CBPRCR]
+description = "Pipe 1, P1BPRCR of the current frame"
+address_offset = 0xA24
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+STRENGTH = { bits = { lsb = 1, width = 3 } }
+
+[P1CBLCCR]
+description = "Pipe 1, P1BLCCR of the current frame"
+address_offset = 0xA40
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+BLCB = { bits = { lsb = 8, width = 8 } }
+BLCG = { bits = { lsb = 16, width = 8 } }
+BLCR = { bits = { lsb = 24, width = 8 } }
+
+[P1CEXCR1]
+description = "Pipe 1, P1EXCR1 of the current frame"
+address_offset = 0xA44
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+MULTR = { bits = { lsb = 20, width = 8 } }
+SHFR = { bits = { lsb = 28, width = 3 } }
+
+[P1CEXCR2]
+description = "Pipe 1, P1EXCR2 of the current frame"
+address_offset = 0xA48
+access = "read-only"
+MULTB = { bits = { lsb = 4, width = 8 } }
+SHFB = { bits = { lsb = 12, width = 3 } }
+MULTG = { bits = { lsb = 20, width = 8 } }
+SHFG = { bits = { lsb = 28, width = 3 } }
+
+[P1CSTxCR]
+description = "Pipe 1, P1STxCR of the current frame with its result"
+address_offset = 0xA50
+count = 3
+first = 1
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+BINS = { bits = { lsb = 2, width = 2 } }
+SRC = { bits = { lsb = 4, width = 3 } }
+MODE = { bits = { lsb = 7 }, values = { AVERAGE = 0, BINS = 1 } }
+ACCU = { bits = { lsb = 8, width = 24 }, description = "Sum divided by 256" }
+
+[P1CSTSTR]
+description = "Pipe 1, P1STSTR of the current frame"
+address_offset = 0xA5C
+access = "read-only"
+HSTART = { bits = { lsb = 0, width = 12 } }
+VSTART = { bits = { lsb = 16, width = 12 } }
+
+[P1CSTSZR]
+description = "Pipe 1, P1STSZR of the current frame"
+address_offset = 0xA60
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }
+CROPEN = { bits = { lsb = 31 } }
+
+[P1CCCCR]
+description = "Pipe 1, P1CCCR of the current frame"
+address_offset = 0xA80
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+TYPE = { bits = { lsb = 1 }, values = { YUV = 0, RGB = 1 } }
+CLAMP = { bits = { lsb = 2 } }
+
+[P1CCCRR1]
+description = "Pipe 1, P1CCRR1 of the current frame"
+address_offset = 0xA84
+access = "read-only"
+RR = { bits = { lsb = 0, width = 11 } }
+RG = { bits = { lsb = 16, width = 11 } }
+
+[P1CCCRR2]
+description = "Pipe 1, P1CCRR2 of the current frame"
+address_offset = 0xA88
+access = "read-only"
+RB = { bits = { lsb = 0, width = 11 } }
+RA = { bits = { lsb = 16, width = 10 } }
+
+[P1CCCGR1]
+description = "Pipe 1, P1CCGR1 of the current frame"
+address_offset = 0xA8C
+access = "read-only"
+GR = { bits = { lsb = 0, width = 11 } }
+GG = { bits = { lsb = 16, width = 11 } }
+
+[P1CCCGR2]
+description = "Pipe 1, P1CCGR2 of the current frame"
+address_offset = 0xA90
+access = "read-only"
+GB = { bits = { lsb = 0, width = 11 } }
+GA = { bits = { lsb = 16, width = 10 } }
+
+[P1CCCBR1]
+description = "Pipe 1, P1CCBR1 of the current frame"
+address_offset = 0xA94
+access = "read-only"
+BR = { bits = { lsb = 0, width = 11 } }
+BG = { bits = { lsb = 16, width = 11 } }
+
+[P1CCCBR2]
+description = "Pipe 1, P1CCBR2 of the current frame"
+address_offset = 0xA98
+access = "read-only"
+BB = { bits = { lsb = 0, width = 11 } }
+BA = { bits = { lsb = 16, width = 10 } }
+
+[P1CCTCR1]
+description = "Pipe 1, P1CTCR1 of the current frame"
+address_offset = 0xAA0
+reset_value = 0x00002000
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+LUM0 = { bits = { lsb = 9, width = 6 } }
+
+[P1CCTCR2]
+description = "Pipe 1, P1CTCR2 of the current frame"
+address_offset = 0xAA4
+reset_value = 0x20202020
+access = "read-only"
+LUM4 = { bits = { lsb = 1, width = 6 } }
+LUM3 = { bits = { lsb = 9, width = 6 } }
+LUM2 = { bits = { lsb = 17, width = 6 } }
+LUM1 = { bits = { lsb = 25, width = 6 } }
+
+[P1CCTCR3]
+description = "Pipe 1, P1CTCR3 of the current frame"
+address_offset = 0xAA8
+reset_value = 0x20202020
+access = "read-only"
+LUM8 = { bits = { lsb = 1, width = 6 } }
+LUM7 = { bits = { lsb = 9, width = 6 } }
+LUM6 = { bits = { lsb = 17, width = 6 } }
+LUM5 = { bits = { lsb = 25, width = 6 } }
+
+[PxCFCTCR]
+description = "Pipe x, PxFCTCR of the current frame"
+address_offset = 0xB00
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+FRATE = { bits = { lsb = 0, width = 2 }, values = { ALL = 0, EVERY_2ND = 1, EVERY_4TH = 2, EVERY_8TH = 3 } }
+CPTMODE = { bits = { lsb = 2 }, values = { CONTINUOUS = 0, SNAPSHOT = 1 } }
+CPTREQ = { bits = { lsb = 3 } }
+
+[PxCCRSTR]
+description = "Pipe x, PxCRSTR of the current frame"
+address_offset = 0xB04
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+HSTART = { bits = { lsb = 0, width = 12 } }
+VSTART = { bits = { lsb = 16, width = 12 } }
+
+[PxCCRSZR]
+description = "Pipe x, PxCRSZR of the current frame"
+address_offset = 0xB08
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }
+ENABLE = { bits = { lsb = 31 } }
+
+[PxCDCCR]
+description = "Pipe x, PxDCCR of the current frame"
+address_offset = 0xB0C
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+ENABLE = { bits = { lsb = 0 } }
+HDEC = { bits = { lsb = 1, width = 2 }, values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+VDEC = { bits = { lsb = 3, width = 2 }, values = { ALL = 0, ONE_OF_2 = 1, ONE_OF_4 = 2, ONE_OF_8 = 3 } }
+
+[PxCDSCR]
+description = "Pipe x, PxDSCR of the current frame"
+address_offset = 0xB10
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+HDIV = { bits = { lsb = 0, width = 10 } }
+VDIV = { bits = { lsb = 16, width = 10 } }
+ENABLE = { bits = { lsb = 31 } }
+
+[PxCDSRTIOR]
+description = "Pipe x, PxDSRTIOR of the current frame"
+address_offset = 0xB14
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+HRATIO = { bits = { lsb = 0, width = 16 } }
+VRATIO = { bits = { lsb = 16, width = 16 } }
+
+[PxCDSSZR]
+description = "Pipe x, PxDSSZR of the current frame"
+address_offset = 0xB18
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }
+
+[PxCCMRICR]
+description = "Pipe x, PxCMRICR of the current frame"
+address_offset = 0xB20
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+ROILSZ = { bits = { lsb = 0, width = 2 }, values = { PIXELS1 = 0, PIXELS2 = 1, PIXELS4 = 2, PIXELS8 = 3 } }
+ROIxEN = { bits = { lsb = 16, count = 8, first = 1 } }
+
+[P1CRIxCR1]
+description = "Pipe 1, P1RIxCR1 of the current frame"
+address_offset = 0xB24
+count = 8
+first = 1
+step = 8
+access = "read-only"
+HSTART = { bits = { lsb = 0, width = 12 } }
+CLB = { bits = { lsb = 12, width = 2 } }
+CLG = { bits = { lsb = 14, width = 2 } }
+VSTART = { bits = { lsb = 16, width = 12 } }
+CLR = { bits = { lsb = 28, width = 2 } }
+
+[P1CRIxCR2]
+description = "Pipe 1, P1RIxCR2 of the current frame"
+address_offset = 0xB28
+count = 8
+first = 1
+step = 8
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }
+
+[PxCPPCR]
+description = "Pipe x, PxPPCR of the current frame"
+address_offset = 0xBC0
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+FORMAT = { bits = { lsb = 0, width = 4 }, values = { RGB888 = 0, RGB565 = 1, ARGB8888 = 2, RGBA8888 = 3, Y8 = 4, AYUV = 5, YUYV = 6, YUV422_2BUF = 7, YUV420_2BUF = 8, YUV420_3BUF = 9, UYVY = 10 } }
+SWAPRB = { bits = { lsb = 4 } }
+LINEMULT = { bits = { lsb = 13, width = 3 }, values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+DBM = { bits = { lsb = 16 } }
+LMAWM = { bits = { lsb = 17, width = 3 }, values = { LINES1 = 0, LINES2 = 1, LINES4 = 2, LINES8 = 3, LINES16 = 4, LINES32 = 5, LINES64 = 6, LINES128 = 7 } }
+LMAWE = { bits = { lsb = 20 } }
+
+[PxCPPM0AR1]
+description = "Pipe x, PxPPM0AR1 of the current frame"
+address_offset = 0xBC4
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[PxCPPM0AR2]
+description = "Pipe x, PxPPM0AR2 of the current frame"
+address_offset = 0xBC8
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+M0A = { bits = { lsb = 0, width = 32 } }
+
+[PxCPPM0PR]
+description = "Pipe x, PxPPM0PR of the current frame"
+address_offset = 0xBCC
+count = 2
+first = 1
+step = 0x400
+access = "read-only"
+PITCH = { bits = { lsb = 0, width = 15 } }
+
+[P1CPPM1AR1]
+description = "Pipe 1, P1PPM1AR1 of the current frame"
+address_offset = 0xBD4
+access = "read-only"
+M1A = { bits = { lsb = 0, width = 32 } }
+
+[P1CPPM1AR2]
+description = "Pipe 1, P1PPM1AR2 of the current frame"
+address_offset = 0xBD8
+access = "read-only"
+M1A = { bits = { lsb = 0, width = 32 } }
+
+[P1CPPM1PR]
+description = "Pipe 1, P1PPM1PR of the current frame"
+address_offset = 0xBDC
+access = "read-only"
+PITCH = { bits = { lsb = 0, width = 15 } }
+
+[P1CPPM2AR1]
+description = "Pipe 1, P1PPM2AR1 of the current frame"
+address_offset = 0xBE4
+access = "read-only"
+M2A = { bits = { lsb = 0, width = 32 } }
+
+[P1CPPM2AR2]
+description = "Pipe 1, P1PPM2AR2 of the current frame"
+address_offset = 0xBE8
+access = "read-only"
+M2A = { bits = { lsb = 0, width = 32 } }
+
+[P2CFSCR]
+description = "Pipe 2, P2FSCR of the current frame"
+address_offset = 0xE04
+access = "read-only"
+DTIDA = { bits = { lsb = 0, width = 6 } }
+VC = { bits = { lsb = 19, width = 2 } }
+FDTF = { bits = { lsb = 24, width = 6 } }
+FDTFEN = { bits = { lsb = 30 } }
+PIPEN = { bits = { lsb = 31 } }
+
+[P2CRIxCR1]
+description = "Pipe 2, P2RIxCR1 of the current frame"
+address_offset = 0xF24
+count = 8
+first = 1
+step = 8
+access = "read-only"
+HSTART = { bits = { lsb = 0, width = 12 } }
+CLB = { bits = { lsb = 12, width = 2 } }
+CLG = { bits = { lsb = 14, width = 2 } }
+VSTART = { bits = { lsb = 16, width = 12 } }
+CLR = { bits = { lsb = 28, width = 2 } }
+
+[P2CRIxCR2]
+description = "Pipe 2, P2RIxCR2 of the current frame"
+address_offset = 0xF28
+count = 8
+first = 1
+step = 8
+access = "read-only"
+HSIZE = { bits = { lsb = 0, width = 12 } }
+VSIZE = { bits = { lsb = 16, width = 12 } }

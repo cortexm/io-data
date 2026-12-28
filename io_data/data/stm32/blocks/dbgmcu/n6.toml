@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 and from CMSIS header stm32n657xx of STMicroelectronics
+# (Apache-2.0), changed: names, access and reset values fixed, links and descriptions are ours.
+#
+# DBGMCU of STM32N6. It needs the clock RCC.MISCENR.DBGEN. Names of bits are the ones of
+# dbgmcu_u5, but registers are at other addresses.
+#
+# The manual has DBG_I3C4_STOP at bit 8 of APB4FZR in its register map, but the text and the
+# header have I2C4 there.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Debug support of the MCU"
+# npu: NPU is stopped by the debugger, N647 and N657
+features = ["npu"]
+ref = "RM0486 78.12.21"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "DBGMCU_"
+name = { "AHB1FZR.DBG_GPDMA*_STOP" = "DBG_GPDMA1_CH*_STOP", "AHB5FZR.DBG_HPDMA*_STOP" = "DBG_HPDMA1_CH*_STOP", "APB1LFZR.DBG_WWDG_STOP" = "DBG_WWDG1_STOP" }
+
+[[original]]
+header = ["stm32n6*"]
+name = { "*FZR" = "*FZ1", "AHB1FZR.DBG_GPDMA*_STOP" = "DBG_GPDMA1_CH*_STOP", "AHB5FZR.DBG_HPDMA*_STOP" = "DBG_HPDMA1_CH*_STOP", "APB1LFZR.DBG_WWDG_STOP" = "DBG_WWDG1_STOP" }
+
+[variants]
+# only in imported chips, n645 is N645 and N655, n647 is N647 and N657
+n645 = []
+n647 = ["npu"]
+
+# reserved bits 15:12 are 6
+[IDCODE]
+description = "Identification of the MCU"
+address_offset = 0x000
+access = "read-only"
+reset_value = 0x00006486
+reset_mask = 0x0000FFFF
+DEV_ID = { bits = { lsb = 0, width = 12 }, description = "Device, 0x486" }
+REV_ID = { bits = { lsb = 16, width = 16 }, description = "Revision, 0x1000 is A and 0x2000 is B" }
+
+[CR]
+description = "Debugging in low-power modes and clocks of debug"
+address_offset = 0x004
+reset_value = 0x80000000
+DBG_SLEEP = { bits = { lsb = 0 }, description = "Clocks are running in Sleep mode" }
+DBG_STOP = { bits = { lsb = 1 }, description = "Clocks are running in Stop mode" }
+DBG_STANDBY = { bits = { lsb = 2 }, description = "Clocks and power stay in Standby mode" }
+DBGCLKEN = { bits = { lsb = 20 }, description = "Clock of debug components" }
+TRACECLKEN = { bits = { lsb = 21 }, description = "Clock of the trace port" }
+DBTRGOEN = { bits = { lsb = 28 }, description = "Direction of the pin DBTRGIO", values = { INPUT = 0, OUTPUT = 1 } }
+HLT_TSGEN_EN = { bits = { lsb = 31 }, description = "Generator of timestamps stops when the core is halted" }
+
+[APB1LFZR]
+description = "Peripherals on APB1 stopped when the core is halted"
+address_offset = 0x010
+role = "freeze"
+DBG_TIM2_STOP = { bits = { lsb = 0 }, peripheral = "TIM2" }
+DBG_TIM3_STOP = { bits = { lsb = 1 }, peripheral = "TIM3" }
+DBG_TIM4_STOP = { bits = { lsb = 2 }, peripheral = "TIM4" }
+DBG_TIM5_STOP = { bits = { lsb = 3 }, peripheral = "TIM5" }
+DBG_TIM6_STOP = { bits = { lsb = 4 }, peripheral = "TIM6" }
+DBG_TIM7_STOP = { bits = { lsb = 5 }, peripheral = "TIM7" }
+DBG_TIM12_STOP = { bits = { lsb = 6 }, peripheral = "TIM12" }
+DBG_TIM13_STOP = { bits = { lsb = 7 }, peripheral = "TIM13" }
+DBG_TIM14_STOP = { bits = { lsb = 8 }, peripheral = "TIM14" }
+DBG_LPTIM1_STOP = { bits = { lsb = 9 }, peripheral = "LPTIM1" }
+DBG_WWDG_STOP = { bits = { lsb = 11 }, peripheral = "WWDG" }
+DBG_TIM10_STOP = { bits = { lsb = 12 }, peripheral = "TIM10" }
+DBG_TIM11_STOP = { bits = { lsb = 13 }, peripheral = "TIM11" }
+DBG_I2C1_STOP = { bits = { lsb = 21 }, peripheral = "I2C1", description = "Timeout of SMBus" }
+DBG_I2C2_STOP = { bits = { lsb = 22 }, peripheral = "I2C2", description = "Timeout of SMBus" }
+DBG_I2C3_STOP = { bits = { lsb = 23 }, peripheral = "I2C3", description = "Timeout of SMBus" }
+DBG_I3C1_STOP = { bits = { lsb = 24 }, peripheral = "I3C1", description = "Timeout" }
+DBG_I3C2_STOP = { bits = { lsb = 25 }, peripheral = "I3C2", description = "Timeout" }
+
+[APB1HFZR]
+description = "Peripherals on APB1 stopped when the core is halted"
+address_offset = 0x014
+role = "freeze"
+DBG_FDCAN_STOP = { bits = { lsb = 8 }, peripheral = ["FDCAN1", "FDCAN2", "FDCAN3"] }
+
+[APB2FZR]
+description = "Peripherals on APB2 stopped when the core is halted"
+address_offset = 0x018
+role = "freeze"
+DBG_TIM1_STOP = { bits = { lsb = 0 }, peripheral = "TIM1" }
+DBG_TIM8_STOP = { bits = { lsb = 1 }, peripheral = "TIM8" }
+DBG_TIM18_STOP = { bits = { lsb = 15 }, peripheral = "TIM18" }
+DBG_TIM15_STOP = { bits = { lsb = 16 }, peripheral = "TIM15" }
+DBG_TIM16_STOP = { bits = { lsb = 17 }, peripheral = "TIM16" }
+DBG_TIM17_STOP = { bits = { lsb = 18 }, peripheral = "TIM17" }
+DBG_TIM9_STOP = { bits = { lsb = 19 }, peripheral = "TIM9" }
+
+[APB4FZR]
+description = "Peripherals on APB4 stopped when the core is halted"
+address_offset = 0x01C
+role = "freeze"
+DBG_I2C4_STOP = { bits = { lsb = 8 }, peripheral = "I2C4", description = "Timeout of SMBus" }
+DBG_LPTIM2_STOP = { bits = { lsb = 9 }, peripheral = "LPTIM2" }
+DBG_LPTIM3_STOP = { bits = { lsb = 10 }, peripheral = "LPTIM3" }
+DBG_LPTIM4_STOP = { bits = { lsb = 11 }, peripheral = "LPTIM4" }
+DBG_LPTIM5_STOP = { bits = { lsb = 12 }, peripheral = "LPTIM5" }
+DBG_RTC_STOP = { bits = { lsb = 16 }, peripheral = "RTC" }
+DBG_IWDG_STOP = { bits = { lsb = 18 }, peripheral = "IWDG" }
+
+[APB5FZR]
+description = "Peripherals on APB5 stopped when the core is halted"
+address_offset = 0x020
+role = "freeze"
+DBG_GFXTIM_STOP = { bits = { lsb = 4 }, peripheral = "GFXTIM" }
+
+[AHB1FZR]
+description = "Channels of GPDMA1 stopped when the core is halted"
+address_offset = 0x024
+role = "freeze"
+DBG_GPDMAx_STOP = { bits = { lsb = 0, count = 16 }, peripheral = "GPDMA1", description = "Channel x" }
+
+[AHB5FZR]
+description = "Channels of HPDMA1 and NPU stopped when the core is halted"
+address_offset = 0x028
+role = "freeze"
+DBG_HPDMAx_STOP = { bits = { lsb = 0, count = 16 }, peripheral = "HPDMA1", description = "Channel x" }
+DBG_NPU_STOP = { bits = { lsb = 16 }, feature = "npu" }
+
+# AP1_ENABLE is given by the lifecycle, see BSEC
+[SR]
+description = "State of access ports"
+address_offset = 0x0FC
+access = "read-only"
+reset_value = 0x00010003
+reset_mask = 0xFFFDFFFF
+APx_PRESENT = { bits = { lsb = 0, count = 2 } }
+APx_ENABLE = { bits = { lsb = 16, count = 2 }, description = "Access is allowed" }
+
+[DBG_AUTH_HOST]
+description = "Message from the debugger to the MCU, written only by the debugger"
+address_offset = 0x100
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[DBG_AUTH_DEV]
+description = "Message from the MCU to the debugger, written only by the MCU"
+address_offset = 0x104
+MESSAGE = { bits = { lsb = 0, width = 32 } }
+
+[DBG_AUTH_ACK]
+description = "Messages which wait for reading"
+address_offset = 0x108
+access = "read-only"
+HOST_ACK = { bits = { lsb = 0 }, description = "DBG_AUTH_HOST was written and not read yet" }
+DEVICE_ACK = { bits = { lsb = 1 }, description = "DBG_AUTH_DEV was written and not read yet" }

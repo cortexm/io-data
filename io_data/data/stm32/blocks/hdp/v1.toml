@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD file STM32N657 of STMicroelectronics (Apache-2.0), changed: arrays, access and
+# reset values fixed, constants and descriptions are ours.
+#
+# HDP of STM32N6: internal signals of the MCU at eight pins. The CMSIS header has only its
+# address. Each pin has another meaning of the same number (RM0486 table 853), so only the
+# number of software outputs has a constant.
+#
+# By RM0486 Rev 5, not measured.
+
+description = "Hardware debug port"
+ref = "RM0486 77.4"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "HDP_"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CTRL]
+description = "Control"
+address_offset = 0x00
+EN = { bits = { lsb = 0 }, description = "Outputs, must be allowed by fuses, too" }
+
+[MUX]
+description = "Signals of pins"
+address_offset = 0x04
+MUX = { bits = { lsb = 0, width = 4, count = 8 }, description = "Signal of the pin HDPx", values = { GPO = { value = 15, description = "Value of GPOVAL" } } }
+
+[VAL]
+description = "Values of pins"
+address_offset = 0x10
+access = "read-only"
+HDPVAL = { bits = { lsb = 0, width = 8 } }
+
+[GPOSET]
+description = "Set bits of GPOVAL"
+address_offset = 0x14
+access = "write-only"
+write_action = "oneToSet"
+HDPGPOSET = { bits = { lsb = 0, width = 8 } }
+
+[GPOCLR]
+description = "Clear bits of GPOVAL"
+address_offset = 0x18
+access = "write-only"
+write_action = "oneToClear"
+HDPGPOCLR = { bits = { lsb = 0, width = 8 } }
+
+[GPOVAL]
+description = "Values set by software"
+address_offset = 0x1C
+HDPGPOVAL = { bits = { lsb = 0, width = 8 } }

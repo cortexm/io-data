@@ -1,0 +1,819 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32N657 and from CMSIS headers of STM32H5 and STM32N6 of
+# STMicroelectronics (Apache-2.0), changed: see eth_h7 and eth_h7_h5_h543.
+#
+# Ethernet of STM32N6, a newer version (0x52) of eth_h7 for 1 Gbit/s with TSN: RGMII, two queues and
+# two DMA channels in both directions, scheduled traffic (EST), scheduling by time (TBS), frame
+# preemption (FPE), credit based shaper of queue 1, three filters of VLAN tags, two PPS outputs, and
+# AXI instead of AHB. eth_h7_h5_h543 is only near to it: MACWJBTR, MACRXDTI and MACTXDTI aren't here.
+#
+# Registers of queues and of channels are arrays with numbers in their names here, eth_h7 has only
+# one of each.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["eth_h7_h5_h543"]
+ref = "RM0486 76.11"
+MACWJBTR = false
+MACVTR = false
+MACQTXFCR = false
+MACRXDTI = false
+MACTXDTI = false
+MACPPSTTSR = false
+MACPPSTTNR = false
+MACPPSIR = false
+MACPPSWR = false
+MTLTXQOMR = false
+MTLTXQUR = false
+MTLTXQDR = false
+MTLQICSR = false
+MTLRXQOMR = false
+MTLRXQMPOCR = false
+MTLRXQDR = false
+DMACCR = false
+DMACTXCR = false
+DMACRXCR = false
+DMACTXDLAR = false
+DMACRXDLAR = false
+DMACTXDTPR = false
+DMACRXDTPR = false
+DMACTXRLR = false
+DMACRXRLR = false
+DMACIER = false
+DMACRXIWTR = false
+DMACCATXDR = false
+DMACCARXDR = false
+DMACCATXBR = false
+DMACCARXBR = false
+DMACSR = false
+DMACMFCR = false
+
+[[original]]
+ref = "RM0486 76.11"
+name = { "MACMDIOAR.MB" = "GB", "MACMDIODR.MD" = "GD" }
+
+[variants]
+# only in imported chips
+n6 = []
+
+# MAC
+
+[MACCR]
+reset_value = 0
+FES = { description = "Speed, with PS", values = { MBIT10 = 0, MBIT100 = 1 } }
+PS = { bits = { lsb = 15 }, description = "Speed", values = { MBIT1000 = 0, MBIT10_100 = 1 } }
+BE = { bits = { lsb = 18 }, description = "Bursts of packets, in half duplex with 1000 Mbit/s" }
+
+[MACWTR]
+description = "Watchdog of received packets"
+address_offset = 0x00C
+WTO = { bits = { lsb = 0, width = 4 }, description = "The longest received packet", values = { KBYTES2 = 0, KBYTES3 = 1, KBYTES4 = 2, KBYTES5 = 3, KBYTES6 = 4, KBYTES7 = 5, KBYTES8 = 6, KBYTES9 = 7, KBYTES10 = 8, KBYTES11 = 9, KBYTES12 = 10, KBYTES13 = 11, KBYTES14 = 12, KBYTES15 = 13, BYTES16383 = 14 } }
+PWE = { bits = { lsb = 8 }, description = "Use WTO, when MACCR.WD is 0" }
+
+[MACVTCR]
+description = "VLAN tags of received packets, and access to MACVTDR"
+address_offset = 0x050
+OB = { bits = { lsb = 0 }, description = "Start of the access, 0 when it is finished" }
+CT = { bits = { lsb = 1 }, description = "Direction of the access", values = { WRITE = 0, READ = 1 } }
+OFS = { bits = { lsb = 2, width = 2 }, description = "Number of the filter in MACVTDR, 0 to 2" }
+ETV = { bits = { lsb = 16 }, description = "Compare only 12 bits of the identifier" }
+VTIM = { bits = { lsb = 17 }, description = "Invert matching" }
+ESVL = { bits = { lsb = 18 }, description = "S-VLAN packets are valid, too" }
+ERSVLM = { bits = { lsb = 19 }, description = "Type of tag to match", values = { C_VLAN = 0, S_VLAN = 1 } }
+DOVLTC = { bits = { lsb = 20 }, description = "Don't check type of the tag" }
+EVLS = { bits = { lsb = 21, width = 2 }, description = "Stripping of the outer tag", values = { KEEP = 0, STRIP_PASSED = 1, STRIP_FAILED = 2, STRIP = 3 } }
+EVLRXS = { bits = { lsb = 24 }, description = "Outer tag in the status" }
+VTHM = { bits = { lsb = 25 }, description = "Hash filter of tags" }
+EDVLP = { bits = { lsb = 26 }, description = "Two tags" }
+ERIVLT = { bits = { lsb = 27 }, description = "Tag to match, with EDVLP", values = { OUTER = 0, INNER = 1 } }
+EIVLS = { bits = { lsb = 28, width = 2 }, description = "Stripping of the inner tag", values = { KEEP = 0, STRIP_PASSED = 1, STRIP_FAILED = 2, STRIP = 3 } }
+EIVLRXS = { bits = { lsb = 31 }, description = "Inner tag in the status" }
+
+[MACVTDR]
+description = "Filter of VLAN tags, three registers selected by MACVTCR.OFS"
+address_offset = 0x054
+VID = { bits = { lsb = 0, width = 16 }, description = "Tag to compare" }
+VEN = { bits = { lsb = 16 }, description = "Filter is used" }
+ETV = { bits = { lsb = 17 }, description = "Compare only 12 bits of the identifier" }
+DOVLTC = { bits = { lsb = 18 }, description = "Don't check type of the tag" }
+ERSVLM = { bits = { lsb = 19 }, description = "Type of tag to match", values = { C_VLAN = 0, S_VLAN = 1 } }
+ERIVLT = { bits = { lsb = 20 }, description = "Tag to match", values = { OUTER = 0, INNER = 1 } }
+DMACHEN = { bits = { lsb = 24 }, description = "Use DMACHN" }
+DMACHN = { bits = { lsb = 25 }, description = "DMA channel for matching packets" }
+
+# with CBTI the register is a window to tags of both queues, only VLT and CSVL are used then
+[MACVIR]
+CBTI = { bits = { lsb = 21 }, description = "Each queue has its own tag" }
+ADDR = { bits = { lsb = 24 }, description = "Number of the queue, with CBTI" }
+RDWR = { bits = { lsb = 30 }, description = "Direction of the access, with CBTI", values = { READ = 0, WRITE = 1 } }
+BUSY = { bits = { lsb = 31 }, access = "read-only", description = "Access isn't finished, with CBTI" }
+
+[MACQ0TXFCR]
+description = "Flow control of transmission"
+address_offset = 0x070
+FCB_BPA = { bits = { lsb = 0 }, description = "Send pause packet, or backpressure in half duplex" }
+TFE = { bits = { lsb = 1 }, description = "Flow control" }
+PLT = { bits = { lsb = 4, width = 3 }, description = "Pause packet is repeated so many slot times before the end of the pause", values = { SLOTS4 = 0, SLOTS28 = 1, SLOTS36 = 2, SLOTS144 = 3, SLOTS256 = 4, SLOTS512 = 5 } }
+DZPQ = { bits = { lsb = 7 }, description = "Don't send pause packets with zero time" }
+PT = { bits = { lsb = 16, width = 16 }, description = "Pause time in slot times" }
+
+[MACRXQCR]
+description = "Queues of packets which failed in filters"
+address_offset = 0x094
+UFFQE = { bits = { lsb = 0 }, description = "Use UFFQ" }
+UFFQ = { bits = { lsb = 1 }, description = "Queue for unicast packets" }
+MFFQE = { bits = { lsb = 8 }, description = "Use MFFQ" }
+MFFQ = { bits = { lsb = 9 }, description = "Queue for multicast packets" }
+VFFQE = { bits = { lsb = 16 }, description = "Use VFFQ" }
+VFFQ = { bits = { lsb = 17 }, description = "Queue for packets with another VLAN tag" }
+
+[MACRXQC0R]
+description = "Enable of receive queues"
+address_offset = 0x0A0
+RXQxEN = { bits = { lsb = 0, width = 2, count = 2 }, description = "Use of the queue", values = { DISABLED = 0, AV = 1, GENERIC = 2 } }
+
+[MACRXQC1R]
+description = "Receive queues of some kinds of packets"
+address_offset = 0x0A4
+AVCPQ = { bits = { lsb = 0, width = 3 }, description = "Untagged AV control packets" }
+PTPQ = { bits = { lsb = 4, width = 3 }, description = "PTP packets" }
+UPQ = { bits = { lsb = 12, width = 3 }, description = "Untagged packets" }
+MCBCQ = { bits = { lsb = 16, width = 3 }, description = "Multicast and broadcast packets" }
+MCBCQEN = { bits = { lsb = 20 }, description = "Use MCBCQ" }
+TACPQE = { bits = { lsb = 21 }, description = "Use AVCPQ also for tagged packets" }
+TPQC = { bits = { lsb = 22, width = 2 }, description = "Tagged PTP packets, 0 is as other tagged ones" }
+FPRQ = { bits = { lsb = 24, width = 3 }, description = "Preemptable packets which match nothing, not 0" }
+OMCBCQ = { bits = { lsb = 28 }, description = "MCBCQ has lower priority than MAC_TMRQR and other kinds" }
+TBRQE = { bits = { lsb = 29 }, description = "Mapping by MAC_TMRQR" }
+
+[MACRXQC2R]
+description = "Priorities of tagged packets in receive queues"
+address_offset = 0x0A8
+PSRQ = { bits = { lsb = 0, width = 8, count = 2 }, description = "Bit for each priority" }
+
+[MACISR]
+RGSMIIIS = { bits = { lsb = 0 }, description = "Link of RGMII has changed" }
+FPEIS = { bits = { lsb = 17 }, description = "Frame preemption" }
+MFTIS = { bits = { lsb = 19 }, description = "Interrupt in MMC_FPE_TX_ISR" }
+MFRIS = { bits = { lsb = 20 }, description = "Interrupt in MMC_FPE_RX_ISR" }
+
+[MACIER]
+RGSMIIIE = { bits = { lsb = 0 }, description = "Link of RGMII has changed" }
+FPEIE = { bits = { lsb = 17 }, description = "Frame preemption" }
+
+[MACLCSR]
+PLSEN = { bits = { lsb = 18 }, description = "Link state is also by MACPHYCSR, without it only by PLS" }
+
+[MACPHYCSR]
+description = "Control and status of RGMII"
+address_offset = 0x0F8
+TC = { bits = { lsb = 0 }, description = "Send duplex, speed and link to PHY" }
+LUD = { bits = { lsb = 1 }, description = "Link state which is sent", values = { DOWN = 0, UP = 1 } }
+LNKMOD = { bits = { lsb = 16 }, access = "read-only", description = "Duplex", values = { HALF = 0, FULL = 1 } }
+LNKSPEED = { bits = { lsb = 17, width = 2 }, access = "read-only", description = "Clock of the link", values = { MHZ2_5 = 0, MHZ25 = 1, MHZ125 = 2 } }
+LNKSTS = { bits = { lsb = 19 }, access = "read-only", description = "Link is up" }
+
+[MACVR]
+reset_value = 0x00002052
+
+[MACHWF0R]
+reset_value = 0x0A0D73F7
+
+[MACHWF1R]
+reset_value = 0x11141965
+
+[MACHWF2R]
+reset_value = 0x42041041
+
+[MACHWF3R]
+reset_value = 0x0C330031
+
+[MACFPECSR]
+description = "Frame preemption, flags are cleared by reading"
+address_offset = 0x234
+read_action = "modify"
+EFPE = { bits = { lsb = 0 }, description = "Preemption of transmitted frames" }
+SVER = { bits = { lsb = 1 }, description = "Send a verify packet, cleared by hardware" }
+SRSP = { bits = { lsb = 2 }, description = "Send a respond packet, cleared by hardware" }
+RVER = { bits = { lsb = 16 }, access = "read-only", description = "Verify packet received" }
+RRSP = { bits = { lsb = 17 }, access = "read-only", description = "Respond packet received" }
+TVER = { bits = { lsb = 18 }, access = "read-only", description = "Verify packet transmitted" }
+TRSP = { bits = { lsb = 19 }, access = "read-only", description = "Respond packet transmitted" }
+
+[MACA0HR]
+DCS = { bits = { lsb = 16 }, description = "DMA channel of matching packets" }
+
+[MACAxHR]
+DCS = { bits = { lsb = 16 }, description = "DMA channel of matching packets" }
+
+[MMC_FPE_TX_ISR]
+description = "Interrupts of transmit counters of frame preemption"
+address_offset = 0x8A0
+access = "read-only"
+read_action = "modify"
+FCIS = { bits = { lsb = 0 }, description = "Half or overflow of MMC_FPE_TX_FCR" }
+HRCIS = { bits = { lsb = 1 }, description = "Half or overflow of MMC_TX_HRCR" }
+
+[MMC_FPE_TX_IMR]
+description = "Masks of MMC_FPE_TX_ISR"
+address_offset = 0x8A4
+FCIM = { bits = { lsb = 0 } }
+HRCIM = { bits = { lsb = 1 } }
+
+[MMC_FPE_TX_FCR]
+description = "Transmitted fragments"
+address_offset = 0x8A8
+access = "read-only"
+TXFFC = { bits = { lsb = 0, width = 32 }, description = "Number of additional fragments" }
+
+[MMC_TX_HRCR]
+description = "Hold requests"
+address_offset = 0x8AC
+access = "read-only"
+TXHRC = { bits = { lsb = 0, width = 32 }, description = "Number of requests" }
+
+[MMC_FPE_RX_ISR]
+description = "Interrupts of receive counters of frame preemption"
+address_offset = 0x8C0
+access = "read-only"
+PAECIS = { bits = { lsb = 0 }, description = "Half or overflow of RX_PACKET_ASM_ERR" }
+PSECIS = { bits = { lsb = 1 }, description = "Half or overflow of RX_PACKET_SMD_ERR" }
+PAOCIS = { bits = { lsb = 2 }, description = "Half or overflow of RX_PACKET_ASM_OKR" }
+FCIS = { bits = { lsb = 3 }, description = "Half or overflow of RX_FPE_FRAG_CR" }
+
+[MMC_FPE_RX_IMR]
+description = "Masks of MMC_FPE_RX_ISR"
+address_offset = 0x8C4
+PAECIM = { bits = { lsb = 0 } }
+PSECIM = { bits = { lsb = 1 } }
+PAOCIM = { bits = { lsb = 2 } }
+FCIM = { bits = { lsb = 3 } }
+
+[RX_PACKET_ASM_ERR]
+description = "Received packets with an error of assembly"
+address_offset = 0x8C8
+access = "read-only"
+PAEC = { bits = { lsb = 0, width = 32 }, description = "Number of packets" }
+
+[RX_PACKET_SMD_ERR]
+description = "Received packets with a wrong start delimiter"
+address_offset = 0x8CC
+access = "read-only"
+PSEC = { bits = { lsb = 0, width = 32 }, description = "Number of packets" }
+
+[RX_PACKET_ASM_OKR]
+description = "Received packets which were assembled"
+address_offset = 0x8D0
+access = "read-only"
+PAOC = { bits = { lsb = 0, width = 32 }, description = "Number of packets" }
+
+[RX_FPE_FRAG_CR]
+description = "Received fragments"
+address_offset = 0x8D4
+access = "read-only"
+FFC = { bits = { lsb = 0, width = 32 }, description = "Number of additional fragments" }
+
+[MACL3L4C0R]
+DMCHN0 = { bits = { lsb = 24 }, description = "DMA channel of matching packets" }
+DMCHEN0 = { bits = { lsb = 28 }, description = "Use DMCHN0" }
+
+[MACL3L4C1R]
+DMCHN1 = { bits = { lsb = 24 }, description = "DMA channel of matching packets" }
+DMCHEN1 = { bits = { lsb = 28 }, description = "Use DMCHN1" }
+
+[MAC_TMRQR]
+PFEX = { bits = { lsb = 20 }, description = "Kind of the packet", values = { EXPRESS = 0, PREEMPTION = 1 } }
+
+[MACTSSR]
+TSTARGT1 = { bits = { lsb = 4 }, description = "Target time of PPS output 1 reached" }
+TSTRGTERR1 = { bits = { lsb = 5 }, description = "Target time of PPS output 1 is in the past" }
+
+[MACPPSCR_ALTERNATE]
+PPSCMD1 = { bits = { lsb = 8, width = 4 }, description = "Command for PPS output 1, the same values as PPSCMD" }
+TRGTMODSEL1 = { bits = { lsb = 13, width = 2 }, description = "Use of the target time of PPS output 1, the same values as TRGTMODSEL0" }
+MCGREN1 = { bits = { lsb = 15 }, description = "Media clock generation and recovery instead of PPS output 1" }
+
+[MACPPSTTSxR]
+description = "Target time of a PPS output, seconds"
+address_offset = 0xB80
+count = 2
+step = 0x10
+TSTRH = { bits = { lsb = 0, width = 32 }, description = "Seconds" }
+
+[MACPPSTTNxR]
+description = "Target time of a PPS output, nanoseconds"
+address_offset = 0xB84
+count = 2
+step = 0x10
+TTSL = { bits = { lsb = 0, width = 31 }, description = "Nanoseconds" }
+TRGTBUSY = { bits = { lsb = 31 }, description = "Target time isn't used yet, don't write it" }
+
+[MACPPSIxR]
+description = "Interval of a PPS output"
+address_offset = 0xB88
+count = 2
+step = 0x10
+PPSINT = { bits = { lsb = 0, width = 32 }, description = "Units of subsecond increment, minus 1" }
+
+[MACPPSWxR]
+description = "Pulse width of a PPS output"
+address_offset = 0xB8C
+count = 2
+step = 0x10
+PPSWIDTH = { bits = { lsb = 0, width = 32 }, description = "Units of subsecond increment, minus 1" }
+
+# MTL
+
+[MTLOMR]
+RAA = { bits = { lsb = 2 }, description = "Arbitration of receive queues", values = { STRICT = 0, WEIGHTED = 1 } }
+SCHALG = { bits = { lsb = 5, width = 2 }, description = "Scheduling of transmit queues", values = { WEIGHTED = 0, STRICT = 3 } }
+
+[MTLISR]
+Q0IS = { description = "Interrupt in MTLQ0ICSR" }
+Q1IS = { bits = { lsb = 1 }, description = "Interrupt in MTLQ1ICSR" }
+ESTIS = { bits = { lsb = 18 }, description = "Interrupt in MTLESTSR" }
+
+[MTLRXQDMAMR]
+description = "DMA channels of receive queues"
+address_offset = 0xC30
+Q0MDMACH = { bits = { lsb = 0 }, description = "Channel of queue 0" }
+Q0DDMACH = { bits = { lsb = 4 }, description = "Channel of queue 0 is given by filters" }
+Q1MDMACH = { bits = { lsb = 8 }, description = "Channel of queue 1" }
+Q1DDMACH = { bits = { lsb = 12 }, description = "Channel of queue 1 is given by filters" }
+
+[MTLTBSCR]
+description = "Scheduling by time"
+address_offset = 0xC40
+ESTM = { bits = { lsb = 0 }, description = "Launch time is an offset in the EST list" }
+LEOV = { bits = { lsb = 1 }, description = "LEOS is valid" }
+LEGOS = { bits = { lsb = 4, width = 3 }, description = "Number of EST lists added to the launch time to get its expiry" }
+LEOS = { bits = { lsb = 8, width = 24 }, description = "Time added to the launch time to get its expiry, in 256 ns" }
+
+[MTLESTCR]
+description = "Control of scheduled traffic (EST)"
+address_offset = 0xC50
+EEST = { bits = { lsb = 0 }, description = "Enable" }
+SSWL = { bits = { lsb = 1 }, description = "Switch to the list written by software, cleared by hardware" }
+DDBF = { bits = { lsb = 4 }, description = "Don't drop frames which are too long for their gate" }
+DFBS = { bits = { lsb = 5 }, description = "Drop frames which block the queue" }
+LCSE = { bits = { lsb = 6, width = 2 }, description = "Number of lists before a scheduling error", values = { LISTS4 = 0, LISTS8 = 1, LISTS16 = 2, LISTS32 = 3 } }
+TILS = { bits = { lsb = 8, width = 3 }, description = "Left shift of intervals in the list" }
+CTOV = { bits = { lsb = 12, width = 12 }, description = "Offset of the current time in ns" }
+PTOV = { bits = { lsb = 24, width = 8 }, description = "Offset of the PTP time, 9 periods of its clock in ns" }
+
+[MTLESTECR]
+description = "Extended control of EST"
+address_offset = 0xC54
+OVHD = { bits = { lsb = 0, width = 6 }, description = "Overhead of a frame in bytes" }
+
+[MTLESTSR]
+description = "Status of EST"
+address_offset = 0xC58
+SWLC = { bits = { lsb = 0 }, write_action = "oneToClear", description = "Switch of lists is finished" }
+BTRE = { bits = { lsb = 1 }, write_action = "oneToClear", description = "Base time is in the past" }
+HLBF = { bits = { lsb = 2 }, access = "read-only", description = "Queue is blocked by a long frame, see MTLESTFSER" }
+HLBS = { bits = { lsb = 3 }, access = "read-only", description = "Queue is blocked by scheduling, see MTLESTSCHER" }
+CGCE = { bits = { lsb = 4 }, write_action = "oneToClear", description = "List with one entry, or too short interval" }
+SWOL = { bits = { lsb = 7 }, access = "read-only", description = "Number of the list owned by software" }
+BTRL = { bits = { lsb = 8, width = 8 }, access = "read-only", description = "Number of cycles by which the base time is late" }
+CGSN = { bits = { lsb = 16, width = 4 }, access = "read-only", description = "Number of the running list" }
+
+[MTLESTSCHER]
+description = "Queues blocked by scheduling"
+address_offset = 0xC60
+write_action = "oneToClear"
+SEQN = { bits = { lsb = 0, width = 2 }, description = "Bit for each queue" }
+
+[MTLESTFSER]
+description = "Queues blocked by a long frame"
+address_offset = 0xC64
+write_action = "oneToClear"
+FEQN = { bits = { lsb = 0, width = 2 }, description = "Bit for each queue" }
+
+[MTLESTFSCR]
+description = "Long frame which has blocked a queue"
+address_offset = 0xC68
+access = "read-only"
+HBFS = { bits = { lsb = 0, width = 15 }, description = "Size of the frame" }
+HBFQ = { bits = { lsb = 16 }, description = "Number of the queue" }
+
+[MTLESTIER]
+description = "Interrupts of EST"
+address_offset = 0xC70
+IECC = { bits = { lsb = 0 }, description = "MTLESTSR.SWLC" }
+IEBE = { bits = { lsb = 1 }, description = "MTLESTSR.BTRE" }
+IEHF = { bits = { lsb = 2 }, description = "MTLESTSR.HLBF" }
+IEHS = { bits = { lsb = 3 }, description = "MTLESTSR.HLBS" }
+CGCE = { bits = { lsb = 4 }, description = "MTLESTSR.CGCE" }
+
+[MTLESTGCLCR]
+description = "Access to lists of EST"
+address_offset = 0xC80
+# rc_w1 in the manual, but writing 1 starts the access
+SRWO = { bits = { lsb = 0 }, description = "Start of the access, 0 when it is finished", original = [{ ref = "RM0486 76.11.3", write_action = "oneToClear" }] }
+R1W0 = { bits = { lsb = 1 }, description = "Direction", values = { WRITE = 0, READ = 1 } }
+GCRR = { bits = { lsb = 2 }, description = "What is accessed", values = { LIST = 0, REGISTER = 1 } }
+DBGM = { bits = { lsb = 4 }, description = "Debug mode, bank by DBGB" }
+DBGB = { bits = { lsb = 5 }, description = "Bank of the list in debug mode" }
+ADDR = { bits = { lsb = 8, width = 6 }, description = "Row of the list, or the register", values = { BTR_LOW = 0, BTR_HIGH = 1, CTR_LOW = 2, CTR_HIGH = 3, TER = 4, LLR = 5 } }
+
+[MTLESTGCLDR]
+description = "Data of lists of EST"
+address_offset = 0xC84
+GCD = { bits = { lsb = 0, width = 32 }, description = "Interval and states of gates, or a value of the register" }
+
+[MTLFPECSR]
+description = "Frame preemption in queues"
+address_offset = 0xC90
+AFSZ = { bits = { lsb = 0, width = 2 }, description = "Minimum of a fragment is 64 * (AFSZ + 1) - 4 bytes" }
+PEC = { bits = { lsb = 8, width = 2 }, description = "Bit for each queue, 1 is preemptable" }
+HRS = { bits = { lsb = 28 }, description = "Last operation", values = { RELEASE = 0, HOLD = 1 } }
+
+[MTLFPEAR]
+description = "Times of hold and release for preemption"
+address_offset = 0xC94
+HADV = { bits = { lsb = 0, width = 16 }, description = "Hold is requested so many ns before the end" }
+RADV = { bits = { lsb = 16, width = 16 }, description = "Preemptable frames can run so many ns after release" }
+
+[MTLTXQxOMR]
+description = "Operating mode of a transmit queue"
+address_offset = 0xD00
+count = 2
+step = 0x40
+FTQ = { bits = { lsb = 0 }, description = "Flush the queue" }
+TSF = { bits = { lsb = 1 }, description = "Store the whole packet before transmission" }
+TXQEN = { bits = { lsb = 2, width = 2 }, description = "Enable", values = { DISABLED = 0, AV = 1, ENABLED = 2 } }
+TTC = { bits = { lsb = 4, width = 3 }, description = "Threshold when TSF is 0", values = { BYTES32 = 0, BYTES64 = 1, BYTES96 = 2, BYTES128 = 3, BYTES192 = 4, BYTES256 = 5, BYTES384 = 6, BYTES512 = 7 } }
+TQS = { bits = { lsb = 16, width = 4 }, description = "Size in blocks of 256 bytes, minus 1" }
+
+[MTLTXQxUR]
+description = "Underflows of a transmit queue"
+address_offset = 0xD04
+count = 2
+step = 0x40
+access = "read-only"
+read_action = "modify"
+UFFRMCNT = { bits = { lsb = 0, width = 11 }, description = "Number of aborted packets" }
+UFCNTOVF = { bits = { lsb = 11 }, description = "Overflow of the counter" }
+
+[MTLTXQxDR]
+description = "State of a transmit queue"
+address_offset = 0xD08
+count = 2
+step = 0x40
+access = "read-only"
+TXQPAUSED = { bits = { lsb = 0 }, description = "Paused by flow control" }
+TRCSTS = { bits = { lsb = 1, width = 2 }, description = "Read controller", values = { IDLE = 0, READING = 1, WAITING = 2, FLUSHING = 3 } }
+TWCSTS = { bits = { lsb = 3 }, description = "Write controller is active" }
+TXQSTS = { bits = { lsb = 4 }, description = "Queue is not empty" }
+TXSTSFSTS = { bits = { lsb = 5 }, description = "Status FIFO is full" }
+PTXQ = { bits = { lsb = 16, width = 3 }, description = "Number of packets" }
+STXSTSF = { bits = { lsb = 20, width = 3 }, description = "Number of words in status FIFO" }
+
+[MTLTXQ1ECR]
+description = "Bandwidth control of transmit queue 1"
+address_offset = 0xD50
+AVALG = { bits = { lsb = 2 }, description = "Credit based shaper" }
+CC = { bits = { lsb = 3 }, description = "Credit isn't cleared when the queue is empty" }
+SLC = { bits = { lsb = 4, width = 3 }, description = "Slots for the average in MTLTXQ1ESR", values = { SLOTS1 = 0, SLOTS2 = 1, SLOTS4 = 2, SLOTS8 = 3, SLOTS16 = 4 } }
+
+[MTLTXQxESR]
+description = "Bandwidth of a transmit queue"
+address_offset = 0xD14
+count = 2
+step = 0x40
+access = "read-only"
+ABS = { bits = { lsb = 0, width = 24 }, description = "Average number of bits in a slot" }
+
+[MTLTXQxQWR]
+description = "Weight of a transmit queue"
+address_offset = 0xD18
+count = 2
+step = 0x40
+ISCQW = { bits = { lsb = 0, width = 14 }, description = "Weight, or idle slope of the credit in queue 1" }
+
+[MTLTXQ1SSCR]
+description = "Send slope of the credit of transmit queue 1"
+address_offset = 0xD5C
+SSC = { bits = { lsb = 0, width = 14 }, description = "Send slope" }
+
+[MTLTXQ1HCR]
+description = "The highest credit of transmit queue 1"
+address_offset = 0xD60
+HC = { bits = { lsb = 0, width = 29 }, description = "Credit" }
+
+[MTLTXQ1LCR]
+description = "The lowest credit of transmit queue 1"
+address_offset = 0xD64
+LC = { bits = { lsb = 0, width = 29 }, description = "Credit" }
+
+[MTLQxICSR]
+description = "Interrupts of a queue"
+address_offset = 0xD2C
+count = 2
+step = 0x40
+TXUNFIS = { bits = { lsb = 0 }, write_action = "oneToClear", description = "Underflow of transmit queue, cleared by writing 1" }
+# rw in the manual, its text says that writing 1 clears it
+ABPSIS = { bits = { lsb = 1 }, write_action = "oneToClear", description = "MTLTXQxESR has a new value" }
+TXUIE = { bits = { lsb = 8 }, description = "Interrupt of underflow" }
+ABPSIE = { bits = { lsb = 9 }, description = "Interrupt of ABPSIS" }
+RXOVFIS = { bits = { lsb = 16 }, write_action = "oneToClear", description = "Overflow of receive queue, cleared by writing 1" }
+RXOIE = { bits = { lsb = 24 }, description = "Interrupt of overflow" }
+
+[MTLRXQxOMR]
+description = "Operating mode of a receive queue"
+address_offset = 0xD30
+count = 2
+step = 0x40
+RTC = { bits = { lsb = 0, width = 2 }, description = "Threshold when RSF is 0", values = { BYTES64 = 0, BYTES32 = 1, BYTES96 = 2, BYTES128 = 3 } }
+FUP = { bits = { lsb = 3 }, description = "Forward good packets shorter than 64 bytes" }
+FEP = { bits = { lsb = 4 }, description = "Forward packets with errors" }
+RSF = { bits = { lsb = 5 }, description = "Store the whole packet before reading" }
+DIS_TCP_EF = { bits = { lsb = 6 }, description = "Don't drop packets with wrong TCP or IP checksum" }
+EHFC = { bits = { lsb = 7 }, description = "Hardware flow control" }
+RFA = { bits = { lsb = 8, width = 3 }, description = "Free space which activates flow control, 1 KB + RFA * 512 bytes" }
+RFD = { bits = { lsb = 14, width = 3 }, description = "Free space which deactivates flow control, 1 KB + RFD * 512 bytes" }
+RQS = { bits = { lsb = 20, width = 4 }, description = "Size in blocks of 256 bytes, minus 1" }
+
+[MTLRXQxMPOCR]
+description = "Lost packets of a receive queue"
+address_offset = 0xD34
+count = 2
+step = 0x40
+access = "read-only"
+read_action = "modify"
+OVFPKTCNT = { bits = { lsb = 0, width = 11 }, description = "Packets lost by overflow" }
+OVFCNTOVF = { bits = { lsb = 11 }, description = "Overflow of OVFPKTCNT" }
+MISPKTCNT = { bits = { lsb = 16, width = 11 }, description = "Packets missed by DMA" }
+MISCNTOVF = { bits = { lsb = 27 }, description = "Overflow of MISPKTCNT" }
+
+[MTLRXQxDR]
+description = "State of a receive queue"
+address_offset = 0xD38
+count = 2
+step = 0x40
+access = "read-only"
+RWCSTS = { bits = { lsb = 0 }, description = "Write controller is active" }
+RRCSTS = { bits = { lsb = 1, width = 2 }, description = "Read controller", values = { IDLE = 0, DATA = 1, STATUS = 2, FLUSHING = 3 } }
+RXQSTS = { bits = { lsb = 4, width = 2 }, description = "Fill level", values = { EMPTY = 0, LOW = 1, HIGH = 2, FULL = 3 } }
+PRXQ = { bits = { lsb = 16, width = 14 }, description = "Number of packets" }
+
+[MTLRXQxCR]
+description = "Arbitration of a receive queue"
+address_offset = 0xD3C
+count = 2
+step = 0x40
+RXQ_WEGT = { bits = { lsb = 0, width = 3 }, description = "Weight" }
+RXQ_FRM_ARBIT = { bits = { lsb = 3 }, description = "Arbitration only after the whole packet" }
+
+# DMA
+
+[DMAMR]
+DA = false
+PR = false
+TAA = { bits = { lsb = 2, width = 3 }, access = "read-only", description = "Arbitration of transmit channels", values = { FIXED = 0, WEIGHTED_STRICT = 1, WEIGHTED_ROUND_ROBIN = 2 } }
+DSPW = { bits = { lsb = 8 }, description = "Descriptors without an interrupt are written as posted" }
+
+[DMASBMR]
+description = "AXI master"
+reset_value = 0x01010000
+MB = false
+RB = false
+BLEN4 = { bits = { lsb = 1 }, description = "Bursts of 4 transfers" }
+BLEN8 = { bits = { lsb = 2 }, description = "Bursts of 8 transfers" }
+BLEN16 = { bits = { lsb = 3 }, description = "Bursts of 16 transfers" }
+BLEN32 = { bits = { lsb = 4 }, description = "Bursts of 32 transfers" }
+BLEN64 = { bits = { lsb = 5 }, description = "Bursts of 64 transfers" }
+BLEN128 = { bits = { lsb = 6 }, description = "Bursts of 128 transfers" }
+BLEN256 = { bits = { lsb = 7 }, description = "Bursts of 256 transfers" }
+AALE = { bits = { lsb = 10 }, description = "Low power by DMALPIEI" }
+ONEKBBE = { bits = { lsb = 13 }, description = "Bursts don't cross 1 KB instead of 4 KB" }
+RD_OSR_LMT = { bits = { lsb = 16, width = 2 }, description = "Limit of outstanding reads - 1" }
+WR_OSR_LMT = { bits = { lsb = 24, width = 2 }, description = "Limit of outstanding writes - 1" }
+LPI_XIT_PKT = { bits = { lsb = 30 }, description = "Low power ends only by a wake-up packet" }
+EN_LPI = { bits = { lsb = 31 }, description = "Low power of AXI" }
+
+[DMAISR]
+DC1IS = { bits = { lsb = 1 }, description = "DMA channel 1" }
+
+[DMADSR]
+AXWHSTS = { description = "Write channel of AXI master is not idle" }
+AXRHSTS = { bits = { lsb = 1 }, description = "Read channel of AXI master is not idle" }
+RPS1 = { bits = { lsb = 16, width = 4 }, description = "Reception in channel 1, the same values as RPS0" }
+TPS1 = { bits = { lsb = 20, width = 4 }, description = "Transmission in channel 1, the same values as TPS0" }
+
+[DMAA4TXACR]
+description = "AXI cache signals of transmission"
+address_offset = 0x1020
+TDRC = { bits = { lsb = 0, width = 4 }, description = "Read of descriptors" }
+TEC = { bits = { lsb = 8, width = 4 }, description = "Next buffers, or payload of TSO" }
+THC = { bits = { lsb = 16, width = 4 }, description = "First buffer, or header of TSO" }
+
+[DMAA4RXACR]
+description = "AXI cache signals of reception"
+address_offset = 0x1024
+RDWC = { bits = { lsb = 0, width = 4 }, description = "Write of descriptors" }
+RPC = { bits = { lsb = 8, width = 4 }, description = "Payload" }
+RHC = { bits = { lsb = 16, width = 4 }, description = "Header" }
+RDC = { bits = { lsb = 24, width = 4 }, description = "Buffer" }
+
+[DMAA4DACR]
+description = "AXI cache signals of descriptors"
+address_offset = 0x1028
+TDWC = { bits = { lsb = 0, width = 4 }, description = "Write of transmit descriptors" }
+TDWD = { bits = { lsb = 4, width = 2 }, description = "Domain of transmit descriptors" }
+RDRC = { bits = { lsb = 8, width = 4 }, description = "Read of receive descriptors" }
+
+[DMALPIEI]
+description = "Idle time before low power of AXI"
+address_offset = 0x1040
+LPIEI = { bits = { lsb = 0, width = 4 }, description = "In 64 clock cycles, minus 1" }
+
+[DMATBSCTRL0R]
+description = "Fetch time for scheduling by time"
+address_offset = 0x1050
+FTOV = { bits = { lsb = 0 }, description = "FTOS is valid" }
+FGOS = { bits = { lsb = 4, width = 3 }, description = "Number of EST lists before the launch time" }
+FTOS = { bits = { lsb = 8, width = 24 }, description = "Time before the launch time, in 256 ns" }
+
+[DMACxCR]
+description = "Channel control"
+address_offset = 0x1100
+count = 2
+step = 0x80
+MSS = { bits = { lsb = 0, width = 14 }, description = "Maximum segment size" }
+PBLX8 = { bits = { lsb = 16 }, description = "Multiply TXPBL and RXPBL by 8" }
+DSL = { bits = { lsb = 18, width = 3 }, description = "Number of double words between descriptors" }
+
+[DMACxTXCR]
+description = "Control of transmission"
+address_offset = 0x1104
+count = 2
+step = 0x80
+ST = { bits = { lsb = 0 }, description = "Start" }
+TCW = { bits = { lsb = 1, width = 3 }, access = "read-only", description = "Weight of the channel - 1" }
+OSF = { bits = { lsb = 4 }, description = "Process the second packet before status of the first one" }
+TSE = { bits = { lsb = 12 }, description = "TCP segmentation" }
+IPBL = { bits = { lsb = 15 }, description = "Bursts can start with less free space than TXPBL" }
+TXPBL = { bits = { lsb = 16, width = 6 }, description = "Length of bursts: 1, 2, 4, 8, 16 or 32" }
+TQOS = { bits = { lsb = 24, width = 4 }, description = "Quality of service of AXI" }
+EDSE = { bits = { lsb = 28 }, description = "Enhanced descriptors, for scheduling by time" }
+
+[DMACxRXCR]
+description = "Control of reception"
+address_offset = 0x1108
+count = 2
+step = 0x80
+SR = { bits = { lsb = 0 }, description = "Start" }
+RBSZ = { bits = { lsb = 1, width = 14 }, description = "Size of buffers, multiple of 8" }
+RXPBL = { bits = { lsb = 16, width = 6 }, description = "Length of bursts: 1, 2, 4, 8, 16 or 32" }
+RQOS = { bits = { lsb = 24, width = 4 }, description = "Quality of service of AXI" }
+RPF = { bits = { lsb = 31 }, description = "Flush packets when the channel is stopped by a bus error" }
+
+[DMACxTXDLAR]
+description = "Address of transmit descriptors"
+address_offset = 0x1114
+count = 2
+step = 0x80
+TDESLA = { bits = { lsb = 0, width = 32 }, description = "Address, multiple of 8" }
+
+[DMACxRXDLAR]
+description = "Address of receive descriptors"
+address_offset = 0x111C
+count = 2
+step = 0x80
+RDESLA = { bits = { lsb = 0, width = 32 }, description = "Address, multiple of 8" }
+
+[DMACxTXDTPR]
+description = "Tail pointer of transmit descriptors"
+address_offset = 0x1120
+count = 2
+step = 0x80
+TDT = { bits = { lsb = 0, width = 32 }, description = "Address, multiple of 8" }
+
+[DMACxRXDTPR]
+description = "Tail pointer of receive descriptors"
+address_offset = 0x1128
+count = 2
+step = 0x80
+RDT = { bits = { lsb = 0, width = 32 }, description = "Address, multiple of 8" }
+
+[DMACxTXRLR]
+description = "Length of the ring of transmit descriptors"
+address_offset = 0x112C
+count = 2
+step = 0x80
+TDRL = { bits = { lsb = 0, width = 10 }, description = "Number of descriptors, minus 1" }
+
+[DMACxRXRLR]
+description = "Length of the ring of receive descriptors"
+address_offset = 0x1130
+count = 2
+step = 0x80
+RDRL = { bits = { lsb = 0, width = 10 }, description = "Number of descriptors, minus 1" }
+ARBS = { bits = { lsb = 17, width = 7 }, description = "Size of buffer 1 in 8 bytes, 0 is DMACxRXCR.RBSZ" }
+
+[DMACxIER]
+description = "Interrupt enable"
+address_offset = 0x1134
+count = 2
+step = 0x80
+TIE = { bits = { lsb = 0 }, description = "Transmission complete" }
+TXSE = { bits = { lsb = 1 }, description = "Transmission stopped" }
+TBUE = { bits = { lsb = 2 }, description = "No transmit descriptor" }
+RIE = { bits = { lsb = 6 }, description = "Reception complete" }
+RBUE = { bits = { lsb = 7 }, description = "No receive descriptor" }
+RSE = { bits = { lsb = 8 }, description = "Reception stopped" }
+RWTE = { bits = { lsb = 9 }, description = "Receive watchdog" }
+ETIE = { bits = { lsb = 10 }, description = "Packet is in the transmit queue" }
+ERIE = { bits = { lsb = 11 }, description = "First receive buffer is full" }
+FBEE = { bits = { lsb = 12 }, description = "Bus error" }
+CDEE = { bits = { lsb = 13 }, description = "Wrong descriptor" }
+AIE = { bits = { lsb = 14 }, description = "Abnormal interrupts" }
+NIE = { bits = { lsb = 15 }, description = "Normal interrupts" }
+
+[DMACxRXIWTR]
+description = "Watchdog of receive interrupt"
+address_offset = 0x1138
+count = 2
+step = 0x80
+RWT = { bits = { lsb = 0, width = 8 }, description = "Delay in units of RWTU" }
+RWTU = { bits = { lsb = 16, width = 2 }, description = "Unit in clock cycles", values = { CYCLES256 = 0, CYCLES512 = 1, CYCLES1024 = 2, CYCLES2048 = 3 } }
+
+[DMACxSFCSR]
+description = "Slot function"
+address_offset = 0x113C
+count = 2
+step = 0x80
+reset_value = 0x000007C0
+ESC = { bits = { lsb = 0 }, description = "Data are read only in the slot of the descriptor" }
+ASC = { bits = { lsb = 1 }, description = "Data can be read also in the next slot" }
+SIV = { bits = { lsb = 4, width = 12 }, description = "Length of the slot in us - 1" }
+RSN = { bits = { lsb = 16, width = 4 }, access = "read-only", description = "Number of the current slot" }
+
+[DMACxCATXDR]
+description = "Current transmit descriptor"
+address_offset = 0x1144
+count = 2
+step = 0x80
+access = "read-only"
+CURTDESAPTR = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACxCARXDR]
+description = "Current receive descriptor"
+address_offset = 0x114C
+count = 2
+step = 0x80
+access = "read-only"
+CURRDESAPTR = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACxCATXBR]
+description = "Current transmit buffer"
+address_offset = 0x1154
+count = 2
+step = 0x80
+access = "read-only"
+CURTBUFAPTR = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACxCARXBR]
+description = "Current receive buffer"
+address_offset = 0x115C
+count = 2
+step = 0x80
+access = "read-only"
+CURRBUFAPTR = { bits = { lsb = 0, width = 32 }, description = "Address" }
+
+[DMACxSR]
+description = "Channel status, flags are cleared by writing 1"
+address_offset = 0x1160
+count = 2
+step = 0x80
+write_action = "oneToClear"
+TI = { bits = { lsb = 0 }, description = "Transmission complete" }
+TPS = { bits = { lsb = 1 }, description = "Transmission stopped" }
+TBU = { bits = { lsb = 2 }, description = "No transmit descriptor" }
+RI = { bits = { lsb = 6 }, description = "Reception complete" }
+RBU = { bits = { lsb = 7 }, description = "No receive descriptor" }
+RPS = { bits = { lsb = 8 }, description = "Reception stopped" }
+# rw in the manual, its write action is only a guess by the other flags, as in eth_h7
+RWT = { bits = { lsb = 9 }, description = "Receive watchdog", unverified = true }
+ETI = { bits = { lsb = 10 }, description = "Packet is in the transmit queue" }
+ERI = { bits = { lsb = 11 }, description = "First receive buffer is full" }
+FBE = { bits = { lsb = 12 }, description = "Bus error, details are in TEB and REB" }
+CDE = { bits = { lsb = 13 }, description = "Wrong descriptor" }
+AIS = { bits = { lsb = 14 }, description = "Any enabled abnormal interrupt" }
+NIS = { bits = { lsb = 15 }, description = "Any enabled normal interrupt" }
+# bit 0: read transfer, bit 1: access to descriptor, bit 2: data transfer
+TEB = { bits = { lsb = 16, width = 3 }, access = "read-only", description = "Bus error of transmission" }
+REB = { bits = { lsb = 19, width = 3 }, access = "read-only", description = "Bus error of reception" }
+
+[DMACxMFCR]
+description = "Packets dropped by DMA"
+address_offset = 0x1164
+count = 2
+step = 0x80
+access = "read-only"
+read_action = "modify"
+MFC = { bits = { lsb = 0, width = 11 }, description = "Number of packets" }
+MFCO = { bits = { lsb = 15 }, description = "Overflow of the counter" }

@@ -2838,6 +2838,8 @@ def _core_table(mcu, references):
             key: value for key, value in table.items() if key != 'measured'}
         if table:
             result[name] = table
+    # units of the core table which the vendor left out: TPIU of N6
+    result |= dict.fromkeys(core.get('missing', ()), False)
     return result
 
 

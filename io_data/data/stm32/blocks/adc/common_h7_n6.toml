@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32N657 and from CMSIS header stm32n657xx of
+# STMicroelectronics (Apache-2.0), changed: see adc_common_h7.
+#
+# Common registers of ADC1 and ADC2 of STM32N6: adc_common_h7_u5 without the prescaler, the clock
+# is divided only in RCC, and without the temperature sensor, which is in DTS.
+#
+# DELAY is for 12 bits, lower resolutions have at most 11 (10 bits), 8 (8 bits) and 6 clocks
+# (6 bits), RM0486 table 253.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["adc_common_h7_u5"]
+ref = "RM0486 32.7"
+
+# registers have offsets from the address of ADC1 there
+[[original]]
+svd = ["STM32N6*"]
+prefix = "ADC12_"
+address_offset = { CSR = 0x300, CCR = 0x308, CDR = 0x30C, CDR2 = 0x310 }
+
+[variants]
+# only in imported chips
+n6 = ["dual"]
+
+[CSR]
+LDORDY_MST = false
+LDORDY_SLV = false
+
+[CCR]
+PRESC = false
+TSEN = false
+
+[CCR.DELAY.values]
+CYCLES_14 = false
+CYCLES_15 = false
+CYCLES_16 = false

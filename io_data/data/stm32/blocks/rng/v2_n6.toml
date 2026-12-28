@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32N657 and from CMSIS header stm32n657xx of
+# STMicroelectronics (Apache-2.0), changed: see rng_v1 and rng_v2.
+#
+# RNG of STM32N6: as rng_v2_u5 (it can't be included, there would be too many levels), only
+# RNG_CONFIG1 has 8 bits. The header and SVD have 6 of them.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["rng_v2"]
+ref = "RM0486 47.7"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "RNG_"
+width = { "CR.RNG_CONFIG1" = 6 }
+
+[[original]]
+header = ["stm32n6*"]
+bits = { "CR.RNG_CONFIG1" = { width = 6 } }
+
+[variants]
+# only in imported chips
+n6 = []
+
+[CR]
+reset_value = 0x00800D00
+ARDIS = { bits = { lsb = 7 }, description = "No automatic reset after an error of the seed" }
+RNG_CONFIG1 = { bits = { width = 8 } }
+
+# NSCR and HTCR are changed only when CR.CONDRST is 1 and CR.CONFIGLOCK is 0
+[NSCR]
+description = "Sources of noise, used only when RNG is enabled"
+address_offset = 0x0C
+reset_value = 0x0003FFFF
+EN_OSCx = { bits = { lsb = 0, width = 3, count = 6, first = 1 }, description = "Bit for each input from the oscillator" }
+
+[HTCR]
+description = "Health tests"
+reset_value = 0x000072AC

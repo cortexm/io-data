@@ -26,6 +26,8 @@ u3b5 = ["ch1", "ch2", "slave", "trgo", "dma", "break", "occs", "comp1", "comp2",
 h563 = ["ch1", "ch2", "slave", "trgo", "dma", "break"]
 # only in imported chips, STM32H7R and H7S (RM0477 45.7.4, tables 90 and 467)
 h7rs = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break"]
+# only in imported chips, STM32N6 (RM0486 57.7.2, 57.7.4, table 543)
+n6 = ["ch1", "ch2", "slave", "trgo", "dma", "dma_ch2", "break", "adsync"]
 
 [CCMR1_OUTPUT]
 OC1CE = { description = "Clear output by OCREF_CLR" }

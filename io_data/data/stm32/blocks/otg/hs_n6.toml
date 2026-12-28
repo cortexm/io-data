@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743 and STM32N657 and from CMSIS headers of STM32N6 of
+# STMicroelectronics (Apache-2.0), changed: see otg_h7.
+#
+# USB1_OTG_HS and USB2_OTG_HS of STM32N6, both are the same and have an internal high speed PHY
+# (USBPHYC). It is otg_hs_u5 with another GCCFG and without bits of ULPI. It can't include otg_hs_u5,
+# there would be too many levels, so its changes of otg_hs_f7 are here again.
+#
+# RM0486 has 0x02000200 after reset in HNPTXFSIZ and DIEPTXF0, 0x02000400 in all DIEPTXFx and 0x200
+# in DTXFSTSx. RM0433 has the same error, values of otg_h7 are measured on STM32H743 and kept here
+# (unverified).
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["otg_hs_f7"]
+ref = "RM0486 73.14"
+GDFIFOCFG = false
+DVBUSDIS = false
+DVBUSPULSE = false
+DEACHINT = false
+DEACHINTMSK = false
+DIEPEACHMSK1 = false
+DOEPEACHMSK1 = false
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "OTG_"
+extra = ["GCCFG.SESSVLD"]
+
+# it has also bits of older cores
+[[original]]
+header = ["stm32n6*"]
+extra = [
+    "GCCFG.SESSVLD", "GCCFG.VBVALEXTOEN", "GRSTCTL.CSRSTDONE", "GUSBCFG.ULPI*", "GUSBCFG.PCCI",
+    "GUSBCFG.PTCI"]
+missing = ["PCGCCTL1*"]
+
+[original.name]
+"GCCFG.HCDPEN" = "H_CDPEN"
+"GCCFG.HCDPDETEN" = "H_CDPDETEN"
+"GCCFG.HVDMSRCEN" = "H_VDMSRCEN"
+"GCCFG.DCDEN" = "DCDETEN"
+"GCCFG.PDEN" = "PDETEN"
+"GCCFG.SDEN" = "SDETEN"
+"GCCFG.FORCEHOSTPD" = "PULLDOWNEN"
+"GCCFG.BCDEN" = "FORCEBCMODE"
+"GCCFG.IDPULLUPDIS" = "IDPULLUP_DIS"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[GOTGCTL]
+SRQSCS = false
+SRQ = false
+HNGSCS = false
+HNPRQ = false
+HSHNPEN = false
+DHNPEN = false
+
+[GOTGINT]
+SRSSCHG = false
+HNSSCHG = false
+HNGDET = false
+DBCDNE = false
+MULTVALCHG = false
+
+[GUSBCFG]
+SRPCAP = false
+HNPCAP = false
+PHYSEL = false
+ULPISEL = false
+ULPIFSLS = false
+ULPIAR = false
+ULPICSM = false
+ULPIEVBUSD = false
+ULPIEVBUSI = false
+PCCI = false
+PTCI = false
+ULPIIPD = false
+
+[GCCFG]
+description = "Detection of VBUS and of chargers"
+CHGDET = { bits = { lsb = 0 }, access = "read-only", description = "Result of primary or secondary detection" }
+FSVPLUS = { bits = { lsb = 1 }, access = "read-only", description = "Level of DP" }
+FSVMINUS = { bits = { lsb = 2 }, access = "read-only", description = "Level of DM" }
+VBUSVLD = { bits = { lsb = 4 }, access = "read-only", description = "VBUS is over the valid threshold" }
+PWRDWN = false
+PHYHSEN = false
+VBDEN = false
+HCDPEN = { bits = { lsb = 16 }, description = "Host is a charging port (CDP)" }
+HCDPDETEN = { bits = { lsb = 17 }, description = "Host as CDP: detector of voltage at DP" }
+HVDMSRCEN = { bits = { lsb = 18 }, description = "Host as CDP: source of voltage at DM" }
+DCDEN = { bits = { lsb = 19 }, description = "Detection of data contact" }
+PDEN = { bits = { lsb = 20 }, description = "Primary detection" }
+SDEN = { bits = { lsb = 22 }, description = "Secondary detection" }
+VBVALOVAL = { bits = { lsb = 23 }, description = "B-session is valid, instead of the detection" }
+FORCEHOSTPD = { bits = { lsb = 25 }, description = "Pull-downs of host, without ID pin" }
+BCDEN = { bits = { lsb = 26 }, description = "Detection of chargers controls the PHY, no communication" }
+IDPULLUPDIS = { bits = { lsb = 28 }, description = "No pull-up of ID pin" }
+
+[CID]
+reset_value = 0x00005000
+
+[DCFG]
+XCVRDLY = false
+DSPD = { values = { FULL_HS_PHY = { value = 1, description = "Full speed" }, FULL = false } }
+
+[PCGCCTL1]
+description = "Automatic clock gating"
+address_offset = 0xE04
+GATEEN = { bits = { lsb = 0 }, description = "Gate clocks of PHY and AHB when they aren't needed" }
+CNTGATECLK = { bits = { lsb = 1, width = 2 }, description = "Idle clock cycles before it", values = { CYCLES64 = 0, CYCLES128 = 1 } }
+RAMGATEEN = { bits = { lsb = 3 }, description = "Gate the clock of FIFO RAM" }

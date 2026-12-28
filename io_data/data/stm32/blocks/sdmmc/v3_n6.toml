@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+#
+# Derived from SVD files STM32H743, STM32U575 and STM32N657 and from CMSIS headers of STM32U5 and
+# STM32N6 of STMicroelectronics (Apache-2.0), changed: see sdmmc_v2 and sdmmc_v3.
+#
+# SDMMC1 and SDMMC2 of STM32N6: sdmmc_v3 with a FIFO of 1 KB, so with its threshold and with buffers
+# in units of 64 bytes.
+#
+# By RM0486 Rev 5, not measured.
+
+include = ["sdmmc_v3"]
+ref = "RM0486 30.10"
+
+[[original]]
+svd = ["STM32N6*"]
+prefix = "SDMMC_"
+
+[[original]]
+header = ["stm32n6*"]
+missing = ["FIFOR?*"]
+
+[original.name]
+"DCNTR" = "DCOUNT"
+"FIFOTHRR" = "FIFOTHR"
+"IDMABSIZER" = "IDMABSIZE"
+"RESP1R.CARDSTATUS" = "CARDSTATUS1"
+"RESP2R.CARDSTATUS" = "CARDSTATUS2"
+"RESP3R.CARDSTATUS" = "CARDSTATUS3"
+"RESP4R.CARDSTATUS" = "CARDSTATUS4"
+
+[variants]
+# only in imported chips
+n6 = []
+
+[FIFOTHRR]
+description = "Threshold of FIFO, changed only when no data are transferred"
+address_offset = 0x44
+THR = { bits = { lsb = 0, width = 4 }, description = "Threshold is 2^(THR - 1) bytes, not over the size of block, 0 is none" }
+
+[IDMABSIZER]
+IDMABNDT = { bits = { lsb = 6, width = 11 }, description = "Size in 64 bytes" }
